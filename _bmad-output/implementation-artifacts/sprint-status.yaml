@@ -1,0 +1,221 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 11-20-2026 21:33
+last_updated: 11-20-2026 21:33
+project: DATN
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-0: backlog
+  0-1-kiểm-chứng-đăng-nhập-zalo-trên-bản-development: backlog
+  0-2-kiểm-chứng-ảnh-số-điện-thoại-vị-trí-và-exif-trong-mini-app: backlog
+  0-3-kiểm-chứng-bản-đồ-workspace-và-bản-nháp-trong-mini-app: backlog
+  0-4-khung-backend-chạy-được-với-postgresql: backlog
+  0-5-test-kiến-trúc-và-ci-của-backend: backlog
+  0-6-hợp-đồng-api-sinh-từ-backend-cho-ba-client: backlog
+  0-7-phiên-phía-server-guard-theo-tiền-tố-và-phạm-vi-dòng: backlog
+  0-8-khung-core-lifecycle-lịch-sử-và-idempotency: backlog
+  0-9-cấu-hình-dữ-liệu-mặc-định-lịch-làm-việc-và-file-ranh-giới: backlog
+  0-10-tải-ảnh-lên-và-tải-ảnh-xuống-có-chữ-ký: backlog
+  0-11-khung-thông-báo-tác-vụ-nền-và-đẩy-fcm: backlog
+  0-12-vỏ-web-cho-cán-bộ-phường-lãnh-đạo-và-admin: backlog
+  0-13-vỏ-zalo-mini-app-cho-người-dân: backlog
+  0-14-vỏ-app-mobile-flutter-cho-cán-bộ-phòng-ban: backlog
+  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: backlog
+  0-16-môi-trường-demo-triển-khai-và-sao-lưu: backlog
+  0-17-dữ-liệu-mẫu-và-tài-khoản-đóng-vai-cho-buổi-bảo-vệ: backlog
+  epic-0-retrospective: optional
+
+  epic-1: backlog
+  1-1-nạp-danh-mục-và-đơn-vị-xử-lý-mặc-định: backlog
+  1-2-tạo-admin-đầu-tiên-khi-cài-hệ-thống: backlog
+  1-3-đăng-nhập-và-đăng-xuất-trên-web: backlog
+  1-4-admin-tạo-và-sửa-tài-khoản-cán-bộ: backlog
+  1-5-admin-khóa-mở-khóa-và-đặt-lại-mật-khẩu-tài-khoản-cán-bộ: backlog
+  1-6-đăng-nhập-và-đăng-xuất-trên-app-mobile: backlog
+  1-7-cán-bộ-đổi-mật-khẩu-và-sửa-hồ-sơ-cá-nhân: backlog
+  1-8-người-dân-vào-mini-app-bằng-tài-khoản-zalo: backlog
+  1-9-người-dân-đăng-ký-tài-khoản-bằng-số-điện-thoại: backlog
+  1-10-người-dân-xem-và-sửa-hồ-sơ-của-mình: backlog
+  1-11-admin-quản-lý-lĩnh-vực-và-loại-phản-ánh: backlog
+  1-12-admin-quản-lý-đơn-vị-xử-lý: backlog
+  1-13-admin-xem-và-sửa-setting: backlog
+  1-14-báo-cán-bộ-phụ-trách-khi-khóa-cán-bộ-phòng-ban-còn-nhiệm-vụ: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-đồng-ý-xử-lý-dữ-liệu-cá-nhân-trước-khi-gửi: backlog
+  2-2-chọn-loại-phản-ánh-nhập-mô-tả-và-thêm-ảnh: backlog
+  2-3-ghim-vị-trí-trên-bản-đồ-trong-ranh-giới-phường: backlog
+  2-4-gửi-phản-ánh: backlog
+  2-5-gửi-lại-phản-ánh-không-tạo-trùng-và-kiểm-ảnh-tải-lên: backlog
+  2-6-địa-chỉ-từ-tọa-độ-màn-hình-xác-nhận-và-thời-gian-nhận: backlog
+  2-7-lấy-vị-trí-từ-gps-và-exif-của-ảnh: backlog
+  2-8-giữ-bản-nháp-và-gửi-lại-khi-mất-mạng: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-gửi-phản-ánh-sang-ai-module-và-suy-ra-nhãn-trạng-thái-phân-t: backlog
+  3-2-chốt-giấy-phép-dataset-và-bộ-ảnh-đánh-giá: backlog
+  3-3-so-ảnh-của-phản-ánh-mới-với-các-nhóm-đang-mở: backlog
+  3-4-tạo-đề-xuất-gom-từ-kết-quả-phân-tích: backlog
+  3-5-huấn-luyện-model-nhận-diện-loại-rác: backlog
+  3-6-gợi-ý-mức-ưu-tiên-cho-phản-ánh-thuộc-lĩnh-vực-thí-điểm: backlog
+  3-7-gắn-nhãn-nguy-hại-và-y-tế-cho-ảnh: backlog
+  3-8-đo-thời-gian-phân-tích-trên-cpu-và-ghi-log-của-ai-module: backlog
+  3-9-đánh-giá-gom-nhóm-so-với-baseline-chỉ-theo-vị-trí: backlog
+  3-10-đánh-giá-nhận-diện-loại-rác-mức-gợi-ý-và-nhãn-nguy-hại: backlog
+  3-11-chọn-ngưỡng-và-đưa-ngưỡng-vào-setting: backlog
+  3-12-sàng-lọc-ảnh-không-hợp-lệ: backlog
+  3-13-đánh-giá-sàng-lọc-và-chọn-ngưỡng-của-cờ: backlog
+  3-14-gắn-nhãn-ảnh-rác-và-thoát-nước: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-xem-hàng-chờ-theo-nhóm-phản-ánh: backlog
+  4-2-xem-chi-tiết-nhóm-từng-phản-ánh-và-ghi-lượt-xem: backlog
+  4-3-tiếp-nhận-và-chuyển-nhóm-cho-một-cán-bộ-phường: backlog
+  4-4-gộp-hai-nhóm-phản-ánh: backlog
+  4-5-tách-phản-ánh-khỏi-nhóm: backlog
+  4-6-từ-chối-phản-ánh-kèm-lý-do: backlog
+  4-7-sửa-loại-phản-ánh-và-đổi-phản-ánh-đại-diện: backlog
+  4-8-hàng-chờ-hiển-thị-nhãn-phân-tích-và-mức-gợi-ý: backlog
+  4-9-xác-nhận-hoặc-bác-đề-xuất-gom: backlog
+  4-10-quyết-định-ảnh-bị-gắn-cờ: backlog
+  4-11-chuyển-lại-quyền-phụ-trách-cho-cán-bộ-phường-khác: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-xem-danh-sách-và-chi-tiết-nhóm-mình-phụ-trách: backlog
+  5-2-đặt-mức-cuối-cho-nhóm-phản-ánh: backlog
+  5-3-theo-dõi-nhiệm-vụ-của-các-nhóm-mình-phụ-trách: backlog
+  5-4-ghi-xác-minh-hiện-trường: backlog
+  5-5-đổi-hạn-chót-của-nhiệm-vụ-đang-mở: backlog
+  5-6-gửi-yêu-cầu-bổ-sung-cho-người-gửi: backlog
+  5-7-người-gửi-trả-lời-yêu-cầu-bổ-sung-trong-mini-app: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-giao-nhiệm-vụ-cho-một-cán-bộ-phòng-ban: backlog
+  6-2-điền-sẵn-hạn-chót-và-xem-số-nhiệm-vụ-đang-mở-của-người-nhận: backlog
+  6-3-thu-hồi-nhiệm-vụ: backlog
+  6-4-chọn-và-đổi-đơn-vị-chủ-trì: backlog
+  6-5-giao-lại-nhiệm-vụ: backlog
+  6-6-giao-nhiệm-vụ-cho-nhóm-xử-lý: backlog
+  epic-6-retrospective: optional
+
+  epic-7: backlog
+  7-1-xem-danh-sách-nhiệm-vụ-của-mình-trên-app-mobile: backlog
+  7-2-xem-chi-tiết-nhiệm-vụ: backlog
+  7-3-xem-vị-trí-nhiệm-vụ-trên-bản-đồ: backlog
+  7-4-ghi-mốc-đã-đọc-khi-mở-chi-tiết-nhiệm-vụ: backlog
+  7-5-chấp-nhận-nhiệm-vụ: backlog
+  7-6-từ-chối-nhiệm-vụ-kèm-lý-do: backlog
+  7-7-xét-lý-do-từ-chối: backlog
+  7-8-thành-viên-nhóm-xử-lý-xem-nhiệm-vụ-ở-chế-độ-chỉ-xem: backlog
+  epic-7-retrospective: optional
+
+  epic-8: backlog
+  8-1-nộp-minh-chứng-bằng-ảnh-chụp-trực-tiếp: backlog
+  8-2-giữ-bản-nháp-minh-chứng-và-nộp-lại-khi-mất-mạng: backlog
+  8-3-xem-ảnh-trước-và-ảnh-sau-cạnh-nhau: backlog
+  8-4-duyệt-nhiệm-vụ: backlog
+  8-5-trả-lại-nhiệm-vụ-kèm-lý-do: backlog
+  8-6-hoàn-thành-nhóm-phản-ánh-khi-mọi-nhiệm-vụ-xong: backlog
+  8-7-ghi-kiểm-tra-hiện-trường-cùng-quyết-định-nghiệm-thu: backlog
+  epic-8-retrospective: optional
+
+  epic-9: backlog
+  9-1-cơ-chế-câu-chữ-thông-báo-theo-từng-tiền-tố: backlog
+  9-2-xem-danh-sách-và-chi-tiết-phản-ánh-của-mình: backlog
+  9-3-xem-danh-sách-thông-báo-trong-mini-app: backlog
+  9-4-xem-lý-do-từ-chối-và-ảnh-sau-xử-lý: backlog
+  9-5-ghi-lần-đầu-người-gửi-mở-phản-ánh-đã-có-kết-quả: backlog
+  9-6-xem-danh-sách-thông-báo-trên-app-mobile: backlog
+  9-7-nhận-thông-báo-đẩy-và-mở-thẳng-tới-nhiệm-vụ: backlog
+  9-8-xem-thông-báo-trên-web-và-mục-cần-xử-lý: backlog
+  9-9-xem-lịch-sử-của-nhóm-phản-ánh: backlog
+  9-10-xem-ba-mốc-theo-dõi-người-nhận-và-lọc-theo-mốc: backlog
+  9-11-lãnh-đạo-xem-hàng-chờ-nhóm-phản-ánh-và-nhiệm-vụ-toàn-phường: backlog
+  9-12-lãnh-đạo-xem-danh-sách-nhóm-nguy-hại: backlog
+  9-13-kiểm-đủ-danh-mục-thông-báo-theo-từng-sự-kiện: backlog
+  9-14-đánh-giá-kết-quả-xử-lý: backlog
+  epic-9-retrospective: optional
+
+  epic-10: backlog
+  10-1-xuất-số-liệu-sm-1-và-sm-2-ra-csv: backlog
+  10-2-xuất-số-liệu-sm-3-sm-4-và-lịch-sử-ra-csv: backlog
+  10-3-xuất-số-liệu-sm-r6-sm-r5-và-sm-c5-ra-csv: backlog
+  10-4-xem-số-liệu-theo-phản-ánh-trên-dashboard: backlog
+  10-5-xem-số-liệu-theo-nhiệm-vụ-và-đơn-vị-xử-lý: backlog
+  10-6-xem-số-liệu-theo-mốc-đọc-và-xử-lý: backlog
+  10-7-xem-số-liệu-theo-cờ-nguy-hại: backlog
+  10-8-xem-bản-đồ-điểm-nóng: backlog
+  10-9-lọc-bản-đồ-điểm-nóng-và-xem-phản-ánh-bị-từ-chối-theo-khu-vực: backlog
+  epic-10-retrospective: optional
+
+  epic-11: backlog
+  11-1-nhắc-nhiệm-vụ-sắp-quá-hạn: backlog
+  11-2-báo-nhiệm-vụ-quá-hạn-cho-cán-bộ-phụ-trách: backlog
+  11-3-nhắc-nhiệm-vụ-chưa-đọc: backlog
+  11-4-xóa-mô-tả-tọa-độ-và-ảnh-của-phản-ánh-bị-từ-chối-khi-hết-hạn: backlog
+  11-5-xóa-dữ-liệu-của-các-chủ-dữ-liệu-khác-khi-phản-ánh-hết-hạn: backlog
+  11-6-lệnh-xóa-một-lượt-cho-script-khôi-phục-và-loại-dữ-liệu-ẩn-kh: backlog
+  11-7-xóa-ảnh-bị-loại-khi-hết-hạn: backlog
+  11-8-mở-lại-dữ-liệu-đang-ẩn: backlog
+  epic-11-retrospective: optional
+
+  epic-12: backlog
+  12-1-bộ-quy-tắc-phân-luồng-mặc-định-và-hàm-phân-luồng: backlog
+  12-2-admin-sửa-bộ-quy-tắc-phân-luồng: backlog
+  12-3-gợi-ý-phân-luồng-cho-mỗi-nhóm-và-hiển-thị-cho-admin-khi-tiếp: backlog
+  12-4-giao-và-ghi-nhận-nhiệm-vụ-phối-hợp-ngoài-hệ-thống: backlog
+  12-5-báo-cán-bộ-phụ-trách-khi-nhiệm-vụ-phối-hợp-ngoài-hệ-thống-qu: backlog
+  12-6-cán-bộ-phường-xác-nhận-gợi-ý-phân-luồng-rồi-giao-nhiệm-vụ-ch: backlog
+  12-7-cán-bộ-phụ-trách-sửa-loại-phản-ánh: backlog
+  12-8-đóng-nhóm-ngoài-thẩm-quyền-và-báo-người-gửi: backlog
+  12-9-cán-bộ-phòng-ban-báo-chất-thải-nguy-hại-từ-hiện-trường: backlog
+  12-10-nhiệm-vụ-on-hold-bị-khóa-thao-tác-và-hiện-cảnh-báo-dừng-xử-l: backlog
+  12-11-cảnh-báo-đỏ-trên-web-cho-admin-và-cán-bộ-phụ-trách: backlog
+  12-12-cờ-nguy-hại-từ-nhãn-của-ai-module: backlog
+  12-13-ghim-nhóm-có-cờ-đầu-hàng-chờ-và-danh-sách-nhóm-nguy-hại: backlog
+  12-14-khóa-thao-tác-khi-nhóm-có-cờ-nguy-hại: backlog
+  12-15-xác-nhận-cờ-nguy-hại: backlog
+  12-16-gắn-cờ-nguy-hại-bằng-tay: backlog
+  12-17-gỡ-cờ-đang-chờ-xác-nhận: backlog
+  12-18-gỡ-cờ-đã-xác-nhận: backlog
+  12-19-ghi-kết-thúc-xử-lý-nguy-hại: backlog
+  12-20-gộp-nhóm-có-cờ-nguy-hại: backlog
+  12-21-người-gửi-thấy-nhãn-chất-thải-nguy-hại-và-lời-khuyên-an-toàn: backlog
+  12-22-thông-báo-trình-duyệt-và-âm-báo-khi-có-cảnh-báo-đỏ-mới: backlog
+  12-23-gợi-ý-sửa-loại-phản-ánh-theo-nhãn-ảnh: backlog
+  epic-12-retrospective: optional
