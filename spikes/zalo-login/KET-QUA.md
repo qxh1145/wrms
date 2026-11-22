@@ -58,11 +58,11 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 **Quy tắc:**
 - S1 `Không đạt` với `fetch` + `FormData`: ghi phương án `openMediaPicker` với `serverUploadUrl` (vé dùng một lần trong `?ticket=`, vì Zalo tự POST, không mang header của Mini App) và dạng JSON server đã thử (`{"error":0,"message":"Success","data":{"urls":[...]}}`), kèm việc Mini App có nhận lại nguyên thân đó trong `data` không.
 - S10 ảnh mất GPS (`EXIF GPS: không` với ảnh đã kiểm có GPS ở [`README.md`](README.md) mục 7.3): ghi "nhánh EXIF của FR-7 không có dữ liệu". GPS chỉ kết luận từ dòng `EXIF GPS` trên màn hình (cách 1 tải đúng blob đó lên, so `bytes` của phần `file` bằng `size`). `exifMarker` của backend chỉ cho biết khối `Exif\0\0` (JPEG/HEIC) còn hay không, không nói gì về GPS, và luôn `false` với PNG; ở cách 2 không có cách kết luận GPS.
-- S2: kết quả chạy là của tài khoản **Developer**, không phải Người dân thật (SDK không chặn Developer/Admin). S2 chỉ đóng khi dòng xét duyệt quyền có kết quả.
+- S2: kết quả chạy là của tài khoản **Developer**, không phải Người dân thật (SDK không chặn Developer/Admin). Xét duyệt quyền tách sang story riêng (xem dòng S2 xét duyệt); S2 của story này đóng với kết quả chạy của Developer.
 
 | Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
 | --- | --- | --- | --- | --- |
 | S1 | Ảnh từ `chooseImage` tải lên backend bằng `fetch` + `FormData` kèm `Authorization`; nếu không thì `openMediaPicker` + `serverUploadUrl` | Chưa chạy | Album: <br> Camera: <br> Cách 2 (nếu cần): | |
 | S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Chưa chạy | Số điện thoại: <br> Vị trí: | |
-| S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Ngày gửi: <br> Ngày trả lời: <br> `getPhoneNumber`: duyệt/từ chối, lý do: <br> `getLocation`: duyệt/từ chối, lý do: | |
+| S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Tách khỏi story 0.2 (22/11/2026): chưa gửi được vì quyền chỉ xét cùng một phiên bản gửi xét duyệt, và Mini App "Chưa được xác thực" chủ sở hữu nên không submit phiên bản được. Chi tiết: [`README.md`](README.md) mục 7.5. | Xét duyệt quyền làm ở story riêng, sau khi xác thực chủ sở hữu |
 | S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Chưa chạy | `EXIF GPS` (màn hình): <br> `exifMarker` (backend): | |

@@ -171,9 +171,20 @@ Lưu ý ngrok bản miễn phí: lời POST của Zalo ở nút **Ảnh: Zalo up
 
 ### 7.5. Xin quyền `getPhoneNumber`, `getLocation` (S2)
 
-`zmp-sdk` ghi các API cần quyền không chặn Developer/Admin, còn bản Development chỉ mở được bằng tài khoản có vai trò; nên kết quả chạy thử chỉ là của tài khoản Developer. S2 chỉ đóng khi có thêm kết quả xét duyệt của Zalo.
+`zmp-sdk` ghi các API cần quyền không chặn Developer/Admin, còn bản Development chỉ mở được bằng tài khoản có vai trò; nên kết quả chạy thử chỉ là của tài khoản Developer. Xét duyệt quyền đã tách khỏi story 0.2 (22/11/2026) vì bị chặn bởi bước xác thực chủ sở hữu bên dưới; các bước 1–5 dùng cho story xét duyệt quyền sau này.
 
-1. Đăng nhập trang quản lý Mini App `2834270151776967659` bằng tài khoản đứng tên (Admin), tìm phần cấp quyền / xin quyền API: `<ghi đường dẫn menu thật khi làm>`.
+Trang quản lý (xem ngày 22/11/2026): **Quản lý → Quản lý quyền**, tức [`/miniapp/2834270151776967659/management/permission`](https://miniapp.zaloplatforms.com/miniapp/2834270151776967659/management/permission). Trang này ghi hai lưu ý:
+- Người dùng có vai trò Administrator/Developer hoặc người dùng thử nghiệm được dùng toàn bộ API mà không cần chờ xét duyệt.
+- Ứng dụng chỉ được yêu cầu xét duyệt quyền sử dụng API khi có ít nhất 1 phiên bản đang chờ hoặc đã được xét duyệt.
+
+Ngày 22/11/2026 bảng quyền đang trống ("không còn quyền truy cập nào cần cấp thêm"), và **Quản lý → Danh sách phiên bản** chưa có phiên bản nào được upload. Nên chưa gửi yêu cầu được: phải có một phiên bản được gửi đi xét duyệt trước.
+
+Gửi phiên bản đi xét duyệt lại cần **xác thực chủ sở hữu** trước:
+- [Hướng dẫn xin cấp quyền](https://docs.zaloplatforms.com/docs/MA/intro/request-permission): "Bộ phận kiểm duyệt sẽ xét duyệt yêu cầu cấp quyền khi xét duyệt phiên bản mới". Các bước: vào mục quyền của Mini App, chọn quyền, mô tả lý do kèm hình ảnh, nhập mô tả hiển thị cho người dùng (tùy chọn), rồi gửi xét duyệt. Vị trí và Số điện thoại đều "Cần cho phép từ" Zalo & User.
+- [Phát hành Mini App](https://docs.zaloplatforms.com/docs/MA/intro/public-mini-program): Mini App phải hoàn tất xác thực trước khi gửi yêu cầu xét duyệt. Chỉ phiên bản ở trạng thái Testing mới gửi xét duyệt được (Testing → Chờ xét duyệt → Đã duyệt → Publish); `zmp deploy -t` tạo bản Testing (hạn mức 60/tháng).
+- [Quản lý → Quản lý xác thực](https://miniapp.zaloplatforms.com/miniapp/2834270151776967659/management/verify), ngày 22/11/2026: "Chưa được xác thực. Hiện tại bạn không thể submit phiên bản Mini App." Loại hình sở hữu đã khai là Doanh nghiệp/Hộ kinh doanh, danh mục Tiện ích đời sống / Tiện ích, công cụ. Bước "Xác thực chủ sở hữu" chưa hoàn thành; xác thực bằng OA đã xác thực chính chủ (khoảng 3 ngày làm việc) hoặc bằng tài liệu KYB (3–5 ngày làm việc; ảnh chụp hoặc scan bản gốc, công văn có chữ ký và dấu đỏ hoặc chữ ký số của lãnh đạo đơn vị).
+
+1. Đăng nhập [trang quản lý](https://miniapp.zaloplatforms.com/miniapp/2834270151776967659/management/permission) bằng tài khoản Admin. Khi đã có phiên bản đang chờ hoặc đã được xét duyệt, `getPhoneNumber`, `getLocation` mới hiện trong bảng ở trang này.
 2. Gửi yêu cầu cho từng API:
    - `getPhoneNumber`. Mục đích (theo FR-1): ở bước đăng ký tài khoản, trước khi gửi phản ánh đầu tiên, Mini App xin số điện thoại để Cán bộ phường liên hệ Người dân khi cần.
    - `getLocation`. Mục đích (theo FR-7): xác định vị trí của phản ánh bằng GPS của điện thoại, hiện thành ghim để Người dân xác nhận hoặc kéo lại trước khi gửi.
@@ -191,7 +202,7 @@ Che token, `Authorization`; số điện thoại chỉ giữ 3 số cuối, tọ
 | S1 cách 2 | Chỉ khi cách 1 không đạt: bấm **Ảnh: Zalo upload** | Thân JSON server trả qua Zalo trên màn hình; log backend có `ticket=...`, `authorization=...`; dạng JSON đã thử (`error`/`message`/`data.urls`) |
 | S10 | Cùng lần bấm ở S1 cách 1 với ảnh có GPS | GPS chỉ kết luận được từ dòng `EXIF GPS` trên màn hình: cách 1 tải lên đúng blob đã đọc EXIF (so `bytes` của phần `file` bằng `size` của blob). `exifMarker` của backend chỉ cho biết byte nhận được còn khối `Exif\0\0` (JPEG/HEIC) hay không, không nói gì về GPS; với PNG (EXIF nằm trong chunk `eXIf`) nó luôn là `false`. Ở cách 2 không có cách kết luận GPS, chỉ ghi `exifMarker` của lần đó với `compressLevel: 0` |
 | S2 chạy thử | Bấm **Số điện thoại**, **Vị trí** bằng tài khoản Developer | Token có/rỗng, `Lỗi ở bước ...` nếu có, `status` và `body` của `/v2.0/me/info` |
-| S2 xét duyệt | Mục 7.5 | Ảnh yêu cầu đã gửi; ngày gửi, ngày trả lời, kết quả, lý do |
+| S2 xét duyệt | Không làm trong story 0.2 (mục 7.5) | — |
 
 ### 7.7. Đọc mã lỗi
 

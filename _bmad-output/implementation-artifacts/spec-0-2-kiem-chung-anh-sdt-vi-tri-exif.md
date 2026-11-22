@@ -20,6 +20,7 @@ context:
 
 **Quyết định (22/11/2026, người dùng):**
 - S2: `zmp-sdk` ghi Developer/Admin không bị chặn bởi kiểm quyền, và bản Development chỉ mở được bằng tài khoản có vai trò, nên spike không tự thấy hành vi "chưa duyệt" với Người dân thật. Chọn **xin quyền trong story**: nhóm gửi yêu cầu cấp quyền `getPhoneNumber`, `getLocation` ở trang quản lý Mini App; S2 ghi cả kết quả chạy với Developer lẫn kết quả xét duyệt (ngày gửi, ngày trả lời, duyệt/từ chối, lý do). Story chỉ đóng khi S2 có kết quả xét duyệt.
+- **Đàm phán lại (22/11/2026, người dùng): tách việc xét duyệt quyền ra story riêng.** Trang quản lý cho thấy quyền chỉ được xét cùng một phiên bản gửi xét duyệt, và chỉ gửi được phiên bản khi Mini App đã xác thực chủ sở hữu (Doanh nghiệp/Hộ kinh doanh, qua OA hoặc KYB); nhóm chưa có. Story 0.2 đóng khi S1, S2 (kết quả chạy với Developer), S10 có kết quả; dòng S2 xét duyệt ghi lý do bị chặn và trỏ sang story mới. Quyết định này thay câu "Story chỉ đóng khi S2 có kết quả xét duyệt" ở trên.
 - Giữ spec dài hơn 1.600 token, không tách: S1, S2, S10 dùng chung một bộ spike và một lượt deploy.
 
 ## Boundaries & Constraints
@@ -72,11 +73,13 @@ context:
 - Given Mini App bản Development trên điện thoại, when bấm "Ảnh: fetch" với một ảnh có GPS, then màn hình cho biết đọc được file không, EXIF có tọa độ không, backend có nhận `Authorization` và phần `file` không: đủ kết luận S1 cách 1 và S10.
 - Given "Ảnh: fetch" không đạt, when bấm "Ảnh: Zalo upload", then màn hình in thân JSON server trả qua Zalo và backend log `ticket`, `Authorization` có/không: đủ ghi phương án dự phòng S1.
 - Given tài khoản Developer, when bấm "Số điện thoại" và "Vị trí", then màn hình in token có/rỗng, mã lỗi SDK nếu có, và kết quả `/v2.0/me/info` đã che: đủ kết luận S2.
-- Given spike đã chạy và Zalo đã trả lời yêu cầu cấp quyền, when nhóm đọc `KET-QUA.md`, then S1, S2, S10 có trạng thái, bằng chứng và phương án chọn; S2 có kết quả xét duyệt.
+- Given spike đã chạy trên điện thoại, when nhóm đọc `KET-QUA.md`, then S1, S2, S10 có trạng thái, bằng chứng và phương án chọn; dòng S2 xét duyệt ghi lý do bị chặn (chưa xác thực chủ sở hữu) và trỏ sang story xét duyệt quyền riêng.
 
 ## Implementation Notes
 
 ## Spec Change Log
+
+- 22/11/2026 — Kích hoạt: người dùng đàm phán lại sau khi trang quản lý Mini App cho thấy gửi xét duyệt quyền cần một phiên bản đã gửi xét duyệt, và gửi phiên bản cần xác thực chủ sở hữu (chưa có). Sửa: thêm quyết định tách trong Intent, sửa AC4. Tránh: story 0.2 treo vô hạn chờ xác thực KYB. KEEP: code spike, bảng S1/S2/S10, quy tắc ghi kết quả chạy của Developer.
 
 ## Review Triage Log
 
