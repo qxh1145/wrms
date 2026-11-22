@@ -43,13 +43,13 @@ Cách chạy: [`README.md`](README.md) mục 7.
 
 | Mục | Giá trị |
 | --- | --- |
-| Ngày chạy | `<dd/mm/yyyy>` |
+| Ngày chạy | 22/11/2026 |
 | Người chạy | `<họ tên>` |
 | Tài khoản chạy thử | Developer (`<4 ký tự cuối id Zalo>`) |
 | Điện thoại | `<máy, hệ điều hành>` |
 | Phiên bản Zalo | `<x.y.z>` |
-| Bản deploy | `<zdev-...>` (ngày, quota `<n>/300`) |
-| Ảnh thử | `<HEIC/JPEG trong app Ảnh>`, có GPS khi xem trong app Ảnh: `<có/không>` |
+| Bản deploy | `zdev-6abc4259` (22/11/2026, quota `2/300`) |
+| Ảnh thử | Camera: chụp ngay trong `chooseImage`. Album: một ảnh trong thư viện (định dạng gốc và GPS trong app Ảnh: `<chưa xác nhận>`) |
 
 ### Kết quả
 
@@ -62,7 +62,7 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 
 | Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
 | --- | --- | --- | --- | --- |
-| S1 | Ảnh từ `chooseImage` tải lên backend bằng `fetch` + `FormData` kèm `Authorization`; nếu không thì `openMediaPicker` + `serverUploadUrl` | Chưa chạy | Album: <br> Camera: <br> Cách 2 (nếu cần): | |
-| S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Chưa chạy | Số điện thoại: <br> Vị trí: | |
+| S1 | Ảnh từ `chooseImage` tải lên backend bằng `fetch` + `FormData` kèm `Authorization`; nếu không thì `openMediaPicker` + `serverUploadUrl` | Đạt | `chooseImage` trả `filePaths` dạng `blob:https://h5.zdn.vn/<uuid>` (khác blob URL của `tempFiles[0].path`, cùng `size`); `fetch(path)` status 200; preflight CORS từ `https://h5.zdn.vn` qua; backend nhận `authorization.present: true` (12 ký tự) và phần `file`. <br> Camera: blob `image/jpeg` 1.834.471 byte = `bytes` backend, `magic` `jpeg`. <br> Album: blob `image/png` 7.193.954 byte = `bytes` backend, `magic` `png`. <br> Cách 2 (chạy thêm để đối chiếu): `openMediaPicker` + `serverUploadUrl?ticket=30nadf6q`; Zalo POST không có `Authorization`, phần `file` `filename` `1795347559917.jpg`, `contentType` `application/octet-stream`, 204.039 byte, `magic` `jpeg`, `exifMarker` true; Mini App nhận lại nguyên thân JSON trong `data` (chuỗi) và parse được. | Cách 1: `chooseImage` → `fetch(path).blob()` → `FormData` + `Authorization` tới `/uploads`. Cách 2 dùng được làm dự phòng; lưu ý Zalo gửi `application/octet-stream` nên backend phải nhận diện ảnh theo byte đầu, không theo `Content-Type`, và ảnh bị nén dù `compressLevel: 0`. |
+| S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Đạt (tài khoản Developer) | Số điện thoại: token có (566 ký tự); `/v2.0/me/info` HTTP 200, `{"data":{"number":"…870"},"error":0,"message":"Success"}`. <br> Vị trí: token có (756 ký tự); HTTP 200, `{"data":{"provider":"gps","latitude":"16.05","longitude":"108.23","timestamp":"1795347614736"},"error":0,"message":"Success"}` (đã che). Thân Graph đúng dạng tài liệu: `number`, `latitude`, `longitude` là chuỗi. | Token từ SDK, backend đổi qua `GET https://graph.zalo.me/v2.0/me/info` với `access_token`, `code`, `secret_key`. Hành vi với Người dân thật chờ story xét duyệt quyền. |
 | S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Tách khỏi story 0.2 (22/11/2026): chưa gửi được vì quyền chỉ xét cùng một phiên bản gửi xét duyệt, và Mini App "Chưa được xác thực" chủ sở hữu nên không submit phiên bản được. Chi tiết: [`README.md`](README.md) mục 7.5. | Xét duyệt quyền làm ở story riêng, sau khi xác thực chủ sở hữu |
-| S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Chưa chạy | `EXIF GPS` (màn hình): <br> `exifMarker` (backend): | |
+| S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Không đạt | Camera: `EXIF GPS: không`, `exifMarker` true (còn khối EXIF, không còn GPS). <br> Album: blob `image/png`, `EXIF GPS: không`, `exifMarker` false (ảnh tới Mini App đã thành PNG, mất toàn bộ EXIF). <br> GPS mất ngay ở bước `chooseImage`, trước khi tải lên. | Nhánh EXIF của FR-7 không có dữ liệu trên máy đã thử; vị trí phản ánh lấy bằng `getLocation`. Kết luận album cần xác nhận ảnh gốc có GPS trong app Ảnh. |
