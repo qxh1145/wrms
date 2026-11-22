@@ -1,0 +1,29 @@
+# Mỗi dòng: một giả định thật ở bản cũ (đã gộp trùng); phải nằm trên cùng dòng với [ASSUMPTION] ở bản mới
+không qua 2b khi nội dung đồng ý chưa đổi phiên bản
+nút quay lại đưa về Trang chủ, không về B4
+"Rác, nước, mùi hôi, tiếng ồn"
+"Vì sao cần số điện thoại"
+"Đã đủ 5 ảnh, mức tối đa cho một phản ánh."
+"Ảnh giúp cán bộ thấy đúng hiện trường. Có thể chụp mới hoặc chọn từ thư viện."
+Lệch Story 2.7
+không ghi đè bản nháp
+cùng khóa khi đang gửi
+tải thêm khi cuộn tới cuối
+mỗi lần 10 m
+khi hộp đang mở là Ở lại
+ít nhất 5 giây
+Quá 10 giây
+CONSENT_VERSION_OUTDATED
+mọi ảnh xong hoặc bị bỏ
+đồng ý xong về B4 và gửi tiếp với cùng
+Giữ Loại phản ánh, mô tả, vị trí
+sau khi Mini App khởi động lại phải chọn lại
+detail.no-after
+thoát luồng giữa chừng
+lấy lại GPS sau khi đã dời ghim
+Kéo xuống để tải lại
+Nhánh 1a-1d
+1e. Hồ sơ
+Hỏi lại khi nội dung đồng ý đổi phiên bản
+"Ảnh, mô tả, vị trí và số điện thoại được dùng để xử lý phản ánh."
+Số bản nháp
