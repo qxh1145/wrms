@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>WRMS Web — phương án mật độ</title>
+<style>
+/* Phương án nhìn cho Web (Update 23/11). Màu giữ nguyên token DESIGN.md hướng B.
+   Chỉ so: cỡ chữ thân, chiều cao điều khiển, bo góc, sắc đỏ của dải Cảnh báo đỏ.
+   Bố cục theo memlog 23/11: Sider trái, dải Cảnh báo đỏ trên cùng, Hàng chờ chia đôi. */
+:root{--accent:#B4481F;--on-accent:#fff;--base:#FFFCF5;--card:#fff;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;--line:#EBE1CE;--line2:#E2D5BC;--bin:#94836F;--warn:#8A3A1A;--red:#A33224;--green:#2A6A38;--teal:#256A72;--amber:#955800}
+*{box-sizing:border-box}
+body{margin:0;background:#d9d2c6;font-family:-apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif;color:var(--ink)}
+h1.page{font-size:20px;font-weight:600;margin:24px 24px 4px}
+p.note{margin:0 24px 16px;color:#4a3f35;font-size:14px;max-width:900px}
+.label{margin:28px 24px 8px;font-size:16px;font-weight:600}
+.scale{zoom:.72;margin:0 24px}
+.frame{width:1366px;height:768px;background:var(--base);border:1px solid #b9ad9b;display:flex;flex-direction:column;overflow:hidden}
+.band{color:#fff;display:flex;align-items:center;gap:12px;padding:0 24px;font-weight:600}
+.band .tri{width:20px;height:20px;border:2px solid #fff;border-radius:3px;transform:rotate(45deg) scale(.7)}
+.band a{margin-left:auto;color:#fff;text-decoration:underline;font-weight:600}
+.shell{flex:1;display:flex;min-height:0}
+.sider{width:220px;border-right:1px solid var(--line);padding:16px 0;background:var(--base)}
+.brand{padding:0 20px 16px;font-weight:600;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand small{display:block;color:var(--ink2);font-weight:400}
+.mi{display:flex;justify-content:space-between;padding:0 20px;align-items:center;color:var(--ink)}
+.mi.on{background:var(--sel);color:var(--accent);font-weight:600;border-right:3px solid var(--accent)}
+.badge{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line)}
+.top b{font-weight:600}
+.split{flex:1;display:flex;min-height:0}
+.list{width:400px;border-right:1px solid var(--line);overflow:hidden}
+.filters{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sel{border:1px solid var(--bin);background:var(--card);display:flex;align-items:center;padding:0 10px;color:var(--ink2)}
+.row{border-bottom:1px solid var(--line);padding:0 16px;display:flex;flex-direction:column;justify-content:center}
+.row.on{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.row .t{font-weight:600}
+.row .m{color:var(--ink2)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.tag.haz{color:#fff;background:var(--red);padding:0 8px}
+.tag.ai{color:var(--ink2);font-weight:400;border:1px solid var(--line2);padding:0 6px}
+.detail{flex:1;padding:20px 28px;overflow:hidden}
+.detail h2{margin:0 0 4px;font-weight:600}
+.meta{color:var(--ink2)}
+.photos{display:flex;gap:12px;margin:16px 0}
+.ph{width:180px;aspect-ratio:4/3;background:var(--line2)}
+.sec{border-top:1px solid var(--line);padding:12px 0}
+.sec b{font-weight:600}
+.actions{display:flex;gap:12px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;padding:0 16px;font-weight:600;border:1px solid var(--bin);background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dng{color:var(--red)}
+
+/* Phương án A — Gọn, gần mặc định Ant Design */
+.A{font-size:14px;line-height:1.5715}
+.A .band{height:40px}.A .mi{height:40px}.A .top{height:56px}
+.A .row{height:72px}.A .sel,.A .btn{height:32px}
+.A .sel,.A .btn,.A .ph{border-radius:6px}.A .tag{border-radius:4px}
+.A .detail h2{font-size:20px}
+/* Phương án B — Thoáng, gần Mini App */
+.B{font-size:16px;line-height:1.45}
+.B .band{height:48px}.B .mi{height:48px}.B .top{height:64px}
+.B .row{height:88px}.B .sel,.B .btn{height:44px}
+.B .sel,.B .btn,.B .ph{border-radius:12px}.B .tag{border-radius:999px}
+.B .detail h2{font-size:24px}
+
+.reds{display:flex;gap:24px;margin:0 24px 40px;flex-wrap:wrap}
+.reds .card{background:var(--base);border:1px solid #b9ad9b;padding:16px;width:600px}
+.reds .band{height:44px;font-size:15px}
+.reds .cap{font-size:14px;margin:10px 0 0;color:#4a3f35}
+.reds .btn{height:40px;border-radius:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<h1 class="page">WRMS Web · so sánh mật độ (Hàng chờ của Admin, 1366 × 768)</h1>
+<p class="note">Cùng bố cục đã chốt (Sider trái, dải Cảnh báo đỏ trên cùng, Hàng chờ chia đôi) và cùng bảng màu hướng B. Chỉ khác cỡ chữ thân, chiều cao điều khiển, chiều cao dòng và bo góc. Khung thu nhỏ 72% cho vừa khung xem.</p>
+
+<div class="label">A · Gọn: chữ thân 14px, nút và ô lọc cao 32px, bo 6px (mặc định Ant Design)</div>
+<div class="scale"><div class="frame A">
+  <div class="band" style="background:#A33224"><span class="tri"></span>Cảnh báo đỏ · 1 Nhóm có dấu hiệu chất thải nguy hại, chờ xác nhận<a>Xem</a></div>
+  <div class="shell">
+    <div class="sider"><div class="brand">WRMS<small>Phường Hòa Xuân</small></div>
+      <div class="mi on">Hàng chờ <span class="badge">6</span></div><div class="mi">Tất cả Nhóm</div><div class="mi">Nhóm nguy hại</div><div class="mi">Tổng quan</div><div class="mi">Bản đồ</div><div class="mi">Quản trị ›</div></div>
+    <div class="main">
+      <div class="top"><b>Hàng chờ</b><span>Chị Hà · Admin ▾</span></div>
+      <div class="split">
+        <div class="list">
+          <div class="filters"><span class="sel">Lĩnh vực ▾</span><span class="sel">Mức ▾</span><span class="sel">Đơn vị chủ trì gợi ý ▾</span></div>
+          <div class="row"><span class="t">Rác tồn đọng · 1 Phản ánh</span><span class="m">Hòa Xuân · 07:12 · <span class="tag haz">Cờ nguy hại chờ xác nhận</span></span></div>
+          <div class="row on"><span class="t">Đổ rác, xà bần trái phép · 3 Phản ánh</span><span class="m">Hòa Xuân · 06:40 · Mức gợi ý Cao</span></div>
+          <div class="row"><span class="t">Cống, mương tắc · 1 Phản ánh</span><span class="m">Hòa Châu · 05:58 · <span class="tag ai">đề xuất gom</span></span></div>
+          <div class="row"><span class="t">Rác tồn đọng · 1 Phản ánh</span><span class="m">Hòa Phước · 05:21 · 1 ảnh bị gắn cờ</span></div>
+          <div class="row"><span class="t">Karaoke, loa kéo · 1 Phản ánh</span><span class="m">Hòa Xuân · hôm qua 23:20 · <span class="tag ai">chưa phân tích</span></span></div>
+          <div class="row"><span class="t">Nước sông, hồ đổi màu, cá chết · 1 Phản ánh</span><span class="m">Hòa Châu · hôm qua 17:05</span></div>
+        </div>
+        <div class="detail">
+          <h2>Đổ rác, xà bần trái phép</h2>
+          <div class="meta">Rác thải và vệ sinh môi trường · 3 Phản ánh · Hòa Xuân · gửi sớm nhất 06:40</div>
+          <div class="photos"><div class="ph"></div><div class="ph"></div><div class="ph"></div></div>
+          <div class="sec"><b>Phản ánh đại diện</b> · "Đống xà bần lẫn nệm cũ mới đổ trộm ở bãi đất trống." · 2 ảnh · định vị điện thoại</div>
+          <div class="sec"><b>Mức gợi ý: Cao</b> · phát hiện rác xây dựng, rác cồng kềnh</div>
+          <div class="sec"><b>Phản ánh khác trong Nhóm (2)</b> ▾</div>
+          <div class="actions"><span class="btn dng">Từ chối Phản ánh…</span><span class="btn">Đóng: Ngoài thẩm quyền…</span><span class="btn pri">Tiếp nhận và chuyển…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="label">B · Thoáng: chữ thân 16px, nút và ô lọc cao 44px, bo 12px (gần Mini App)</div>
+<div class="scale"><div class="frame B">
+  <div class="band" style="background:#A33224"><span class="tri"></span>Cảnh báo đỏ · 1 Nhóm có dấu hiệu chất thải nguy hại, chờ xác nhận<a>Xem</a></div>
+  <div class="shell">
+    <div class="sider"><div class="brand">WRMS<small>Phường Hòa Xuân</small></div>
+      <div class="mi on">Hàng chờ <span class="badge">6</span></div><div class="mi">Tất cả Nhóm</div><div class="mi">Nhóm nguy hại</div><div class="mi">Tổng quan</div><div class="mi">Bản đồ</div><div class="mi">Quản trị ›</div></div>
+    <div class="main">
+      <div class="top"><b>Hàng chờ</b><span>Chị Hà · Admin ▾</span></div>
+      <div class="split">
+        <div class="list">
+          <div class="filters"><span class="sel">Lĩnh vực ▾</span><span class="sel">Mức ▾</span><span class="sel">Đơn vị ▾</span></div>
+          <div class="row"><span class="t">Rác tồn đọng · 1 Phản ánh</span><span class="m">Hòa Xuân · 07:12 · <span class="tag haz">Cờ nguy hại chờ xác nhận</span></span></div>
+          <div class="row on"><span class="t">Đổ rác, xà bần trái phép · 3 Phản ánh</span><span class="m">Hòa Xuân · 06:40 · Mức gợi ý Cao</span></div>
+          <div class="row"><span class="t">Cống, mương tắc · 1 Phản ánh</span><span class="m">Hòa Châu · 05:58 · <span class="tag ai">đề xuất gom</span></span></div>
+          <div class="row"><span class="t">Rác tồn đọng · 1 Phản ánh</span><span class="m">Hòa Phước · 05:21 · 1 ảnh bị gắn cờ</span></div>
+          <div class="row"><span class="t">Karaoke, loa kéo · 1 Phản ánh</span><span class="m">Hòa Xuân · hôm qua 23:20</span></div>
+        </div>
+        <div class="detail">
+          <h2>Đổ rác, xà bần trái phép</h2>
+          <div class="meta">Rác thải và vệ sinh môi trường · 3 Phản ánh · Hòa Xuân · gửi sớm nhất 06:40</div>
+          <div class="photos"><div class="ph"></div><div class="ph"></div><div class="ph"></div></div>
+          <div class="sec"><b>Phản ánh đại diện</b> · "Đống xà bần lẫn nệm cũ mới đổ trộm ở bãi đất trống." · 2 ảnh</div>
+          <div class="sec"><b>Mức gợi ý: Cao</b> · rác xây dựng, rác cồng kềnh</div>
+          <div class="actions"><span class="btn dng">Từ chối Phản ánh…</span><span class="btn">Ngoài thẩm quyền…</span><span class="btn pri">Tiếp nhận và chuyển…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<div class="label">Sắc đỏ của dải Cảnh báo đỏ, đặt cạnh nút chính cam đất để so độ phân biệt</div>
+<div class="reds">
+  <div class="card"><div class="band" style="background:#A33224"><span class="tri"></span>Cảnh báo đỏ · 1 Nhóm chờ xác nhận<a>Xem</a></div>
+    <span class="btn pri">Tiếp nhận và chuyển…</span>
+    <p class="cap">Đỏ 1 · <b>#A33224</b>, dùng lại hex của "Không được tiếp nhận" và chữ lỗi. Chữ trắng 6.91:1. Gần cam đất #B4481F hơn.</p></div>
+  <div class="card"><div class="band" style="background:#9F1239"><span class="tri"></span>Cảnh báo đỏ · 1 Nhóm chờ xác nhận<a>Xem</a></div>
+    <span class="btn pri">Tiếp nhận và chuyển…</span>
+    <p class="cap">Đỏ 2 · <b>#9F1239</b>, đỏ thẫm ngả hồng, chỉ dùng cho nguy hại. Chữ trắng 8.0:1. Khác cam đất rõ hơn; thêm một hex mới.</p></div>
+</div>
+</body>
+</html>

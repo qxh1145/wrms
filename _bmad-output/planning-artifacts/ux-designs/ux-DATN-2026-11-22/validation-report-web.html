@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>UX Design Validation: WRMS Web</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .triage-note { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--sev-medium); border-radius: 8px; padding: 14px 20px; margin-bottom: 16px; font-size: 14px; }
+  .triage-note p { margin: 0 0 8px; }
+  .triage-note p:last-child { margin-bottom: 0; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<div class="container">
+<header class="report-header"><div class="title"><h1>WRMS (Web cho cán bộ: Admin, Cán bộ phường, Lãnh đạo) — UX Design Validation Report</h1><div class="subtitle">_bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/ · tiểu mục Web của DESIGN.md và EXPERIENCE.md</div></div></header>
+<div class="triage-note"><p><strong>Ghi chú triage.</strong> Báo cáo này ghi nguyên kết quả hai reviewer. Các finding được triage sau báo cáo; bảng triage nằm ở <a href="reconcile-web-reviews.md">reconcile-web-reviews.md</a> (đang viết, có thể chưa có).</p><p>Quyết định của chủ dự án ngày 23/11: (1) reflow cho mọi vai trò (Accessibility H2, W3); (2) bỏ kéo vạch chia <code>Splitter</code> và bỏ đổi độ rộng cột bảng (H5); (3) giữ <code>Popover</code> thông báo dưới chuông, dựng thành hộp thoại không chặn có quản lý tiêu điểm (H5); (4) Cờ Đã xác nhận chỉ Cán bộ phụ trách gỡ được (PRD §4.1), áp cho finding high của Inheritance discipline.</p></div>
+<div class="synthesis"><p>Phần Web dùng được làm hợp đồng cho kiến trúc và story-dev. Về cơ học nó gần như sạch: 1.000 tham chiếu token đều resolve, 141 id <code>web.*</code> đều được định nghĩa, 20 component <code>web-*</code> trùng tên ở hai spine, W1–W14 khớp nhau, điểm ngắt và menu khớp memlog. Trạng thái và hành vi được viết sâu hiếm thấy. Tuy vậy còn bốn chỗ sẽ khiến người dựng làm sai hoặc phải đoán: (a) hai spine tả <code>web-routing-table</code> khác nhau; (b) <code>web-action-panel</code> nằm trong khung phải 726px của Hàng chờ, đúng màn đỉnh UJ-2, mà chưa có bố cục; (c) bảng theme Ant Design bỏ sót các màu chữ tự suy (chữ mờ trong ô nhập 1.70:1, chữ mô tả 2.83:1, nút khóa hiện khác spine); (d) Mini App và Web nói ngược nhau về việc Admin gỡ Cờ Đã xác nhận. EXPERIENCE phần Web (≈ 23k từ) lặp cùng một quy tắc ở 3–5 chỗ và chép lại số đo của DESIGN; kiểu lặp này đã gây lệch điểm ngắt một lần (memlog "(change) Thống nhất khoảng màn"), nên Bloat là mục duy nhất ở mức thin.</p><p>Lens Accessibility làm đổi bức tranh: 1 critical, 8 high và phán quyết "chưa sẵn sàng để dựng". Critical là một lệnh không hoàn tác được: ở <code>web-compare</code>, Enter trên nút "Ảnh tiếp theo" cũng chạy Duyệt, làm Nhóm xong và báo 3 Người gửi khi cán bộ chưa so xong; Kết thúc xử lý nguy hại trên điện thoại cũng không có bước xem lại. Reviewer bác ngoại lệ W3: 1.4.10 không miễn theo vai trò, và tỷ lệ hiển thị Windows 125–150% đã đưa laptop văn phòng xuống dưới 1366 CSS px mà không cần phóng to; màn Lãnh đạo đã có sẵn bố cục một cột của Cán bộ phường, chỉ Hàng chờ và Quản trị của Admin phải làm thêm. Các high còn lại: điều hướng bàn phím ở hai đỉnh UJ-2 và UJ-10 bị quy tắc URL và tiêu điểm phá; mặc định Ant Design (màu chữ tự suy, vòng tiêu điểm ô nhập, <code>Popover</code> là tooltip, <code>Splitter</code> không có bàn phím, bậc tiêu đề, chiều cao cố định không xuống dòng) trượt AA; bảng Gợi ý phân luồng không có tên ô. Nên xử lý nhóm critical/high trước khi dựng Figma. Sau gộp trùng: 62 finding (1 critical, 11 high, 23 medium, 27 low).</p></div>
+<div class="dimension-summary">
+<div class="dim-card"><div class="dim-name">Flow coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Token completeness</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Component coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">State coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Visual reference coverage</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Bloat &amp; overspecification</div><div class="dim-verdict" style="color: var(--verdict-thin)">thin</div></div>
+<div class="dim-card"><div class="dim-name">Inheritance discipline</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Shape fit</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+</div>
+<section class="dimension"><details><summary><h2>Flow coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã kiểm UJ-2, UJ-3 (phía web), UJ-4 đến UJ-10 với PRD dòng 123–166 và từng nhu cầu ở digest §2.2–2.5. Tên nhân vật đúng nguyên văn PRD. Năm hành trình chính (UJ-2, UJ-5, UJ-7, UJ-9, UJ-10) có bước đánh số, có ĐỈNH khớp memlog và có nhánh lỗi.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">UJ-4, UJ-6, UJ-8 chỉ là nhánh phụ trên Web; phía web của UJ-3 không đánh số bước</h3>
+              <span class="finding-location">EXPERIENCE.md:1116, 1144–1168</span>
+            </header>
+            <div class="finding-note">Ba hành trình đầy đủ trong PRD chỉ là nhánh <code>[ASSUMPTION]</code>, không có ĐỈNH; phía web của UJ-3 là một đoạn văn. Người dựng không biết khoảnh khắc nào phải làm cho tốt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đánh dấu ĐỈNH cho UJ-8 (Giao 3 Nhiệm vụ, rồi Ghi kết quả) và UJ-4 (Chấp nhận lý do → Giao lại); tách UJ-3 thành các bước đánh số; hoặc ghi ở "Web — Quy ước" rằng để chúng ở mức nhánh là cố ý.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Bảy chức năng Web trong digest không có hành trình nào đi qua</h3>
+              <span class="finding-location">digest §2.2–2.3; EXPERIENCE.md:1116</span>
+            </header>
+            <div class="finding-note">Admin quyết định Ảnh bị gắn cờ trên Nhóm đã Received/In Progress (thay đổi scp 22/11, chỉ có bộ lọc ở Web-5); chuyển lại quyền phụ trách (FR-18, Story 4.11); gắn Cờ nguy hại bằng tay (Story 12.16); Cán bộ phụ trách gỡ Cờ bằng ảnh mới chụp trên điện thoại (Story 12.17–12.18, đường chụp ảnh rủi ro nhất, W10); Cán bộ phụ trách Đóng Ngoài thẩm quyền; sửa Loại phản ánh (Story 12.7); đổi Hạn chót (chỉ có câu "anh nên dùng").</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm 3–4 nhánh ngắn có bước đánh số, ưu tiên "anh Minh gỡ Cờ tại hiện trường trên điện thoại" và "chị Hà loại Ảnh bị gắn cờ ở Nhóm đã chuyển".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">UJ-2 bước 10 "Giao 1 Nhiệm vụ" không khớp bảng quy tắc</h3>
+              <span class="finding-location">EXPERIENCE.md:1080; digest §3.6</span>
+            </header>
+            <div class="finding-note">Quy tắc của Lĩnh vực Rác luôn thêm <code>TTCU</code>, và thêm <code>CA</code> khi có từ khóa "đổ trộm", nên bảng có sẵn ít nhất hai dòng đã chọn. Bước này không nói anh Minh bỏ chọn dòng nào.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi anh bỏ chọn dòng TTCU, hoặc đổi thành "Giao 2 Nhiệm vụ".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">UJ-7 không có nhánh lỗi</h3>
+              <span class="finding-location">EXPERIENCE.md:1118–1127</span>
+            </header>
+            <div class="finding-note">Có tình huống áp dụng được: chị Thu chấp nhận đúng lúc anh Minh thu hồi thì gặp 409.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm một dòng nhánh lỗi trỏ về <code>web.err.invalid-state</code>.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Token completeness</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã kiểm mọi key trong frontmatter, 946 tham chiếu <code>{…}</code> của DESIGN và 54 của EXPERIENCE (không tham chiếu nào hỏng), 20 màu đều có hex. Màu Ant Design tự suy tính lại bằng <code>@ant-design/colors</code>: <code>#C26940</code> 3.90 và <code>#DBAC8F</code> 1.99 khớp spine; hover của nút phá hủy <code>#B05343</code> đạt 5.04, không cần sửa. Tương phản của dải đỏ, dòng xen kẽ, dòng đang chọn và hover đều đã nêu.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Bảng theme bỏ sót các token chữ alias Ant Design tự suy</h3>
+              <span class="finding-location">DESIGN.md:1022–1053, 1075</span>
+            </header>
+            <div class="finding-note">Chỉ gán <code>colorText</code> và <code>colorTextSecondary</code>. <code>colorTextTertiary</code>, <code>colorTextDescription</code>, <code>colorIcon</code> ≈ 2.83:1 trên <code>#FFFFFF</code> (chữ trợ giúp của <code>Form</code>, mô tả, icon nội bộ); <code>colorTextPlaceholder</code>, <code>colorTextDisabled</code> ≈ 1.70:1. Nút khóa của Ant dùng <code>colorTextDisabled</code> trên <code>colorBgContainerDisabled</code>, không phải "nền <code>line</code>, chữ <code>ink-secondary</code>, 4.97:1" như spine viết. Mini App đã sửa đúng lỗi này (DESIGN.md:266, 987), Web thì chưa. <em>(Gộp vào Accessibility H3 (high))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm <code>colorTextTertiary</code> / <code>colorTextDescription</code> / <code>colorTextPlaceholder</code> / <code>colorIcon</code> = <code>{colors.ink-secondary}</code>, <code>colorTextDisabled</code> = <code>{colors.ink-secondary}</code>, <code>colorBgContainerDisabled</code> = <code>{colors.line}</code>; thêm các cặp này vào bảng tương phản Web.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Chưa gán lineHeight của Ant Design</h3>
+              <span class="finding-location">DESIGN.md:1036–1038</span>
+            </header>
+            <div class="finding-note">Mặc định 1.5714 trong khi <code>{typography.body.lineHeight}</code> là 1.45; nhịp dòng khi dựng sẽ khác token.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gán <code>lineHeight</code> 1.45 (và <code>lineHeightHeading*</code>), hoặc ghi rõ là chấp nhận mặc định Ant.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Frontmatter của component có giá trị là văn xuôi</h3>
+              <span class="finding-location">DESIGN.md:406, 556, 574, 627</span>
+            </header>
+            <div class="finding-note"><code>web-layout.designFrame</code>, <code>web-routing-table.extends: web-table</code>, <code>web-compare.labels</code>, <code>web-chart.multiStatus</code> là chuỗi chữ, không phải token; resolver sẽ nhận văn xuôi.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chuyển sang key <code>note:</code> hoặc đưa xuống văn xuôi.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Bảng tương phản thiếu vòng tiêu điểm accent trên vùng ảnh ink của web-compare</h3>
+              <span class="finding-location">DESIGN.md:778–789</span>
+            </header>
+            <div class="finding-note">3.08:1, vừa đủ, nhưng chưa nêu.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm một dòng vào bảng tương phản Web.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Component coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>20/20 <code>web-*</code> có token ở frontmatter, văn xuôi ở DESIGN và dòng trong bảng EXPERIENCE. Chín component có thêm khối "Chi tiết theo component". Các component dùng lại từ Mini App được kê đủ; có thêm <code>message</code> của Ant Design.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">web-routing-table có hai cấu tạo khác nhau</h3>
+              <span class="finding-location">DESIGN.md:565, 1137; EXPERIENCE.md:543, 548–549, 862</span>
+            </header>
+            <div class="finding-note">DESIGN: bớt dòng bằng nút icon cuối dòng, có <code>removeButtonSize</code>, danh sách cột không có ô chọn dòng. EXPERIENCE: cột đầu là ô chọn dòng, bỏ dòng bằng ô chọn, N trong "Giao N Nhiệm vụ" là số dòng đang chọn, Space bật tắt ô chọn. Memlog ghi "thêm/bớt dòng". Đây là màn của Story 12.6; hai người dựng sẽ làm ra hai thứ khác nhau.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chọn một kiểu. Ô chọn dòng hợp với cách đếm N và cho chọn lại dòng vừa bỏ; sau đó sửa danh sách cột và frontmatter ở DESIGN theo.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">web-action-panel chưa có bố cục trong khung phải của web-split-view</h3>
+              <span class="finding-location">EXPERIENCE.md:499, 524, 591; DESIGN.md:1093</span>
+            </header>
+            <div class="finding-note">Khung phải là "cùng nội dung Web-6", gồm cả <code>web-action-panel</code>. Ở 1366px khi Sider mở, khung phải rộng 726px; chia hai cột thì cột hiện trường còn 726 − 48 − 24 − 400 = 254px. Quy tắc xếp khung lên trên tính theo khung nhìn ("Dưới 1200px"), không theo khung chứa; DESIGN lại tả khung chi tiết là một cột với "hàng nút ở cuối". Đây là màn đỉnh UJ-2 và là màn duy nhất có mock.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi rõ trong split view <code>web-action-panel</code> nằm cùng cột với hiện trường (trên hoặc dưới), quyết định theo bề rộng khung chứa; sửa cấu tạo <code>web-split-view</code> ở DESIGN theo.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">message của Ant Design có hành vi nhưng không có đặc tả hình</h3>
+              <span class="finding-location">EXPERIENCE.md:510, 868</span>
+            </header>
+            <div class="finding-note">Theme đặt <code>boxShadow</code> = <code>none</code>, nên hộp <code>message</code> trắng nằm trên nền <code>#FFFCF5</code> (1.02:1) không có viền. Nó còn cố định ở mép trên, đè lên <code>web-alert-band</code> đang dính.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm mục ở DESIGN (viền <code>{colors.line}</code>, hoặc nền <code>{colors.ink}</code> như <code>snackbar</code>) và đặt <code>message</code> dưới dải đỏ.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Ảnh đầu tiên trong dòng Hàng chờ không có đặc tả hình</h3>
+              <span class="finding-location">EXPERIENCE.md:196, 1249; DESIGN.md:488–503, 1094</span>
+            </header>
+            <div class="finding-note"><code>web-list-row</code> không có ảnh nhỏ, không có cỡ, góc bo hay vị trí; mock B cũng không vẽ. Quy tắc <code>alt</code> của ảnh này nằm ở Accessibility L6.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm token ảnh nhỏ, ví dụ 56px bo <code>{rounded.md}</code> như <code>photo-tile.errorRowThumb</code>, hoặc bỏ ảnh khỏi IA.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Nút khóa trên Web không nói dùng aria-disabled hay disabled</h3>
+              <span class="finding-location">EXPERIENCE.md:385, 590, 891</span>
+            </header>
+            <div class="finding-note"><code>Button disabled</code> của Ant đặt thuộc tính <code>disabled</code> gốc nên nút rời thứ tự Tab, trong khi EXPERIENCE gắn lý do khóa bằng <code>aria-describedby</code>; Mini App bắt buộc <code>aria-disabled</code>. <em>(Gộp vào Accessibility M3 (medium))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi Web dùng mẫu <code>aria-disabled</code> (bọc <code>Button</code>) để nút vẫn nhận tiêu điểm.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">web-filter-chips cho phép Segmented</h3>
+              <span class="finding-location">DESIGN.md:1096; EXPERIENCE.md:536–538</span>
+            </header>
+            <div class="finding-note"><code>Segmented</code> chỉ chọn một, trái với cách bật nhiều chip theo "và" và <code>aria-pressed</code>. <em>(Gộp vào Accessibility H3 (high))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Bỏ <code>Segmented</code>.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Bản đồ nhỏ ở Chi tiết Nhóm có hai tên</h3>
+              <span class="finding-location">DESIGN.md:1135; EXPERIENCE.md:506</span>
+            </header>
+            <div class="finding-note">DESIGN tả theo <code>map-pin</code>, EXPERIENCE xếp nó vào <code>web-map</code>.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gọi một tên.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Khối mời và các khối của Cần xử lý chưa gắn component</h3>
+              <span class="finding-location">EXPERIENCE.md:200, 518</span>
+            </header>
+            <div class="finding-note"><code>web.band.invite</code> và các khối của Cần xử lý chưa gắn với component nào và chưa có hình.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi rõ là <code>inline-message</code> biến thể thông tin kèm nút; tiêu đề khối dùng <code>{typography.h2}</code> trên <code>web-list-row</code>.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>State coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã kiểm Web-1 đến Web-21 với tải lần đầu, rỗng, lỗi, 403/404, 409, hết phiên, <code>WRONG_PLATFORM</code>, Lãnh đạo chỉ xem, khóa vì nguy hại, AI chưa phân tích, ảnh chụp trên điện thoại. Phần lõi được phủ rất tốt: Hàng chờ, Chi tiết Nhóm theo trạng thái × vai trò, Nghiệm thu, Cần xử lý, Nhiệm vụ.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Web-16 đến Web-20 không có dòng trạng thái riêng; Web-15 thiếu hai trường hợp</h3>
+              <span class="finding-location">EXPERIENCE.md:690–730; digest 9.C</span>
+            </header>
+            <div class="finding-note">Danh mục: Lĩnh vực thí điểm không ẩn được thì ẩn nút hay khóa kèm lý do? Đơn vị xử lý: ẩn một Đơn vị còn Nhiệm vụ đang mở thì sao? Quy tắc phân luồng: lỗi kiểm dữ liệu. Cài đặt: giá trị không hợp lệ. Dữ liệu ẩn: rỗng, mục sắp hết 90 ngày. Web-15: trùng tên đăng nhập, Admin tự khóa mình.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm 6–8 dòng trạng thái; câu chữ thêm vào Copy Deck.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Thiếu hai trạng thái chụp ảnh trên điện thoại</h3>
+              <span class="finding-location">EXPERIENCE.md:729, 873–879</span>
+            </header>
+            <div class="finding-note">Chỉ có từ chối vị trí, chưa có từ chối máy ảnh. Mất mạng khi gửi Kết thúc xử lý nguy hại hoặc gỡ Cờ: chưa nói ảnh đã tải và kết luận đã chọn có được giữ không, tải lại trang thì sao (Web không có bản nháp). Đây là ĐỈNH 2 của UJ-9. <em>(Gộp vào Accessibility M7 (medium))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Bị từ chối máy ảnh: <code>inline-message</code>, chọn ảnh từ máy, kèm W10. Gửi lỗi: giữ ảnh đã tải và lựa chọn, có Thử lại, báo trước rằng tải lại trang thì mất.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Web-3 Hồ sơ và Web-14 thiếu trạng thái; quy tắc Lãnh đạo mâu thuẫn với Hồ sơ</h3>
+              <span class="finding-location">EXPERIENCE.md:131, 195, 698</span>
+            </header>
+            <div class="finding-note">Thiếu lưu họ tên lỗi và trình duyệt đã chặn thông báo (Web-3), không có điểm nào trong khoảng thời gian đã chọn (Web-14). Dòng "Lãnh đạo: không ô nhập ngoài bộ lọc" trái Web-3, nơi Lãnh đạo sửa được họ tên và đổi mật khẩu.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hai dòng và ghi ngoại lệ Hồ sơ.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Visual reference coverage</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p><code>mockups/web-density-options.html</code> có link và lời mô tả ở DESIGN.md:684 và EXPERIENCE.md:67, 90–98; phần lệch so với mock và câu "spine thắng" có ở cả hai file; không có hình mồ côi (<code>imports/</code> rỗng, <code>wireframes/</code> là của Mini App).</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Danh sách lệch so với W-Mật độ bị tách làm hai</h3>
+              <span class="finding-location">DESIGN.md:684; EXPERIENCE.md:93–98</span>
+            </header>
+            <div class="finding-note">DESIGN kê Sider, mục menu, cỡ tiêu đề, chiều cao dòng; EXPERIENCE kê Sider, <code>web-action-panel</code>, nhãn nút đóng, tên tài khoản, số bộ lọc. Người dựng đối chiếu mock phải đọc cả hai.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gộp thành một danh sách ở EXPERIENCE và để DESIGN trỏ về.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Spine dẫn .working/web-contract.md đã cũ làm nguồn</h3>
+              <span class="finding-location">EXPERIENCE.md:1405, 1419, 1535, 1610; web-contract.md:3</span>
+            </header>
+            <div class="finding-note">Đó là hợp đồng trước bước chưng cất: vẫn trỏ <code>.working/web-density-options.html</code> và "mục 74".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Dẫn memlog thay cho hợp đồng, hoặc ghi ở đầu hợp đồng là đã được spine thay thế.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details open><summary><h2>Bloat &amp; overspecification</h2><span class="verdict-pill verdict-thin">thin</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã đếm: các khối <code>### Web</code> của EXPERIENCE ≈ 23,3k từ (Copy Deck 4,6k; Component Patterns 4,4k; IA 2,6k; State 2,0k; Interaction 1,8k; Key Flows ≈ 3,6k); DESIGN phần Web ≈ 5,3k từ. EXPERIENCE chép lại số đo của DESIGN và viết cùng một quy tắc ở 3–5 chỗ; memlog cho thấy kiểu lặp này đã gây lệch điểm ngắt một lần.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">EXPERIENCE chép lại số đo của DESIGN</h3>
+              <span class="finding-location">EXPERIENCE.md:489, 519, 521, 524, 530, 539, 591</span>
+            </header>
+            <div class="finding-note">Sider 240/72px; màu dải đỏ, 6.91:1, cao 48px; vạch chia 360–520/400px; dòng xen kẽ, <code>web-row-min</code>, chiều cao nút trong dòng; chiều cao chip; <code>web-action-panel</code> 400px, nền, viền, bo.</div>
+            <div class="finding-fix"><strong>Fix:</strong> EXPERIENCE chỉ giữ hành vi; số đo thay bằng <code>{token}</code> hoặc câu "hình ở DESIGN".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Cùng một quy tắc được viết ở 3–5 chỗ</h3>
+              <span class="finding-location">EXPERIENCE.md:136–140, 514–521, 541–572, 697, 800–851, 1211; DESIGN.md:768, 1084, 1170</span>
+            </header>
+            <div class="finding-note">Cảnh báo đỏ: 5 chỗ ở EXPERIENCE, 3 chỗ ở DESIGN. Giao một lần: 806–810 chép lại 541–556. Tiếp nhận và chuyển: 800–804 chép lại 572. Nghiệm thu: 812–817 chép lại 558–568. Chuyển trạng thái nguy hại: 831–838, bảng 741–742 và UJ-9. Ước khoảng 1,2–1,5k trong 1,8k từ của Interaction Primitives (Web) là lặp.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Interaction Primitives chỉ giữ quy tắc chung cho nhiều component (bàn phím, phản hồi sau thao tác, chụp ảnh); phần còn lại thay bằng link.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Bảng nhãn trạng thái Web có ở cả hai file</h3>
+              <span class="finding-location">DESIGN.md:1100–1126; EXPERIENCE.md:303–323</span>
+            </header>
+            <div class="finding-note">Cả hai bảng đều có cột màu và icon, còn <code>web.status.*</code> trỏ về Voice and Tone.</div>
+            <div class="finding-fix"><strong>Fix:</strong> DESIGN giữ màu và icon, EXPERIENCE giữ chữ nhãn; mỗi file một bảng, nối nhau bằng tên trạng thái gốc.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Bảng "Đóng IA" chỉ ánh xạ lại digest</h3>
+              <span class="finding-location">EXPERIENCE.md:231–257</span>
+            </header>
+            <div class="finding-note">24 dòng ánh xạ digest §2.2–2.5 sang màn; người dựng không đọc bảng này.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chuyển sang báo cáo kiểm hoặc memlog.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Ô bảng "Chi tiết Nhóm theo trạng thái" dài 80–120 từ</h3>
+              <span class="finding-location">EXPERIENCE.md:736, 741</span>
+            </header>
+            <div class="finding-note">Một đoạn văn bị nhét vào ô bảng.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Tách mỗi vai trò thành một bảng con (trạng thái → bước → nút → khóa).</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Inheritance discipline</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã kiểm thuật ngữ với PRD §4 và digest §5.6–5.7, tên vai trò, tên component ở hai file, id Copy Deck, số W, điểm ngắt, menu, ai thấy dải đỏ và các quyết định trong memlog. Tên component, id và số W khớp hết; điểm ngắt, menu và người thấy dải đỏ khớp ở cả hai spine và memlog.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Mini App và Web nói ngược nhau về việc Admin gỡ Cờ Đã xác nhận</h3>
+              <span class="finding-location">EXPERIENCE.md:742, 1056, 1105</span>
+            </header>
+            <div class="finding-note">Nhánh lỗi UJ-9 của Mini App: "Admin gỡ Cờ Đã xác nhận → cô nhận thông báo đính chính". Web: "Admin gỡ Cờ Đã xác nhận nhận 403; Story 12.18", và edge 2 của Web là gỡ một Cờ Chờ xác nhận, không báo Người gửi. Người dựng đọc cả hai sẽ làm quyền và thông báo ngược nhau.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Sửa dòng của Mini App thành "Cán bộ phụ trách gỡ Cờ Đã xác nhận"; ghi thêm rằng Admin gỡ Cờ Chờ xác nhận thì không có thông báo nào.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">"Bị từ chối" và "Đã từ chối" chỉ khác một chữ</h3>
+              <span class="finding-location">DESIGN.md:1110, 1119; EXPERIENCE.md:87</span>
+            </header>
+            <div class="finding-note">Nhiệm vụ Declined (<code>warning</code>, <code>circle-x</code>) và Phản ánh Rejected (<code>status-rejected</code>, <code>circle-x</code>) cùng icon, cùng hiện trên Chi tiết Nhóm. "Bị từ chối" lại đúng là nhãn Mini App đã bỏ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> (gắn với W12) Đổi một trong hai, ví dụ Declined thành "Người nhận từ chối" với icon <code>user-x</code>.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Chi tiết Nhóm có hai tiêu đề 26px giống nhau</h3>
+              <span class="finding-location">EXPERIENCE.md:498, 935, 1404; DESIGN.md:832, 1086, 1134</span>
+            </header>
+            <div class="finding-note"><code>web.page.titles</code> đặt tiêu đề <code>web-header</code> là tên Loại phản ánh, trong khi <code>web-page-header</code> cũng là tên Loại phản ánh ở <code>{typography.h1}</code>. Điều này phạm quy tắc "dưới 15 ký tự" ("Đổ rác, xà bần trái phép" có 24 ký tự) và làm câu "tiêu điểm tới <code>h1</code>" không rõ là tiêu đề nào. <em>(Gộp vào Accessibility H6 (high))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Ở trang chi tiết, <code>web-header</code> hiện tên mục menu cha; <code>web-page-header</code> là <code>h1</code> duy nhất.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Một điểm "Cần chốt" đã được ngầm chốt mà không có số W</h3>
+              <span class="finding-location">EXPERIENCE.md:551, 1092; Story 12.14</span>
+            </header>
+            <div class="finding-note">Khi Nhóm nguy hại, dòng phối hợp ngoài hệ thống vẫn giao được (Story 12.14 "Cần chốt" 1). Điều này trái với UJ-9 bước 5 "bước Phân luồng và giao khóa".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm W15, hoặc sửa UJ-9 cho khớp.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Cách viết Mức gợi ý chưa thống nhất</h3>
+              <span class="finding-location">EXPERIENCE.md:327, 1428; DESIGN.md:1128</span>
+            </header>
+            <div class="finding-note">"Mức gợi ý: Cao" và "Mức gợi ý Cao".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chọn một cách.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Cột phải của Lãnh đạo được tả khác nhau</h3>
+              <span class="finding-location">DESIGN.md:1135; EXPERIENCE.md:554, 591</span>
+            </header>
+            <div class="finding-note">DESIGN ghi "chỉ có Nhiệm vụ và ba mốc", EXPERIENCE thêm "Gợi ý phân luồng dạng đọc".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Sửa DESIGN theo EXPERIENCE.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">DESIGN chưa theo quyết định web-compare là route riêng</h3>
+              <span class="finding-location">DESIGN.md:900, 1138; EXPERIENCE.md:560</span>
+            </header>
+            <div class="finding-note">EXPERIENCE và memlog đã chốt route riêng; DESIGN vẫn để "<code>Modal</code> toàn màn hoặc route riêng" và tả lớp phủ cho trường hợp <code>Modal</code>.</div>
+            <div class="finding-fix"><strong>Fix:</strong> DESIGN theo EXPERIENCE.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Shape fit</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Thứ tự section chuẩn của DESIGN còn nguyên; EXPERIENCE đủ tám section mặc định cộng Inspiration và Responsive; <code>### Web</code> đứng cuối mọi section; Components và Key Flows dùng <code>### Web — …</code> đúng như hợp đồng.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Giả định A11–A17 của Web nằm trong Sổ giả định của Mini App</h3>
+              <span class="finding-location">DESIGN.md:670, 1208–1214</span>
+            </header>
+            <div class="finding-note">Phần Phạm vi viết "Phần Web nằm ở tiểu mục Web cuối mỗi section; mọi đoạn khác là Mini App". Người tách phần Web theo <code>### Web</code> sẽ mất A11–A17, trong khi W3, W11, W12 trỏ tới chúng.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chuyển A11–A17 xuống <code>### Web</code> của Open Questions, hoặc sửa câu Phạm vi.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Khối "Chi tiết theo component" không có heading</h3>
+              <span class="finding-location">EXPERIENCE.md:514, 523</span>
+            </header>
+            <div class="finding-note">Mỗi component chỉ mở đầu bằng một dòng tên trong dấu backtick; người dựng hay AI không có mốc để nhảy tới khối của một component.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Dùng <code>#### web-alert-band</code>… (đổi cả phần Mini App cho đồng bộ, nếu chấp nhận).</div>
+          </article>
+</div></details></section>
+<section class="reviewer-section"><details><summary><h2>Accessibility review</h2><span class="reviewer-source">review-web-accessibility.md</span></summary><div class="dim-body"><div class="dim-judgment"><p>Giọng phản biện giữ nguyên. Nền tốt hơn mức thường gặp ở một spec admin: mọi cặp màu spine tự nêu đều đúng khi tính lại; trạng thái, Cờ, quá hạn, chưa đọc, dòng và mục menu đang chọn đều có dấu hiệu ngoài màu; có liên kết bỏ qua, quy tắc tiêu điểm cho hộp thoại, chính sách vùng live cho dải đỏ (đọc một lần mỗi Cờ), lỗi không tự mất, vùng bấm 36–44px, <code>lang="vi"</code>, ẩn hẳn nút cho Lãnh đạo thay vì khóa xám. <strong>Chưa sẵn sàng để dựng</strong> vì bốn nhóm vấn đề: (1) một lệnh không hoàn tác được (Duyệt làm Nhóm xong và báo Người gửi) có thể bị kích hoạt nhầm bằng Enter ở <code>web-compare</code>; (2) quy tắc "URL giữ trạng thái" cộng "sang trang mới thì tiêu điểm tới h1" cộng "chọn theo tiêu điểm" ở split view sẽ phá điều hướng bàn phím đúng ở hai đỉnh UJ-2 và UJ-10; (3) phần "giữ mặc định Ant Design" và bảng ghi đè theme bỏ sót nhiều thứ trượt AA (chữ mờ 1.70:1, chữ mô tả và icon 2.82:1, viền tiêu điểm ô nhập chỉ đổi 1.48:1, <code>Popover</code> là <code>tooltip</code>, <code>Splitter</code> không có bàn phím, Header/Menu/Button cao cố định và không xuống dòng); (4) ngoại lệ W3 không đứng được với sàn AA đã đặt.</p><p><strong>Phán quyết W3: không chấp nhận ngoại lệ như đang viết.</strong> 1.4.10 không miễn theo vai trò. Màn của Lãnh đạo (Nhiệm vụ, Tất cả Nhóm, Chi tiết Nhóm chỉ xem, Tổng quan, Bản đồ) là cùng trang với Cán bộ phường, vốn đã có bố cục một cột; chỉ cần áp cùng điểm ngắt cho mọi vai trò. Phần thật sự phải làm thêm chỉ là Hàng chờ và Quản trị của Admin. Nên tách "cam kết dùng trên điện thoại" (phạm vi sản phẩm) khỏi "reflow ở 320 CSS px" (yêu cầu WCAG).</p><p>Chuẩn: WCAG 2.2 AA (đội dự án tự đặt). Tỷ lệ tính lại theo công thức WCAG 2.x; màu Ant Design tự suy tính lại bằng <code>@ant-design/colors</code>; hành vi mặc định đối chiếu mã nguồn <code>master</code> (v6) ngày 23/11 ở chỗ ghi "đã đối chiếu". Cặp trượt khi tính lại: chữ mờ trong ô 1.70; chữ mô tả và icon 2.82/2.81; mục chọn <code>Segmented</code> khi tắt bóng 1.02; viền ô nhập khi có tiêu điểm chỉ đổi 1.48 (quầng 1.16); liên kết trong dòng phụ 1.19; icon nút lật trên ảnh sáng ≈ 1.02. Số liệu: 1 critical, 8 high, 12 medium, 11 low (chưa gộp trùng với rubric).</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-critical">critical</span>
+              <h3 class="finding-title">C1. Lệnh không hoàn tác được có thể bị kích hoạt nhầm ở Nghiệm thu và Kết thúc xử lý nguy hại</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Web web-compare; § Interaction Primitives Web (Phản hồi sau thao tác; Chất thải nguy hại); .memlog.md; WCAG 3.3.4, 2.1.1</span>
+            </header>
+            <div class="finding-note">Anh Minh dùng bàn phím, Tab tới nút "Ảnh tiếp theo" của cột Sau và nhấn Enter để lật ảnh. Bộ bắt Enter cấp màn coi tiêu điểm "không ở ô chữ" nên Duyệt chạy cùng lúc: Nhiệm vụ cuối được duyệt, Nhóm sang Đã xử lý xong, 3 Người gửi nhận thông báo kèm ảnh, trong khi anh chưa so xong. Cùng lỗi xảy ra khi Enter trên "Các lần nộp trước (N)" hay "Trả lại…", và với người dùng trình đọc màn hình ở chế độ duyệt. Trên điện thoại, Kết thúc xử lý nguy hại chỉ có hai radio sát nhau và một nút Ghi; chọn nhầm "hiện trường sạch" là Nhóm xong và Người gửi được báo ngay, không có bước xem lại. Spine tự đặt quy tắc "chỉ hỏi lại khi việc không hoàn tác được", nhưng Duyệt làm Nhóm xong cũng không hoàn tác được.</div>
+            <div class="finding-fix"><strong>Fix:</strong> (không chạm nghiệp vụ) Bỏ Enter cấp màn ở <code>web-compare</code>; Duyệt chỉ chạy khi chính nút Duyệt được kích hoạt. Trong <code>web-modal</code>, Enter chỉ gửi biểu mẫu khi tiêu điểm ở ô nhập một dòng hoặc ở nút chính (hành vi <code>&lt;form&gt;</code> gốc). Khi Nhiệm vụ đang nghiệm thu là Nhiệm vụ mở cuối cùng, đặt một dòng hệ quả ngay trên nút ("Duyệt xong, Nhóm sang Đã xử lý xong và 3 Người gửi được báo."). Nút Kết thúc xử lý nguy hại mang kết luận đang chọn trong nhãn ("Ghi Kết thúc: hiện trường sạch") kèm dòng hệ quả; muốn chắc hơn thì thêm <code>web-modal</code> xác nhận chỉ cho kết luận "hiện trường sạch".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H1. URL giữ trạng thái cộng "trang mới thì tiêu điểm tới h1" kéo tiêu điểm khỏi danh sách và chip; split view chọn theo tiêu điểm</h3>
+              <span class="finding-location">EXPERIENCE § Accessibility Floor Web; § Component Patterns web-split-view, web-table, web-filter-chips; § IA Web; § Interaction Primitives Web; WCAG 2.4.3, 3.2.1, 2.1.1</span>
+            </header>
+            <div class="finding-note">Bộ quản lý tiêu điểm theo route thường bám mọi thay đổi URL. Chị Phương (UJ-10, đỉnh) bấm Space trên chip "Chưa đọc": URL đổi query, tiêu điểm nhảy lên h1 "Nhiệm vụ", trình đọc đọc lại tiêu đề, chị phải Tab lại qua Sider và thanh đầu trang để tới bảng. Ở Hàng chờ (UJ-2), mỗi lần chị Hà nhấn ↓ thì URL đổi Nhóm, tiêu điểm rời <code>listbox</code>, ↓ tiếp theo hết tác dụng. Kể cả khi không mất tiêu điểm, chọn theo tiêu điểm làm mỗi ↓ tải lại khung phải (ảnh gốc, không có ảnh thu nhỏ) và mở Phản ánh đại diện, tức ghi một lượt xem SM-1 cho mọi Nhóm lướt qua; trình đọc màn hình cũng bị ngắt liên tục.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi rõ: chỉ khi <strong>đường dẫn</strong> đổi (sang màn khác) tiêu điểm mới tới h1; đổi query (bộ lọc, trang, sắp, Nhóm đang chọn) thì tiêu điểm đứng yên và kết quả đọc qua <code>web.sr.table-result</code>. Ở <code>web-split-view</code>: ↑/↓ chỉ di chuyển tiêu điểm (kích hoạt thủ công), Enter hoặc Space mới chọn Nhóm và tải khung phải; hoặc giữ chọn theo tiêu điểm nhưng trễ khoảng 400 ms sau phím cuối. Lượt xem SM-1 chỉ ghi khi Nhóm thật sự được chọn: đổi thời điểm ghi lượt xem là <strong>chạm nghiệp vụ</strong> (SM-1, FR-38), cần chủ PRD duyệt.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H2. W3: màn Admin và Lãnh đạo không reflow</h3>
+              <span class="finding-location">DESIGN § Layout &amp; Spacing Web, § Open Questions Web W3; EXPERIENCE § Accessibility Floor Web, § Responsive &amp; Platform Web, web-mobile-shell; WCAG 1.4.10, 1.4.4</span>
+            </header>
+            <div class="finding-note">Không cần người dùng phóng to mới gặp: laptop 1920×1080 đặt tỷ lệ hiển thị Windows 150% chỉ còn 1280 CSS px; máy 1366×768 ở 125% còn 1093 CSS px. Chị Phương phóng 200% trên laptop 1366: còn 683 CSS px, Sider 240px cộng danh sách tối thiểu 360px để lại khoảng 80px cho khung chi tiết; cả trang cuộn ngang, dải đỏ và thanh đầu trang dính chiếm thêm chiều cao. Đây là trượt AA thật, không phải ngoại lệ 1.4.10 cho phép (chỉ bảng dữ liệu, bản đồ, biểu đồ được cuộn hai chiều, và chỉ trong chính chúng).</div>
+            <div class="finding-fix"><strong>Fix:</strong> (không chạm nghiệp vụ) Áp điểm ngắt của Cán bộ phường cho <strong>mọi vai trò</strong>: từ 1200px bố cục máy tính; 768–1199px một cột; dưới 768px <code>web-mobile-shell</code>. Admin: dưới 1200px <code>web-split-view</code> thành danh sách → Chi tiết Nhóm (liên kết quay lại giữ dòng đang chọn); bảng Quản trị cuộn ngang <strong>bên trong khung bảng</strong>, trang không cuộn ngang. Giữ "chỉ cam kết dùng trên điện thoại cho Cán bộ phường" như phạm vi sản phẩm; đổi W3 thành "đã làm reflow, không cam kết trải nghiệm điện thoại cho Admin và Lãnh đạo".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H3. Bảng ghi đè theme bỏ sót các token chữ và bóng Ant Design tự suy</h3>
+              <span class="finding-location">DESIGN § Components Web — Ant Design 6 theme; § Elevation &amp; Depth Web; § Do's and Don'ts Web; EXPERIENCE web-filter-chips; WCAG 1.4.3, 1.4.11</span>
+            </header>
+            <div class="finding-note">Spine chỉ đặt <code>colorText</code>, <code>colorTextSecondary</code>; Ant Design vẫn suy <code>colorTextTertiary</code> (45%) và <code>colorTextQuaternary</code> (25%) từ <code>ink</code>. Chữ mờ "Chọn Người nhận" trong ô <code>Select</code> của bảng phân luồng (nhãn nhìn thấy duy nhất trong ô) đạt 1.70:1; dòng quy tắc mật khẩu ở Web-2 nếu dựng bằng <code>Form.Item extra</code>, chữ mô tả của <code>Empty</code>, icon nút đóng <code>Modal</code>, nút xóa ô chọn, icon lịch của <code>DatePicker</code> đạt 2.82:1. <code>Segmented</code>: mục đang chọn là nền trắng trên rãnh <code>#FFFCF5</code>, tách nhau nhờ <code>boxShadowTertiary</code> (đã đối chiếu); tắt mọi bóng thì còn 1.02:1, giữ bóng thì trái "phẳng". (Gộp finding Token completeness "token chữ alias" (high) và Component coverage "<code>Segmented</code>" (low) của rubric; rubric thêm: nút khóa của Ant dùng <code>colorTextDisabled</code> trên <code>colorBgContainerDisabled</code>, không phải 4.97:1 như spine viết.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm vào bảng theme: <code>colorTextPlaceholder</code>, <code>colorTextDescription</code>, <code>colorTextTertiary</code>, <code>colorIcon</code> = <code>{colors.ink-secondary}</code> (6.44:1 trên trắng); <code>colorIconHover</code> = <code>{colors.ink}</code>; để <code>colorTextQuaternary</code> chỉ cho chữ khóa (được miễn). Rubric đề xuất thêm <code>colorTextDisabled</code> = <code>{colors.ink-secondary}</code>, <code>colorBgContainerDisabled</code> = <code>{colors.line}</code> để nút khóa khớp spine. Bỏ <code>Segmented</code> khỏi <code>web-filter-chips</code>, chỉ dùng <code>Tag.CheckableTag</code> (hoặc nút tự dựng) có viền <code>accent</code> và dấu tích. Kiểm toàn bộ bằng <code>theme.getDesignToken()</code> kèm danh sách cặp này và thêm chúng vào bảng tương phản Web.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H4. Vòng tiêu điểm "2px accent cách mép 2px" chưa thực thi được cho ô nhập, ô chọn, ô ngày; dễ mất ở chế độ tương phản cao của Windows</h3>
+              <span class="finding-location">DESIGN § Components Web — Ant Design 6 theme (Vòng tiêu điểm), § Do's and Don'ts Web; EXPERIENCE § Accessibility Floor Web; mock web-density-options.html; WCAG 2.4.7, 1.4.11</span>
+            </header>
+            <div class="finding-note">Ant Design dùng hai cơ chế: nút, radio, checkbox, mục menu vẽ <code>outline</code> màu <code>colorPrimaryBorder</code>; còn <code>Input</code>, <code>Select</code>, <code>DatePicker</code>, <code>Input.TextArea</code> không có outline, chỉ đổi viền 1px sang <code>colorPrimary</code> và thêm quầng <code>controlOutline</code> (suy từ <code>#F5EDE6</code>, 1.16:1). Ô Lý do của Trả lại… hay ô Hạn chót khi có tiêu điểm chỉ khác lúc thường 1.48:1. Tiêu đề cột sắp được (<code>th</code> có <code>tabIndex</code> 0, đã đối chiếu) không có kiểu tiêu điểm riêng. Ở <code>forced-colors</code> của Windows mọi <code>box-shadow</code> bị bỏ: quầng ô nhập và vạch chọn kiểu <code>inset</code> trong mock mất hẳn.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi tên token cụ thể: <code>colorPrimaryBorder</code> = <code>{colors.accent}</code>, <code>lineWidthFocus</code> = 2 (nút, radio, checkbox, menu, chip); <code>controlOutline</code> = <code>{colors.accent}</code>, <code>controlOutlineWidth</code> = 2 (ô nhập, ô chọn, ô ngày). Thêm quy tắc dự phòng toàn cục <code>:focus-visible { outline: 2px solid accent; outline-offset: 2px }</code> cho phần tử tự dựng và <code>th</code> sắp được; trong dải đỏ <code>outline-color: #FFFFFF</code>. Vạch dòng đang chọn và vạch mục menu dựng bằng <code>border</code>, không bằng <code>box-shadow</code>; thêm <code>outline: 2px solid transparent</code> để chế độ tương phản cao vẽ được vòng tiêu điểm.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H5. Danh sách "giữ mặc định Ant Design" mâu thuẫn với hành vi spine bắt buộc</h3>
+              <span class="finding-location">EXPERIENCE § Inspiration &amp; Anti-patterns Web; § Component Patterns (web-notification-popover, web-split-view, web-table); § Accessibility Floor Web; WCAG 2.1.1, 2.5.7, 4.1.2</span>
+            </header>
+            <div class="finding-note">(Đã đối chiếu mã nguồn v6 trừ chỗ ghi khác.) <code>Popover</code> render <code>role="tooltip"</code> và không quản lý tiêu điểm: nội dung nằm cuối <code>body</code>, Tab từ chuông không vào được danh sách thông báo, nên bàn phím không tới được "Xem tất cả" và trang Thông báo (không có mục menu riêng). Thanh kéo của <code>Splitter</code> có <code>role="separator"</code>, <code>aria-valuenow</code> nhưng không có <code>tabIndex</code>, không có phím mũi tên. <code>Table</code> không có đổi độ rộng cột; spine vừa ghi "kéo mép tiêu đề" vừa ghi "chỉnh qua menu của tiêu đề cột", cả hai đều phải tự dựng. Sắp cột chỉ nhận Enter, chu kỳ mặc định tăng → giảm → <strong>bỏ sắp</strong>, khác "bấm lại đảo chiều". <code>Menu</code> dùng <code>role="menu"</code>/<code>menuitem</code>, không đặt <code>aria-current</code> (chưa đối chiếu).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Sửa câu "giữ mặc định": giữ <code>Modal</code>, <code>Drawer</code>, <code>Select</code>, <code>Form</code>; tự bổ sung cho <code>Popover</code> thông báo (vai trò <code>dialog</code> không chặn, tiêu điểm vào dòng đầu khi mở, ↑/↓, Esc trả về chuông), hoặc đơn giản hơn: chuông mở thẳng trang Thông báo ở mọi cỡ màn. Theo YAGNI, bỏ kéo vạch chia của <code>Splitter</code> và bỏ đổi độ rộng cột: mất hai việc tự dựng và hai rủi ro 2.1.1/2.5.7; nếu giữ vạch chia thì thêm <code>tabIndex</code> và ←/→. Đặt <code>sortDirections: ['ascend','descend']</code> cho mọi cột. Menu xem M10.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H6. Bậc tiêu đề Ant Design ánh xạ theo cỡ chữ sẽ sinh sai thẻ h1–h5</h3>
+              <span class="finding-location">DESIGN § Typography Web; § Components Web — Khung trang, Chi tiết Nhóm; EXPERIENCE web-action-panel Đọc; WCAG 1.3.1, 2.4.6</span>
+            </header>
+            <div class="finding-note"><code>Typography.Title level={n}</code> render đúng thẻ <code>&lt;hn&gt;</code>. Để có tiêu đề trang 26px, dev dùng cấp 2, nên mọi trang không có <code>&lt;h1&gt;</code>; số liệu <code>web-stat-card</code> (30px) nếu dựng bằng cấp 1 thành <code>&lt;h1&gt;</code> "12". Bước "Mức cuối" chữ 16/600 là cấp 5, mâu thuẫn "tiêu đề cấp ba". Ở Chi tiết Nhóm, <code>web-header</code> và <code>web-page-header</code> cùng in tên Loại phản ánh cỡ <code>h1</code>: hai h1 trùng chữ. Người dùng trình đọc màn hình nhảy theo tiêu đề (cách đi nhanh nhất trong màn quản trị dày) gặp cấu trúc vô nghĩa. (Gộp finding Inheritance discipline "hai tiêu đề 26px giống nhau ở Chi tiết Nhóm" (medium) của rubric.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Tách cỡ khỏi bậc: <code>fontSizeHeading1</code> = 26 (h1 trang), <code>fontSizeHeading2</code> = 20, <code>fontSizeHeading3</code> = 17, <code>fontSizeHeading4</code> = 16; số liệu <code>display</code> là chữ thường có kiểu riêng, không phải tiêu đề. Mỗi trang đúng một h1 (ở <code>web-page-header</code> khi có, nếu không thì ở <code>web-header</code>; khi đó tiêu đề <code>web-header</code> không phải thẻ tiêu đề); ở trang chi tiết <code>web-header</code> hiện tên mục menu cha (rubric). Khung phải Hàng chờ: tiêu đề Nhóm là h2; "Việc cần làm" h2, các bước h3.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H7. Bảng Gợi ý phân luồng: ô trong dòng không có tên, nhóm radio xuyên dòng không dựng được, lỗi theo ô không có quy tắc, ô Hạn chót tràn trên điện thoại</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Web web-routing-table, § Interaction Primitives Web (Giao Nhiệm vụ một lần); DESIGN § Components Web — Chi tiết Nhóm và thao tác; WCAG 1.3.1, 4.1.2, 2.4.6, 3.3.1, 1.4.10</span>
+            </header>
+            <div class="finding-note">Spine không đặt tên đọc cho từng ô; Tab qua bảng nghe "combobox, Chọn Người nhận" ba lần, không biết là của Phòng nào, dễ gán nhầm người cho nhầm Đơn vị (UJ-8, ba dòng). <code>radiogroup</code> "Đơn vị chủ trì" bọc các radio ở các <code>td</code> khác nhau thì không đặt được vai trò ARIA mà không phá ngữ nghĩa bảng. Bấm "Giao N Nhiệm vụ" khi dòng thiếu Hạn chót: spine chỉ nói "lỗi tại ô của dòng đó", không nói tiêu điểm đi đâu, không có câu lỗi trong Copy Deck. Bảng chọn của <code>DatePicker</code> có cột giờ rộng khoảng 450px, tràn khung 320px trên điện thoại của Cán bộ phường.</div>
+            <div class="finding-fix"><strong>Fix:</strong> (không chạm nghiệp vụ) Tên đọc từng ô ghép tên Đơn vị và cột: "Người nhận cho Phòng Văn hóa - Xã hội", "Hạn chót cho …", "Chọn Phòng … để giao", "Chủ trì: Phòng …" (thêm id vào <code>web.sr.*</code>). Radio chủ trì là <code>input type="radio"</code> gốc cùng <code>name</code>, trình duyệt tự cho ↑/↓; bỏ chữ <code>radiogroup</code>. Bấm giao khi có lỗi: không gọi lệnh, tiêu điểm tới ô lỗi đầu tiên, ô có <code>aria-invalid</code> và câu lỗi gắn <code>aria-describedby</code>, <code>inline-message</code> trên nút đếm "2 dòng còn thiếu thông tin"; thêm <code>web.err.need-assignee</code>, <code>web.err.need-deadline</code>, <code>web.err.deadline-past</code>. Ô Hạn chót cho gõ theo mẫu nhìn thấy ("dd/mm/yyyy hh:mm"); dưới 768px dùng <code>&lt;input type="datetime-local"&gt;</code> gốc.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">H8. Chiều cao cố định và chữ không xuống dòng của Ant Design phá 1.4.12 và reflow 320px</h3>
+              <span class="finding-location">DESIGN § Typography Web; § Components Web (Nút trên Web, web-layout headerHeight, web-menu itemHeight, web-hazard-tag, web-modal); EXPERIENCE web-modal Ràng buộc; WCAG 1.4.12, 1.4.10</span>
+            </header>
+            <div class="finding-note">Mặc định Ant Design: <code>Button</code> cao đúng <code>controlHeight</code> và <code>white-space: nowrap</code>; <code>Layout.Header</code> đặt <code>line-height</code> bằng chiều cao 64px; mục <code>Menu</code> cao cố định, <code>nowrap</code>, cắt chữ bằng dấu ba chấm; <code>Tag</code>, giá trị đã chọn của <code>Select</code> cũng <code>nowrap</code>. Ở 320px, chân hộp <code>web.modal.confirm-hazard-admin</code> có "Hủy" và "Xác nhận Cờ và chuyển" trên một hàng cần khoảng 250px trong khi lòng hộp còn khoảng 224px: nút tràn. Khi bật giãn chữ, tên và vai trò tài khoản hai dòng trong thanh đầu trang 64px chồng lên nhau; mục "Quy tắc phân luồng" bị cắt; <code>web-hazard-tag</code> "Cờ nguy hại chờ xác nhận" tràn khỏi dòng Hàng chờ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm quy tắc ghi đè chung: nút <code>height: auto; min-height: 44px; white-space: normal</code>; <code>Layout.Header</code> <code>height: auto; min-height: 64px; line-height: normal</code>; mục menu <code>height: auto; min-height: 44px; white-space: normal</code>, không ellipsis; <code>Tag</code> và <code>web-hazard-tag</code> được xuống dòng. Dưới 768px hàng nút của <code>web-modal</code> xếp dọc rộng hết hộp, nút chính ở dưới cùng. Thêm lượt kiểm bằng bookmarklet text-spacing ở 320px vào tiêu chí xong của từng màn Cán bộ phường.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M1. Vùng live chồng nhau và message sau khi chuyển màn có thể không được đọc</h3>
+              <span class="finding-location">EXPERIENCE web-split-view Đọc; bảng Thông báo ngắn (message); § Interaction Primitives Web; § Accessibility Floor Web; web-alert-band Đọc; WCAG 4.1.3</span>
+            </header>
+            <div class="finding-note">Sau "Tiếp nhận và chuyển", trong vài trăm mili giây có ba nguồn cùng nói: <code>message</code> <code>web.msg.received</code>, <code>web.sr.queue-left</code> và tên option mới có tiêu điểm; NVDA thường chỉ đọc cái cuối. Sau Duyệt, tiêu điểm tới h1 rồi mới có <code>message</code>. Vùng chứa <code>message</code> được tạo ở lần gọi đầu, cùng lúc với nội dung, nên lần đầu thường không được đọc. Nếu <code>web-alert-band</code> gắn trong layout của route, mỗi lần chuyển trang nó gắn lại và <code>role="alert"</code> bị đọc lại, trái chính sách "một lần mỗi Cờ".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Một vùng <code>role="status"</code> và một vùng <code>role="alert"</code> gắn sẵn ở gốc ứng dụng (ngoài router), mọi câu đi qua đó. Mỗi thao tác chỉ một câu: gộp <code>web.msg.received</code> và <code>web.sr.queue-left</code> ("Đã tiếp nhận và chuyển cho {họ tên}. Còn 5 Nhóm. Đang chọn: …"). Khi lệnh dẫn sang màn khác, câu thành công đọc sau khi tiêu điểm tới h1 (trễ khoảng 500 ms) hoặc in thành dòng ngay dưới h1 (M2). Tập "Cờ đã đọc" lưu theo id Cờ trong <code>sessionStorage</code>.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M2. Thông tin chỉ có trong message tự biến mất</h3>
+              <span class="finding-location">EXPERIENCE § Interaction Primitives Web; Copy Deck web.msg.completed, web.msg.assigned, web.msg.cancelled; UJ-5 đỉnh, UJ-9 đỉnh 2; WCAG 2.2.1</span>
+            </header>
+            <div class="finding-note">Đỉnh UJ-5 là câu "Nhóm đã xử lý xong, đã báo kết quả cho 3 Người gửi". Thay đổi nhìn thấy trong trang chỉ là chip và Mốc; con số "3 Người gửi đã được báo" chỉ nằm trong <code>message</code> 5 giây. Người đọc chậm, người phóng to đang xem chỗ khác, người dùng trình đọc bị ngắt (M1) mất đúng thông tin của đỉnh.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Câu thành công nào mang thông tin riêng thì cũng in thành <code>inline-message</code> thông tin ngay dưới <code>web-page-header</code>, mất khi rời màn; hoặc thêm mốc "Đã báo kết quả cho 3 Người gửi" vào <code>timeline</code>. <code>message</code> giữ làm lớp phụ, dừng đếm khi rê chuột hoặc có tiêu điểm.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M3. Nút khóa bằng disabled gốc giấu lý do khóa với bàn phím</h3>
+              <span class="finding-location">DESIGN § Components Web (Nút trên Web); EXPERIENCE web-action-panel Trạng thái và Đọc, § Interaction Primitives Web (Tiếp nhận và chuyển); WCAG 4.1.2, 3.3.1, 1.3.1</span>
+            </header>
+            <div class="finding-note"><code>Button disabled</code> của Ant Design đặt thuộc tính <code>disabled</code>: nút rời thứ tự Tab, nên <code>aria-describedby</code> không bao giờ được đọc. Người dùng Tab qua bước Phân luồng và giao không nghe thấy nút "Giao" lẫn câu FR-53. Trong hộp Tiếp nhận và chuyển, nút chính khóa không lời giải thích. Mini App đã chốt <code>aria-disabled</code>; Web chưa ghi. (Gộp finding Component coverage "nút khóa <code>aria-disabled</code> hay <code>disabled</code>" (medium) của rubric.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Như Mini App: <code>aria-disabled="true"</code>, vẫn nhận tiêu điểm, lý do đứng ngay dưới và gắn <code>aria-describedby</code>; bấm khi khóa thì không gọi lệnh, đọc lý do và đưa tiêu điểm tới phần còn thiếu. Hộp chọn người: để nút bấm được, bấm khi chưa chọn thì hiện lỗi "Chọn một Cán bộ phường." dưới danh sách.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M4. Biểu mẫu thiếu câu lỗi theo trường, dấu bắt buộc và quy tắc tiêu điểm tới lỗi</h3>
+              <span class="finding-location">EXPERIENCE web-modal Trạng thái; Copy Deck Web (Hộp thoại, Câu lỗi); State Patterns Web; WCAG 3.3.1, 3.3.2, 3.3.3</span>
+            </header>
+            <div class="finding-note">Copy Deck Web không có câu lỗi theo trường nào ngoài đăng nhập và vị trí. "(bắt buộc)" là chú thích cho người viết, chưa phải chữ trên nhãn. Anh Minh bấm "Trả lại" khi ô Lý do trống: dev tự viết "Vui lòng nhập!" hoặc dùng câu mặc định tiếng Anh của Ant Design Form (M11). Ở Kết thúc xử lý nguy hại trên điện thoại, thiếu ảnh, ảnh chưa có vị trí, chưa chọn kết luận đều chưa có câu; câu lỗi có thể nằm ngoài màn dưới dải đỏ dính.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nhãn ghi "(bắt buộc)" ngay trong chữ nhãn; thêm <code>web.err.required-reason</code>, <code>web.err.required-note</code>, <code>web.err.need-photo</code>, <code>web.err.photo-no-location</code>, <code>web.err.need-conclusion</code>, <code>web.err.password-rule</code>, <code>web.err.password-mismatch</code>. Bấm gửi khi có lỗi thì tiêu điểm tới trường lỗi đầu tiên (cuộn có tính dải và thanh đầu trang, M12), trường có <code>aria-invalid</code> và câu lỗi gắn <code>aria-describedby</code>; nhiều lỗi thì thêm một dòng đếm ở đầu biểu mẫu.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M5. Đăng nhập và đổi mật khẩu chưa nêu hỗ trợ trình quản lý mật khẩu và dán</h3>
+              <span class="finding-location">EXPERIENCE Foundation Web (Phiên), State Patterns Web, web-login; Copy Deck web.modal.session, web.err.login, web.err.login-locked; WCAG 3.3.8, 1.3.5, 3.3.1</span>
+            </header>
+            <div class="finding-note">Không có <code>autocomplete</code>, không nói cho dán; tài khoản bị chặn 15 phút sau 5 lần sai, nên người gõ khó (run tay, mắt kém, mật khẩu ban đầu dài do Admin đặt) dễ bị khóa. Câu "một câu cho cả hai trường hợp" đúng về bảo mật nhưng chưa nói gắn với ô nào và tiêu điểm đi đâu. Biểu tượng hiện mật khẩu của <code>Input.Password</code> cần kiểm có nhận Tab không.</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>autocomplete="username"</code>, <code>current-password</code>, <code>new-password</code>; không chặn dán; <code>web.err.login</code> gắn <code>aria-describedby</code> vào cả hai ô, cả hai <code>aria-invalid</code>, tiêu điểm về ô mật khẩu (đã xóa); <code>web.err.login-locked</code> nêu giờ mở lại ("Thử lại sau 08:27"). Nút hiện mật khẩu là <code>button</code> thật có nhãn "Hiện mật khẩu"/"Ẩn mật khẩu". Hộp đăng nhập lại cũng có các <code>autocomplete</code> này.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M6. Hết phiên: tiêu điểm sau khi đăng nhập lại, hộp chồng hộp, dữ liệu chỉ nằm trong bộ nhớ</h3>
+              <span class="finding-location">EXPERIENCE Foundation Web (Phiên), State Patterns Web (Hết phiên), IA Web (Quy tắc lớp chồng); Copy Deck web.modal.session, web.err.session; WCAG 2.2.1, 2.4.3</span>
+            </header>
+            <div class="finding-note">Hướng "hộp đăng nhập lại, giữ trang" là đúng. Còn thiếu: (a) đóng hộp đăng nhập lại khi bên dưới là một <code>web-modal</code> đang mở thì tiêu điểm về đâu; (b) "chữ đang gõ được giữ" chỉ đúng khi tab còn sống, trên Android mở camera dễ làm trình duyệt dỡ tab nền (M7); (c) không có cảnh báo trước khi hết hạn (8 giờ dưới 20 giờ nên không được miễn 2.2.1).</div>
+            <div class="finding-fix"><strong>Fix:</strong> (không chạm nghiệp vụ, giữ 8 giờ) Đóng hộp đăng nhập lại thì tiêu điểm trả về đúng phần tử có tiêu điểm trước khi hết phiên. Chữ đang gõ trong <code>web-modal</code> và các bước của <code>web-action-panel</code> lưu nháp vào <code>sessionStorage</code> theo Nhóm, xóa khi lệnh thành công. Tùy chọn: khi còn 2 phút, <code>inline-message</code> "Phiên sẽ hết lúc 16:05" kèm nút "Tiếp tục làm việc".</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M7. Chụp ảnh trên điện thoại: thiếu trạng thái khi camera bị từ chối hay bị hủy, vị trí hết giờ, tab bị dỡ</h3>
+              <span class="finding-location">EXPERIENCE § Interaction Primitives Web (Chụp ảnh trên điện thoại); State Patterns Web; Copy Deck web.perm.capture, web.err.geo-denied, web.btn.capture; W10; WCAG 3.3.1, 3.3.3, 4.1.3, 2.1.1</span>
+            </header>
+            <div class="finding-note">Chỉ có câu cho từ chối vị trí. Anh Minh ở bãi rác (UJ-9 đỉnh 2): trình duyệt đã chặn camera thì bấm "Chụp ảnh" không có gì xảy ra hoặc mở hộp chọn file, không câu nào giải thích. Geolocation ở chỗ khuất trả <code>TIMEOUT</code> hoặc <code>POSITION_UNAVAILABLE</code>: "đang lấy vị trí" quay mãi, nút Ghi khóa không lý do. <code>web.err.geo-denied</code> không nói cài đặt ở đâu. Nút "Chụp ảnh" dựng bằng input file ẩn <code>display:none</code> cộng một <code>div</code> bấm được thì không nhận bàn phím. Tab bị dỡ khi mở camera làm mất kết luận và ghi chú. (Gộp finding State coverage "thiếu hai trạng thái chụp ảnh" (medium) của rubric, gồm cả mất mạng khi gửi Kết thúc xử lý nguy hại hoặc gỡ Cờ.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>label</code> hoặc <code>button</code> thật kích hoạt input (ẩn nhìn, không <code>display:none</code>). Thêm <code>web.err.camera-blocked</code> (kèm đường đi cài đặt cho Chrome Android và Safari iOS), <code>web.err.geo-timeout</code> có nút "Lấy lại vị trí" (<code>timeout</code> khoảng 15 giây), lý do khóa nút Ghi khi đang chờ vị trí. Lưu kết luận, ghi chú và <code>uploadId</code> đã tải vào <code>sessionStorage</code> trước khi mở camera, tải lại thì khôi phục; gửi lỗi thì giữ ảnh và lựa chọn, có Thử lại (rubric). Cho chọn ảnh từ thư viện khi camera bị chặn là <strong>chạm nghiệp vụ</strong> (NFR-7, W10).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M8. Bản đồ: danh sách thay thế còn là giả định; vị trí chụp Minh chứng chỉ có trên bản đồ nhỏ</h3>
+              <span class="finding-location">EXPERIENCE web-map, § Accessibility Floor Web (Biểu đồ và bản đồ), web-compare Hành vi; Copy Deck web.sr.map; WCAG 1.1.1, 2.1.1, 1.3.1</span>
+            </header>
+            <div class="finding-note">Nếu giả định bị bỏ, bàn phím và trình đọc không có cách nào mở Nhóm từ Bản đồ. Ở Nghiệm thu, kiểm Minh chứng chụp đúng chỗ là một phần việc quyết định, nhưng vị trí chụp chỉ là ghim trên bản đồ nhỏ: người không nhìn được bản đồ không kiểm được.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Bỏ <code>[ASSUMPTION]</code>, chốt danh sách điểm <strong>nhìn thấy được</strong> dưới bản đồ, áp cùng bộ lọc, mỗi dòng là liên kết mở Nhóm (dùng lại <code>web-list-row</code>). Ở <code>web-compare</code> và bản đồ nhỏ của Chi tiết Nhóm, thêm dòng chữ "Vị trí chụp cách điểm phản ánh khoảng 35 m" (tính ở client) cùng thời điểm chụp.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M9. web-compare: nút lật và bộ đếm đặt thẳng trên ảnh</h3>
+              <span class="finding-location">DESIGN § Components Web — Chi tiết Nhóm và thao tác (Màn Nghiệm thu); frontmatter web-compare.flipControlColor; WCAG 1.4.11, 1.4.3</span>
+            </header>
+            <div class="finding-note">Vùng ảnh nền <code>ink</code>, nhưng ảnh rộng ngang lấp gần hết chiều ngang; icon và chữ "1/3" màu kem rơi lên trời hay tường trắng của ảnh Minh chứng, còn khoảng 1:1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nút lật và bộ đếm có nền riêng: <code>ink</code> độ đục từ 0.7 (chữ kem 6.01:1 cả khi ảnh trắng; ở 0.6 chỉ còn 4.31:1), hoặc đặt ở dải dưới ảnh trên nền <code>ink</code> đặc (16.23:1).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M10. Landmark, menu và Sider thu gọn chưa có ngữ nghĩa</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Web (web-layout, web-menu, web-header), § Accessibility Floor Web; DESIGN § Components Web — Khung trang; WCAG 1.3.1, 2.4.1, 4.1.2, 1.4.13</span>
+            </header>
+            <div class="finding-note">Spine chỉ đặt <code>region</code> cho dải và khung việc; chưa nói Sider là <code>nav</code> có tên, thanh đầu trang là <code>banner</code>, vùng chính là <code>main</code> (đích của liên kết bỏ qua). <code>Menu</code> nếu render <code>role="menu"</code> thì trình đọc chuyển sang chế độ ứng dụng, Tab rời menu sau mục đầu, mục đang chọn không có <code>aria-current="page"</code>. Sider thu gọn 72px chỉ còn icon; tên mục chỉ hiện bằng tooltip khi rê chuột.</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>header</code> (banner), <code>nav aria-label="Menu chính"</code>, <code>main id</code> làm đích bỏ qua; dải đỏ đặt trước <code>header</code>. Menu dựng thành danh sách liên kết thường trong <code>nav</code> (hoặc ép <code>Menu</code> dùng <code>role</code> danh sách và tự đặt <code>aria-current="page"</code>); kiểm bằng NVDA. Sider thu gọn: tooltip hiện cả khi có tiêu điểm và Esc tắt được; hoặc không cho thu gọn ở ≥ 1200px.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M11. Chuỗi mặc định tiếng Anh của Ant Design và dayjs</h3>
+              <span class="finding-location">EXPERIENCE Foundation Web (Ngôn ngữ và giờ), § Voice and Tone Web; DESIGN § Components Web — Ant Design 6 theme; WCAG 3.1.2, 3.3.2</span>
+            </header>
+            <div class="finding-note">Không đặt <code>ConfigProvider locale={viVN}</code> thì <code>Table</code> hiện "No data", tooltip "Click to sort ascending", <code>aria-description</code> "sortable"; <code>Pagination</code> "/ page", "Go to"; <code>DatePicker</code> tên tháng, "Today", "OK"; câu lỗi mặc định của <code>Form</code> bằng tiếng Anh. Trang khai báo <code>lang="vi"</code> nên trình đọc đọc các chữ này bằng giọng Việt; cũng trái quy tắc "không chữ tiếng Anh" của spine.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi vào bảng theme: <code>ConfigProvider locale={viVN}</code>, <code>dayjs.locale('vi')</code>, định dạng "DD/MM/YYYY · HH:mm" như <code>timeline</code>; <code>Form</code> dùng câu lỗi của Copy Deck (M4); rà chuỗi mặc định còn sót khi dựng.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">M12. Dải đỏ, thanh đầu trang và chân dính chiếm khung nhìn khi phóng to hoặc xoay ngang</h3>
+              <span class="finding-location">DESIGN frontmatter web-alert-band.position: sticky, § Elevation &amp; Depth Web; EXPERIENCE § Accessibility Floor Web, web-compare (Chân màn cố định); WCAG 2.4.11, 1.4.10</span>
+            </header>
+            <div class="finding-note">Spine nêu đúng yêu cầu "không được che điều khiển đang có tiêu điểm" nhưng không nêu cách. Ở 683 CSS px, câu <code>web.band.one</code> xuống hai, ba dòng, dải cao khoảng 100px; cộng thanh đầu trang 64px là khoảng 40% khung nhìn cao 384px. Trên điện thoại xoay ngang (cao khoảng 360px), dải, thanh đầu trang và chân <code>web-compare</code> dính cùng lúc.</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>scroll-padding-top</code> bằng chiều cao thật của dải cộng thanh đầu trang (đo bằng <code>ResizeObserver</code>), <code>scroll-padding-bottom</code> cho chân dính. Khung nhìn thấp dưới khoảng 500px: chỉ dải còn dính, thanh đầu trang và chân <code>web-compare</code> thành tĩnh. Dải dài thì rút gọn ở khung hẹp (giữ "Cảnh báo đỏ · 1 Nhóm…" và liên kết Xem).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L1. Liên kết trong dòng chữ chỉ phân biệt bằng màu</h3>
+              <span class="finding-location">DESIGN § Components (text-link), § Components Web — Ant Design 6 theme; WCAG 1.4.1</span>
+            </header>
+            <div class="finding-note">Liên kết trong câu chữ <code>ink</code> chỉ đạt 3.08:1 so với chữ quanh nó (sát ngưỡng G183), trong dòng phụ <code>ink-secondary</code> chỉ 1.19:1; gạch chân chỉ khi rê, không khi có tiêu điểm.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Liên kết đứng riêng (Xem tất cả, quay lại) giữ như hiện tại; liên kết nằm trong đoạn chữ (<code>web.err.merged</code>, câu trong <code>inline-message</code>) luôn gạch chân; mọi liên kết gạch chân khi có tiêu điểm.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L2. Chip lọc: vai trò, tên đọc và dấu tích</h3>
+              <span class="finding-location">EXPERIENCE web-filter-chips; Copy Deck web.sr.chip; WCAG 4.1.2, 2.5.3, 1.4.1</span>
+            </header>
+            <div class="finding-note"><code>Tag.CheckableTag</code> render <code>role="checkbox"</code>, <code>aria-checked</code>, chỉ nhận Space (đã đối chiếu), khác "nút <code>aria-pressed</code>" của spine. Tên đọc "Lọc chưa đọc, 2 Nhiệm vụ" không chứa nguyên chuỗi nhìn thấy "Chưa đọc 2"; nếu bỏ dấu tích thì trạng thái bật chỉ còn màu và độ đậm.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chấp nhận <code>checkbox</code> của <code>CheckableTag</code> và sửa câu Đọc; tên đọc bắt đầu bằng chữ nhìn thấy ("Chưa đọc 2, lọc Nhiệm vụ"); chốt dấu tích, bỏ <code>[ASSUMPTION]</code>.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L3. Lãnh đạo: ẩn nút là đúng; tên khung "Việc cần làm" thì sai</h3>
+              <span class="finding-location">EXPERIENCE web-action-panel Ràng buộc, Copy Deck web.sr.action-panel, web.panel.steps; DESIGN § Do's and Don'ts Web; WCAG 2.4.6, 1.3.1</span>
+            </header>
+            <div class="finding-note">Ẩn hẳn nút thay vì khóa xám là lựa chọn tốt cho trợ năng (không có nút chết trong thứ tự Tab); 3.2.3 và 3.2.4 đạt. Nhưng với Lãnh đạo, khung vẫn tên "Việc cần làm" (nhìn và đọc) dù không có việc nào.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Với Lãnh đạo đổi tên khung thành "Theo dõi" và thêm chữ "Chỉ xem" cạnh vai trò ở <code>web-header</code>.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L4. Lớp phủ không che dải đỏ: chuột bấm được Xem khi hộp đang mở, bàn phím thì không</h3>
+              <span class="finding-location">DESIGN § Elevation &amp; Depth Web (A15); WCAG 2.1.1</span>
+            </header>
+            <div class="finding-note">Chị Hà đang gõ lý do trong <code>web.modal.reject</code>, bấm nhầm Xem trên dải còn sáng: trang chuyển, lý do mất; người dùng bàn phím thì không tới được Xem.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Lớp phủ che cả dải (dải vẫn đọc được dưới lớp phủ); Cờ mới trong lúc hộp mở vẫn báo qua <code>role="alert"</code>. Hoặc giữ dải trên lớp phủ nhưng đặt <code>inert</code> khi có hộp.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L5. Tiêu đề tab trình duyệt còn là giả định</h3>
+              <span class="finding-location">EXPERIENCE § Accessibility Floor Web; WCAG 2.4.2</span>
+            </header>
+            <div class="finding-note">Dòng "tiêu đề tab trình duyệt đổi theo trang" vẫn gắn <code>[ASSUMPTION]</code>.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chốt dạng "{tiêu đề trang} · WRMS"; Chi tiết Nhóm thêm Loại phản ánh và Khu vực; hộp hết phiên không đổi tiêu đề tab.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L6. Ảnh nhỏ trong dòng làm tên option dài; ảnh hiện trường trên Web chưa có quy tắc alt</h3>
+              <span class="finding-location">EXPERIENCE IA Web (Web-4), web-split-view Đọc; WCAG 1.1.1</span>
+            </header>
+            <div class="finding-note">Ảnh đầu tiên của mỗi dòng nằm trong <code>option</code> nên kéo dài tên đọc; ảnh ở khung chi tiết chưa có mẫu <code>alt</code>. Hình của ảnh nhỏ nằm ở Component coverage (rubric).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ảnh trong dòng <code>alt=""</code>; ảnh ở khung chi tiết và Chi tiết Nhóm <code>alt</code> theo mẫu <code>web.sr.compare</code> ("Ảnh 1 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40").</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L7. Biểu đồ và ô số liệu</h3>
+              <span class="finding-location">EXPERIENCE web-chart, web-stat-card; DESIGN web-chart (nhiều trạng thái [ASSUMPTION]); WCAG 1.3.1, 1.4.11, 2.4.4</span>
+            </header>
+            <div class="finding-note">Chưa nói bảng số liệu thay thế có nhìn thấy được không, ô số liệu chưa có tên đọc đủ, và cột chồng nhiều trạng thái có hai trạng thái cùng hex ("Đã gửi" và "Ngoài thẩm quyền").</div>
+            <div class="finding-fix"><strong>Fix:</strong> Bảng số liệu thay thế là <code>table</code> nhìn thấy được qua nút "Xem dạng bảng", không chỉ dành cho trình đọc; ô số liệu là liên kết có tên đủ ("12 Nhóm Đang xử lý, tháng 11"); cột chồng có khe trắng 2px giữa các đoạn.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L8. Phân trang</h3>
+              <span class="finding-location">EXPERIENCE web-table (phân trang 20 dòng); WCAG 1.3.1, 4.1.2</span>
+            </header>
+            <div class="finding-note">Phân trang chưa có ngữ nghĩa và quy tắc tiêu điểm sau khi đổi trang.</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>Pagination</code> nằm trong <code>nav aria-label="Phân trang"</code>, trang hiện tại <code>aria-current="page"</code>; sau khi đổi trang tiêu điểm ở lại nút trang (H1) và <code>web.sr.table-result</code> đọc kết quả.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L9. Âm báo và thông báo trình duyệt</h3>
+              <span class="finding-location">EXPERIENCE web-alert-band (khối mời); WCAG 1.4.2</span>
+            </header>
+            <div class="finding-note">Mỗi Cờ mới có một âm báo; chưa nêu độ dài, có lặp không và cách tắt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Âm báo ngắn dưới 3 giây, không lặp; Hồ sơ (Web-3) có công tắc tắt âm báo riêng với thông báo trình duyệt.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L10. Nhãn đỏ đặc và nút chính cam đất gần như cùng độ sáng</h3>
+              <span class="finding-location">DESIGN § Colors Web; mock web-density-options.html; WCAG 1.4.1 (tham khảo), 3.2.4</span>
+            </header>
+            <div class="finding-note"><code>#A33224</code> và <code>#B4481F</code> chỉ chênh 1.28:1; người mù màu đỏ–lục thấy <code>web-hazard-tag</code> (viên đặc chữ trắng) giống nút chính và thử bấm. Spine đã chọn không thêm hex.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Giữ hex; dựa vào hình: viên nhãn có icon tam giác bắt buộc, không có con trỏ tay, bo <code>full</code> khác nút bo <code>md</code>; xác nhận bằng giả lập mù màu khi có key screen Figma.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">L11. Cỡ chữ lớn trên iPhone không theo vào web</h3>
+              <span class="finding-location">DESIGN § Typography Web; WCAG 1.4.4 (tiện dụng)</span>
+            </header>
+            <div class="finding-note">Không có dòng tương đương <code>-apple-system-body</code> của Mini App; 1.4.4 vẫn đạt qua zoom trình duyệt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Màn Cán bộ phường dưới 768px dùng <code>font: -apple-system-body</code> ở gốc trên iOS Safari để chữ lớn trong iOS theo vào web; kiểm không vỡ bố cục ở 200%.</div>
+          </article>
+</div></details></section>
+<div class="mechanical"><h3>Mechanical notes</h3><ul><li>Năm finding của rubric được gộp vào Accessibility và không tính lại: Token completeness (token chữ alias, high) và Component coverage (<code>Segmented</code>, low) gộp vào H3; Component coverage (nút khóa <code>aria-disabled</code>, medium) gộp vào M3; State coverage (hai trạng thái chụp ảnh, medium) gộp vào M7; Inheritance discipline (hai tiêu đề ở Chi tiết Nhóm, medium) gộp vào H6.</li><li>Hai cặp liên quan nhưng giữ riêng vì nói về hai mặt khác nhau: ảnh nhỏ trong dòng Hàng chờ (Component coverage, hình) và L6 (<code>alt</code>); <code>message</code> (Component coverage, hình và vị trí) và M1/M2 (vùng live, tự biến mất).</li><li>Token: DESIGN có 946 tham chiếu <code>{…}</code>, EXPERIENCE có 54, tất cả đều resolve; <code>bordered={false}</code> ở DESIGN.md:1059 là JSX, không phải token. 20 màu đều là hex 6 chữ số; Web không thêm màu nào.</li><li>Component: 20 <code>web-*</code> trùng nhau ở frontmatter, văn xuôi DESIGN và bảng EXPERIENCE. <code>web-heading</code> là token chữ, không phải component.</li><li>Copy Deck: 141 id <code>web.*</code> đã định nghĩa, không id nào được dùng mà chưa định nghĩa. 33 id chỉ xuất hiện ở chỗ định nghĩa vì văn xuôi dùng nhãn nguyên chữ; không sai.</li><li>W1–W14 khớp ở EXPERIENCE.md:1612–1627, DESIGN.md:1220–1225 và web-contract §8. EXPERIENCE.md:1625 (W12) ghi "(§5)", tức §5 của web-contract; trong spine đây là tham chiếu treo.</li><li>Điểm ngắt khớp (DESIGN.md:870–880; EXPERIENCE.md:1235–1240). Menu ba vai trò khớp memlog ↔ IA ↔ <code>web.menu.*</code>; người thấy dải đỏ (Admin toàn phường, Cán bộ phường trong phạm vi, Lãnh đạo không) khớp DESIGN, EXPERIENCE và digest §2.2, §2.5, §6.3.</li><li>Bộ lọc Hàng chờ có bốn <code>Select</code> cao 44px trong 368px dùng được của danh sách 400px (DESIGN.md:1093), ≈ 86px mỗi ô: một hàng không đủ chỗ. Nên ghi cách xuống dòng, hoặc gom vào một nút "Lọc".</li><li>Nhãn trạng thái tiếng Việt trái digest §5.5 ("giữ nguyên tiếng Anh") nhưng memlog ghi là <code>(decision)</code>, không phải <code>(override)</code>. Nên thêm một <code>(override)</code> để nguồn gốc khớp nhau.</li><li>DESIGN frontmatter không có <code>sources:</code> (EXPERIENCE thì có). Việc này nằm ngoài phần Web và có từ trước.</li><li>Accessibility, đã kiểm và đạt: mọi cặp màu Web spine tự nêu khớp khi tính lại; vùng bấm 36–44px cách nhau ≥ 8px (2.5.8); không chỉ bằng màu (dải đỏ, <code>web-hazard-tag</code>, quá hạn, chưa đọc, mục menu và dòng đang chọn); chính sách live của dải đỏ; <code>web-modal</code> (<code>aria-modal</code>, bẫy tiêu điểm, trả tiêu điểm, Esc); liên kết bỏ qua; <code>table</code> thật có <code>scope</code> và <code>aria-sort</code>; lỗi không dùng <code>message</code>; giảm chuyển động; <code>lang="vi"</code>; không phím tắt một chữ cái.</li><li>Accessibility, cần kiểm khi dựng (chưa đối chiếu mã nguồn): cách suy <code>colorTextPlaceholder</code>/<code>colorTextDescription</code>/<code>colorIcon</code>, quầng <code>controlOutline</code> của ô nhập, <code>role</code> của <code>Menu</code> và <code>message</code>, nút hiện mật khẩu có nhận Tab không, độ rộng bảng chọn <code>DatePicker</code> có giờ. Kiểm bằng <code>theme.getDesignToken()</code> và NVDA.</li></ul></div>
+<footer class="report-footer"><div class="meta"><span>Rubric: _bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/review-web-rubric.md</span><span>Accessibility: _bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/review-web-accessibility.md</span><span>Generated: 2026-11-23</span></div></footer>
+</div>
+</body>
+</html>

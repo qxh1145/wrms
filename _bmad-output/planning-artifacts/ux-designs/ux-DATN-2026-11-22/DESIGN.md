@@ -1,6 +1,6 @@
 ---
-name: WRMS Mini App Người dân
-description: Zalo Mini App cho Người dân phường Hòa Xuân để gửi và theo dõi phản ánh hiện trường về môi trường sống. Hướng hình ảnh B "Giấy kem", chỉ light mode, dựng trên zmp-ui 1.11. Token chữ tính bằng rem, gốc 16px.
+name: WRMS — Mini App Người dân và Web cán bộ
+description: Zalo Mini App cho Người dân phường Hòa Xuân gửi và theo dõi phản ánh hiện trường về môi trường sống (zmp-ui 1.11), và Web cho Admin, Cán bộ phường, Lãnh đạo trên Ant Design 6, khung thiết kế 1366px, reflow tới 320px. Hướng hình ảnh B "Giấy kem", chỉ light mode. Token chữ tính bằng rem, gốc 16px; Web dùng giá trị px tương đương.
 status: final
 created: 2026-11-22
 updated: 2026-11-23
@@ -84,6 +84,12 @@ typography:
     fontSize: 0.8125rem # 13px
     fontWeight: '400'
     lineHeight: '1.2'
+  # Web: tiêu đề Nhóm ở khung chi tiết, tiêu đề khối lớn
+  web-heading:
+    fontFamily: '-apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif'
+    fontSize: 1.25rem # 20px
+    fontWeight: '600'
+    lineHeight: '1.3'
 rounded:
   sm: 10px
   md: 12px
@@ -99,6 +105,11 @@ spacing:
   section-gap: 28px
   row-padding-y: 14px
   tap-min: 44px
+  # Web (phương án B "Thoáng")
+  web-page-margin: 24px
+  web-control-height: 44px # nút, ô nhập, ô chọn, mục menu
+  web-control-height-sm: 36px # chip lọc nhanh, nút trong dòng bảng, vùng bấm ô chọn dòng
+  web-row-min: 56px # cao tối thiểu của dòng bảng và dòng web-list-row
 components:
   button-primary:
     background: '{colors.accent}'
@@ -388,13 +399,287 @@ components:
     radius: '{rounded.sm}'
     lineHeight: 14px
     animation: none
+  # Web (Update 23/11, Ant Design 6). Tên dùng chung với EXPERIENCE.md.
+  # Số đo ngoài quyết định (đệm, cỡ icon, cỡ điểm, bề rộng Popover) là [ASSUMPTION], Sổ giả định A13.
+  web-layout:
+    background: '{colors.surface-base}'
+    designFrameWidth: 1366px
+    designFrameHeight: 768px
+    siderWidth: 240px
+    siderCollapsedWidth: 72px
+    siderBackground: '{colors.surface-base}'
+    siderBorderRight: '1px solid {colors.line}'
+    brandTitle: '{typography.body-strong}'
+    brandSubtitle: '{typography.meta}'
+    brandSubtitleColor: '{colors.ink-secondary}'
+    headerHeight: 64px
+    pageMargin: '{spacing.web-page-margin}'
+  web-alert-band:
+    background: '{colors.status-rejected}'
+    foreground: '{colors.on-accent}'
+    minHeight: 48px
+    paddingX: '{spacing.5}'
+    gap: '{spacing.3}'
+    typography: '{typography.body-strong}'
+    icon: triangle-alert
+    iconSize: 20px
+    linkDecoration: underline
+    linkMinHeight: '{spacing.web-control-height}'
+    focusRing: '2px solid {colors.on-accent}'
+    position: sticky
+  web-menu:
+    itemHeight: '{spacing.web-control-height}'
+    itemRadius: '0'
+    typography: '{typography.body}'
+    foreground: '{colors.ink}'
+    iconSize: 20px
+    iconStroke: 1.6px
+    hoverBackground: '{colors.surface-selected}'
+    selectedBackground: '{colors.surface-selected}'
+    selectedForeground: '{colors.accent}'
+    selectedFontWeight: '600'
+    selectedBar: '3px solid {colors.accent}'
+    badgeBackground: '{colors.accent}'
+    badgeForeground: '{colors.on-accent}'
+    badgeRadius: '{rounded.full}'
+    maxDepth: '2'
+  web-header:
+    height: '{components.web-layout.headerHeight}'
+    background: '{colors.surface-base}'
+    borderBottom: '1px solid {colors.line}'
+    paddingX: '{spacing.web-page-margin}'
+    title: '{typography.h1}'
+    titleOnDetail: '{typography.h2}'
+    titleColor: '{colors.ink}'
+    iconButtonSize: '{spacing.web-control-height}'
+    bellColor: '{colors.ink}'
+    badgeBackground: '{colors.accent}'
+    badgeForeground: '{colors.on-accent}'
+    accountName: '{typography.body}'
+    accountRole: '{typography.meta}'
+    accountRoleColor: '{colors.ink-secondary}'
+  web-notification-popover:
+    width: 400px
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.line}'
+    radius: '{rounded.lg}'
+    shadow: none
+    maxItems: '10'
+    unreadDot: '{colors.accent}'
+    unreadDotSize: 8px
+    unreadTitle: '{typography.body-strong}'
+    readTitle: '{typography.body}'
+    time: '{typography.meta}'
+    timeColor: '{colors.ink-secondary}'
+    footerLink: '{typography.body-strong}'
+    footerLinkColor: '{colors.accent}'
+  web-split-view:
+    listWidth: 400px
+    divider: '1px solid {colors.line}'
+    selectedBackground: '{colors.surface-selected}'
+    selectedBar: '3px solid {colors.accent}'
+    filterColumns: '2'
+    filterLabel: '{typography.label}'
+    filterBarPadding: '{spacing.3} {spacing.4}'
+    filterBarBorderBottom: '1px solid {colors.line}'
+    detailPadding: '{spacing.5}'
+    detailTitle: '{typography.web-heading}'
+    detailMeta: '{typography.meta}'
+    detailMetaColor: '{colors.ink-secondary}'
+    detailSectionBorder: '1px solid {colors.line}'
+  web-list-row:
+    background: transparent
+    borderBottom: '1px solid {colors.line}'
+    paddingY: '{spacing.row-padding-y}'
+    paddingX: '{spacing.4}'
+    minHeight: '{spacing.web-row-min}'
+    title: '{typography.body-strong}'
+    meta: '{typography.meta}'
+    metaColor: '{colors.ink-secondary}'
+    hoverBackground: '{colors.surface-selected}'
+    thumbSize: '{components.photo-tile.errorRowThumb}'
+    thumbRadius: '{rounded.md}'
+    unreadDot: '{colors.accent}'
+    unreadDotSize: 8px
+    aiTagBorder: '1px solid {colors.line-strong}'
+    aiTagForeground: '{colors.ink-secondary}'
+    aiTagTypography: '{typography.meta}'
+    aiTagRadius: '{rounded.full}'
+  web-table:
+    headerBackground: '{colors.surface-base}'
+    headerForeground: '{colors.ink-secondary}'
+    headerTypography: '{typography.label}'
+    rowBackground: '{colors.surface-card}'
+    rowBackgroundAlt: '{colors.surface-base}'
+    rowMinHeight: '{spacing.web-row-min}'
+    rowBorder: '1px solid {colors.line}'
+    cellTypography: '{typography.body}'
+    cellPaddingY: '{spacing.row-padding-y}'
+    cellPaddingX: '{spacing.4}'
+    hoverBackground: '{colors.surface-selected}'
+    selectedBackground: '{colors.surface-selected}'
+    inlineControlHeight: '{spacing.web-control-height-sm}'
+  web-filter-chips:
+    height: '{spacing.web-control-height-sm}'
+    radius: '{rounded.full}'
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.border-input}'
+    foreground: '{colors.ink}'
+    typography: '{typography.meta}'
+    paddingX: '{spacing.3}'
+    gap: '{spacing.2}'
+    selectedBackground: '{colors.surface-selected}'
+    selectedBorder: '1px solid {colors.accent}'
+    selectedForeground: '{colors.accent}'
+    selectedTypography: '{typography.label}'
+    selectedIcon: check
+    selectedIconSize: 16px
+  web-page-header:
+    backLink: '{typography.body-strong}'
+    backLinkColor: '{colors.accent}'
+    backIcon: arrow-left
+    title: '{typography.h1}'
+    titleColor: '{colors.ink}'
+    meta: '{typography.meta}'
+    metaColor: '{colors.ink-secondary}'
+    gap: '{spacing.2}'
+    marginBottom: '{spacing.section-gap}'
+  web-action-panel:
+    width: 400px
+    twoColumnMinContainer: 904px # 400 + 24 + cột hiện trường tối thiểu 480
+    sceneColumnMin: 480px
+    position: sticky
+    stickyTop: '{spacing.web-page-margin}'
+    columnGap: '{spacing.web-page-margin}'
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.line}'
+    radius: '{rounded.lg}'
+    padding: '{spacing.5}'
+    shadow: none
+    title: '{typography.h2}'
+    stepTitle: '{typography.body-strong}'
+    stepBody: '{typography.body}'
+    stepDivider: '1px solid {colors.line}'
+  web-routing-table:
+    note: 'mở rộng web-table'
+    rowSelectHitArea: '{spacing.web-control-height-sm}'
+    leadRadio: '{colors.accent}'
+    unitName: '{typography.body-strong}'
+    unitRole: '{typography.meta}'
+    reason: '{typography.meta}'
+    reasonColor: '{colors.ink-secondary}'
+    controlHeight: '{spacing.web-control-height}'
+    externalUnitText: '{typography.meta}'
+    externalUnitColor: '{colors.ink-secondary}'
+    lockedReasonBorder: '3px solid {colors.warning}'
+  web-compare:
+    background: '{colors.surface-base}'
+    columns: '2'
+    gap: '{spacing.5}'
+    imageAreaBackground: '{colors.ink}'
+    imageAreaRadius: '{rounded.lg}'
+    imageFit: contain
+    note: 'nhãn Trước/Sau như before-after'
+    caption: '{typography.meta}'
+    captionColor: '{colors.ink-secondary}'
+    flipBarBackground: '{colors.ink}'
+    flipControlSize: '{spacing.web-control-height}'
+    flipControlColor: '{colors.surface-base}'
+    counter: '{typography.label}'
+    consequence: '{typography.meta}'
+    consequenceColor: '{colors.ink}'
+    footerBackground: '{colors.surface-base}'
+    footerBorderTop: '1px solid {colors.line}'
+    footerPadding: '{spacing.4} {spacing.5}'
+  web-hazard-tag:
+    background: '{colors.status-rejected}'
+    foreground: '{colors.on-accent}'
+    radius: '{rounded.full}'
+    typography: '{typography.label}'
+    icon: triangle-alert
+    iconSize: 16px
+    iconStroke: 1.6px
+    padding: '{spacing.1} {spacing.3} {spacing.1} {spacing.2}'
+  web-modal:
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.line}'
+    radius: '{rounded.lg}'
+    padding: '{spacing.5}'
+    shadow: none
+    title: '{typography.h2}'
+    body: '{typography.body}'
+    scrim: '{colors.ink}'
+    scrimOpacity: '{components.modal.scrimOpacity}'
+    scrimBlur: none
+    note: 'nút một hàng, căn phải, Hủy đầu hàng, nút chính cuối hàng; dưới 768px xếp dọc rộng hết hộp, nút chính dưới cùng'
+    actionGap: '{spacing.3}'
+    destructiveForeground: '{colors.status-rejected}'
+  web-stat-card:
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.line}'
+    radius: '{rounded.lg}'
+    padding: '{spacing.5}'
+    shadow: none
+    value: '{typography.display}'
+    valueColor: '{colors.ink}'
+    label: '{typography.meta}'
+    labelColor: '{colors.ink-secondary}'
+    hoverBackground: '{colors.surface-selected}'
+    gap: '{spacing.5}'
+  web-chart:
+    series: '{colors.ink-secondary}'
+    grid: '1px solid {colors.line}'
+    baseline: '0'
+    title: '{typography.h2}'
+    valueLabel: '{typography.label}'
+    valueLabelColor: '{colors.ink}'
+    axisLabel: '{typography.meta}'
+    axisLabelColor: '{colors.ink-secondary}'
+    segmentGap: 2px
+    note: 'nhiều trạng thái: màu status-* kèm nhãn chữ [ASSUMPTION]'
+  web-map:
+    radius: '{rounded.lg}'
+    border: '1px solid {colors.line}'
+    point: '{colors.accent}'
+    pointSize: 16px
+    pointHaloInner: '{components.map-pin.pinHaloInner}'
+    pointHaloOuter: '{components.map-pin.pinHaloOuter}'
+    boundaryStroke: '{components.map-pin.boundaryStroke}'
+    boundaryUnderlay: '{components.map-pin.boundaryUnderlay}'
+    filterPanelBackground: '{colors.surface-card}'
+    filterPanelBorder: '1px solid {colors.line}'
+    filterPanelRadius: '{rounded.lg}'
+    controlSize: '{spacing.web-control-height}'
+    controlBackground: '{colors.surface-card}'
+    controlBorder: '1px solid {colors.border-input}'
+    controlRadius: '{rounded.md}'
+  web-login:
+    width: 400px
+    pageBackground: '{colors.surface-base}'
+    background: '{colors.surface-card}'
+    border: '1px solid {colors.line}'
+    radius: '{rounded.lg}'
+    padding: '{spacing.5}'
+    title: '{typography.h1}'
+    fieldGap: '{spacing.4}'
+    inputHeight: '{spacing.web-control-height}'
+    inputRadius: '{rounded.md}'
+    inputBorder: '1px solid {colors.border-input}'
+    buttonWidth: '100%'
+  web-mobile-shell:
+    breakpoint: 768px
+    columns: '1'
+    pageMargin: '{spacing.web-page-margin}'
+    menuButtonSize: '{spacing.tap-min}'
+    drawerWidth: '{components.web-layout.siderWidth}'
+    controlMinHeight: '{spacing.tap-min}'
 ---
 
-# WRMS — DESIGN.md (Zalo Mini App cho Người dân)
+# WRMS — DESIGN.md (Zalo Mini App cho Người dân, Web cho cán bộ)
 
 > **Spine thắng hình.** Khi spine mâu thuẫn với Figma, mock hay wireframe, spine thắng.
 >
-> **Phạm vi.** Spine này chỉ phủ Zalo Mini App cho Người dân. Web (Admin, Cán bộ phường, Lãnh đạo) và app Flutter (Cán bộ phòng ban) chưa thiết kế; sẽ thêm qua Update mode. Hành vi, câu chữ và trạng thái nằm ở [`EXPERIENCE.md`](EXPERIENCE.md).
+> **Phạm vi.** Spine này phủ hai bề mặt: Zalo Mini App cho Người dân, và Web cho Admin, Cán bộ phường (gồm Cán bộ phụ trách) và Lãnh đạo, thêm qua Update mode 23/11. Phần Web nằm ở tiểu mục **Web** cuối mỗi section; mọi đoạn khác là Mini App. App Flutter (Cán bộ phòng ban) chưa thiết kế. Hành vi, câu chữ và trạng thái nằm ở [`EXPERIENCE.md`](EXPERIENCE.md).
 >
 > **Viết tắt.** B1–B4: bốn bước của wizard Gửi phản ánh (tiêu đề ở `wizard-progress`). IA: information architecture, kiến trúc thông tin. memlog: nhật ký quyết định của dự án (`.memlog.md`).
 
@@ -408,6 +693,7 @@ components:
   - "Gửi phản ánh" bước 1/4: `category-picker`, `wizard-progress`, `safety-note`, `button-primary`.
 
   Các component còn lại có hình trên Figma, chờ duyệt (Open Questions 1).
+- **Web**: chưa có Figma. [`mockups/web-density-options.html`](mockups/web-density-options.html) so hai mật độ cho Hàng chờ của Admin ở 1366 × 768: phương án B "Thoáng" và sắc đỏ `#A33224` được chọn; phương án A "Gọn" và sắc đỏ còn lại bị loại. Danh sách điểm spine khác mock nằm một chỗ: `EXPERIENCE.md` § Tham chiếu hình, đoạn Web.
 
 ## Brand & Style
 
@@ -418,6 +704,14 @@ Ba tiêu chí định hướng: **chuyên nghiệp, đơn giản, theo Human Int
 Tông màu lấy cảm hứng từ Cổng Dịch vụ công quốc gia: ấm, nâu cam, nền kem. Hướng B dùng tông này ở mức tiết chế nhất. Màn gần như không tô màu: nền kem rất nhạt, chữ nâu đen, một màu nhấn cam đất. Danh sách là dòng kẻ mảnh, khoảng trắng rộng. Chất hành chính đến từ sự rành mạch, không từ họa tiết.
 
 Nhận diện bằng chữ, không bằng logo (phường không có logo, WRMS không cần): tiêu đề lớn ở Trang chủ là "WRMS · Phường Hòa Xuân" (`{typography.display}`). Cá tính riêng: không dùng xanh Zalo, không dùng xanh dương của Cổng thông tin Đà Nẵng. Icon là một bộ nét mảnh, không SF Symbols (quy ước ở § Components). Những gì không dùng (Quốc huy, hoa văn của các cổng tham khảo, họa tiết, dark mode) gom ở Do's and Don'ts.
+
+### Web
+
+Web là chỗ làm việc của cán bộ: Admin duyệt Hàng chờ, Cán bộ phụ trách xử lý Nhóm và nghiệm thu, Lãnh đạo theo dõi. Cùng nhận diện với Mini App: hướng B "Giấy kem", nền kem, một màu nhấn cam đất, chỉ light mode, không logo, câu chữ không xưng hô. Nhận diện bằng chữ "WRMS · Phường Hòa Xuân" ở đầu Sider và ở trang đăng nhập.
+
+Web áp nguyên tắc HIG cho máy tính, không bắt chước hình thức macOS: phân cấp bằng chữ và khoảng trắng; Sider tối đa hai cấp; split view giữ highlight dòng đang chọn; bảng rộng có nền dòng xen kẽ; nút chính cuối hàng; tô màu tiết chế, chỉ cho trạng thái và hành động chính. Không lấy cỡ chữ 13 pt của macOS: mật độ theo phương án B "Thoáng" (chữ thân 16px, điều khiển 44px, bo 12px), gần Mini App.
+
+Web dựng trên Ant Design 6 (React 19); spine chỉ nêu phần khác mặc định (§ Components, Web — Ant Design 6 theme). Khung thiết kế 1366px; mọi màn reflow tới 320px (§ Layout & Spacing, Web). Một điểm khác Mini App có chủ đích: dải Cảnh báo đỏ nền đặc (§ Colors).
 
 ## Colors
 
@@ -479,6 +773,43 @@ Ngoài danh sách này không tô cam đất. Tên Lĩnh vực đang mở dùng 
 
 Ghim và nét ranh giới nằm trên nền bản đồ do thư viện vẽ, không tính được trước; viền kép ở § Components nhắm tới ≥ 3:1 trên nền sáng lẫn tối, chưa đo (Open Questions 3).
 
+### Web
+
+Web dùng nguyên bảng màu trên, không thêm hex nào. Ánh xạ sang token Ant Design ở § Components (Web — Ant Design 6 theme).
+
+- **Dải Cảnh báo đỏ** (`web-alert-band`): nền `{colors.status-rejected}`, chữ và icon `{colors.on-accent}` (6.91:1). Đây là mảng màu đặc duy nhất của Web, ngoại lệ có chủ đích của nguyên tắc "không mảng màu lớn" (memlog 23/11). Đỏ là màu ngữ nghĩa nguy hiểm, không tính là màu nhấn thứ hai. Viên `web-hazard-tag` dùng cùng cặp màu, cùng nghĩa, cỡ một nhãn. Ngoài hai chỗ này, `status-rejected` giữ vai trò như Mini App (chip, lỗi, chữ nút phá hủy).
+- **Bảng nhiều cột** (`web-table`): nền dòng xen kẽ `{colors.surface-card}` / `{colors.surface-base}` theo HIG, cộng đường kẻ `{colors.line}`. Hai nền chỉ chênh 1.02:1: dòng tách nhau nhờ đường kẻ, nền xen kẽ chỉ giúp mắt dò theo hàng. Danh sách hẹp (`web-list-row`) không xen kẽ, chỉ dòng kẻ mảnh.
+- **`surface-selected` trên Web** thêm vai trò nền khi rê chuột (dòng bảng, dòng danh sách, mục menu, mục trong ô chọn), qua `controlItemBgHover` và `rowHoverBg` của Ant Design. Dòng đang chọn ở `web-split-view` thêm vạch trái 3px `{colors.accent}` để khác trạng thái rê chuột.
+- **Chữ phụ trong component Ant Design** (chữ mờ trong ô, chữ mô tả, chữ trợ giúp của `Form`, icon nội bộ): `{colors.ink-secondary}`, không để Ant Design tự suy từ `ink` theo độ trong suốt (tự suy ở 25% và 45% chỉ đạt 1.70:1 và 2.82:1). Ánh xạ ở bảng theme, § Components.
+- **Nhãn đỏ và nút chính** (`web-hazard-tag` `#A33224`, nút chính `#B4481F`) chỉ chênh 1.28:1, nên người mù màu đỏ–lục dễ thấy hai màu như nhau. Giữ hex; phân biệt bằng hình: nhãn luôn có icon tam giác, bo `{rounded.full}`, không con trỏ tay; nút bo `{rounded.md}`, không icon tam giác. Kiểm bằng giả lập mù màu khi có key screen.
+- **Màu nhấn** không thêm nhóm. Chỗ dùng trên Web xếp vào bốn nhóm của § Colors:
+  - Hành động: nút chính, liên kết. Liên kết "Xem" trong dải đỏ dùng chữ `{colors.on-accent}` gạch chân, không dùng cam đất (cam đất trên đỏ chỉ 1.28:1).
+  - Điều khiển đang chọn: mục menu đang chọn (chữ và vạch 3px), chip lọc đang chọn (viền và chữ), dòng đang chọn ở split view (vạch trái), radio Đơn vị chủ trì, mũi tên sắp của cột đang sắp, vòng tiêu điểm.
+  - Chỉ báo cần chú ý: huy hiệu số ở menu và chuông, chấm chưa đọc, điểm trên bản đồ điểm nóng.
+  - Lời nhắc an toàn: không có chỗ dùng mới.
+- **Biểu đồ** (`web-chart`): một chuỗi một màu `{colors.ink-secondary}`, không dùng cam đất. Nhiều trạng thái thì dùng màu `status-*` theo bảng Chip trạng thái, kèm nhãn chữ `[ASSUMPTION]`.
+
+**Tỷ lệ tương phản thêm cho Web** (WCAG 2.x; các cặp ở bảng trên vẫn áp):
+
+| Cặp | Tỷ lệ | Ngưỡng |
+| --- | --- | --- |
+| `on-accent` trên `status-rejected` (dải Cảnh báo đỏ, `web-hazard-tag`, vòng tiêu điểm trong dải) | 6.91 | 4.5 (chữ), 3 (vòng tiêu điểm) |
+| `accent` dạng chữ trên `surface-selected` (mục menu, chip lọc đang chọn) | 4.78 | 4.5 |
+| `status-*` và `warning` trên `surface-selected` (chip ở dòng đang chọn hoặc đang rê chuột) | 5.06 – 6.88 | 4.5 |
+| `border-input` trên `surface-selected` (viền ô chọn trong dòng đang chọn) | 3.24 | 3 |
+| `surface-card` trên `surface-base` (dòng xen kẽ) | 1.02 | Trang trí; dòng tách bằng đường kẻ |
+| Màu hover Ant Design tự suy từ `accent` (≈ `#C26940`, không phải token): `on-accent` trên nó / nó trên `surface-base` | 3.90 / 3.80 | 4.5: không đạt, ghi đè ở § Components |
+| Vòng tiêu điểm mặc định của Ant Design (`colorPrimaryBorder`, tự suy ≈ `#DBAC8F`) trên `surface-base` | 1.99 | 3: không đạt, ghi đè ở § Components |
+| Màu bấm Ant Design tự suy từ `accent` (≈ `#8F3111`) với chữ `on-accent` | 8.03 | 4.5 |
+| Chữ mờ, chữ mô tả, icon nội bộ Ant Design tự suy từ `ink` (25% ≈ `#C9C6C4`; 45% ≈ `#9E9995`) trên `surface-card` | 1.70 / 2.82 | 4.5 (chữ), 3 (icon): không đạt, ghi đè bằng `ink-secondary` |
+| `ink-secondary` (chữ mờ, chữ mô tả, icon nội bộ sau ghi đè) trên `surface-card` / `surface-base` | 6.44 / 6.29 | 4.5 |
+| `ink-secondary` trên `line` (điều khiển khóa: `colorTextDisabled` trên `colorBgContainerDisabled`) | 4.97 | 4.5 |
+| Vòng tiêu điểm `accent` trên vùng ảnh `ink` (`web-compare`) | 3.08 | 3 (sát ngưỡng) |
+| `surface-base` trên `ink` (`message`, dải nút lật ảnh của `web-compare`) | 16.23 | 4.5 |
+| Dấu tích và viền `accent` của chip lọc đang chọn trên `surface-selected` | 4.78 | 3 |
+
+Các màu tự suy tính theo thuật toán bảng màu của Ant Design (`@ant-design/colors`); kiểm lại bằng `theme.getDesignToken()` khi dựng.
+
 ## Typography
 
 Figma: [Foundations → 11 text style](https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=2-2). Figma dùng Inter làm font đại diện; app thật dùng font hệ thống (SF trên iPhone, Roboto trên Android).
@@ -509,6 +840,29 @@ Quy tắc:
 - Không cắt chữ bằng dấu ba chấm ở tên Loại phản ánh, nhãn nút, nhãn trạng thái; chữ xuống dòng.
 - Không viết hoa toàn bộ, không giãn chữ, không chữ nghiêng.
 
+### Web
+
+Cùng chồng font hệ thống, không nạp web font. Thang chữ Web dùng lại token trên, thêm một token `web-heading` (20px) cho bậc giữa tiêu đề trang (`h1`) và tiêu đề mục (`h2`).
+
+**Đơn vị.** Theme Ant Design nhận cỡ chữ bằng số px: `fontSize` 16, `fontSizeSM` 14, `fontSizeHeading1` đến `fontSizeHeading5` là 26 / 20 / 17 / 16 / 16 (bảng theme ở § Components). Các số này bằng đúng token rem ở gốc 16px. Người dùng phóng chữ bằng zoom trình duyệt (yêu cầu zoom 200% và reflow: `EXPERIENCE.md` § Accessibility Floor, Web). Màn của Cán bộ phường dưới 768px dùng cùng cách nhận cỡ chữ iOS như Mini App (`font: -apple-system-body` ở phần tử gốc trên Safari iOS) `[ASSUMPTION: kiểm trên máy thật]`.
+
+| Token | Cỡ (px) / đậm | Dùng cho trên Web |
+| --- | --- | --- |
+| `display` | 30 / 600 | Số liệu ở `web-stat-card`; là chữ có kiểu riêng, không phải thẻ tiêu đề |
+| `h1` | 26 / 600 | Tiêu đề trang (`web-page-header` khi trang có, nếu không `web-header`); tiêu đề `web-login` |
+| `web-heading` | 20 / 600 | Tiêu đề Nhóm ở khung chi tiết của `web-split-view` (thẻ `h2`), tiêu đề khối lớn |
+| `h2` | 17 / 600 | Tiêu đề mục, tiêu đề `web-modal`, tiêu đề "Việc cần làm" của `web-action-panel`, tiêu đề `web-chart` |
+| `body` | 16 / 400 | Thân, ô nhập, ô chọn, ô bảng, mục menu |
+| `body-strong` | 16 / 600 | Nút (thay `button` 17 của Mini App), tên dòng `web-list-row`, liên kết, mục menu đang chọn |
+| `meta` | 14 / 400 | Dòng phụ, thời điểm, chữ chip lọc, nhãn `web-stat-card`, nhãn trục biểu đồ |
+| `label` | 14 / 600 | Tiêu đề cột `web-table`, chip trạng thái, `web-hazard-tag`, chip lọc đang chọn |
+
+Quy tắc:
+
+- Quy tắc chữ của Mini App giữ nguyên trên Web: đậm tối đa 600, không cắt chữ ở nhãn nút và nhãn trạng thái, không viết hoa toàn bộ, không chữ nghiêng. Ant Design mặc định đặt chiều cao cố định và không xuống dòng ở nút, thanh đầu trang, mục menu, `Tag`: ghi đè ở § Components (Web — Ant Design 6 theme, Ghi đè thêm ngoài bảng) để chữ xuống dòng khi giãn chữ (WCAG 1.4.12) và ở 320px.
+- `button`, `button-hero` và `tab` không dùng trên Web.
+- Bậc tiêu đề tách khỏi cỡ chữ. `Typography.Title level={n}` sinh đúng thẻ `<hn>`, nên: cấp 1 là `h1` (26, một mỗi trang), cấp 2 là `web-heading` (20), cấp 3 là `h2` (17), cấp 4 là `body-strong` (16). Số liệu `display` không dựng bằng `Typography.Title`. Cỡ tiêu đề `web-header` ở trang có `web-page-header`: § Components, `web-header`. Bậc trong từng màn: `EXPERIENCE.md` § Accessibility Floor, Web.
+
 ## Layout & Spacing
 
 Figma: [Foundations → WRMS / Spacing](https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=2-2).
@@ -531,6 +885,25 @@ Lề trái phải `{spacing.screen-margin}`. Giữa các mục lớn `{spacing.s
 | `photo-tile` | Lưới ba cột | Lưới hai cột |
 | `button-call` | Một cột | Vẫn một cột (một cột ở mọi cỡ) |
 
+### Web
+
+Khung thiết kế `{components.web-layout.designFrameWidth}` × `{components.web-layout.designFrameHeight}`. Ba vai trò dùng cùng ba khoảng màn dưới đây và reflow tới 320 CSS px; trang không bao giờ cuộn ngang (memlog 23/11 `(override)`; WCAG 1.4.10). Chỉ màn của Cán bộ phường được cam kết dùng trên điện thoại; màn của Admin và Lãnh đạo chỉ reflow (Open Questions W3, đã chốt).
+
+- **Khung trang** (`web-layout`): dải Cảnh báo đỏ trên cùng khi có; dưới là Sider trái `{components.web-layout.siderWidth}` (thu gọn `{components.web-layout.siderCollapsedWidth}`) và vùng chính gồm thanh đầu trang cao tối thiểu `{components.web-layout.headerHeight}` và nội dung. Nội dung có lề `{spacing.web-page-margin}`; riêng `web-split-view` sát Sider và thanh đầu trang, không lề ngoài (mock B).
+- **Split view** (`web-split-view`): danh sách trái rộng cố định `{components.web-split-view.listWidth}`; khung chi tiết chiếm phần còn lại (726px ở 1366px khi Sider mở) và hiện Chi tiết Nhóm ở bố cục một cột theo quy tắc khung chứa dưới đây.
+- **Chi tiết Nhóm**: bố cục theo bề rộng khung chứa (CSS container query), không theo khung nhìn. Khung chứa rộng từ `{components.web-action-panel.twoColumnMinContainer}`: hai cột cách `{components.web-action-panel.columnGap}`, cột phải `web-action-panel` rộng `{components.web-action-panel.width}`, dính khi cuộn; cột trái co giãn, tối thiểu `{components.web-action-panel.sceneColumnMin}` (654px ở 1366px khi Sider mở, 822px khi thu gọn, 488px ở 1200px khi Sider mở). Hẹp hơn (khung phải của Hàng chờ; khung nhìn 768–1199px hoặc dưới 768px): một cột, `web-action-panel` đứng trên cột hiện trường, rộng hết khung, không dính `[ASSUMPTION]`.
+- **Điều khiển**: cao `{spacing.web-control-height}` (nút, ô nhập, ô chọn, ô ngày, mục menu); `{spacing.web-control-height-sm}` chỉ cho chip lọc nhanh và nút trong dòng bảng, vẫn trên ngưỡng 24px của WCAG 2.5.8.
+- **Dòng bảng** cao tối thiểu `{spacing.web-row-min}`, cao lên theo nội dung; dòng có ô nhập (`web-routing-table`) cao hơn.
+- **Khoảng cách**: thang `{spacing.1}` đến `{spacing.5}` như Mini App; giữa các mục lớn `{spacing.section-gap}`.
+
+Ba khoảng màn (hành vi từng khoảng: `EXPERIENCE.md` § Responsive & Platform, Web):
+
+| Khung nhìn | Bố cục | Điều khiển và bảng |
+| --- | --- | --- |
+| Từ 1200px | Bố cục máy tính; dưới 1366px Sider có thể thu gọn `{components.web-layout.siderCollapsedWidth}` | Như các mục trên |
+| 768–1199px | Một cột rộng tối đa 720px giữa vùng chính, Sider thu gọn, `web-action-panel` đứng trên cột hiện trường; Hàng chờ không chia đôi mà là danh sách `web-list-row` | Bảng giữ dạng bảng, ẩn cột phụ `[ASSUMPTION]`; bảng Quản trị cuộn ngang bên trong khung bảng |
+| Dưới 768px (`web-mobile-shell`) | Một cột hẹp, Sider thành `Drawer`, lề `{spacing.web-page-margin}`; màn chụp ảnh `capture` chỉ có ở Cán bộ phường | Mọi điều khiển cao từ `{spacing.tap-min}`, không dùng cỡ `{spacing.web-control-height-sm}`; `web-table` thành danh sách `web-list-row` `[ASSUMPTION]`, trừ bảng Quản trị (giữ bảng, cuộn ngang trong khung) |
+
 ## Elevation & Depth
 
 Phẳng. Phân cấp đến từ khoảng trắng, đường kẻ 1px và cỡ chữ, không từ bóng đổ.
@@ -542,6 +915,19 @@ Các lớp chồng:
 - `snackbar` nằm trên chân wizard hoặc thanh tab, không bóng; tách khỏi nền nhờ nền `{colors.ink}`.
 
 `wizard-footer` không đè lên nội dung; dải mờ ở mép dưới vùng cuộn (§ Components) chỉ gợi ý rằng còn nội dung bên dưới, không che điều khiển nào.
+
+### Web
+
+Vẫn phẳng. Theme đặt mọi bóng của Ant Design bằng `none` (bảng theme, § Components), nên `Card`, `Modal`, `Popover`, `Dropdown`, nút, khung xổ của `Select` và `DatePicker` đều không bóng.
+
+Các lớp chồng:
+
+- `web-modal` và `Drawer` (kể cả Sider của `web-mobile-shell`): tách khỏi trang bằng viền 1px `{colors.line}` và lớp phủ `{colors.ink}` độ đục `{components.modal.scrimOpacity}`, như `modal` của Mini App. Lớp phủ không làm mờ: Ant Design 6.0–6.2 làm mờ mặc định, từ 6.3.0 tắt; spine giữ tắt. `web-compare` là route riêng, không phải lớp chồng.
+- `web-notification-popover`, `Dropdown`, khung xổ của ô chọn: nền `{colors.surface-card}`, viền 1px `{colors.line}`, không lớp phủ.
+- `web-alert-band` nằm trên cùng, dính khi cuộn, trên Sider và thanh đầu trang. Lớp phủ của `Modal` và `Drawer` che cả dải (mặc định Ant Design); dải vẫn đọc được dưới lớp phủ nhưng không bấm được khi hộp đang mở `[ASSUMPTION]`.
+- `message` (thông báo ngắn): nằm ngay dưới dải và thanh đầu trang, không đè lên dải; hình ở § Components, Web — Ant Design 6 theme.
+- `web-action-panel` dính khi cuộn (chỉ ở bố cục hai cột), không thêm bóng khi dính.
+- Khung nhìn thấp dưới 500px (zoom lớn, điện thoại xoay ngang): chỉ dải còn dính; thanh đầu trang, `web-action-panel` và chân `web-compare` thành tĩnh `[ASSUMPTION]` (`EXPERIENCE.md` § Accessibility Floor, Web).
 
 ## Shapes
 
@@ -555,6 +941,19 @@ Figma: [Foundations → WRMS / Radius](https://www.figma.com/design/f7jpZyWzYK4u
 | `rounded.full` | 9999px | Chip có nền (chỉ chip Đã xử lý xong ở đầu Chi tiết), huy hiệu số, nhãn Trước/Sau |
 
 Dòng danh sách không có khung nên không bo. Khối lưu ý an toàn, khối nguy hại và `inline-message` vuông góc. Ảnh luôn theo góc khung chứa nó.
+
+### Web
+
+Cùng thang bo, gán theo vai trò thay vì theo component Mini App (phương án B):
+
+| Token | Giá trị | Dùng cho trên Web |
+| --- | --- | --- |
+| `rounded.md` | 12px | Điều khiển: nút, ô nhập, ô chọn, ô ngày, nút điều khiển bản đồ (Ant Design `borderRadius`) |
+| `rounded.lg` | 14px | Khung: `web-action-panel`, `web-stat-card`, `web-modal`, `web-notification-popover`, khung `web-login`, khung `web-map`, vùng ảnh `web-compare`, ảnh hiện trường (Ant Design `borderRadiusLG`) |
+| `rounded.sm` | 10px | Phần nhỏ Ant Design tự dùng `borderRadiusSM` (điều khiển cỡ nhỏ, `Tag` thường) |
+| `rounded.full` | 9999px | `web-filter-chips`, `web-hazard-tag`, nhãn AI ("đề xuất gom"...), huy hiệu số |
+
+Khác Mini App: nút Web bo `{rounded.md}` (Mini App `{rounded.lg}`), ô nhập Web bo `{rounded.md}` (Mini App `{rounded.sm}`). Mục menu, dòng danh sách và dòng bảng vuông góc, rộng hết khung chứa (mock B). `Checkbox` 16px với `borderRadiusSM` 10px gần thành hình tròn, dễ lẫn `Radio`: hạ riêng bo `Checkbox` về khoảng 4px `[ASSUMPTION]`.
 
 ## Components
 
@@ -643,6 +1042,147 @@ Component dựng trên zmp-ui 1.11. Spine chỉ nêu phần nhìn khác mặc đ
 - **Hộp thoại xác nhận** (`modal`) — zmp-ui `Modal`. Nền `{colors.surface-card}`, bo `{rounded.lg}`, đệm `{spacing.5}`, lớp phủ `{colors.ink}` (độ đục ở § Elevation & Depth). Tiêu đề `{typography.h2}`, thân `{typography.body}`. Hai nút xếp một cột cách `{spacing.3}`: trên là `button-primary` "Ở lại", dưới là `button-secondary` chữ `{colors.status-rejected}` ("Bỏ", "Xóa").
 - **Thanh báo ngắn** (`snackbar`) — zmp-ui `Snackbar`. Nền `{colors.ink}`, chữ `{typography.body}` `{colors.surface-base}`, bo `{rounded.lg}`, cách lề và cách mép trên chân wizard hoặc thanh tab `{spacing.4}`. Nút hành động ("Hoàn tác") bên phải: chữ `{typography.body-strong}` `{colors.surface-base}`, vùng chạm `{spacing.tap-min}`. Không dùng `{colors.accent}` trên nền này (3.08:1, không đạt).
 
+### Web — Ant Design 6 theme
+
+Một `ConfigProvider` với một theme light và `locale={viVN}`; `dayjs.locale('vi')`, ngày giờ dạng "DD/MM/YYYY · HH:mm" như `timeline` (không còn chữ tiếng Anh mặc định của `Table`, `Pagination`, `DatePicker`, `Form`). Spine chỉ nêu phần nhìn khác mặc định; component Ant Design không nhắc tới thì giữ mặc định sau khi nhận theme. Giá trị số của 20 component `web-*` nằm ở frontmatter; hành vi ở `EXPERIENCE.md`, cùng tên component. Tên token dưới đây đã kiểm với tài liệu Ant Design 6 ngày 23/11. Dấu † đánh tên chưa có trong `.working/antd6-notes.md`: kiểm lại khi dựng.
+
+| Token Ant Design 6 | Giá trị | Từ spine |
+| --- | --- | --- |
+| `colorPrimary`, `colorLink` | `#B4481F` | `{colors.accent}` |
+| `colorPrimaryHover`, `colorLinkHover` † | `#B4481F` | `{colors.accent}` |
+| `colorPrimaryBorder` † (vòng tiêu điểm của nút, radio, checkbox, mục menu) | `#B4481F` | `{colors.accent}` |
+| `lineWidthFocus` † | 2 | Quy tắc chung (vòng tiêu điểm 2px) |
+| `controlOutline` † / `controlOutlineWidth` † (quầng tiêu điểm của ô nhập, ô chọn, ô ngày) | `#B4481F` / 2 | `{colors.accent}`; viền 1px cộng quầng 2px thành 3px `accent` |
+| `colorTextBase`, `colorText` | `#271C14` | `{colors.ink}` |
+| `colorTextSecondary`, `colorTextTertiary` | `#6B5C4C` | `{colors.ink-secondary}` |
+| `colorTextDescription` †, `colorTextPlaceholder` †, `colorIcon` † | `#6B5C4C` | `{colors.ink-secondary}` |
+| `colorIconHover` † | `#271C14` | `{colors.ink}` |
+| `colorTextDisabled` † / `colorBgContainerDisabled` † | `#6B5C4C` / `#EBE1CE` | `{colors.ink-secondary}` / `{colors.line}` |
+| `colorBgLayout` | `#FFFCF5` | `{colors.surface-base}` |
+| `colorBgContainer`, `colorBgElevated` | `#FFFFFF` | `{colors.surface-card}` |
+| `colorBorder` | `#94836F` | `{colors.border-input}` |
+| `colorBorderSecondary` | `#EBE1CE` | `{colors.line}` |
+| `colorSuccess` | `#2A6A38` | `{colors.status-completed}` |
+| `colorWarning` | `#8A3A1A` | `{colors.warning}` |
+| `colorError` | `#A33224` | `{colors.status-rejected}` |
+| `colorInfo` | `#256A72` | `{colors.status-received}` |
+| `controlItemBgActive`, `controlItemBgHover` | `#FBEFE6` | `{colors.surface-selected}` |
+| `fontFamily` | Chồng font hệ thống | `{typography.body.fontFamily}` |
+| `fontSize` / `fontSizeSM` | 16 / 14 | `{typography.body}` / `{typography.meta}` |
+| `fontSizeHeading1` … `fontSizeHeading5` | 26 / 20 / 17 / 16 / 16 | `h1` / `web-heading` / `h2` / `body-strong` / `body-strong` |
+| `lineHeight` † | 1.45 | `{typography.body.lineHeight}` |
+| `lineHeightHeading1` … `lineHeightHeading4` † | 1.25 / 1.3 / 1.3 / 1.45 | `{typography.h1.lineHeight}` / `{typography.web-heading.lineHeight}` / `{typography.h2.lineHeight}` / `{typography.body-strong.lineHeight}` |
+| `controlHeight` / `controlHeightSM` / `controlHeightLG` | 44 / 36 / 52 | `{spacing.web-control-height}` / `{spacing.web-control-height-sm}` / `{components.button-primary.minHeight}` |
+| `borderRadius` / `borderRadiusLG` / `borderRadiusSM` | 12 / 14 / 10 | `{rounded.md}` / `{rounded.lg}` / `{rounded.sm}` |
+| `boxShadow`, `boxShadowSecondary`; Button `primaryShadow`, `defaultShadow`, `dangerShadow` | `none` | § Elevation & Depth |
+| `wireframe` | `false` | — |
+| `motion` | `false` khi người dùng bật giảm chuyển động | `EXPERIENCE.md` |
+| Button `fontWeight` / `contentFontSize` | 600 / 16 | `{typography.body-strong}` |
+| Layout `siderBg`, `headerBg`, `bodyBg` | `#FFFCF5` | `{colors.surface-base}` |
+| Layout `headerHeight` | 64 | `{components.web-layout.headerHeight}` |
+| Menu `itemHeight` | 44 | `{spacing.web-control-height}` |
+| Menu `itemSelectedBg` / `itemSelectedColor` | `#FBEFE6` / `#B4481F` | `{colors.surface-selected}` / `{colors.accent}` |
+| Table `headerBg` / `headerColor` | `#FFFCF5` / `#6B5C4C` | `{colors.surface-base}` / `{colors.ink-secondary}` |
+| Table `rowHoverBg`, `rowSelectedBg` | `#FBEFE6` | `{colors.surface-selected}` |
+| Table `borderColor` | `#EBE1CE` | `{colors.line}` |
+| Table `cellPaddingBlock` / `cellPaddingInline` | 14 / 16 | `{spacing.row-padding-y}` / `{spacing.4}` |
+| Modal `contentBg` | `#FFFFFF` | `{colors.surface-card}` |
+
+Điểm riêng của v6 ảnh hưởng tới hình:
+
+- `Table` không có prop hay token dòng xen kẽ: nền `{colors.surface-base}` cho dòng chẵn gán bằng `rowClassName` và CSS.
+- `Tag`: `variant="solid"` cho `web-hazard-tag`; `bordered={false}` cũ đổi thành `variant="filled"`.
+- `Alert` lấy màu từ token toàn cục, không cho nền đặc riêng, nên `web-alert-band` tự dựng.
+
+Ghi đè thêm ngoài bảng:
+
+- `Badge` mặc định nền `colorError`: huy hiệu số đặt nền `{colors.accent}`, chữ `{colors.on-accent}`. Đỏ trên Web chỉ cho nguy hại và lỗi.
+- `Tag.CheckableTag` đang chọn mặc định nền `colorPrimary` đặc: đổi theo `web-filter-chips`.
+- Hover của nút chính và liên kết: Ant Design tự suy màu sáng hơn `accent` (3.90:1 với chữ trắng, bảng ở § Colors), nên bảng giữ `colorPrimaryHover` và `colorLinkHover` bằng `{colors.accent}`. Liên kết đứng riêng ("Xem tất cả", liên kết quay lại) gạch chân khi rê chuột và khi có tiêu điểm; liên kết nằm trong đoạn chữ (`web.err.merged`, câu trong `inline-message`) luôn gạch chân, vì `accent` chỉ chênh 3.08:1 với chữ `ink` và 1.19:1 với chữ `ink-secondary` (WCAG 1.4.1).
+- Vòng tiêu điểm: vòng mặc định (`colorPrimaryBorder` tự suy, 1.99:1) thay bằng token ở bảng trên. Thêm quy tắc dự phòng toàn cục `:focus-visible { outline: 2px solid {colors.accent}; outline-offset: 2px }` cho phần tử tự dựng và ô tiêu đề cột sắp được (`th` có `tabIndex`); trong `web-alert-band` `outline-color` là `{colors.on-accent}` (6.91:1 trên nền đỏ) `[ASSUMPTION]`. Điều khiển chỉ vẽ tiêu điểm bằng `box-shadow` (ô nhập, ô chọn) thêm `outline: 2px solid transparent`, để chế độ tương phản cao của Windows (`forced-colors`) vẫn vẽ được vòng.
+- Vạch đang chọn (dòng `web-split-view`, mục `web-menu`) dựng bằng `border`, không bằng `box-shadow` (mock vẽ `box-shadow: inset`; `forced-colors` bỏ mọi bóng).
+- Chiều cao và xuống dòng (WCAG 1.4.12, reflow 320px): `Button` `height: auto; min-height: {spacing.web-control-height}` (nút trong dòng `{spacing.web-control-height-sm}`), `white-space: normal`; `Layout.Header` `height: auto; min-height: {components.web-layout.headerHeight}; line-height: normal`; mục `Menu` `height: auto; min-height: {spacing.web-control-height}; white-space: normal`, không cắt chữ bằng dấu ba chấm; `Tag`, `web-hazard-tag` và giá trị đã chọn của `Select` được xuống dòng.
+- `Table`: mọi cột sắp được đặt `sortDirections: ['ascend', 'descend']` (hành vi ở `EXPERIENCE.md`, `web-table`).
+- Icon: icon trong nội dung và menu dùng cùng bộ nét mảnh với Mini App (Lucide, nét 1.6px); icon nội bộ của component Ant Design (mũi tên ô chọn, lịch, mũi tên sắp cột) giữ hình mặc định `[ASSUMPTION]`, màu theo `colorIcon` ở bảng trên.
+- `message` (thông báo ngắn sau lệnh ghi): hình như `snackbar` của Mini App: nền `{components.snackbar.background}`, chữ `{components.snackbar.typography}` màu `{components.snackbar.foreground}`, icon cùng màu chữ, bo `{components.snackbar.radius}`, không bóng (16.23:1). Đặt `top` bằng chiều cao thật của dải đỏ cộng thanh đầu trang, để hộp nằm ngay dưới hai thanh, không đè dải. Không dùng cho lỗi.
+
+**Nút trên Web.** Ant Design `Button`, không thêm tên component. Cao tối thiểu `{spacing.web-control-height}`, chữ dài thì xuống dòng và nút cao lên, bo `{rounded.md}`, chữ `{typography.body-strong}`, rộng theo chữ (trừ `web-login`).
+
+- Nút chính: nền `{colors.accent}`, chữ `{colors.on-accent}`. Tối đa một nút chính mỗi vùng thao tác.
+- Nút phụ: nền `{colors.surface-card}`, viền `{colors.border-input}`, chữ `{colors.ink}`.
+- Nút phá hủy ("Từ chối Phản ánh…"): như nút phụ, chữ `{colors.status-rejected}` (mock B). Không bao giờ là nút chính.
+- Khi khóa: nền `{colors.line}`, chữ `{colors.ink-secondary}` (4.97:1), như Mini App. Nút khóa dùng `aria-disabled="true"` (hành vi ở `EXPERIENCE.md` § Accessibility Floor, Web).
+- Trên một hàng: nút chính cuối hàng (phải), Hủy đầu hàng. Nhãn có "…" theo `EXPERIENCE.md` § Voice and Tone, Web. Dưới 768px hàng nút của `web-modal` và chân `web-compare` xếp dọc, rộng hết khung, nút chính dưới cùng.
+
+**Dùng lại từ Mini App, cùng tên:** `status-chip`, `photo-tile` (chụp ảnh trên điện thoại), nhãn Trước/Sau của `before-after`, `inline-message`, `skeleton`, `text-link`, `timeline` (lịch sử Nhóm). Hình giữ như các mục trên.
+
+### Web — Khung trang
+
+- **Khung trang** (`web-layout`) — `Layout` nền `{colors.surface-base}`. Sider trái, đường kẻ phải `{colors.line}`. Đầu Sider: "WRMS" `{typography.body-strong}`, dưới là "Phường Hòa Xuân" `{typography.meta}` `{colors.ink-secondary}`, ngăn với menu bằng đường kẻ `{colors.line}` (mock B). Sider thu gọn chỉ còn icon menu; tên mục hiện bằng tooltip (hành vi ở `EXPERIENCE.md`, `web-layout`).
+- **Dải Cảnh báo đỏ** (`web-alert-band`) — tự dựng. Rộng hết cửa sổ, trên cùng, cao tối thiểu `{components.web-alert-band.minHeight}`, đệm ngang `{spacing.5}`. Nền `{colors.status-rejected}`. Một hàng: icon `triangle-alert` 20px, câu cảnh báo `{typography.body-strong}`, liên kết "Xem" ở cuối hàng (phải); tất cả `{colors.on-accent}`. Liên kết gạch chân vì không có màu riêng để báo là liên kết; vùng bấm cao `{spacing.web-control-height}`. Chữ dài thì xuống dòng và dải cao lên, không cắt chữ; dưới 768px dải chỉ in phần đầu câu và Xem (`EXPERIENCE.md`, `web-alert-band`). Không có nút đóng. Lãnh đạo không thấy dải (Open Questions W14).
+- **Menu** (`web-menu`) — `Menu` chế độ inline, tối đa hai cấp; cấp hai thụt vào. Mục cao tối thiểu `{spacing.web-control-height}`, nhãn dài xuống dòng: icon 20px và nhãn `{typography.body}`, cùng `{colors.ink}`. Mục có cấp con ("Quản trị") có mũi tên gập mở `{colors.ink-secondary}`. Rê chuột: nền `{colors.surface-selected}`. Mục đang chọn: nền `{colors.surface-selected}`, icon và chữ `{colors.accent}` đậm 600 (4.78:1), vạch 3px `{colors.accent}` ở mép phải mục (mock B). Số đếm (Hàng chờ) là huy hiệu cuối hàng, nền `{colors.accent}` chữ `{colors.on-accent}` bo `{rounded.full}`.
+- **Thanh đầu trang** (`web-header`) — `Layout.Header`, nền `{colors.surface-base}`, đường kẻ dưới `{colors.line}` (mock B), đệm ngang `{spacing.web-page-margin}`, cao tối thiểu `{components.web-layout.headerHeight}`, cao lên khi chữ xuống dòng. Trái: tiêu đề trang `{typography.h1}` (độ dài ở `EXPERIENCE.md`, `web-header`); ở trang có `web-page-header` (Chi tiết Nhóm, Nghiệm thu), tiêu đề là tên mục menu cha, cỡ `{components.web-header.titleOnDetail}` `[ASSUMPTION]`. Phải: chuông (chỉ Cán bộ phường) là nút icon vuông `{spacing.web-control-height}`, icon `bell` `{colors.ink}`, huy hiệu số chưa đọc như huy hiệu menu; sau chuông là tài khoản: tên `{typography.body}` `{colors.ink}`, vai trò `{typography.meta}` `{colors.ink-secondary}` (Lãnh đạo thêm chữ "Chỉ xem"), mũi tên mở `Dropdown`.
+- **Popover thông báo** (`web-notification-popover`) — `Popover` dưới chuông, dựng thành hộp không chặn (hành vi ở `EXPERIENCE.md`), rộng `{components.web-notification-popover.width}`, nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`, không bóng. Thân: khoảng 10 dòng `web-list-row` biến thể thông báo. Dòng chưa đọc có chấm `{colors.accent}` 8px bên trái và tiêu đề `{typography.body-strong}`; dòng đã đọc tiêu đề `{typography.body}`, không chấm; thời điểm `{typography.meta}` `{colors.ink-secondary}`. Chân: `text-link` "Xem tất cả".
+- **Bố cục điện thoại** (`web-mobile-shell`) — dưới 768px, mọi vai trò (§ Layout & Spacing, Web). Nút menu (icon `menu`, vuông `{spacing.tap-min}`) ở đầu thanh đầu trang mở Sider dạng `Drawer` từ trái, rộng `{components.web-layout.siderWidth}`, lớp phủ như `web-modal`. Dải Cảnh báo đỏ vẫn trên cùng. Mọi khung thành một cột; thứ tự khối ở `EXPERIENCE.md`.
+- **Đăng nhập** (`web-login`) — `Form` trong khung rộng `{components.web-login.width}` giữa màn (trên điện thoại rộng hết vùng nội dung), nền trang `{colors.surface-base}`. Khung nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`, đệm `{spacing.5}`, không bóng. Tiêu đề "WRMS · Phường Hòa Xuân" `{typography.h1}`. Hai ô nhập `Input` (ô mật khẩu có nút hiện, ẩn mật khẩu; hành vi ở `EXPERIENCE.md`, `web-login`): nhãn trên ô `{typography.body-strong}`, ô cao `{spacing.web-control-height}`, viền `{colors.border-input}`, bo `{rounded.md}`, cách nhau `{spacing.4}`. Nút chính rộng hết khung.
+
+### Web — Danh sách và bảng
+
+- **Split view** (`web-split-view`) — hai khung cố định dựng bằng CSS grid, không dùng `Splitter` vì không kéo vạch chia (memlog 23/11 `(override)`); vạch chia 1px `{colors.line}` (HIG). Đầu khung danh sách: bộ lọc bốn ô `Select` cao `{spacing.web-control-height}` xếp lưới `{components.web-split-view.filterColumns}` cột (mỗi ô khoảng 176px), mỗi ô có nhãn nhìn thấy ở trên `{typography.label}` ("Lĩnh vực", "Loại phản ánh", "Mức ưu tiên", "Đơn vị chủ trì gợi ý"), nhãn dài xuống dòng `[ASSUMPTION]`; đệm `{spacing.3}` `{spacing.4}`, đường kẻ dưới `{colors.line}` (mock B). Dòng đang chọn: nền `{colors.surface-selected}` và vạch trái 3px `{colors.accent}` (khi nào giữ: `EXPERIENCE.md`, `web-split-view`). Khung chi tiết đệm `{spacing.5}`: đầu khung là tiêu đề Nhóm `{typography.web-heading}` và dòng phụ `{typography.meta}` `{colors.ink-secondary}`; dưới là Chi tiết Nhóm ở bố cục một cột (§ Layout & Spacing, Web), các mục ngăn bằng đường kẻ `{colors.line}` `[ASSUMPTION]`.
+- **Dòng danh sách Web** (`web-list-row`) — biến thể Web của `list-row`: không nền, không khung, đường kẻ dưới `{colors.line}`, đệm `{spacing.row-padding-y}` × `{spacing.4}`, cao tối thiểu `{spacing.web-row-min}`. Không khung icon Lĩnh vực, không mũi tên phải (mock B). Dòng Hàng chờ có ảnh nhỏ bên trái: vuông `{components.web-list-row.thumbSize}`, bo `{components.web-list-row.thumbRadius}`, ảnh phủ kín, cách chữ `{spacing.3}` (như ảnh nhỏ ở hàng ảnh lỗi của `photo-tile`) `[ASSUMPTION]`. Dòng đầu: tên Loại phản ánh và số Phản ánh `{typography.body-strong}`. Dòng phụ `{typography.meta}` `{colors.ink-secondary}`: nơi chốn, thời điểm, Mức gợi ý, và nhãn khi có. Nhãn AI ("đang phân tích", "chưa phân tích", "đề xuất gom") là viên viền `{colors.line-strong}` bo `{rounded.full}`, chữ `{typography.meta}` `{colors.ink-secondary}` (mock B); `web-hazard-tag` cũng đứng ở dòng phụ. Rê chuột: nền `{colors.surface-selected}`. Biến thể thông báo: chấm chưa đọc như `list-row`.
+- **Khối trong trang** — khối mời `web.band.invite` là `inline-message` biến thể thông tin kèm một nút phụ và một liên kết. Các khối của Cần xử lý: tiêu đề khối `{typography.h2}`, dưới là các dòng `web-list-row`; khối rỗng là một dòng `{typography.body}` `{colors.ink-secondary}`.
+- **Bảng** (`web-table`) — `Table`. Tiêu đề cột `{typography.label}` `{colors.ink-secondary}` trên nền `{colors.surface-base}`, là danh từ ngắn, không dấu câu cuối (HIG). Ô `{typography.body}` `{colors.ink}`, đệm `{spacing.row-padding-y}` × `{spacing.4}`, dòng cao tối thiểu `{spacing.web-row-min}`. Nền dòng xen kẽ: dòng lẻ `{colors.surface-card}`, dòng chẵn `{colors.surface-base}`; đường kẻ ngang `{colors.line}`, không kẻ dọc. Rê chuột và dòng được chọn: `{colors.surface-selected}`. Mũi tên sắp của cột đang sắp `{colors.accent}` (cách sắp ở `EXPERIENCE.md`, `web-table`). Độ rộng cột cố định (memlog 23/11 `(override)`). Nút trong dòng cao `{spacing.web-control-height-sm}`. Bảng rộng hơn khung (bảng Quản trị dưới 1200px) cuộn ngang bên trong khung bảng, trang không cuộn ngang. Phân trang (`Pagination`) dưới bảng, căn phải.
+- **Chip lọc nhanh** (`web-filter-chips`) — `Tag.CheckableTag`; không dùng `Segmented` (chỉ chọn một, và mục đang chọn chỉ tách khỏi rãnh bằng bóng, 1.02:1 khi bỏ bóng). Viên cao `{spacing.web-control-height-sm}`, bo `{rounded.full}`, đệm ngang `{spacing.3}`, cách nhau `{spacing.2}`. Chưa chọn: nền `{colors.surface-card}`, viền `{colors.border-input}`, chữ `{typography.meta}` `{colors.ink}`. Đang chọn: nền `{colors.surface-selected}`, viền và chữ `{colors.accent}`, chữ `{typography.label}`, dấu tích (icon `check` 16px, `{colors.accent}`) đứng trước chữ (4.78:1). Số nằm trong nhãn ("Chưa đọc 2"), không thêm huy hiệu.
+
+### Web — Trạng thái
+
+- **Chip trạng thái** — dùng lại `status-chip`: icon nét mảnh và chữ `{typography.label}`, không nền. Nhãn tiếng Việt hoàn toàn cho cả Nhóm và Nhiệm vụ, không hiện enum tiếng Anh. Hai bảng dưới là nơi duy nhất ghi icon và màu của nhãn trạng thái Web; chữ nhãn chốt ở `EXPERIENCE.md` § Voice and Tone, Web (cột Nhãn Web ở đây chỉ để dò), nối hai file bằng cột trạng thái gốc. Nhãn là đề xuất `[ASSUMPTION]`, chờ chủ dự án duyệt (Open Questions W12); riêng "Ngoài thẩm quyền" là nguyên văn PRD. Tên icon là ví dụ theo Lucide.
+
+  Trạng thái Nhóm (màu và icon như bảng Chip trạng thái của Mini App; "Chờ tiếp nhận" dùng token và icon của "Đã gửi"):
+
+  | Trạng thái gốc | Nhãn Web | Ví dụ Lucide | Token màu |
+  | --- | --- | --- | --- |
+  | Submitted | "Chờ tiếp nhận" | `send` | `{colors.status-submitted}` |
+  | Received | "Đã tiếp nhận" | `check` | `{colors.status-received}` |
+  | In Progress | "Đang xử lý" | `clock` | `{colors.status-in-progress}` |
+  | Completed | "Đã xử lý xong" | `circle-check` | `{colors.status-completed}` |
+  | Rejected (từng Phản ánh) | "Đã từ chối" | `circle-x` | `{colors.status-rejected}` |
+  | Closed | "Ngoài thẩm quyền" | `circle-arrow-out-up-right` | `{colors.status-closed}` |
+
+  Trạng thái Nhiệm vụ:
+
+  | Trạng thái gốc | Nhãn Web | Ví dụ Lucide | Token màu |
+  | --- | --- | --- | --- |
+  | Assigned | "Đã giao" | `send` | `{colors.status-submitted}` |
+  | Accepted | "Đã nhận" | `check` | `{colors.status-received}` |
+  | Declined | "Người nhận từ chối" | `user-x` | `{colors.warning}` |
+  | Submitted | "Chờ nghiệm thu" | `clipboard-check` | `{colors.status-in-progress}` |
+  | Approved | "Đã duyệt" | `circle-check` | `{colors.status-completed}` |
+  | Returned | "Bị trả lại" | `undo-2` | `{colors.warning}` |
+  | Cancelled | "Đã thu hồi" | `ban` | `{colors.status-closed}` |
+  | On Hold | "Tạm dừng" | `octagon-pause` | `{colors.status-rejected}` |
+
+  "Đã giao" và "Đã thu hồi" cùng hex (như "Đã gửi" và "Ngoài thẩm quyền"); "Người nhận từ chối" và "Bị trả lại" cùng `{colors.warning}`: phân biệt bằng chữ và icon khác hình. Declined không dùng "Bị từ chối" (chỉ khác "Đã từ chối" của Phản ánh một chữ, cùng hiện ở Chi tiết Nhóm) và không dùng `circle-x` (icon của "Đã từ chối").
+- **Cờ nguy hại** — nhãn nguyên văn PRD. "Chờ xác nhận" dùng `web-hazard-tag`. Ba nhãn còn lại là `status-chip` `[ASSUMPTION]`: "Đã xác nhận" `{colors.warning}` `triangle-alert` (như nhãn nguy hại của Mini App), "Đã gỡ" `{colors.status-closed}` `flag-off`, "Đã xử lý" `{colors.status-completed}` `circle-check`.
+- **Mức ưu tiên** — nhãn nguyên văn "Thấp", "Trung bình", "Cao", là chữ trong dòng phụ, không tô màu, không icon `[ASSUMPTION]`. Mức gợi ý luôn có chữ "Mức gợi ý" đứng trước giá trị, dạng "Mức gợi ý: Cao" (`EXPERIENCE.md` § Voice and Tone, Web; mock B ghi không dấu hai chấm).
+- **Nhãn thời hạn và theo dõi** — nguyên văn PRD. "quá hạn", "quá hạn đọc": `status-chip` `{colors.warning}`, icon `clock-alert`; "chưa đọc", "chưa xử lý": chữ `{typography.meta}` `{colors.ink-secondary}` trong dòng phụ `[ASSUMPTION]`.
+- **Nhãn Cờ nguy hại chờ xác nhận** (`web-hazard-tag`) — `Tag` `variant="solid"`: viên bo `{rounded.full}`, nền `{colors.status-rejected}`, chữ `{typography.label}` `{colors.on-accent}` (6.91:1), icon `triangle-alert` 16px cùng màu chữ. Nhãn đỏ FR-13; chỗ thứ hai được dùng nền đặc đỏ (§ Colors, Web). Nhãn chỉ để đọc: không con trỏ tay, không hover; icon tam giác bắt buộc (phân biệt với nút chính, § Colors, Web); chữ dài xuống dòng.
+
+### Web — Chi tiết Nhóm và thao tác
+
+- **Đầu trang chi tiết** (`web-page-header`) — tự dựng, đầu vùng nội dung, xếp dọc cách nhau `{spacing.2}`: liên kết quay lại (icon `arrow-left` và tên trang trước, `{typography.body-strong}` `{colors.accent}`); tiêu đề `{typography.h1}`; `status-chip`; dòng phụ `{typography.meta}` `{colors.ink-secondary}`. Cách khối dưới `{spacing.section-gap}`.
+- **Chi tiết Nhóm** — cùng một trang cho ba vai trò, nút theo quyền. Cột trái là hiện trường: ảnh (bo `{rounded.lg}`, tỉ lệ 4:3 như `before-after`), Phản ánh, bản đồ nhỏ (`web-map` biến thể nhỏ: một ghim và ranh giới phường như `map-pin`, không bộ lọc), lịch sử dạng `timeline`. Cột phải là `web-action-panel`, rồi danh sách Nhiệm vụ dạng `web-list-row`. Khung chứa hẹp thì xếp một cột (§ Layout & Spacing, Web). Với Lãnh đạo, khung tên "Theo dõi" (nội dung ở `EXPERIENCE.md`, `web-action-panel`); mỗi mốc trong ba mốc theo dõi là nhãn `{typography.meta}` `{colors.ink-secondary}` trên giá trị `{typography.body}`, như dòng xem lại của `list-row`.
+- **Cột Việc cần làm** (`web-action-panel`) — `Card` không bóng; bề rộng và độ dính theo bố cục ở § Layout & Spacing, Web; khi dính cách mép trên `{components.web-action-panel.stickyTop}`. Nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`, đệm `{spacing.5}`. Tiêu đề "Việc cần làm" `{typography.h2}`. Nút khóa kèm dòng lý do ngay dưới nút `{typography.meta}` `{colors.ink-secondary}`. Nút ghi Kết thúc xử lý nguy hại có dòng hệ quả ngay trên nút, `{typography.meta}` `{colors.ink}`, như chân `web-compare`. Các bước đánh số theo trạng thái Nhóm (Mức cuối → Phân luồng → Giao): số và tên bước `{typography.body-strong}`, nội dung `{typography.body}`, các bước ngăn bằng đường kẻ `{colors.line}`; nút của bước ở cuối bước, nút chính cuối hàng.
+- **Bảng Gợi ý phân luồng** (`web-routing-table`) — `web-table`, mỗi dòng một Đơn vị. Các cột, cùng thứ tự với `EXPERIENCE.md`: ô chọn dòng (`Checkbox`, vùng bấm `{components.web-routing-table.rowSelectHitArea}`); radio chủ trì (`Radio` gốc, đã chọn `{colors.accent}`); tên Đơn vị `{typography.body-strong}` với vai trò (Đơn vị chủ trì hoặc Đơn vị phối hợp) `{typography.meta}`; lý do gợi ý `{typography.meta}` `{colors.ink-secondary}`; ô chọn Người nhận hoặc Nhóm xử lý (`Select`); ô Hạn chót (`DatePicker` có giờ). Ô trong dòng cao `{spacing.web-control-height}`. Đơn vị ngoài hệ thống: ô chọn người thay bằng chữ "phối hợp ngoài hệ thống" `{typography.meta}` `{colors.ink-secondary}`. Dòng bỏ chọn giữ màu chữ (hành vi ở `EXPERIENCE.md`, `web-routing-table`). Thêm dòng bằng `text-link` "Thêm Đơn vị…" dưới bảng. Nút chính "Giao N Nhiệm vụ" cuối hàng, dưới bảng. Ô lỗi: viền `{colors.status-rejected}`, câu lỗi dưới ô cùng màu, như `text-input`. Khi FR-53 khóa nút giao: nút ở trạng thái khóa, câu "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn" nằm trong `inline-message` viền `{colors.warning}` ngay trên nút `[ASSUMPTION]`.
+- **Màn Nghiệm thu** (`web-compare`) — route riêng toàn màn `[ASSUMPTION]`, nền `{colors.surface-base}`. Hai cột bằng nhau cách `{spacing.5}`: Trước (ảnh Phản ánh) bên trái, Sau (ảnh Minh chứng) bên phải. Vùng ảnh nền `{colors.ink}`, bo `{rounded.lg}`, ảnh vừa khung, không cắt; nhãn "Trước", "Sau" như `before-after`. Lật ảnh: hai nút mũi tên vuông `{spacing.web-control-height}`, icon `{colors.surface-base}`, và bộ đếm "1/3" `{typography.label}` `{colors.surface-base}` nằm ở dải ngay dưới ảnh, nền `{components.web-compare.flipBarBackground}` đặc (16.23:1), không đặt thẳng trên ảnh (ảnh sáng làm icon kem còn khoảng 1:1). Dưới dải: chú thích `{typography.meta}` `{colors.ink-secondary}` (ảnh Sau có thời điểm và khoảng cách vị trí chụp, `EXPERIENCE.md`). Ô Kiểm tra hiện trường (tùy chọn): ô ghi chú `Input.TextArea` và `photo-tile`. Chân màn: nền `{colors.surface-base}`, đường kẻ trên `{colors.line}`, đệm `{spacing.4}` `{spacing.5}`; dòng hệ quả `{components.web-compare.consequence}` `{colors.ink}` ngay trên Duyệt khi có; "Trả lại…" (nút phụ) rồi "Duyệt" (nút chính) ở cuối hàng.
+- **Hộp thoại** (`web-modal`) — `Modal`: nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`, đệm `{spacing.5}`, không bóng, lớp phủ như § Elevation & Depth. Tiêu đề `{typography.h2}`, cụ thể (không chung chung "Lỗi"), tối đa hai dòng (HIG); thân `{typography.body}`. Nút một hàng, căn phải, cách `{spacing.3}` (thứ tự và cách xếp dưới 768px: Nút trên Web). Nhãn ô bắt buộc có chữ "(bắt buộc)". Hộp thoại xác nhận thao tác phá hủy: nút cuối hàng là nút phá hủy (chữ `{colors.status-rejected}`), không có nút chính nền đặc. Danh sách chọn người trong "Tiếp nhận và chuyển…": mỗi dòng một radio, tên Cán bộ phường `{typography.body-strong}`, số Nhóm đang mở `{typography.meta}` `{colors.ink-secondary}`; dòng đang chọn nền `{colors.surface-selected}`, như mục Loại của `category-picker`.
+
+### Web — Tổng quan và bản đồ
+
+- **Ô số liệu** (`web-stat-card`) — `Card` không bóng: nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`, đệm `{spacing.5}`; các ô xếp lưới cách `{spacing.5}`. Số `{typography.display}` `{colors.ink}`, nhãn `{typography.meta}` `{colors.ink-secondary}` dưới số. Cả ô là một liên kết (đích ở `EXPERIENCE.md`, `web-stat-card`): rê chuột nền `{colors.surface-selected}`; mũi tên chỉ sang phải `{colors.ink-secondary}` ở góc phải trên `[ASSUMPTION]`.
+- **Biểu đồ** (`web-chart`) — thư viện chưa chọn (Open Questions W11). Tiêu đề `{typography.h2}` nêu ý chính (HIG). Màu chuỗi theo § Colors, Web; cột có gốc 0; lưới ngang mảnh, thưa, `{colors.line}`; nhãn giá trị ghi thẳng trên cột hoặc điểm `{typography.label}` `{colors.ink}`; nhãn trục `{typography.meta}` `{colors.ink-secondary}`. Cột chồng nhiều trạng thái có khe trắng `{components.web-chart.segmentGap}` giữa các đoạn ("Đã gửi" và "Ngoài thẩm quyền" cùng hex). Nút phụ "Xem dạng bảng" ở góc phải trên (hành vi ở `EXPERIENCE.md`, `web-chart`).
+- **Bản đồ điểm nóng** (`web-map`) — Google Maps JS API (AD-21). Khung bo `{rounded.lg}`, viền `{colors.line}`. Dưới bản đồ là danh sách điểm `web-list-row`, cùng bộ lọc. Điểm: chấm `{colors.accent}` 16px, viền kép như ghim `map-pin` (trong `{colors.surface-card}`, ngoài `{colors.ink}`). Ranh giới phường như `map-pin`. Bộ lọc nằm trên bản đồ, góc trái trên: `web-filter-chips` trên tấm nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`. Nút phóng to, thu nhỏ như nút điều khiển `map-pin`, vuông `{spacing.web-control-height}`.
+
 ## Do's and Don'ts
 
 Nơi gom mọi điều cấm về hình thức.
@@ -659,6 +1199,23 @@ Nơi gom mọi điều cấm về hình thức.
 | Nhận diện bằng chữ: "WRMS · Phường Hòa Xuân" | Logo; Quốc huy, logo hay hoa văn gốc của Cổng Dịch vụ công quốc gia hoặc Cổng thông tin Đà Nẵng `[ASSUMPTION]`; họa tiết nào, kể cả tự vẽ (họa tiết hình học, dải trang trí đầu trang như hướng A, D) |
 | Chỉ light mode | Theo dark mode của hệ thống hay của Zalo |
 | Nguyên tắc HIG trên component zmp-ui, ghi đè mặc định màu của zmp-ui | Giả giao diện iOS trên Android (công tắc kiểu iOS, tiêu đề lớn co lại khi cuộn, bộ icon SF Symbols); dùng xanh Zalo, xanh dương hay xanh mặc định `#0068FF` của zmp-ui |
+
+### Web
+
+Các dòng trên vẫn áp cho Web; bảng này chỉ thêm điều riêng của Web.
+
+| Do | Don't |
+| --- | --- |
+| Một mảng màu đặc duy nhất: `web-alert-band` nền `{colors.status-rejected}` chữ `{colors.on-accent}`; `web-hazard-tag` cùng màu, cùng nghĩa | Thêm mảng màu đặc khác (thanh đầu trang tô màu, Sider tối, ô số liệu tô màu); dùng nền đỏ đặc cho điều không phải nguy hại |
+| Phẳng: mọi bóng của Ant Design bằng `none`; lớp chồng tách bằng viền `{colors.line}` và lớp phủ | Bóng mặc định của `Card`, `Modal`, `Popover`, `Dropdown`, nút; lớp phủ làm mờ |
+| Nút chính cuối hàng (phải), Hủy đầu hàng, tối đa một nút chính mỗi vùng thao tác | Nút chính đầu hàng; nút phá hủy ("Từ chối Phản ánh…") làm nút chính hay nền đặc đỏ |
+| Nhãn tiếng Việt cho mọi trạng thái Nhóm và Nhiệm vụ | Enum tiếng Anh trên màn (Submitted, On Hold, `IN_PROGRESS`…) |
+| Lãnh đạo: ẩn hẳn nút thao tác, thông tin hiện đầy đủ | Nút khóa xám cho Lãnh đạo; giấu thông tin sau nút không bấm được |
+| Mật độ phương án B: chữ thân 16px, điều khiển `{spacing.web-control-height}`, bo `{rounded.md}` | Mật độ mặc định Ant Design (chữ 14px, điều khiển 32px, bo 6px, phương án A) |
+| Màu nhấn trên Web đúng bốn nhóm ở § Colors; huy hiệu số nền `{colors.accent}` | Xanh mặc định của Ant Design; huy hiệu đỏ mặc định của `Badge`; cam đất trên nền đỏ của dải |
+| Bảng rộng: nền dòng xen kẽ cộng đường kẻ; danh sách hẹp: dòng kẻ mảnh | Bọc từng dòng trong thẻ; kẻ ô dọc ngang kiểu bảng tính |
+| Biểu đồ một chuỗi một màu `{colors.ink-secondary}`, nhãn giá trị trực tiếp, cột gốc 0 | Bảng màu nhiều sắc mặc định của thư viện biểu đồ; phân biệt chuỗi chỉ bằng màu |
+| Vòng tiêu điểm và màu hover đạt tương phản, ghi đè mặc định Ant Design khi không đạt | Để nguyên vòng tiêu điểm và màu hover tự suy của Ant Design (dưới ngưỡng, § Colors) |
 
 ## Open Questions
 
@@ -687,3 +1244,28 @@ Sắp theo mức chặn, nặng trước.
 | A8 | Vòng tiêu điểm 2px `{colors.accent}`, cách mép 2px | § Components, Quy tắc chung | Chưa nêu |
 | A9 | Phụ đề nút Gửi phản ánh "Rác, nước, mùi hôi, tiếng ồn" | § Components, Nút chính | Chưa nêu |
 | A10 | Không dùng Quốc huy, logo hay hoa văn gốc của các cổng tham khảo | § Do's and Don'ts | Chưa nêu |
+
+### Web
+
+Sắp theo mức chặn, nặng trước. Số `W` dùng chung với `EXPERIENCE.md`; ở đây chỉ các câu chạm tới hình.
+
+| # | Câu hỏi | Chủ | Chặn gì |
+| --- | --- | --- | --- |
+| W12 | **Nhãn trạng thái Web.** Bảng nhãn Nhóm và Nhiệm vụ ở § Components là đề xuất; memlog chỉ chốt "tiếng Việt hoàn toàn, không enum". Declined đổi thành "Người nhận từ chối", icon `user-x`, để không lẫn "Đã từ chối" của Phản ánh (review rubric 23/11). Nguồn: memlog 23/11. Chủ dự án duyệt bảng nhãn đề xuất chưa? | Chủ dự án | Chữ của `status-chip` trên Web; dòng A11, A12 của Sổ giả định Web |
+| W11 | **Chỉ số dashboard và thư viện biểu đồ.** epics 10.8 ghi "Cần chốt"; spine chỉ đặc tả hình `web-stat-card` và `web-chart`. Nguồn: epics 10.8; memlog 23/11 (nhánh Dashboard và Bản đồ). Dashboard có những chỉ số nào, vẽ bằng thư viện nào? | Epics, đội dự án | Số ô `web-stat-card`, loại biểu đồ; dòng A17 của Sổ giả định Web |
+| W14 | **Lãnh đạo không thấy dải Cảnh báo đỏ.** FR-61 là giả định của PRD (câu 33), nên Lãnh đạo không có dải và không có chuông. Nguồn: PRD FR-61; memlog 23/11. Lãnh đạo có cần thấy dải Cảnh báo đỏ và thông báo không? | PRD | Hiện `web-alert-band` và chuông ở `web-header` cho Lãnh đạo |
+| W3 | **Reflow — đã chốt 23/11.** Mọi vai trò dùng cùng ba khoảng màn ở § Layout & Spacing, Web, reflow tới 320 CSS px, trang không cuộn ngang. Không cam kết trải nghiệm điện thoại cho Admin và Lãnh đạo. Nguồn: memlog 23/11 `(override)`; `review-web-accessibility.md` H2. Không còn câu hỏi; giữ số để tham chiếu cũ còn đúng. | Đội dự án (đã trả lời) | Không chặn; chi tiết trong khung còn ở dòng A16 của Sổ giả định Web |
+
+**Sổ giả định Web.** Mọi `[ASSUMPTION]` của phần Web; số A11 trở đi, nối tiếp Sổ giả định ở trên.
+
+| # | Giả định | Nơi dùng | Xác nhận ở |
+| --- | --- | --- | --- |
+| A11 | Nhãn trạng thái Web của Nhóm ("Chờ tiếp nhận", "Đã từ chối"…) và Nhiệm vụ ("Đã giao", "Người nhận từ chối"… "Tạm dừng"); icon và màu theo bảng | § Components, Web — Trạng thái | Câu W12 |
+| A12 | Hình các nhãn phụ trên Web: Cờ nguy hại "Đã xác nhận", "Đã gỡ", "Đã xử lý" (icon, màu); Mức ưu tiên là chữ không tô màu; "quá hạn", "quá hạn đọc" màu `{colors.warning}`, icon `clock-alert`; "chưa đọc", "chưa xử lý" là chữ phụ | § Components, Web — Trạng thái | Câu W12 |
+| A13 | Số đo và chi tiết hình của component Web ngoài quyết định: đệm, cỡ icon 20px ở menu và dải đỏ, điểm bản đồ 16px, Popover rộng 400px, chữ chip lọc, icon menu, mục menu và dòng vuông góc, tiêu đề `web-login` cỡ `h1`, vị trí câu FR-53 trong `inline-message`, mũi tên ở `web-stat-card`, ô chọn dòng và "Thêm Đơn vị…" ở `web-routing-table`, ba mốc theo dõi dạng dòng xem lại, ảnh nhỏ 56px ở dòng Hàng chờ, bộ lọc Hàng chờ lưới hai cột có nhãn trên ô, tiêu đề `web-header` cỡ `h2` ở trang có `web-page-header`; phần lấy từ mock B ghi rõ tại chỗ | Frontmatter `web-*`, § Components | Chưa nêu (Web chưa có key screen) |
+| A14 | Ghi đè theme vì trợ năng: giữ màu hover của nút chính và liên kết bằng `{colors.accent}`; vòng tiêu điểm 2px thay vòng mặc định, trong dải đỏ dùng `{colors.on-accent}`; bo `Checkbox` khoảng 4px; icon nội bộ Ant Design giữ hình mặc định | § Components, Web — Ant Design 6 theme; § Shapes | Kiểm khi dựng (`theme.getDesignToken()`) |
+| A15 | Lớp phủ `Modal`, `Drawer` che cả `web-alert-band` (mặc định Ant Design); đảo giả định cũ "không che" theo `review-web-accessibility.md` L4 | § Elevation & Depth | Chưa nêu |
+| A16 | Chi tiết trong ba khoảng màn đã chốt: 768–1199px bảng ẩn cột phụ; dưới 768px mọi điều khiển cao từ `{spacing.tap-min}` và `web-table` thành danh sách `web-list-row` (trừ bảng Quản trị) | § Layout & Spacing | Chưa nêu (W3 đã chốt khung) |
+| A17 | Biểu đồ nhiều trạng thái dùng màu `status-*` kèm nhãn chữ | § Colors, Web; frontmatter `web-chart` | Câu W11 |
+| A18 | Chi tiết Nhóm xếp theo khung chứa: hai cột từ `{components.web-action-panel.twoColumnMinContainer}`, hẹp hơn thì `web-action-panel` đứng trên cột hiện trường, không dính (gồm khung phải của Hàng chờ); khung nhìn thấp dưới 500px chỉ dải đỏ còn dính | § Layout & Spacing; § Elevation & Depth; § Components, Web — Danh sách và bảng | Chưa nêu (Web chưa có key screen) |
+| A19 | `web-compare` là route riêng toàn màn, không phải `Modal`; màn Cán bộ phường dưới 768px nhận cỡ chữ iOS qua `-apple-system-body` | § Components, Web — Chi tiết Nhóm và thao tác; § Typography | Chưa nêu; cỡ chữ iOS kiểm trên máy thật |
