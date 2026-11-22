@@ -34,3 +34,35 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 
 - Graph trả HTTP 200 cả khi từ chối; phân biệt bằng `body` có `id` hay `error`. Thử với token giả từ máy dev (22/11/2026): cả ba biến thể trả `{"error":452,"message":"Session key invalid..."}`, tức backend gọi tới Graph được.
 - Che token và secret trong mọi bằng chứng; `id` Zalo chỉ giữ 4 ký tự cuối.
+
+## Kết quả Story 0.2: ảnh, số điện thoại, vị trí, EXIF
+
+Cách chạy: [`README.md`](README.md) mục 7.
+
+### Thông tin lần chạy
+
+| Mục | Giá trị |
+| --- | --- |
+| Ngày chạy | 22/11/2026 |
+| Người chạy | `<họ tên>` |
+| Tài khoản chạy thử | Developer (`<4 ký tự cuối id Zalo>`) |
+| Điện thoại | `<máy, hệ điều hành>` |
+| Phiên bản Zalo | `<x.y.z>` |
+| Bản deploy | `zdev-6abc4259` (22/11/2026, quota `2/300`) |
+| Ảnh thử | Camera: chụp ngay trong `chooseImage`. Album lần 1: ảnh PNG trong thư viện (không có EXIF). Album lần 2: ảnh có vị trí trong thư viện |
+
+### Kết quả
+
+Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
+
+**Quy tắc:**
+- S1 `Không đạt` với `fetch` + `FormData`: ghi phương án `openMediaPicker` với `serverUploadUrl` (vé dùng một lần trong `?ticket=`, vì Zalo tự POST, không mang header của Mini App) và dạng JSON server đã thử (`{"error":0,"message":"Success","data":{"urls":[...]}}`), kèm việc Mini App có nhận lại nguyên thân đó trong `data` không.
+- S10 ảnh mất GPS (`EXIF GPS: không` với ảnh đã kiểm có GPS ở [`README.md`](README.md) mục 7.3): ghi "nhánh EXIF của FR-7 không có dữ liệu". GPS chỉ kết luận từ dòng `EXIF GPS` trên màn hình (cách 1 tải đúng blob đó lên, so `bytes` của phần `file` bằng `size`). `exifMarker` của backend chỉ cho biết khối `Exif\0\0` (JPEG/HEIC) còn hay không, không nói gì về GPS, và luôn `false` với PNG; ở cách 2 không có cách kết luận GPS.
+- S2: kết quả chạy là của tài khoản **Developer**, không phải Người dân thật (SDK không chặn Developer/Admin). Xét duyệt quyền tách sang story riêng (xem dòng S2 xét duyệt); S2 của story này đóng với kết quả chạy của Developer.
+
+| Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
+| --- | --- | --- | --- | --- |
+| S1 | Ảnh từ `chooseImage` tải lên backend bằng `fetch` + `FormData` kèm `Authorization`; nếu không thì `openMediaPicker` + `serverUploadUrl` | Đạt | `chooseImage` trả `filePaths` dạng `blob:https://h5.zdn.vn/<uuid>` (khác blob URL của `tempFiles[0].path`, cùng `size`); `fetch(path)` status 200; preflight CORS từ `https://h5.zdn.vn` qua; backend nhận `authorization.present: true` (12 ký tự) và phần `file`. <br> Camera: blob `image/jpeg` 1.834.471 byte = `bytes` backend, `magic` `jpeg`. <br> Album: blob `image/png` 7.193.954 byte = `bytes` backend, `magic` `png`; ảnh có vị trí: blob `image/jpeg` 2.867.091 byte = `bytes` backend, `magic` `jpeg`. <br> Cách 2 (chạy thêm để đối chiếu): `openMediaPicker` + `serverUploadUrl?ticket=30nadf6q`; Zalo POST không có `Authorization`, phần `file` `filename` `1795347559917.jpg`, `contentType` `application/octet-stream`, 204.039 byte, `magic` `jpeg`, `exifMarker` true; Mini App nhận lại nguyên thân JSON trong `data` (chuỗi) và parse được. | Cách 1: `chooseImage` → `fetch(path).blob()` → `FormData` + `Authorization` tới `/uploads`. Cách 2 dùng được làm dự phòng; lưu ý Zalo gửi `application/octet-stream` nên backend phải nhận diện ảnh theo byte đầu, không theo `Content-Type`, và ảnh bị nén dù `compressLevel: 0`. |
+| S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Đạt (tài khoản Developer) | Số điện thoại: token có (566 ký tự); `/v2.0/me/info` HTTP 200, `{"data":{"number":"…870"},"error":0,"message":"Success"}`. <br> Vị trí: token có (756 ký tự); HTTP 200, `{"data":{"provider":"gps","latitude":"16.05","longitude":"108.23","timestamp":"1795347614736"},"error":0,"message":"Success"}` (đã che). Thân Graph đúng dạng tài liệu: `number`, `latitude`, `longitude` là chuỗi. | Token từ SDK, backend đổi qua `GET https://graph.zalo.me/v2.0/me/info` với `access_token`, `code`, `secret_key`. Hành vi với Người dân thật chờ story xét duyệt quyền. |
+| S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Tách khỏi story 0.2 (22/11/2026): chưa gửi được vì quyền chỉ xét cùng một phiên bản gửi xét duyệt, và Mini App "Chưa được xác thực" chủ sở hữu nên không submit phiên bản được. Chi tiết: [`README.md`](README.md) mục 7.5. | Xét duyệt quyền làm ở story riêng, sau khi xác thực chủ sở hữu |
+| S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Đạt (chỉ ảnh album có vị trí) | Album, ảnh có vị trí: blob `image/jpeg` 2.867.091 byte, `EXIF GPS: có: 16.05, 108.25`, `exifMarker` true; backend nhận đúng số byte đó, nên GPS còn sau khi tải lên bằng cách 1. <br> Album, ảnh PNG: `EXIF GPS: không`, `exifMarker` false (ảnh PNG vốn không có EXIF). <br> Camera chụp ngay trong `chooseImage`: `EXIF GPS: không`, `exifMarker` true (còn khối EXIF, không có GPS). | FR-7 dùng GPS trong EXIF khi Người dân chọn ảnh có vị trí từ album; ảnh chụp mới trong Mini App không có GPS, nên vị trí lấy bằng `getLocation`. Đọc EXIF trên đúng blob trước khi nén. |
