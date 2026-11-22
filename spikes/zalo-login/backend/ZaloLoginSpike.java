@@ -24,9 +24,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spike Story 0.1 (S0, S3, S4, S5) và 0.2 (S1, S2, S10). Vứt đi được; không phải apps/api.
+ * Spike Story 0.1 (S0, S3, S4, S5), 0.2 (S1, S2, S10) và 0.3 (S6). Vứt đi được; không phải apps/api.
  * Chạy: ZALO_APP_SECRET=... java ZaloLoginSpike.java   |   java ZaloLoginSpike.java --selftest
- * Không log token, proof, Authorization hay thân trả về của Graph; số điện thoại, tọa độ chỉ trả bản đã che.
+ * Không log token, proof, Authorization, khóa Maps hay thân trả về của Graph; số điện thoại, tọa độ chỉ trả bản đã che.
  */
 public class ZaloLoginSpike {
 
@@ -78,6 +78,11 @@ public class ZaloLoginSpike {
                 send(ex, 200, "{\"origin\":" + json(origin)
                         + ",\"host\":" + json(ex.getRequestHeaders().getFirst("Host"))
                         + ",\"forwardedProto\":" + json(ex.getRequestHeaders().getFirst("X-Forwarded-Proto")) + "}");
+            } else if (method.equals("GET") && path.equals("/spike/maps-key")) {
+                // Đọc mỗi lần gọi: đổi khóa (có/không giới hạn referrer) chỉ cần chạy lại backend, không phải deploy lại.
+                String key = System.getenv("GOOGLE_MAPS_KEY");
+                if (key == null || key.isBlank()) send(ex, 404, "{\"error\":\"NO_MAPS_KEY\"}");
+                else send(ex, 200, "{\"key\":" + json(key) + "}");
             } else if (method.equals("POST") && path.equals("/spike/zalo/me")) {
                 Matcher m = TOKEN.matcher(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                 if (!m.find()) {
@@ -113,16 +118,22 @@ public class ZaloLoginSpike {
         }
     }
 
-    /** Ba biến thể gọi song song; lỗi của một biến thể chỉ nằm trong kết quả của biến thể đó. */
+    /**
+     * Bốn biến thể gọi song song; lỗi của một biến thể chỉ nằm trong kết quả của biến thể đó.
+     * bad-proof là đối chứng âm: proof đúng dạng nhưng sai giá trị. Bị từ chối thì Graph có kiểm proof và công thức đúng;
+     * vẫn nhận id thì Graph bỏ qua proof, công thức chưa được kiểm.
+     */
     static String callGraph(String token) {
         String proof = appsecretProof(token, secret);
         HttpRequest.Builder base = HttpRequest.newBuilder().timeout(Duration.ofSeconds(10)).header("access_token", token);
         var headerProof = call(base.copy().uri(URI.create(GRAPH_ME)).header("appsecret_proof", proof).build());
         var noProof = call(base.copy().uri(URI.create(GRAPH_ME)).build());
         var queryProof = call(base.copy().uri(URI.create(GRAPH_ME + "&appsecret_proof=" + proof)).build());
+        var badProof = call(base.copy().uri(URI.create(GRAPH_ME)).header("appsecret_proof", appsecretProof(token + "x", secret)).build());
         return "{\"header-proof\":" + headerProof.join()
                 + ",\"no-proof\":" + noProof.join()
-                + ",\"query-proof\":" + queryProof.join() + "}";
+                + ",\"query-proof\":" + queryProof.join()
+                + ",\"bad-proof\":" + badProof.join() + "}";
     }
 
     /** Đổi token của getPhoneNumber/getLocation lấy dữ liệu; thân Graph đã che trước khi trả. */

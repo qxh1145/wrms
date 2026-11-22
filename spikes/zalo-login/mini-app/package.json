@@ -6,9 +6,11 @@
   "scripts": {
     "start": "zmp start",
     "start:device": "zmp start -D",
-    "build": "vite build"
+    "build": "vite build",
+    "size": "node size.mjs"
   },
   "dependencies": {
+    "@googlemaps/js-api-loader": "2.1.3",
     "exifr": "7.1.3",
     "react": "18.2.0",
     "react-dom": "18.2.0",

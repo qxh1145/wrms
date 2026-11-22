@@ -1,0 +1,4 @@
+# Workspace thử của Story 0.3 (S7): Mini App (React 18) cạnh một gói React 19. Không phải workspace gốc của repo.
+packages:
+  - mini-app
+  - react19-probe

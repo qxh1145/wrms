@@ -58,7 +58,7 @@ Backend in mỗi request một dòng `METHOD path origin=...`. Không in token, 
 | Route | Kết quả |
 | --- | --- |
 | `GET /spike/ping` | `origin`, `host`, `forwardedProto` mà backend nhận |
-| `POST /spike/zalo/me` `{"accessToken":"..."}` | `origin` và `results` gồm `header-proof`, `no-proof`, `query-proof`; mỗi cái có `status` và `body` (thân Graph) hoặc `error` (lỗi mạng, timeout) |
+| `POST /spike/zalo/me` `{"accessToken":"..."}` | `origin` và `results` gồm `header-proof`, `no-proof`, `query-proof`, `bad-proof` (proof cố ý sai); mỗi cái có `status` và `body` (thân Graph) hoặc `error` (lỗi mạng, timeout) |
 | `OPTIONS *` | 204, phản chiếu `Origin` |
 
 Kiểm nhanh không cần điện thoại:
@@ -84,7 +84,7 @@ cd spikes/zalo-login/mini-app
 zmp start -D        # in mã QR; quét bằng Zalo của tài khoản Developer
 ```
 
-**Không deploy** (`zmp deploy`) trong spike: hạn mức 300 lượt/tháng dùng chung cả dự án. Chỉ deploy bản Development khi `zmp start -D` không chạy được, và ghi lý do vào `KET-QUA.md`.
+**Hạn chế deploy** (`zmp deploy`): hạn mức 300 lượt/tháng dùng chung cả dự án. Thử `zmp start -D` trước; nếu không chạy được thì deploy bản Development và ghi lý do vào `KET-QUA.md`. Trên iPhone 13 / iOS 18.7 `zmp start -D` không chạy được (xem dưới), nên Story 0.2 và 0.3 chạy bằng `zmp deploy -p`, mỗi story một lượt (mục 7.4 và 8.3).
 
 Kinh nghiệm lần chạy 22/11/2026:
 
@@ -102,7 +102,7 @@ Màn hình có dòng `Trang:` (origin của trang Mini App), nút **Ping** và n
 | Điểm | Làm gì | Chụp / chép gì |
 | --- | --- | --- |
 | S0 | Bấm **Đăng nhập** | Màn hình JSON; dòng log backend tương ứng. **Đạt** khi ít nhất một biến thể có `body` chứa `"id"`. Nếu trả 400 `MISSING_TOKEN` thì `getAccessToken` đã trả chuỗi rỗng hoặc `undefined`: ghi S0 không đạt ở bước SDK. Nếu màn hình hiện `Lỗi: ...` thì SDK hoặc mạng đã ném lỗi; chép nguyên văn |
-| S4 | Cùng lần bấm ở S0 | So `body` của ba biến thể. Graph trả HTTP 200 cả khi lỗi, nên xem `body` có `id` hay `error`. Mới thấy `452` (token giả); mã lỗi khác chép nguyên văn vào `KET-QUA.md`. Kết luận: proof đặt ở đâu thì nhận, không proof có bị từ chối không |
+| S4 | Cùng lần bấm ở S0 | So `body` của bốn biến thể. `bad-proof` gửi proof cố ý sai: bị từ chối trong khi `header-proof` nhận `id` thì công thức proof đúng; vẫn nhận `id` thì Graph bỏ qua proof và công thức chưa được kiểm. Graph trả HTTP 200 cả khi lỗi, nên xem `body` có `id` hay `error`. Mới thấy `452` (token giả); mã lỗi khác chép nguyên văn vào `KET-QUA.md`. Kết luận: proof đặt ở đâu thì nhận, không proof có bị từ chối không |
 | S3 | Bấm **Ping** với từng cách ở mục 4 | Màn hình kết quả (JSON, lỗi `Failed to fetch`, hay HTML); cách nào chạy được |
 | S5 | Bấm **Ping** | Giá trị `origin` trong JSON, dòng `Trang:` trên màn hình, dòng log `origin=...` của backend |
 
@@ -209,3 +209,111 @@ Che token, `Authorization`; số điện thoại chỉ giữ 3 số cuối, tọ
 - Lỗi SDK: màn hình in `code`, `message` nguyên văn; chép nguyên văn vào `KET-QUA.md`.
 - Graph `/v2.0/me/info` trả HTTP 200 cả khi lỗi, xem `body.error`: `0` thành công; `-1403` Mini App chưa được cấp quyền API; `-201`, `-202` người dùng từ chối; `-2002` người dùng từ chối và không hỏi lại; `-1401` chưa xác thực; `114` đến `119` `code` hoặc secret sai; `-203` gọi quá tần suất. Mã khác chép nguyên văn. Nguồn: docs.zaloplatforms.com (tài liệu đổi token của `getPhoneNumber`/`getLocation` lấy dữ liệu qua `/v2.0/me/info`).
 - Token của `getPhoneNumber`/`getLocation` dùng một lần, hạn 2 phút: bấm lại nút để lấy token mới, đừng gửi lại token cũ.
+
+## 8. Story 0.3: bản đồ, workspace, bản nháp (S6, S7, S8)
+
+Dùng chung bộ spike trên (cùng Mini App ID, cùng backend, một lượt deploy Development). Kết quả ghi vào bảng Story 0.3 trong [`KET-QUA.md`](KET-QUA.md).
+
+| Điểm | Câu hỏi |
+| --- | --- |
+| S6 | Maps JavaScript API nạp qua `@googlemaps/js-api-loader` có chạy trong webview Zalo không; khóa giới hạn HTTP referrer có nhận origin của Mini App không; gói app < 10 MB, mỗi file < 3 MB |
+| S7 | `zmp-cli` có chạy, build, deploy được khi Mini App (React 18) nằm trong workspace pnpm cạnh một gói React 19 không |
+| S8 | Bản nháp (chữ, vị trí, ảnh) lưu bằng `nativeStorage` còn gì sau khi tắt hẳn Mini App |
+
+S9 (Zalo `id` có đổi không) không kiểm được bằng spike; xem `KET-QUA.md`.
+
+```
+spikes/zalo-login/
+  pnpm-workspace.yaml   workspace thử: mini-app, react19-probe (không phải workspace gốc của repo)
+  pnpm-lock.yaml        lockfile chung của workspace (mini-app/ không còn lockfile riêng)
+  react19-probe/        gói thử React 19.3.1; check.mjs in React.version
+  mini-app/size.mjs     đo www/: tổng và file lớn nhất
+```
+
+### 8.1. Tạo khóa Maps
+
+1. Google Cloud có bật thanh toán. Tạo project (hoặc dùng project của nhóm), **chỉ bật Maps JavaScript API**.
+2. **APIs & Services → Credentials → Create credentials → API key.** Ở phần giới hạn: *API restrictions* chỉ Maps JavaScript API; *Application restrictions* chọn *Websites* và thêm referrer theo đúng dòng `Trang:` trên màn hình Mini App (ví dụ `https://h5.zdn.vn/*` nếu `Trang:` bắt đầu bằng `https://h5.zdn.vn/`).
+3. Tạo thêm một khóa **không giới hạn referrer** (vẫn chỉ Maps JavaScript API) để tách "Maps chạy trong webview" khỏi "referrer được nhận". Backend trả khóa qua URL ngrok công khai, không kiểm phiên, CORS phản chiếu mọi Origin, nên ai biết URL đều lấy được khóa: đặt hạn mức thấp cho khóa này (*Quotas*: Maps JavaScript API, ví dụ 100 lượt nạp/ngày) và đặt cảnh báo ngân sách (*Billing → Budgets & alerts*). Ngay sau lần so sánh, bỏ biến (`unset GOOGLE_MAPS_KEY`) hoặc chạy lại backend với khóa giới hạn referrer, rồi xóa khóa này.
+4. Khóa không ghi vào repo, không vào `.env` của Mini App. Backend đọc biến `GOOGLE_MAPS_KEY` mỗi lần gọi `GET /spike/maps-key` và không log khóa:
+
+```bash
+export ZALO_APP_SECRET='<App Secret>'
+export GOOGLE_MAPS_KEY='<khóa giới hạn referrer>'   # gõ ở terminal, không ghi vào file
+PORT=8080 java spikes/zalo-login/backend/ZaloLoginSpike.java
+```
+
+Thử khóa giới hạn referrer trước. Không được thì dừng backend, đặt `GOOGLE_MAPS_KEY` bằng khóa không giới hạn, chạy lại backend, rồi **đóng hẳn và mở lại** Mini App (loader chỉ nhận khóa ở lần nạp đầu). Đổi khóa không tốn lượt deploy.
+
+| Route | Kết quả |
+| --- | --- |
+| `GET /spike/maps-key` | 200 `{"key":"…"}` từ `GOOGLE_MAPS_KEY`; biến chưa đặt: 404 `{"error":"NO_MAPS_KEY"}` |
+
+Kiểm nhanh: backend chạy với `ZALO_APP_SECRET=x`, `curl localhost:8080/spike/maps-key` trả 404 `NO_MAPS_KEY`; thêm `GOOGLE_MAPS_KEY=k` trả `{"key":"k"}`.
+
+### 8.2. Chạy workspace (S7)
+
+Từ `spikes/zalo-login/` (gốc workspace):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm -r build                          # build cả mini-app (vite → www/) và react19-probe (chạy check.mjs)
+node react19-probe/check.mjs           # in 19.3.1; thoát lỗi nếu không phải 19.x
+pnpm --filter zalo-login-spike size    # S6: tổng www/ và file lớn nhất; thoát lỗi nếu ≥ 10 MB hoặc có file ≥ 3 MB
+```
+
+`pnpm -r build` in thêm dòng `No projects matched the filters ...` vì gốc workspace không có `package.json`; không ảnh hưởng. pnpm 10 báo `Ignored build scripts: esbuild`: giống trước khi có workspace, build vẫn chạy.
+
+Ngưỡng của `size.mjs` tính MB thập phân (10^6 byte), chặt hơn MiB.
+
+Rồi từ `mini-app/` trong workspace:
+
+```bash
+cd mini-app
+zmp start                              # mở trên trình duyệt máy dev; màn hình phải có "React: 18.2.0"
+zmp deploy -p -m "spike 0.3"           # người chạy, không phải agent; một lượt Development
+```
+
+Kinh nghiệm chạy thử trên máy dev (22/11/2026, zmp-cli 4.0.7): `zmp start` trong workspace mở được, màn hình in `React: 18.2.0`. Trong trình giả lập của `zmp start`, `nativeStorage` báo `{"code":-1404,"message":"This API is not supported in this version of Zalo"}` (khác ghi chú "fallback về Local Storage" của zmp-sdk), nên ba nút nháp chỉ kiểm được trên điện thoại.
+
+### 8.3. Một lượt deploy
+
+Như mục 7.4: chạy backend (có `GOOGLE_MAPS_KEY`) và ngrok trước, đặt `VITE_API_BASE` trong `mini-app/.env`, rồi `pnpm install --frozen-lockfile && pnpm -r build && pnpm --filter zalo-login-spike size` ở gốc workspace, rồi `zmp deploy -p -m "spike 0.3"` từ `mini-app/`. Ghi mã bản deploy và số lượt quota vào `KET-QUA.md`. Deploy được từ trong workspace là bằng chứng S7 phía `zmp-cli`.
+
+### 8.4. Nút trên Mini App
+
+Đầu màn hình có thêm `React:` (phiên bản React Mini App thật sự chạy) và `Trang:` nay là `origin` + `pathname` (không in `search`, `hash`).
+
+| Nút | Làm gì | Màn hình in |
+| --- | --- | --- |
+| **Bản đồ** | `GET /spike/maps-key` → `setOptions({ key, v: "weekly" })` → `importLibrary("maps")` → `new Map` ở khung phường Hòa Xuân | `Khóa Maps: có (n ký tự)` (không in khóa) hoặc kết quả 404; `importLibrary(maps): xong`; `tilesloaded` khi bản đồ đã vẽ. Lỗi: `Lỗi ở bước importLibrary(maps)` nguyên văn; `gm_authFailure` kèm gợi ý; các dòng `console.error` có chữ `Google Maps` (ví dụ `RefererNotAllowedMapError` và `Your site URL to be authorized: ...`) |
+| **Nháp: lưu** | Xóa ảnh nháp cũ → `chooseImage` → lưu khóa `spike-draft` (`text` trong ô, vị trí mẫu, `filePath`, `savedAt`) → đọc ảnh thành base64 và lưu khóa `spike-draft-photo` | Độ dài nháp, `filePath`, status `fetch(filePath)`, `blob size`, độ dài base64; `Nháp chữ còn sau khi ghi ảnh` (đầy 5 MB thì Zalo xóa dữ liệu cũ nhất); `getStorageInfo()`. Bỏ chọn ảnh hoặc lưu ảnh lỗi: in lỗi, nháp chữ vẫn lưu |
+| **Nháp: đọc** | Đọc lại từng phần | `Chữ`, `Vị trí`, `filePath`: `còn: ...` hoặc `mất`; status và `blob size` của `fetch(filePath)`; `Ảnh base64: còn: n ký tự` hoặc `mất`; `getStorageInfo`. Phần nào lỗi in lỗi phần đó, các phần khác vẫn chạy |
+| **Nháp: xóa** | Xóa hai khóa nháp | `getStorageInfo()` |
+
+### 8.5. Tắt hẳn rồi đọc nháp (S8)
+
+Chạy hai lượt, mỗi lượt bắt đầu bằng **Nháp: lưu** (gõ chữ, chọn một ảnh album khoảng 1–3 MB):
+
+1. **Đóng Mini App:** nút đóng (⏻) ở góc trên, mở lại Mini App từ Zalo, bấm **Nháp: đọc**.
+2. **Tắt hẳn Zalo:** đóng Mini App, vuốt tắt Zalo khỏi trình chuyển app (iPhone: vuốt lên từ đáy, giữ, vuốt Zalo lên), mở lại Zalo, mở Mini App, bấm **Nháp: đọc**.
+
+Thêm một lượt **ảnh lớn**: chọn ảnh album khoảng 4 MB trở lên (base64 ≈ 1,33 lần, vượt giới hạn 5 MB), bấm **Nháp: lưu**. Ghi `setItem ảnh base64` có báo lỗi không (chép nguyên văn) và `Nháp chữ còn sau khi ghi ảnh` có thành `false` không (Zalo xóa dữ liệu cũ nhất khi đầy); rồi bấm **Nháp: đọc**.
+
+Chép màn hình của cả **Nháp: lưu** và **Nháp: đọc** từng lượt. Kết thúc bằng **Nháp: xóa**.
+
+### 8.6. Bằng chứng cần thu
+
+| Điểm | Làm gì | Chụp / chép gì |
+| --- | --- | --- |
+| S6 bản đồ | Bấm **Bản đồ** với khóa giới hạn referrer; nếu lỗi, lặp lại với khóa không giới hạn (mục 8.1) | Dòng `Trang:`; các dòng sau khi bấm; ảnh chụp bản đồ. **Đạt** khi có `tilesloaded` và thấy bản đồ với khóa giới hạn referrer. Khóa không giới hạn chạy mà khóa giới hạn không: Maps chạy, referrer không được nhận; chép nguyên văn `console.error` |
+| S6 kích thước | `pnpm --filter zalo-login-spike size` trước khi deploy | Hai dòng in ra (tổng, file lớn nhất) |
+| S7 | Mục 8.2, 8.3 | Kết quả `pnpm install --frozen-lockfile`, `pnpm -r build`, `node react19-probe/check.mjs` (`19.3.1`); `zmp start` mở được; mã bản deploy; dòng `React: 18.2.0` trên điện thoại |
+| S8 | Mục 8.5 | Màn hình **Nháp: lưu**, **Nháp: đọc** của hai lượt tắt hẳn và lượt ảnh lớn; `getStorageInfo` |
+
+Ghi phiên bản thật của pnpm, Node, zmp-cli vào `KET-QUA.md`.
+
+### 8.7. Dọn sau spike
+
+- Xóa khóa Maps không giới hạn ở Google Cloud; khóa giới hạn referrer giữ hay xóa tùy nhóm.
+- Xóa `react19-probe/`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` và `.gitignore` ở `spikes/zalo-login/` (Story 0.12/0.13 dựng workspace gốc từ đầu); khi đó chạy lại `pnpm install` trong `mini-app/` để có lại lockfile riêng nếu còn dùng spike.

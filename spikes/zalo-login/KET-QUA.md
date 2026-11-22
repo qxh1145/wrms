@@ -13,7 +13,7 @@ Cách chạy: [`README.md`](README.md).
 | Người đứng tên Zalo App / Mini App (M6) | `Trần Anh Quân` |
 | Mini App ID | `2834270151776967659` |
 | Zalo App ID | `3500279034128203381` |
-| `zmp-sdk` | `2.53.4` (theo `mini-app/pnpm-lock.yaml`) |
+| `zmp-sdk` | `2.53.4` (theo `spikes/zalo-login/pnpm-lock.yaml`) |
 | `zmp-cli` | `4.0.7` |
 | Điện thoại | `iPhone 13 , ios 18.7` |
 | Phiên bản Zalo | `<x.y.z>` |
@@ -66,3 +66,38 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 | S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Đạt (tài khoản Developer) | Số điện thoại: token có (566 ký tự); `/v2.0/me/info` HTTP 200, `{"data":{"number":"…870"},"error":0,"message":"Success"}`. <br> Vị trí: token có (756 ký tự); HTTP 200, `{"data":{"provider":"gps","latitude":"16.05","longitude":"108.23","timestamp":"1795347614736"},"error":0,"message":"Success"}` (đã che). Thân Graph đúng dạng tài liệu: `number`, `latitude`, `longitude` là chuỗi. | Token từ SDK, backend đổi qua `GET https://graph.zalo.me/v2.0/me/info` với `access_token`, `code`, `secret_key`. Hành vi với Người dân thật chờ story xét duyệt quyền. |
 | S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Tách khỏi story 0.2 (22/11/2026): chưa gửi được vì quyền chỉ xét cùng một phiên bản gửi xét duyệt, và Mini App "Chưa được xác thực" chủ sở hữu nên không submit phiên bản được. Chi tiết: [`README.md`](README.md) mục 7.5. | Xét duyệt quyền làm ở story riêng, sau khi xác thực chủ sở hữu |
 | S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Đạt (chỉ ảnh album có vị trí) | Album, ảnh có vị trí: blob `image/jpeg` 2.867.091 byte, `EXIF GPS: có: 16.05, 108.25`, `exifMarker` true; backend nhận đúng số byte đó, nên GPS còn sau khi tải lên bằng cách 1. <br> Album, ảnh PNG: `EXIF GPS: không`, `exifMarker` false (ảnh PNG vốn không có EXIF). <br> Camera chụp ngay trong `chooseImage`: `EXIF GPS: không`, `exifMarker` true (còn khối EXIF, không có GPS). | FR-7 dùng GPS trong EXIF khi Người dân chọn ảnh có vị trí từ album; ảnh chụp mới trong Mini App không có GPS, nên vị trí lấy bằng `getLocation`. Đọc EXIF trên đúng blob trước khi nén. |
+
+## Kết quả Story 0.3: bản đồ, workspace, bản nháp
+
+Cách chạy: [`README.md`](README.md) mục 8.
+
+### Thông tin lần chạy
+
+| Mục | Giá trị |
+| --- | --- |
+| Ngày chạy | `<dd/mm/yyyy>` |
+| Người chạy | `<họ tên>` |
+| Tài khoản chạy thử | Developer (`<4 ký tự cuối id Zalo>`) |
+| Điện thoại | `<máy, hệ điều hành>` |
+| Phiên bản Zalo | `<x.y.z>` |
+| pnpm / Node / zmp-cli | `10.32.1` / `26.13.0` / `4.0.7` (máy deploy; kiến trúc ghim pnpm 12) |
+| `@googlemaps/js-api-loader` / React gói thử | `2.1.3` / `19.3.1` |
+| Bản deploy | `zdev-ccf1c455` (22/11/2026, quota Development `3/300`) |
+| Khóa Maps đã thử | Giới hạn referrer: `<referrer đã đặt>`; không giới hạn: `<có / không thử>` |
+
+### Kết quả
+
+Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
+
+**Quy tắc:**
+- S6 `Không đạt` (bản đồ không hiện trong webview, hoặc khóa giới hạn referrer không nhận origin của Mini App mà không có cách giới hạn khác chấp nhận được, hoặc gói vượt 10 MB / file vượt 3 MB): ghi phương án Leaflet 1.9.4 với lớp raster, chỉ trong `apps/mini-app`; phương án này lệch đơn đăng ký (Google Maps) nên **báo GVHD** và ghi ngày báo, câu trả lời.
+- S7 `Không đạt` (`zmp-cli` không chạy, không build hoặc không deploy được từ trong workspace, hoặc gói React 19 kéo React của Mini App lệch khỏi 18.2.0): ghi phương án đưa `apps/mini-app` ra ngoài workspace pnpm và tự sinh kiểu từ `contracts/openapi.json`.
+- S7 chỉ đúng với phiên bản pnpm ghi ở "Thông tin lần chạy". Nếu lần chạy đó không dùng pnpm 12 (bản kiến trúc ghim), ghi rõ trong dòng S7 là chưa kiểm với pnpm 12.
+- S8: phần nào `mất` sau khi tắt hẳn thì nháp chỉ giữ những phần còn. Ảnh base64 không còn (hoặc làm mất nháp chữ khi đầy 5 MB) thì nháp chỉ giữ chữ, vị trí, `uploadId` (ảnh tải lên trước, nháp giữ id).
+
+| Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
+| --- | --- | --- | --- | --- |
+| S6 | Maps JavaScript API qua `@googlemaps/js-api-loader` chạy trong webview Zalo; khóa giới hạn referrer nhận origin Mini App; gói < 10 MB, file < 3 MB | Chưa chạy | Kích thước đo trên máy dev lúc viết spike (22/11/2026, chưa phải bản deploy): `www/` 3 file, tổng 346.790 byte (0,35 MB), file lớn nhất `assets/index.*.module.js` 346.157 byte. Phần bản đồ: `<dòng Trang:, kết quả nút Bản đồ với từng khóa>` | `<điền>` |
+| S7 | `zmp-cli` chạy, build, deploy được khi Mini App nằm trong workspace pnpm cạnh gói React 19 | Chưa chạy | Máy dev lúc viết spike (22/11/2026, chưa deploy; pnpm 10.32.1, **chưa kiểm với pnpm 12**): `pnpm install --frozen-lockfile` và `pnpm -r build` qua cả hai gói; `node react19-probe/check.mjs` in `19.3.1`; `zmp start` từ `mini-app/` mở được, màn hình in `React: 18.2.0`. Deploy: `zmp deploy -p -m "spike 0.3"` từ `mini-app/` trong workspace thành công, bản `zdev-ccf1c455` (22/11/2026), gói `www/` 347.350 byte. Điện thoại: `<điền>` | `<điền>` |
+| S8 | Nháp (chữ, vị trí, `filePath`, ảnh base64) lưu bằng `nativeStorage` còn gì sau khi đóng Mini App / tắt hẳn Zalo | Chưa chạy | Trình giả lập `zmp start` trên máy dev: `nativeStorage` báo `-1404 This API is not supported in this version of Zalo`, nên chỉ kiểm được trên điện thoại. Lượt đóng Mini App: `<điền>`. Lượt tắt hẳn Zalo: `<điền>` | `<điền>` |
+| S9 | Zalo `id` của Người dân có đổi không (đổi số điện thoại, cài lại Zalo...) | Không kiểm được bằng spike | Không dựng được tình huống `id` đổi trong phạm vi spike | Hệ quả nếu `id` đổi: Người dân mất liên kết với phản ánh cũ. Ghi nhận là rủi ro đã biết |

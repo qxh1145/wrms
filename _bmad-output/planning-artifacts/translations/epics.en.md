@@ -6305,7 +6305,7 @@ So that no Hazard Group is lost in the regular list.
 **And** this story builds the query and two routes for the Admin, the Ward Officer and the Ward Leader; the Ward Leader's screen (view-only, Story 9.12) reuses this route
 
 **Requirements:** FR-13, FR-51, FR-61; AD-2. The query is placed in `modules/intake` per AD-2 rule 8. Needs: Story 12.9; Epic 4 (Queue).
-**To decide:** AD-2 rule 8 says `GET /officer/hazard-groups` is only for `WARD_LEADER`, and `WARD_OFFICER` gets 403; this is an assumption of the architecture, which departs from FR-13 (the Ward Officer has this list within the scope of the Groups they own). The story follows the PRD; AD-2 must be corrected or another route set for the Ward Officer. When settled, fix Story 9.12 at the same time (drop the 403 criterion for the Ward Officer).
+**Settled 22/11/2026:** AD-2 rule 8 was corrected to follow FR-13: `GET /officer/hazard-groups` is open to `WARD_OFFICER` (only the Groups they own) and `WARD_LEADER` (ward-wide), matching the criteria above; `GET /officer/queue` remains only for `WARD_LEADER` (decision file, decision 35). Story 9.12 has no 403 criterion for the Ward Officer on this route, so it needs no change.
 
 ### Story 12.14: Lock actions when a Group has a Hazard Flag
 
