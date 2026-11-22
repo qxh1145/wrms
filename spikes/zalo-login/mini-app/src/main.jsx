@@ -97,7 +97,8 @@ let mapKey = null; // khóa của lần setOptions đầu; loader bỏ qua các 
 const consoleError = console.error;
 console.error = (...a) => {
   const text = a.map(String).join(" ");
-  if (mapLog && text.includes("Google Maps")) mapLog("console.error", text);
+  // Dòng "Your site URL to be authorized" chứa URL trang: cắt query/hash để không in tham số Zalo lên màn hình.
+  if (mapLog && text.includes("Google Maps")) mapLog("console.error", text.replace(/[?#]\S*/g, ""));
   consoleError(...a);
 };
 window.gm_authFailure = () =>
@@ -147,7 +148,8 @@ const fetchBlob = async (log, path) => {
 
 // S8: nháp chữ, vị trí, filePath ở một khóa; ảnh base64 ở khóa riêng để lỗi ảnh không kéo theo nháp chữ.
 const saveDraft = (text) => async (log) => {
-  await step(log, "removeItem ảnh cũ", () => removeItem(DRAFT_PHOTO));
+  // soft: removeItem lỗi (ví dụ khóa chưa tồn tại) không được chặn việc lưu nháp chữ.
+  await soft(log, "removeItem ảnh cũ", () => removeItem(DRAFT_PHOTO));
   const picked = await soft(log, "chooseImage", pickImage);
   const filePath = picked?.filePaths?.[0] ?? null;
   const draft = JSON.stringify({ text, location: HOA_XUAN, filePath, savedAt: new Date().toISOString() });
@@ -158,7 +160,9 @@ const saveDraft = (text) => async (log) => {
     if (dataUrl) {
       await soft(log, "setItem ảnh base64", () => {
         setItem(DRAFT_PHOTO, dataUrl);
-        log("Ảnh base64 đã lưu", `${dataUrl.length} ký tự`);
+        // setItem có thể bỏ giá trị quá lớn mà không báo lỗi: đọc lại rồi mới kết luận.
+        const saved = getItem(DRAFT_PHOTO)?.length ?? 0;
+        log("Ảnh base64", saved === dataUrl.length ? `đã lưu: ${saved} ký tự` : `KHÔNG lưu đủ: ghi ${dataUrl.length}, đọc lại ${saved} ký tự`);
       });
     }
   }

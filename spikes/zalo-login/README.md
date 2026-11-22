@@ -58,7 +58,7 @@ Backend in mỗi request một dòng `METHOD path origin=...`. Không in token, 
 | Route | Kết quả |
 | --- | --- |
 | `GET /spike/ping` | `origin`, `host`, `forwardedProto` mà backend nhận |
-| `POST /spike/zalo/me` `{"accessToken":"..."}` | `origin` và `results` gồm `header-proof`, `no-proof`, `query-proof`; mỗi cái có `status` và `body` (thân Graph) hoặc `error` (lỗi mạng, timeout) |
+| `POST /spike/zalo/me` `{"accessToken":"..."}` | `origin` và `results` gồm `header-proof`, `no-proof`, `query-proof`, `bad-proof` (proof cố ý sai); mỗi cái có `status` và `body` (thân Graph) hoặc `error` (lỗi mạng, timeout) |
 | `OPTIONS *` | 204, phản chiếu `Origin` |
 
 Kiểm nhanh không cần điện thoại:
@@ -84,7 +84,7 @@ cd spikes/zalo-login/mini-app
 zmp start -D        # in mã QR; quét bằng Zalo của tài khoản Developer
 ```
 
-**Không deploy** (`zmp deploy`) trong spike: hạn mức 300 lượt/tháng dùng chung cả dự án. Chỉ deploy bản Development khi `zmp start -D` không chạy được, và ghi lý do vào `KET-QUA.md`.
+**Hạn chế deploy** (`zmp deploy`): hạn mức 300 lượt/tháng dùng chung cả dự án. Thử `zmp start -D` trước; nếu không chạy được thì deploy bản Development và ghi lý do vào `KET-QUA.md`. Trên iPhone 13 / iOS 18.7 `zmp start -D` không chạy được (xem dưới), nên Story 0.2 và 0.3 chạy bằng `zmp deploy -p`, mỗi story một lượt (mục 7.4 và 8.3).
 
 Kinh nghiệm lần chạy 22/11/2026:
 
@@ -102,7 +102,7 @@ Màn hình có dòng `Trang:` (origin của trang Mini App), nút **Ping** và n
 | Điểm | Làm gì | Chụp / chép gì |
 | --- | --- | --- |
 | S0 | Bấm **Đăng nhập** | Màn hình JSON; dòng log backend tương ứng. **Đạt** khi ít nhất một biến thể có `body` chứa `"id"`. Nếu trả 400 `MISSING_TOKEN` thì `getAccessToken` đã trả chuỗi rỗng hoặc `undefined`: ghi S0 không đạt ở bước SDK. Nếu màn hình hiện `Lỗi: ...` thì SDK hoặc mạng đã ném lỗi; chép nguyên văn |
-| S4 | Cùng lần bấm ở S0 | So `body` của ba biến thể. Graph trả HTTP 200 cả khi lỗi, nên xem `body` có `id` hay `error`. Mới thấy `452` (token giả); mã lỗi khác chép nguyên văn vào `KET-QUA.md`. Kết luận: proof đặt ở đâu thì nhận, không proof có bị từ chối không |
+| S4 | Cùng lần bấm ở S0 | So `body` của bốn biến thể. `bad-proof` gửi proof cố ý sai: bị từ chối trong khi `header-proof` nhận `id` thì công thức proof đúng; vẫn nhận `id` thì Graph bỏ qua proof và công thức chưa được kiểm. Graph trả HTTP 200 cả khi lỗi, nên xem `body` có `id` hay `error`. Mới thấy `452` (token giả); mã lỗi khác chép nguyên văn vào `KET-QUA.md`. Kết luận: proof đặt ở đâu thì nhận, không proof có bị từ chối không |
 | S3 | Bấm **Ping** với từng cách ở mục 4 | Màn hình kết quả (JSON, lỗi `Failed to fetch`, hay HTML); cách nào chạy được |
 | S5 | Bấm **Ping** | Giá trị `origin` trong JSON, dòng `Trang:` trên màn hình, dòng log `origin=...` của backend |
 

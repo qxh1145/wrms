@@ -118,16 +118,22 @@ public class ZaloLoginSpike {
         }
     }
 
-    /** Ba biến thể gọi song song; lỗi của một biến thể chỉ nằm trong kết quả của biến thể đó. */
+    /**
+     * Bốn biến thể gọi song song; lỗi của một biến thể chỉ nằm trong kết quả của biến thể đó.
+     * bad-proof là đối chứng âm: proof đúng dạng nhưng sai giá trị. Bị từ chối thì Graph có kiểm proof và công thức đúng;
+     * vẫn nhận id thì Graph bỏ qua proof, công thức chưa được kiểm.
+     */
     static String callGraph(String token) {
         String proof = appsecretProof(token, secret);
         HttpRequest.Builder base = HttpRequest.newBuilder().timeout(Duration.ofSeconds(10)).header("access_token", token);
         var headerProof = call(base.copy().uri(URI.create(GRAPH_ME)).header("appsecret_proof", proof).build());
         var noProof = call(base.copy().uri(URI.create(GRAPH_ME)).build());
         var queryProof = call(base.copy().uri(URI.create(GRAPH_ME + "&appsecret_proof=" + proof)).build());
+        var badProof = call(base.copy().uri(URI.create(GRAPH_ME)).header("appsecret_proof", appsecretProof(token + "x", secret)).build());
         return "{\"header-proof\":" + headerProof.join()
                 + ",\"no-proof\":" + noProof.join()
-                + ",\"query-proof\":" + queryProof.join() + "}";
+                + ",\"query-proof\":" + queryProof.join()
+                + ",\"bad-proof\":" + badProof.join() + "}";
     }
 
     /** Đổi token của getPhoneNumber/getLocation lấy dữ liệu; thân Graph đã che trước khi trả. */

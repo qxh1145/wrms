@@ -2,7 +2,7 @@
 title: 'Story 0.3: Kiểm chứng bản đồ, workspace và bản nháp trong Mini App'
 type: 'chore'
 created: '2026-11-22'
-status: 'done'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'eee92c77f08bda1bf09bac3234af4d8eb2ff7005'

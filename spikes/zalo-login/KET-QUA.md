@@ -13,7 +13,7 @@ Cách chạy: [`README.md`](README.md).
 | Người đứng tên Zalo App / Mini App (M6) | `Trần Anh Quân` |
 | Mini App ID | `2834270151776967659` |
 | Zalo App ID | `3500279034128203381` |
-| `zmp-sdk` | `2.53.4` (theo `mini-app/pnpm-lock.yaml`) |
+| `zmp-sdk` | `2.53.4` (theo `spikes/zalo-login/pnpm-lock.yaml`) |
 | `zmp-cli` | `4.0.7` |
 | Điện thoại | `iPhone 13 , ios 18.7` |
 | Phiên bản Zalo | `<x.y.z>` |

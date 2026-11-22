@@ -37,7 +37,7 @@ story_location: _bmad-output/implementation-artifacts
 development_status:
   epic-0: in-progress
   0-1-kiểm-chứng-đăng-nhập-zalo-trên-bản-development: done
-  0-2-kiểm-chứng-ảnh-số-điện-thoại-vị-trí-và-exif-trong-mini-app: review
+  0-2-kiểm-chứng-ảnh-số-điện-thoại-vị-trí-và-exif-trong-mini-app: done
   0-3-kiểm-chứng-bản-đồ-workspace-và-bản-nháp-trong-mini-app: review
   0-4-khung-backend-chạy-được-với-postgresql: backlog
   0-5-test-kiến-trúc-và-ci-của-backend: backlog
