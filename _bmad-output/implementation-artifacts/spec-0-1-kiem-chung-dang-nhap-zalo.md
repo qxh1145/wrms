@@ -2,7 +2,7 @@
 title: 'Story 0.1: Kiểm chứng đăng nhập Zalo trên bản Development'
 type: 'chore'
 created: '2026-11-22'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '6522e82a4e1328c5d1a2971ddac1d6a26e260230'

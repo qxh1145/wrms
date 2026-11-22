@@ -86,6 +86,13 @@ zmp start -D        # in mã QR; quét bằng Zalo của tài khoản Developer
 
 **Không deploy** (`zmp deploy`) trong spike: hạn mức 300 lượt/tháng dùng chung cả dự án. Chỉ deploy bản Development khi `zmp start -D` không chạy được, và ghi lý do vào `KET-QUA.md`.
 
+Kinh nghiệm lần chạy 22/11/2026:
+
+- `zmp-cli` 4.x chỉ nhận dự án khi có `zmp-cli.json` (đã có trong `mini-app/`); thiếu thì báo `This is not ZMP project`.
+- Trên iPhone 13 / iOS 18.7, quét QR của `zmp start -D` thì kẹt ở màn khởi động; log dev server (`[dev] ...`) cho thấy Zalo không gọi tới tunnel. Đã chuyển sang `zmp deploy -p -m "<mô tả>"` (bản Development) và chạy được.
+- `getAccessToken` báo `Login failed: Zalo app has not been activated` cho tới khi kích hoạt Zalo App ở developers.zalo.me.
+- Bản deploy đóng cứng `VITE_API_BASE` lúc build: đổi URL ngrok thì phải build và deploy lại.
+
 Màn hình có dòng `Trang:` (origin của trang Mini App), nút **Ping** và nút **Đăng nhập**; JSON trả về in ngay bên dưới.
 
 ## 6. Bằng chứng cần thu
