@@ -80,9 +80,9 @@ Cách chạy: [`README.md`](README.md) mục 8.
 | Tài khoản chạy thử | Developer (`<4 ký tự cuối id Zalo>`) |
 | Điện thoại | `<máy, hệ điều hành>` |
 | Phiên bản Zalo | `<x.y.z>` |
-| pnpm / Node / zmp-cli | `<pnpm>` / `<node>` / `<zmp-cli>` (máy dev lúc viết spike: 10.32.1 / 26.13.0 / 4.0.7; kiến trúc ghim pnpm 12) |
+| pnpm / Node / zmp-cli | `10.32.1` / `26.13.0` / `4.0.7` (máy deploy; kiến trúc ghim pnpm 12) |
 | `@googlemaps/js-api-loader` / React gói thử | `2.1.3` / `19.3.1` |
-| Bản deploy | `<zdev-...>` (`<ngày>`, quota `<n>/300`) |
+| Bản deploy | `zdev-ccf1c455` (22/11/2026, quota Development `3/300`) |
 | Khóa Maps đã thử | Giới hạn referrer: `<referrer đã đặt>`; không giới hạn: `<có / không thử>` |
 
 ### Kết quả
@@ -98,6 +98,6 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 | Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
 | --- | --- | --- | --- | --- |
 | S6 | Maps JavaScript API qua `@googlemaps/js-api-loader` chạy trong webview Zalo; khóa giới hạn referrer nhận origin Mini App; gói < 10 MB, file < 3 MB | Chưa chạy | Kích thước đo trên máy dev lúc viết spike (22/11/2026, chưa phải bản deploy): `www/` 3 file, tổng 346.790 byte (0,35 MB), file lớn nhất `assets/index.*.module.js` 346.157 byte. Phần bản đồ: `<dòng Trang:, kết quả nút Bản đồ với từng khóa>` | `<điền>` |
-| S7 | `zmp-cli` chạy, build, deploy được khi Mini App nằm trong workspace pnpm cạnh gói React 19 | Chưa chạy | Máy dev lúc viết spike (22/11/2026, chưa deploy; pnpm 10.32.1, **chưa kiểm với pnpm 12**): `pnpm install --frozen-lockfile` và `pnpm -r build` qua cả hai gói; `node react19-probe/check.mjs` in `19.3.1`; `zmp start` từ `mini-app/` mở được, màn hình in `React: 18.2.0`. Deploy và điện thoại: `<điền>` | `<điền>` |
+| S7 | `zmp-cli` chạy, build, deploy được khi Mini App nằm trong workspace pnpm cạnh gói React 19 | Chưa chạy | Máy dev lúc viết spike (22/11/2026, chưa deploy; pnpm 10.32.1, **chưa kiểm với pnpm 12**): `pnpm install --frozen-lockfile` và `pnpm -r build` qua cả hai gói; `node react19-probe/check.mjs` in `19.3.1`; `zmp start` từ `mini-app/` mở được, màn hình in `React: 18.2.0`. Deploy: `zmp deploy -p -m "spike 0.3"` từ `mini-app/` trong workspace thành công, bản `zdev-ccf1c455` (22/11/2026), gói `www/` 347.350 byte. Điện thoại: `<điền>` | `<điền>` |
 | S8 | Nháp (chữ, vị trí, `filePath`, ảnh base64) lưu bằng `nativeStorage` còn gì sau khi đóng Mini App / tắt hẳn Zalo | Chưa chạy | Trình giả lập `zmp start` trên máy dev: `nativeStorage` báo `-1404 This API is not supported in this version of Zalo`, nên chỉ kiểm được trên điện thoại. Lượt đóng Mini App: `<điền>`. Lượt tắt hẳn Zalo: `<điền>` | `<điền>` |
 | S9 | Zalo `id` của Người dân có đổi không (đổi số điện thoại, cài lại Zalo...) | Không kiểm được bằng spike | Không dựng được tình huống `id` đổi trong phạm vi spike | Hệ quả nếu `id` đổi: Người dân mất liên kết với phản ánh cũ. Ghi nhận là rủi ro đã biết |
