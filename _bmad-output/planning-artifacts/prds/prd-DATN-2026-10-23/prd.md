@@ -2,7 +2,7 @@
 title: "PRD: WRMS"
 status: final
 created: 2026-10-23
-updated: 2026-11-16
+updated: 2026-11-22
 ---
 
 # PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân
@@ -258,7 +258,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 
 Closed là trạng thái kết thúc: phường tự chuyển lên cấp trên ngoài hệ thống và WRMS không theo dõi tiếp. Nếu phản ánh hóa ra thuộc thẩm quyền phường, Người dân gửi lại phản ánh mới. `[ASSUMPTION: Closed không mở lại được]`
 
-Quy tắc chung về người thao tác (chốt 13/11/2026): Admin thao tác trên Nhóm ở Submitted; sau khi Nhóm được chuyển, Cán bộ phụ trách thao tác. Hai ngoại lệ luôn do Admin làm, kể cả với Nhóm đã chuyển: gom, tách, gộp nhóm (FR-14) và chuyển lại quyền phụ trách (FR-18). `[ASSUMPTION: Admin xử lý Cờ nguy hại và đóng ngoài thẩm quyền khi Nhóm ở Submitted; Cán bộ phụ trách xử lý sau khi chuyển]`
+Quy tắc chung về người thao tác (chốt 13/11/2026): Admin thao tác trên Nhóm ở Submitted; sau khi Nhóm được chuyển, Cán bộ phụ trách thao tác. Ba ngoại lệ luôn do Admin làm, kể cả với Nhóm đã chuyển: gom, tách, gộp nhóm (FR-14), chuyển lại quyền phụ trách (FR-18), và quyết định Ảnh bị gắn cờ (FR-15; chốt 22/11/2026). `[ASSUMPTION: Admin xử lý Cờ nguy hại và đóng ngoài thẩm quyền khi Nhóm ở Submitted; Cán bộ phụ trách xử lý sau khi chuyển]`
 
 `[NOTE FOR PM: một Nhóm đã Received chỉ đóng được bằng giao Nhiệm vụ rồi Nghiệm thu, hoặc Closed khi ngoài thẩm quyền. Trường hợp Xác minh hiện trường cho thấy không còn gì để xử lý vẫn chưa có cách đóng; cán bộ phải giao một Nhiệm vụ hình thức. Cần hỏi phường trước khi thêm cách đóng khác.]`
 
@@ -315,7 +315,7 @@ Người dân có thể đăng ký tài khoản WRMS bằng tài khoản Zalo c�
 - Máy chủ phải xác thực danh tính Zalo, không tin ID do Mini App tự gửi lên. Cách làm (`getUserID`, hoặc `getAccessToken` kèm `appsecret_proof`) do kiến trúc chốt theo `chot-2026-10-29.md` mục 4.
 - Ở bước đăng ký, Mini App xin số điện thoại qua `getPhoneNumber`, kèm lời giải thích mục đích: Cán bộ phường liên hệ khi cần. Người dân từ chối thì không đăng ký được và không gửi được phản ánh. `[ASSUMPTION: số điện thoại bắt buộc để gửi phản ánh, vì Cán bộ phường cần liên hệ Người gửi]`
 - Không có mật khẩu, không gửi SMS, không có bước xác minh số điện thoại riêng: số do Zalo cung cấp.
-- Nếu spike cho thấy `getPhoneNumber` không chạy trên bản Development chưa xét duyệt (`chot-2026-10-29.md` mục 4), Mini App cho Người dân tự nhập số điện thoại, không xác minh.
+- Nếu một môi trường không dùng được `getPhoneNumber` (ví dụ Zalo chưa duyệt quyền cho Người dân thật), môi trường đó bật phương án tự nhập: Mini App cho Người dân tự nhập số điện thoại, không xác minh. Spike ngày 22/11/2026 cho thấy `getPhoneNumber` chạy với tài khoản Developer, nên `demo` không bật phương án này (`chot-2026-10-29.md` mục 4 và quyết định 44).
 - Tài khoản tạo theo cách này luôn có vai trò Người dân, không tự nâng lên vai trò khác.
 - Cách ánh xạ ID của Mini App với user_id theo OA, cần khi mở rộng sang thông báo qua OA, giao cho kiến trúc.
 
@@ -522,6 +522,7 @@ Admin có thể giữ hoặc loại từng Ảnh bị gắn cờ. Realizes UJ-2.
 - Ảnh bị loại được xóa theo FR-41.
 - Khi Nhóm có Cờ nguy hại Chờ xác nhận, Admin không loại được ảnh mang nhãn "nguy hại" hoặc "y tế"; Cờ phải được xác nhận hoặc gỡ trước (FR-52).
 - Nếu mọi ảnh của một Phản ánh bị loại: khi Nhóm chỉ gồm Phản ánh đó, Admin không tiếp nhận được Nhóm và phải từ chối Phản ánh (FR-17); khi Nhóm còn Phản ánh khác có ảnh hợp lệ, Admin từ chối Phản ánh đó, hoặc tiếp nhận Nhóm để Cán bộ phụ trách gửi Yêu cầu bổ sung (FR-21).
+- Admin quyết định Ảnh bị gắn cờ cả khi Nhóm đã được chuyển cho Cán bộ phường (Received, In Progress); Cán bộ phụ trách không quyết định (§4.1; chốt 22/11/2026).
 
 #### FR-16: Tiếp nhận và chuyển phản ánh
 

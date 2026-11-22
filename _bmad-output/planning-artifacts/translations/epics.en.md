@@ -840,7 +840,7 @@ So that I write only the commands of my epic in one mould.
 **Given** a lifecycle command has finished its part
 **When** the command ends
 **Then** the command calls `settleGroup`, the only place that decides Received to In Progress and In Progress to Completed
-**And** `assertGroupState` is available for a use case that writes only the module's own tables but depends on the Group status
+**And** `assertGroupState(actor, Group id or Report id, allowed statuses)` is available for a use case that writes only the module's own tables but depends on the Group status. In this story it checks only the status; the `ownerOfficer` check is added in Story 4.3 and the Submitter check in Story 5.7 (AD-25 rule 3)
 **And** in this story `settleGroup` is only a skeleton: a test confirms that the sample command calls it; the Received to In Progress rule is written in Story 7.5 and the Completed condition in Story 8.6, once the `task` table exists
 
 **Given** a write function of `core` is called when there is no transaction
@@ -860,7 +860,7 @@ So that I write only the commands of my epic in one mould.
 
 **Given** the skeleton document in the repo
 **When** an epic owner reads it
-**Then** it has the list of `core/lifecycle` command names with the epic that owns each command, and the process for sending a pull request to the skeleton owner for review
+**Then** it has the list of `core/lifecycle` command names with the epic that owns each command, the list of shared internal steps, the rule that a lifecycle command does not call another lifecycle command (AD-7 rule 9), and the process for sending a pull request to the skeleton owner for review
 
 **Requirements:** R1 (thing 1); R5; AD-7, AD-9, AD-19, AD-25; M2. Needs: Story 0.4, Story 0.7.
 
@@ -1594,21 +1594,22 @@ So that I can submit Reports and the Ward Officer can contact me when needed.
 **And** the registration step shows a confirmation to use the Zalo account and an explanation of why the phone number is requested: the Ward Officer contacts them when needed
 **And** the registration step has no field other than the phone number, no password, no SMS code
 
-**Given** the result of S2 records that `getPhoneNumber` works
+**Given** the deployment configuration sets the phone number source to `ZALO` (the default)
 **When** the Resident agrees to give the phone number
 **Then** the Mini App calls `getPhoneNumber` and sends the token to `POST /api/v1/resident/phone`
 **And** the backend exchanges the token for the number through Zalo Graph `/v2.0/me/info`, stores the number with `phoneVerified = true` and writes `registeredAt`
 **And** in this option, a request that sends a phone number directly instead of a token is answered with 400
 
-**Given** the result of S2 records that `getPhoneNumber` works
+**Given** the deployment configuration sets the phone number source to `ZALO` (the default)
 **When** the Resident refuses to give the phone number
 **Then** the account stays in the not-registered state and the Resident stays in the registration step
 **And** the Mini App explains that a phone number is needed to submit a Report, and allows a retry
 
-**Given** the result of S2 records that `getPhoneNumber` does not work on the Development build
+**Given** the deployment configuration sets the phone number source to `SELF_ENTRY`
 **When** the Resident types in a phone number and confirms
 **Then** `POST /api/v1/resident/phone` stores the number with `phoneVerified = false` and writes `registeredAt`, with no verification step
 **And** a number that is not in the Vietnamese phone number format is answered with 400 with per-field errors; without a number the Resident cannot register
+**And** in this option, a request that sends a token instead of a number is answered with 400
 
 **Given** the phone number token has expired, or Zalo Graph returns an error
 **When** `POST /resident/phone` is called
@@ -1624,7 +1625,7 @@ So that I can submit Reports and the Ward Officer can contact me when needed.
 **Then** the backend returns 403
 **And** the phone number does not appear in the log
 
-**Requirements:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Writes the phone number, `phoneVerified`, `registeredAt` columns created by Story 1.8. The backend rejecting a Report submit command from a not-registered account belongs to Story 2.4. Needs: Story 1.8; the result of Story 0.2 (S2) decides which option is turned on.
+**Requirements:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Writes the phone number, `phoneVerified`, `registeredAt` columns created by Story 1.8. The backend rejecting a Report submit command from a not-registered account belongs to Story 2.4. Needs: Story 1.8; the deployment configuration decides which option is turned on (AD-6 rule 4); S2 on 22/11/2026 passed with a Developer account, so `demo` uses `ZALO`.
 **To decide:** PRD line 318 says only that the Resident types in the phone number themselves, with no verification; the Vietnamese number format rule is the story's own reading: 10 digits starting with 0, or `+84` followed by 9 digits.
 
 ### Story 1.10: Residents view and edit their own profile
@@ -1647,7 +1648,7 @@ So that the Ward Officer contacts the right person at the right number.
 
 **Given** the profile screen
 **When** the Resident changes the phone number
-**Then** the Mini App reuses exactly the flow of Story 1.9 (`POST /resident/phone`), per the S2 option that is turned on
+**Then** the Mini App reuses exactly the flow of Story 1.9 (`POST /resident/phone`), per the option turned on in the deployment configuration
 **And** the new number replaces the old number, and `registeredAt` keeps the value of the first registration
 
 **Given** a Resident who has not registered
@@ -2900,6 +2901,8 @@ So that the Group immediately has an Owner Officer to handle it until done.
 **Then** there is one history event with scope `CASE`, actor Admin, listing the Group id, the ids of all Reports and the Owner Officer id
 **And** each Submitter in the Group has exactly one notification row "phản ánh đã Received" (the Report has been Received), including a Submitter with several Reports in the Group
 **And** the Owner Officer has one notification row "có Nhóm mới" (there is a new Group)
+**And** the receive part (check the Owner Officer, set Received and `ownerOfficer`, write the receive event, insert the new-Group notification) is written as the internal step `receiveStep` of `core/lifecycle`; `receiveGroup` calls this step. Stories 12.15 and 12.16 call that same step and do not call `receiveGroup` (AD-7 rule 9)
+**And** this story adds the `ownerOfficer` check to `assertGroupState`, with one rejection test for a Ward Officer who does not own the Group (AD-25 rule 3)
 
 **Given** the Admin opens the Owner Officer selection box
 **When** the web calls `GET /api/v1/admin/owner-officers`
@@ -3103,7 +3106,7 @@ So that the Group is displayed and routed correctly.
 **Then** the backend returns 403
 
 **Requirements:** FR-13 (the Admin corrects the Category in the Queue; the Admin changes the Representative Report); NFR-4; AD-4, AD-7, AD-9. Needs: Story 4.6. The Category correction suggestion from Image Labels and recomputing the Routing Suggestion after a Category correction belong to Epic 12.
-**To decide:** No FR describes the Owner Officer correcting the Category; FR-58 and FR-60 mention it only indirectly. The story currently reads it as: only the Admin corrects, and only when the Group is at Submitted. To decide: whether the Owner Officer can correct the Category of a transferred Group; if so, add one route under `/officer` calling the same `changeCategory` command.
+**Settled 22/11/2026** (AD-4, table "Lệnh theo vai trò"): the Admin corrects when the Group is at Submitted; the Owner Officer corrects when the Group is at Received or In Progress, through the `/officer` route of Story 12.7, with the same `changeCategory` command.
 
 ### Story 4.8: Queue shows analysis labels and Suggested Priority
 
@@ -3229,9 +3232,13 @@ So that invalid images do not reach the handling officers.
 **And** from then on no output schema of any prefix issues a URL for this image, and URLs issued earlier no longer load the image
 **And** the image is not used as a before-image for Acceptance and is not shown to the Task Assignee
 
-**Given** an image that is not flagged, an image already discarded, or an image in a Group not at Submitted
+**Given** an image that is not flagged, an image already discarded, or an image in a Group at Completed, Closed or `REJECTED`
 **When** the Admin calls the decide command
 **Then** the backend returns 409 with code `INVALID_STATE`
+
+**Given** a Flagged Image with no decision yet, in a Group at Received or In Progress
+**When** the Admin opens the Group detail from the ward-wide list and decides
+**Then** the command runs as for a Group at Submitted; the Owner Officer has no route for this (PRD §4.1, FR-15; settled 22/11/2026)
 
 **Given** a single-member Group in which every image of the Report has been discarded
 **When** the Admin calls the receive command
@@ -4805,6 +4812,8 @@ So that I know which work needs doing now without checking each Group.
 **When** the former Owner Officer opens the notification area
 **Then** the old notifications about that Group show only the generic sentence, with no Group details
 **And** no item of that Group remains in the former officer's "Cần xử lý" section
+**And** the new Owner Officer sees in the "Cần xử lý" section every pending item of that Group, even though the original notifications were sent to the former officer
+**And** the "Cần xử lý" section is a query by the current `ownerOfficer` (AD-10 rule 7)
 
 **Given** a `WARD_LEADER` account
 **When** calling `GET /officer/notifications` or `GET /officer/notifications/unread-count`
@@ -6037,7 +6046,7 @@ So that the Routing Suggestion is recomputed with the correct category.
 **And** `WARD_LEADER` calling gets 403
 
 **Requirements:** FR-58, FR-60, FR-35; AD-4, AD-7, AD-18. Needs: Story 12.3; Epic 4 (`changeCategory`); Epic 5.
-**To decide:** No FR describes this operation; FR-58 and FR-60 only mention "the Admin or the Owner Officer edits the Category". The story lets the Owner Officer edit when the Group is at Received or In Progress, using the same command as the Admin (AD-4 does not forbid it). The team must confirm, and confirm whether the Admin can still edit after the Group is transferred.
+**Settled 22/11/2026** (AD-4, table "Lệnh theo vai trò"): the Owner Officer edits when the Group is at Received or In Progress; the Admin does not edit after the Group is transferred. This route lives in `modules/intake`, the same module as the Admin's route (AD-4 rule 5; assumption M16).
 
 ### Story 12.8: Close an Out of Jurisdiction Group and notify the Submitters
 
@@ -6067,7 +6076,7 @@ So that the Submitters know the Report is not handled by the ward and where to c
 
 **Given** the close command
 **When** the Admin calls it on a Group already at Received or In Progress
-**Then** the backend returns 403
+**Then** the backend returns 409 with code `INVALID_STATE` (AD-4 rule 3)
 **And** a Ward Officer calling it on a Group still at Submitted or a Group they do not own gets 404
 **And** `WARD_LEADER` calling gets 403
 **And** calling on a Group already Completed or Closed returns 409 with code `INVALID_STATE`
@@ -6364,7 +6373,7 @@ So that the paused Tasks are withdrawn and the Submitters are warned.
 **When** I click confirm Flag on the web (`confirmHazard`, `POST /api/v1/officer/groups/:id/confirm-hazard`)
 **Then** the Flag moves to `CONFIRMED`, storing the confirmer and the time
 **And** every On Hold Task of the Group moves to Cancelled with the reason "Phát hiện chất thải nguy hại" ("Hazardous waste detected"), with me recorded as the actor
-**And** moving On Hold to Cancelled uses `cancelTask` as extended in Story 12.10
+**And** moving On Hold to Cancelled uses the internal task-cancel step of `core/lifecycle`, the step that `cancelTask` (Story 6.3, extended in Story 12.10) also calls; `confirmHazard` does not call the `cancelTask` command (AD-7 rule 9)
 **And** a Declined Task not yet reviewed and an off-system coordination Task keep their status
 **And** `settleGroup` moves a Group at Received to In Progress
 
@@ -6378,7 +6387,7 @@ So that the paused Tasks are withdrawn and the Submitters are warned.
 
 **Given** a Group at Submitted with a `PENDING` Flag and no pending Merge Proposal
 **When** the Admin confirms the Flag and selects an unlocked Ward Officer as Owner Officer (`POST /api/v1/admin/groups/:id/confirm-hazard`, field `ownerOfficer`)
-**Then** in the same transaction, the Group is received first with every condition and consequence of `receiveGroup`: Submitted to Received, record the Owner Officer and the rule set version, the Owner Officer receives the new-Group notification
+**Then** in the same transaction, the Group is received first through the `receiveStep` step of Story 4.3 (AD-7 rule 9), with every condition and consequence of that step: Submitted to Received, record the Owner Officer and the rule set version, the Owner Officer receives the new-Group notification
 **And** then the Flag moves to `CONFIRMED` and the Group moves to In Progress
 **And** per AD-10 one command run produces at most one row per recipient and kind pair: each Submitter receives one status-change notification carrying the final status (In Progress) and one "Cờ nguy hại Đã xác nhận" ("Hazard Flag Confirmed") notification, with no separate Received notification
 **And** the Group leaves the Queue and is in the Owner Officer's Hazard Group list
@@ -6396,7 +6405,7 @@ So that the paused Tasks are withdrawn and the Submitters are warned.
 **Given** the confirm command
 **When** the Group has no Flag, or the Flag is not at `PENDING`
 **Then** the backend returns 409 with code `INVALID_STATE`
-**And** the Admin calling on a Group already Received or In Progress gets 403
+**And** the Admin calling on a Group already Received or In Progress gets 409 with code `INVALID_STATE` (AD-4 rule 3)
 **And** a Ward Officer calling on a Group they do not own, or a Group still at Submitted, gets 404
 **And** `WARD_LEADER` calling gets 403
 
@@ -6422,7 +6431,7 @@ So that I can handle the case where the AI did not detect it or the AI Module is
 
 **Given** a Group at Submitted
 **When** the Admin attaches a Flag with a reason and selects an Owner Officer (`POST /api/v1/admin/groups/:id/raise-hazard`, field `ownerOfficer`)
-**Then** the Group is received first as in Story 12.15, then the Flag moves to `CONFIRMED`
+**Then** the Group is received first through `receiveStep` as in Story 12.15, then the Flag moves to `CONFIRMED`
 **And** the Submitters receive notifications as in Story 12.15: one status-change notification carrying the final status and one Flag Confirmed notification
 **And** the Routing Suggestion of the Group is recomputed
 **And** a missing `ownerOfficer` returns 400 and nothing changes
@@ -6442,7 +6451,7 @@ So that I can handle the case where the AI did not detect it or the AI Module is
 
 **Given** the manual attach command
 **When** the Admin calls it on a Group already Received or In Progress
-**Then** the backend returns 403
+**Then** the backend returns 409 with code `INVALID_STATE` (AD-4 rule 3)
 **And** a Ward Officer calling on a Group they do not own, or a Group still at Submitted, gets 404
 **And** calling on a Group already Completed, Closed or Rejected returns 409 with code `INVALID_STATE`
 **And** `WARD_LEADER` calling gets 403
@@ -6500,7 +6509,7 @@ So that the Group and the Tasks return to the regular flow.
 **Given** the remove-Flag command
 **When** the Group has no Flag, or the Flag is at Removed or Resolved
 **Then** the backend returns 409 with code `INVALID_STATE`
-**And** the Admin calling on a transferred Group gets 403
+**And** the Admin calling on a transferred Group gets 409 with code `INVALID_STATE` (AD-4 rule 3)
 **And** a Ward Officer calling on a Group they do not own, or a Group still at Submitted, gets 404
 **And** `WARD_LEADER` calling gets 403
 
