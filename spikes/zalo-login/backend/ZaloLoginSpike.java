@@ -24,9 +24,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Spike Story 0.1 (S0, S3, S4, S5) và 0.2 (S1, S2, S10). Vứt đi được; không phải apps/api.
+ * Spike Story 0.1 (S0, S3, S4, S5), 0.2 (S1, S2, S10) và 0.3 (S6). Vứt đi được; không phải apps/api.
  * Chạy: ZALO_APP_SECRET=... java ZaloLoginSpike.java   |   java ZaloLoginSpike.java --selftest
- * Không log token, proof, Authorization hay thân trả về của Graph; số điện thoại, tọa độ chỉ trả bản đã che.
+ * Không log token, proof, Authorization, khóa Maps hay thân trả về của Graph; số điện thoại, tọa độ chỉ trả bản đã che.
  */
 public class ZaloLoginSpike {
 
@@ -78,6 +78,11 @@ public class ZaloLoginSpike {
                 send(ex, 200, "{\"origin\":" + json(origin)
                         + ",\"host\":" + json(ex.getRequestHeaders().getFirst("Host"))
                         + ",\"forwardedProto\":" + json(ex.getRequestHeaders().getFirst("X-Forwarded-Proto")) + "}");
+            } else if (method.equals("GET") && path.equals("/spike/maps-key")) {
+                // Đọc mỗi lần gọi: đổi khóa (có/không giới hạn referrer) chỉ cần chạy lại backend, không phải deploy lại.
+                String key = System.getenv("GOOGLE_MAPS_KEY");
+                if (key == null || key.isBlank()) send(ex, 404, "{\"error\":\"NO_MAPS_KEY\"}");
+                else send(ex, 200, "{\"key\":" + json(key) + "}");
             } else if (method.equals("POST") && path.equals("/spike/zalo/me")) {
                 Matcher m = TOKEN.matcher(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                 if (!m.find()) {
