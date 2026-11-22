@@ -2,9 +2,10 @@
 title: 'Story 0.1: Kiểm chứng đăng nhập Zalo trên bản Development'
 type: 'chore'
 created: '2026-11-22'
-status: 'ready-for-dev'
+status: 'in-review'
 route: 'dispatch'
 review_loop_iteration: 0
+baseline_commit: '6522e82a4e1328c5d1a2971ddac1d6a26e260230'
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-0-context.md'
 ---
@@ -20,6 +21,7 @@ context:
 **Quyết định (22/11/2026, người dùng):**
 - M6: nhóm **chưa có** Zalo App, Mini App và tài khoản Developer/Admin. Runbook phải có phần hướng dẫn tạo tài khoản. Phiên này chỉ dựng bộ spike; `KET-QUA.md` để mọi điểm `Chưa chạy`; story dừng ở `review` cho tới khi nhóm chạy xong trên điện thoại. Story 0.2, 0.3 chờ.
 - Giữ spec dài hơn 1.600 token, không tách.
+- **Cập nhật M6 (22/11/2026, người dùng):** đã tạo Mini App, ID `2834270151776967659` (trang quản lý: `https://miniapp.zaloplatforms.com/miniapp/2834270151776967659/management/roles`). Nhóm chạy được spike trên điện thoại sau khi code xong; story đóng được khi `KET-QUA.md` có bằng chứng.
 
 ## Boundaries & Constraints
 
@@ -59,10 +61,10 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `spikes/zalo-login/backend/ZaloLoginSpike.java` -- server `com.sun.net.httpserver` + `java.net.http`, cổng từ `PORT` (mặc định 8080), ba route theo bảng I/O; CORS phản chiếu mọi `Origin` và log origin; hàm `appsecretProof(token, secret)`; cờ `--selftest` kiểm hàm proof bằng vector HMAC-SHA256 chuẩn rồi thoát -- một file, không phụ thuộc, chạy bằng `java ZaloLoginSpike.java`.
-- [ ] `spikes/zalo-login/mini-app/` -- `package.json` (React 18.2, Vite 5.4, `zmp-sdk` 2.53, `zmp-vite-plugin`), `pnpm-lock.yaml`, `vite.config.mjs`, `app-config.json` ở gốc, `index.html`, `src/zalo/auth.js` (bọc `getAccessToken`), `src/main.jsx` (nút Ping, nút Đăng nhập, in JSON trả về), `env.example` với `VITE_API_BASE` -- một màn hình, đủ để thu bằng chứng.
-- [ ] `spikes/zalo-login/README.md` -- runbook: tạo Zalo App ở developers.zalo.me (lấy App Secret), tạo Mini App ở mini.zalo.me/developers (lấy Mini App ID), thêm tài khoản Developer; ghi chỗ điền người đứng tên (M6); cài `zmp-cli`; chạy backend, `ngrok http 8080`, thử gọi thẳng IP LAN rồi qua ngrok (S3), `zmp start -D`, chụp gì làm bằng chứng cho từng điểm, cảnh báo quota deploy.
-- [ ] `spikes/zalo-login/KET-QUA.md` -- bảng S0, S3, S4, S5: trạng thái, bằng chứng, phương án chọn; ghi ngày chạy, phiên bản `zmp-sdk`, máy điện thoại; nêu quy tắc S0 không đạt thì dừng story phụ thuộc đăng nhập Zalo và đưa FR-1 về nhóm.
+- [x] `spikes/zalo-login/backend/ZaloLoginSpike.java` -- server `com.sun.net.httpserver` + `java.net.http`, cổng từ `PORT` (mặc định 8080), ba route theo bảng I/O; CORS phản chiếu mọi `Origin` và log origin; hàm `appsecretProof(token, secret)`; cờ `--selftest` kiểm hàm proof bằng vector HMAC-SHA256 chuẩn rồi thoát -- một file, không phụ thuộc, chạy bằng `java ZaloLoginSpike.java`.
+- [x] `spikes/zalo-login/mini-app/` -- `package.json` (React 18.2, Vite 5.4, `zmp-sdk` 2.53, `zmp-vite-plugin`), `pnpm-lock.yaml`, `vite.config.mjs`, `app-config.json` ở gốc, `index.html`, `src/zalo/auth.js` (bọc `getAccessToken`), `src/main.jsx` (nút Ping, nút Đăng nhập, in JSON trả về), `env.example` với `VITE_API_BASE` -- một màn hình, đủ để thu bằng chứng.
+- [x] `spikes/zalo-login/README.md` -- runbook: tạo Zalo App ở developers.zalo.me (lấy App Secret), tạo Mini App ở mini.zalo.me/developers (lấy Mini App ID), thêm tài khoản Developer; ghi chỗ điền người đứng tên (M6); cài `zmp-cli`; chạy backend, `ngrok http 8080`, thử gọi thẳng IP LAN rồi qua ngrok (S3), `zmp start -D`, chụp gì làm bằng chứng cho từng điểm, cảnh báo quota deploy.
+- [x] `spikes/zalo-login/KET-QUA.md` -- bảng S0, S3, S4, S5: trạng thái, bằng chứng, phương án chọn; ghi ngày chạy, phiên bản `zmp-sdk`, máy điện thoại; nêu quy tắc S0 không đạt thì dừng story phụ thuộc đăng nhập Zalo và đưa FR-1 về nhóm.
 
 **Acceptance Criteria:**
 - Given backend chạy với `ZALO_APP_SECRET` và một access token thật, when gọi `POST /spike/zalo/me`, then response cho biết biến thể nào nhận được `id` và biến thể nào bị từ chối, đủ để kết luận S0 và S4.
@@ -74,6 +76,32 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+Vòng 1 (22/11/2026), ba lớp: blind-hunter (BH), edge-case-hunter (EC), verification-gap (VG).
+
+| # | Lớp | Phát hiện | Kết luận | Bằng chứng | Xử lý |
+|---|-----|-----------|----------|------------|-------|
+| 1 | EC, BH | `HttpServer` không có executor, xử lý tuần tự; POST chờ Graph ~10 s chặn Ping | low | Không gọi `setExecutor` thì dùng một luồng dispatcher; sửa một dòng | patch |
+| 2 | BH | README coi `453` là "proof sai" mà chưa quan sát hay dẫn nguồn | low | Chỉ thấy `452` khi chạy token giả; S4 dựa vào đọc mã lỗi | patch |
+| 3 | BH | Nút Đăng nhập không cho biết lỗi ở bước SDK hay backend | low | `getAccessToken` trả rỗng thì backend trả `MISSING_TOKEN`, dễ đọc nhầm; ghi cách đọc vào README | patch |
+| 4 | BH | `KET-QUA.md` thiếu Zalo App ID để đối chiếu secret với app cấp token | low | Bảng chỉ có Mini App ID; thêm một dòng | patch |
+| 5 | EC, BH | Handler ném lỗi trước `send` thì client nhận phản hồi rỗng | low | Chỉ xảy ra với token có ký tự điều khiển hoặc client ngắt; token thật từ SDK không có; sửa cần thêm nhánh | reject |
+| 6 | EC | Token có ký tự điều khiển làm `header()` ném lỗi | low | Cùng điều kiện với #5; token SDK không chứa | reject |
+| 7 | EC | `PORT` không phải số thì văng stack trace | false | Lỗi to, rõ khi cấu hình sai là hành vi đúng | reject |
+| 8 | EC | Secret dán có khoảng trắng thừa làm proof sai | low | Có thể gặp nhưng sửa là thêm guard, chưa thấy xảy ra | reject |
+| 9 | EC | Thân request không giới hạn khi mở qua ngrok | low | URL ngrok ngẫu nhiên, sống ngắn, spike vứt đi | reject |
+| 10 | EC, BH | `VITE_API_BASE` rỗng vẫn gọi fetch | low | Màn hình đã in "(chưa đặt VITE_API_BASE)"; sửa cần guard | reject |
+| 11 | EC | `VITE_API_BASE` có `/` cuối gây 404 | low | `env.example` đã ghi "không có dấu / ở cuối" | reject |
+| 12 | EC | fetch không có timeout, UI treo "Đang gọi..." | low | Mixed content, tunnel tắt đều lỗi nhanh; sửa cần thêm tham số | reject |
+| 13 | EC, BH | sprint-status `in-progress` lệch spec `in-review` | false | Trạng thái tạm; step-05 đồng bộ sprint-status sang `review` | reject |
+| 14 | BH | Khối frozen bị sửa mà Spec Change Log trống | false | Dòng M6 do người dùng thêm (khoảng trống trước khi build); sửa là sửa spec | reject |
+| 15 | BH | Implementation Notes trống | reject | Sửa là sửa spec của build này | reject |
+| 16 | BH | Không có bằng chứng đã chạy Verification | false | Đã chạy selftest, thiếu secret, `pnpm install && pnpm build`, curl OPTIONS/POST/ping, token giả; kết quả đưa người dùng | reject |
+| 17 | BH, VG | Diff không chứa `pnpm-lock.yaml` nên không kiểm được `zmp-sdk` 2.53.4 | false | Lockfile có `zmp-sdk@2.53.4` (dòng 712); chỉ bỏ khỏi diff review vì kích thước | reject |
+| 18 | BH | S0 chạy bằng `zmp start -D` có thể không phải "bản Development" | false | Code Map chọn `zmp start -D`; `KET-QUA.md` có dòng "Cách mở Mini App" để ghi | reject |
+| 19 | BH | Mini App ID lặp ở bốn nơi | low | Spike vứt đi; ID đổi thì sửa tay | reject |
+| 20 | VG | Không có kiểm tra nhãn S4 khớp vị trí proof (header/không/query) | VG lọc sẵn | Code hiện đúng; kiểm cần tách hàm dựng request | defer |
+| 21 | VG | Không có kiểm tra cô lập lỗi từng biến thể | VG lọc sẵn | Chạy tay với proxy hỏng: cả ba trả `error: ConnectException`, response 200; chưa có ca một biến thể lỗi | defer |
 
 ## Design Notes
 
