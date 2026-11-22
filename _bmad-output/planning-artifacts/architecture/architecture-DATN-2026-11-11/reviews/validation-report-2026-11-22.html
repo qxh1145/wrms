@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra spine WRMS</title>
+<style>
+:root{--bg:#fbfaf8;--panel:#fff;--ink:#1d1c1a;--muted:#66625c;--line:#e4e0d9;--accent:#8a4b1f;
+--high:#b3401f;--ok:#2f6b3f;--warn:#8a6a00;--code:#f1eee8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171614;--panel:#201f1c;--ink:#ece9e3;
+--muted:#a39e95;--line:#35332e;--accent:#e0a070;--high:#f08a66;--ok:#7fc58f;--warn:#e0c060;--code:#2a2925}}
+:root[data-theme="dark"]{--bg:#171614;--panel:#201f1c;--ink:#ece9e3;--muted:#a39e95;--line:#35332e;
+--accent:#e0a070;--high:#f08a66;--ok:#7fc58f;--warn:#e0c060;--code:#2a2925}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:1.75rem;line-height:1.25;margin:0 0 12px}
+h2{font-size:1.25rem;margin:44px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:28px 0 8px;color:var(--accent)}
+p,li{max-width:74ch}
+ul{padding-left:1.2em}
+li{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:0.88em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:0.93rem}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card .n{display:block;font-size:1.9rem;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.card .l{color:var(--muted);font-size:0.88rem}
+.card.high .n{color:var(--high)}
+li.status,li.action{list-style:none;margin-left:-1.2em;padding:6px 10px;border-left:3px solid var(--line);background:var(--panel)}
+li.status.ok{border-left-color:var(--ok)}
+li.status.warn{border-left-color:var(--warn)}
+li.action{border-left-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1 id="bao-cao-kiem-tra-architecture-spine-wrms">Báo cáo kiểm tra Architecture Spine WRMS</h1>
+<ul>
+<li><strong>Ngày kiểm:</strong> 22/11/2026</li>
+<li><strong>Đối tượng:</strong> <code>ARCHITECTURE-SPINE.md</code> (<code>status: final</code>, sửa lần cuối 16/11/2026, 27 AD, 778 dòng)</li>
+<li><strong>Kiểu kiểm:</strong> Validate. Spine không bị sửa trong lượt này; chỉ có năm file mới trong <code>reviews/</code>.</li>
+</ul>
+
+<section class="cards" aria-label="Tóm tắt">
+  <div class="card"><span class="n">0</span><span class="l">nghiêm trọng</span></div>
+  <div class="card high"><span class="n">9</span><span class="l">cao, sau khi xét lại</span></div>
+  <div class="card"><span class="n">71</span><span class="l">phát hiện thô, bốn lens</span></div>
+  <div class="card"><span class="n">0</span><span class="l">lỗi lint</span></div>
+</section>
+<h2 id="ket-luan">Kết luận</h2>
+<p>Phần lõi backend đứng vững, nhưng spine chưa nên giữ <code>status: final</code>. Hai lô sửa phân quyền ngày 13/11 và 16/11 đặt <code>ownerOfficer</code> và vai trò duyệt của Admin lên các quy tắc viết khi mọi Cán bộ phường còn thấy mọi Nhóm, và để lại lỗ ở chỗ nối. Kết quả spike ngày 22/11 chưa được đưa vào. Vài dòng Stack đã trôi sau 9 đến 11 ngày.</p>
+<ul>
+<li>Không có phát hiện mức nghiêm trọng. Có 9 phát hiện mức cao sau khi gộp và xét lại (10 trước khi xét).</li>
+<li>Năm phát hiện mức cao nằm ở backend và đều thuộc phần phân quyền (mục 1 đến 5 bên dưới). Nên sửa trước khi viết các epic dùng <code>ownerOfficer</code>.</li>
+<li>Ba điểm spike chưa chạy (S6, S7, S8) chỉ chạm Mini App. Chúng không chặn việc dựng khung <code>apps/api</code>.</li>
+</ul>
+<h2 id="cach-kiem">Cách kiểm</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Bước</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint_spine.py</code></td>
+<td>0 phát hiện</td>
+</tr>
+<tr>
+<td>Rubric (checklist spine tốt)</td>
+<td>0 nghiêm trọng, 2 cao, 13 trung bình, 8 thấp</td>
+</tr>
+<tr>
+<td>Phản biện (hai đơn vị cùng tuân AD mà vẫn lệch)</td>
+<td>0 nghiêm trọng, 3 cao, 7 trung bình, 2 thấp</td>
+</tr>
+<tr>
+<td>Đối chiếu spike, file chốt mục 8 và 9, và các FR được bind</td>
+<td>0 nghiêm trọng, 4 cao, 10 trung bình, 11 thấp</td>
+</tr>
+<tr>
+<td>Kiểm phiên bản và hành vi trên web</td>
+<td>0 nghiêm trọng, 1 cao, 4 trung bình, 6 thấp</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tổng thô là 71 phát hiện; nhiều phát hiện trùng nhau giữa các lens. Số trung bình và thấp chưa được gộp trùng.</p>
+<p>Bốn reviewer chạy độc lập, mỗi reviewer một ngữ cảnh riêng. Lượt chạy bị ngắt giữa chừng vì hết hạn mức sử dụng, rồi được chạy tiếp; cả bốn đã hoàn tất.</p>
+<p><strong>Phần đã được đối chiếu lại bằng tay</strong> (đọc đúng dòng trong spine, PRD và <code>KET-QUA.md</code>): chín phát hiện mức cao từ rubric, phản biện và đối chiếu spike, cùng phát hiện về xuất CSV.</p>
+<p><strong>Phần chưa được đối chiếu lại:</strong> các nguồn web của reviewer kiểm phiên bản (FCM, Spring Boot 4.2, springdoc 3.2.1, PostgreSQL 18.7), và toàn bộ phát hiện mức trung bình và thấp. Không reviewer nào chạy code; mọi kết luận "chạy được với nhau" là suy từ tài liệu và mã nguồn.</p>
+<h2 id="phat-hien-muc-cao">Phát hiện mức cao</h2>
+<h3 id="1-can-bo-phuong-bi-chan-khoi-danh-sach-nhom-nguy-hai">1. Cán bộ phường bị chặn khỏi danh sách Nhóm nguy hại</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-2 quy tắc 8, dòng 97.</li>
+<li><strong>Spine viết:</strong> "Guard toàn cục chỉ cho <code>WARD_LEADER</code> gọi hai route này; <code>WARD_OFFICER</code> nhận 403."</li>
+<li><strong>PRD viết (FR-13, <code>prd.md</code> dòng 501):</strong> "Cán bộ phường có danh sách này trong phạm vi các Nhóm mình phụ trách."</li>
+<li><strong>Hệ quả:</strong> không route nào mang danh sách Nhóm nguy hại cho Cán bộ phường. Cảnh báo đỏ (AD-10 quy tắc 8) chỉ gồm Cờ <code>PENDING</code>, không gồm Cờ <code>CONFIRMED</code>.</li>
+<li><strong>Sửa:</strong> cho <code>WARD_OFFICER</code> gọi <code>GET /officer/hazard-groups</code> với phạm vi <code>ownerOfficer</code>; giữ 403 cho <code>GET /officer/queue</code>.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận. Ba lens cùng tìm ra.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> sửa ngay.</li>
+</ul>
+<h3 id="2-thieu-bang-vai-tro-nao-goi-lenh-nao-khi-nhom-o-trang-thai-nao">2. Thiếu bảng "vai trò nào gọi lệnh nào, khi Nhóm ở trạng thái nào"</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-4 quy tắc 2 và 3, dòng 116 và 117.</li>
+<li><strong>Spine viết:</strong> danh sách lệnh Admin gọi được, và danh sách cấm của <code>WARD_OFFICER</code>: "gom, tách, gộp, tiếp nhận, từ chối, chuyển quyền phụ trách, mở lại dữ liệu ẩn".</li>
+<li><strong>Lỗ:</strong> danh sách cấm không có <code>decideFlaggedImage</code>, <code>setRepresentative</code>, <code>changeCategory</code>. FR-15 (<code>prd.md</code> dòng 518) chỉ cho Admin giữ hoặc loại Ảnh bị gắn cờ. Hai lệnh này không phải chuyển trạng thái, nên cột "Ai" ở PRD §4.1 không che được.</li>
+<li><strong>Hệ quả:</strong> người viết lệnh theo đúng chữ của AD-4 có thể cho Cán bộ phường loại ảnh trên Nhóm mình phụ trách.</li>
+<li><strong>Sửa:</strong> thay hai danh sách bằng một bảng lệnh × vai trò × trạng thái Nhóm × tiền tố route × module. Bảng này cũng đóng phát hiện 5 của lens phản biện.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận phần danh sách thiếu. Quyền của Cán bộ phường với <code>changeCategory</code> sau khi tiếp nhận cần đối chiếu PRD khi lập bảng.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> sửa ngay; một ô cần nhóm quyết.</li>
+</ul>
+<h3 id="3-lenh-chi-ghi-bang-cua-module-khong-ro-co-kiem-chu-nhom-khong">3. Lệnh chỉ ghi bảng của module không rõ có kiểm chủ Nhóm không</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-25 quy tắc 3 (dòng 364), AD-4 quy tắc 3 (dòng 117), AD-7 quy tắc 3 (dòng 149).</li>
+<li><strong>Spine viết:</strong> use case ghi Xác minh hiện trường, Yêu cầu bổ sung và đánh giá "gọi <code>assertGroupState</code> của lifecycle trước".</li>
+<li><strong>Lỗ:</strong> tên hàm và AD-25 chỉ nói về trạng thái. Người viết <code>assertGroupState</code> có thể chỉ nhận id Nhóm và các trạng thái cho phép; người viết <code>modules/casework</code> tin rằng lifecycle đã kiểm <code>ownerOfficer</code>. Phạm vi dòng của AD-2 quy tắc 5 chỉ áp cho truy vấn đọc.</li>
+<li><strong>Hệ quả:</strong> Cán bộ phường B ghi Xác minh hiện trường hoặc gửi Yêu cầu bổ sung trên Nhóm của Cán bộ phường A. Chủ cũ sau <code>transferOwner</code> vẫn ghi được.</li>
+<li><strong>Sửa:</strong> ghi rõ <code>assertGroupState</code> có dạng <code>(actor, id, các trạng thái cho phép)</code> và kiểm người thao tác sau khi khóa: <code>WARD_OFFICER</code> phải là <code>ownerOfficer</code>, <code>RESIDENT</code> phải là Người gửi, <code>TASK_ASSIGNEE</code> phải là Người nhận hoặc thành viên. Mỗi use case có một test từ chối.</li>
+<li class="status warn"><strong>Trạng thái:</strong> có cơ sở. Có một cách đọc đóng được lỗ này (<code>assertGroupState</code> nằm trong bảng lệnh, và AD-4 quy tắc 3 nói về mọi "lệnh"), nhưng spine không viết ra.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> sửa ngay, một câu.</li>
+</ul>
+<h3 id="4-tiep-nhan-truoc-trong-cung-lenh-khong-co-buoc-dung-chung">4. "Tiếp nhận trước trong cùng lệnh" không có bước dùng chung</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-4 quy tắc 2 (dòng 116), AD-7 quy tắc 4 (dòng 150), AD-18 quy tắc 4 (dòng 291), Structural Seed (dòng 632).</li>
+<li><strong>Spine viết:</strong> <code>confirmHazard</code> và <code>raiseHazard</code> trên Nhóm <code>SUBMITTED</code> "tiếp nhận Nhóm trước trong cùng lệnh (cùng tác dụng với <code>receiveGroup</code>)". Chủ từng epic tự viết lệnh của mình.</li>
+<li><strong>Lỗ:</strong> bước dùng chung duy nhất có tên là <code>settleGroup</code>. Epic 12 có hai cách đều hợp chữ: tự chép phần tiếp nhận, hoặc gọi thẳng <code>receiveGroup</code>.</li>
+<li><strong>Hệ quả:</strong> tự chép thì dễ thiếu phiên bản bộ quy tắc, sự kiện tiếp nhận và thông báo "Nhóm mới". Gọi thẳng thì <code>lockGroups</code> và <code>settleGroup</code> chạy hai lần, và Người gửi nhận hai dòng thông báo cho một lệnh, trái AD-10 quy tắc 1.</li>
+<li><strong>Sửa:</strong> thêm vào AD-7: lệnh lifecycle không gọi lệnh lifecycle khác; phần tiếp nhận là một bước nội bộ có tên, do người sở hữu <code>core/lifecycle</code> viết, cả ba lệnh cùng gọi. Từ chối <code>ownerOfficer</code> trong đầu vào khi Nhóm không ở <code>SUBMITTED</code>.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận. Việc người sở hữu <code>core/lifecycle</code> duyệt pull request giảm rủi ro, nhưng không thay cho quy tắc.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> sửa ngay.</li>
+</ul>
+<h3 id="5-thong-bao-gan-theo-nguoi-nhan-con-pham-vi-oc-oi-theo-transferowner">5. Thông báo gắn theo người nhận, còn phạm vi đọc đổi theo <code>transferOwner</code></h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-10 quy tắc 2, 3 và 7 (dòng 184, 185, 189); AD-2 quy tắc 5 và 8 (dòng 94, 97).</li>
+<li><strong>Lỗ:</strong> AD-10 được viết khi phạm vi của <code>/officer</code> cố định. Từ 13/11, phạm vi đổi khi Admin chuyển quyền phụ trách. Spine không nói danh sách thông báo có ghép phạm vi không, và <code>transferOwner</code> có chèn thông báo cho chủ mới không.</li>
+<li><strong>Hệ quả:</strong> nếu ghép phạm vi, thông báo "cần xử lý" của chủ cũ biến mất và chủ mới không có dòng nào, nên không ai thấy. Nếu không ghép, chủ cũ tiếp tục đọc nội dung và URL ảnh của Nhóm đã ngoài phạm vi.</li>
+<li><strong>Sửa (đề xuất của reviewer):</strong> thông báo "cần xử lý" là truy vấn suy ra theo <code>ownerOfficer</code> hiện tại, giống Cảnh báo đỏ. Dòng trỏ tới đối tượng ngoài phạm vi chỉ hiện tiêu đề cố định. <code>transferOwner</code> chèn một dòng cho chủ cũ và một dòng cho chủ mới (FR-18).</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận phần hai cách dựng lệch nhau. Mức rò dữ liệu ở cách dựng thứ hai có độ tin cậy trung bình.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> cần nhóm quyết giữa hai hướng.</li>
+</ul>
+<h3 id="6-status-final-khong-con-ung-muc-rui-ro-con-ghi-spike-chua-lam">6. <code>status: final</code> không còn đúng; mục Rủi ro còn ghi "spike chưa làm"</h3>
+<ul>
+<li><strong>Ở đâu:</strong> frontmatter dòng 8; dòng 27, 29, 31; dòng 749; AD-6 quy tắc 5 (dòng 140).</li>
+<li><strong>Spine viết:</strong> "Spike Zalo một ngày ở chot mục 4 chưa làm." Ba lô sửa 13/11 và 16/11 tự ghi "chưa qua vòng kiểm lại độc lập".</li>
+<li><strong>Thực tế:</strong> <code>KET-QUA.md</code> có S0, S1, S2 (tài khoản Developer), S3, S4, S5, S10 đạt ngày 22/11/2026.</li>
+<li><strong>Sửa:</strong> viết lại mục "Rủi ro và điểm cần kiểm" theo bảng S0 đến S10 bên dưới; gỡ AD-6 quy tắc 5; gỡ thẻ <code>[ASSUMPTION]</code> ở AD-22 quy tắc 2 và sửa thẻ ở AD-14 quy tắc 9; thêm chot mục 8, 9 vào <code>binds</code>; đổi <code>status</code> cho tới khi các mục cao được xử lý.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> sửa ngay.</li>
+</ul>
+<h3 id="7-uong-so-ien-thoai-va-vi-tri-cho-nguoi-dan-that-chua-kiem-uoc">7. Đường số điện thoại và vị trí cho Người dân thật chưa kiểm được</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-6 quy tắc 4 (dòng 139); dòng S2 (dòng 755); dòng <code>pilot</code> (dòng 537).</li>
+<li><strong>Thực tế:</strong> S2 chỉ đạt với tài khoản Developer. Zalo chỉ xét quyền <code>getPhoneNumber</code> và <code>getLocation</code> cùng một phiên bản gửi xét duyệt, và Mini App đang "Chưa được xác thực" chủ sở hữu nên chưa gửi được (<code>KET-QUA.md</code> dòng 67).</li>
+<li><strong>Lỗ trong spine:</strong> AD-6 quy tắc 4 nói số tự nhập được lưu với <code>phoneVerified = false</code>, nhưng không nói <code>POST /resident/phone</code> nhận số tự nhập khi nào. Nếu luôn nhận, client nào cũng đăng ký được bằng một số bất kỳ.</li>
+<li><strong>Sửa:</strong> tách dòng S2 thành "chạy thử" và "xét duyệt"; ghi rõ đường số tự nhập do một giá trị cấu hình triển khai bật, mặc định tắt; thêm điều kiện xét duyệt quyền vào dòng Deferred về <code>pilot</code>.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận. Không chặn môi trường <code>demo</code>.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> cần nhóm quyết, vì chạm FR-1 của PRD.</li>
+</ul>
+<h3 id="8-s6-s7-s8-chua-chay-tren-ien-thoai">8. S6, S7, S8 chưa chạy trên điện thoại</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-21 quy tắc 1 và 2, AD-1 quy tắc 4, AD-19, AD-5 quy tắc 5, AD-24; dòng pnpm trong Stack (dòng 469).</li>
+<li><strong>Thực tế:</strong> cả ba ghi "Chưa chạy" (<code>KET-QUA.md</code> dòng 100 đến 102). Spike S7 chạy pnpm 10.32.1, còn Stack ghim pnpm 12. Chưa thử Mini App phụ thuộc một gói <code>workspace:*</code>, tức điều AD-1 quy tắc 4 thật sự cần.</li>
+<li><strong>Hệ quả:</strong> phần vỏ Mini App chưa đủ đầu vào. Backend không bị chặn.</li>
+<li><strong>Sửa:</strong> không phải sửa spine mà là chạy nốt spike; mở rộng tiêu chí S7 thêm gói <code>workspace:*</code> và pnpm 12. Giữ ba dòng ở trạng thái mở, ghi ngày.</li>
+<li class="status ok"><strong>Trạng thái:</strong> đã xác nhận. Mức cao với Mini App, mức thấp với backend.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> việc ngoài spine.</li>
+</ul>
+<h3 id="9-ad-10-chot-co-che-token-fcm-a-bi-anh-dau-loi-thoi">9. AD-10 chốt cơ chế token FCM đã bị đánh dấu lỗi thời</h3>
+<ul>
+<li><strong>Ở đâu:</strong> AD-10 quy tắc 6 (dòng 188), A3 (dòng 402), Stack dòng 462 và 485.</li>
+<li><strong>Reviewer báo:</strong> <code>Message.Builder.setToken</code> mang <code>@Deprecated</code> từ firebase-admin 9.10.0; <code>getToken()</code> của <code>firebase_messaging</code> mang <code>@Deprecated</code> từ 17.0.0; Firebase chuyển sang Firebase Installation ID (FID). Hai kiểu đang chạy song song, chưa có ngày gỡ.</li>
+<li><strong>Hệ quả:</strong> code theo spine vẫn chạy hôm nay, nhưng bảng <code>device_token</code>, code gửi và phần vỏ mobile dựng trên API lỗi thời từ đầu.</li>
+<li><strong>Sửa:</strong> chốt một trong hai và ghi vào AD-10: dùng FID, hoặc giữ token có chủ ý và đưa việc chuyển sang FID vào Deferred.</li>
+<li class="status warn"><strong>Trạng thái:</strong> theo nguồn reviewer trích (tài liệu REST v1 của FCM, tài liệu Admin SDK, mã nguồn hai thư viện). Chưa được tra lại độc lập.</li>
+<li class="action"><strong>Xử lý đề xuất:</strong> cần nhóm quyết trước khi viết phần thông báo đẩy.</li>
+</ul>
+<h2 id="ha-muc-sau-khi-xet-lai">Hạ mức sau khi xét lại</h2>
+<p><strong>AD-6 không có quy tắc về <code>appsecret_proof</code></strong> (reviewer xếp cao; hạ xuống trung bình). Sự kiện đúng: AD-6 không nhắc <code>appsecret_proof</code>, và S4 cho thấy Graph nhận cả ba biến thể. Lý do hạ: chỉ một nơi gọi Zalo Graph (<code>integrations/zalo</code>), nên không có hai đơn vị để lệch nhau; sửa là thêm một câu vào AD-6 quy tắc 1 ("luôn gửi proof, không dựa vào việc Graph đang bỏ qua"). Công thức proof chưa được Graph kiểm lần nào; nên chạy lại S4 với biến thể <code>bad-proof</code>.</p>
+<h2 id="phat-hien-muc-trung-binh-cham-toi-backend">Phát hiện mức trung bình chạm tới backend</h2>
+<p>Chưa được đối chiếu lại; chi tiết, trích dẫn và cách sửa nằm trong file của từng lens.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Phát hiện</th>
+<th>Ở đâu</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Xuất CSV: AD-3 quy tắc 3 đọc theo chữ là "mọi vai trò trừ Lãnh đạo"; FR-38 ghi "Chỉ Admin xuất được" (đã xác nhận)</td>
+<td>AD-3, AD-4</td>
+<td>rubric F3, đối chiếu F-09</td>
+</tr>
+<tr>
+<td><code>ownerOfficer</code> không có bất biến (ví dụ tài khoản bị khóa, không phải <code>WARD_OFFICER</code>)</td>
+<td>AD-4, AD-8</td>
+<td>phản biện 6</td>
+</tr>
+<tr>
+<td>Mã lỗi khi sai người thao tác chưa chốt (403 hay 404)</td>
+<td>AD-7, Conventions</td>
+<td>rubric F6</td>
+</tr>
+<tr>
+<td>Phạm vi dòng chỉ được test theo id; danh sách, số liệu, bản đồ chưa có gì kiểm</td>
+<td>AD-2 quy tắc 5</td>
+<td>rubric F4</td>
+</tr>
+<tr>
+<td>AD-11 quy tắc 7 còn ghi <code>/officer</code> sau lô phân quyền; giá trị suy ra lúc đọc không có nơi định nghĩa duy nhất</td>
+<td>AD-11</td>
+<td>rubric F5, phản biện 8</td>
+</tr>
+<tr>
+<td>Geocode: ai gọi, lúc nào, trong hay ngoài giao dịch, có thử lại không</td>
+<td>AD-21, AD-25</td>
+<td>rubric F13, phản biện 7</td>
+</tr>
+<tr>
+<td>Đầu vào phân luồng được dựng ở sáu lệnh; Nhóm có hai Lĩnh vực</td>
+<td>AD-18</td>
+<td>phản biện 10</td>
+</tr>
+<tr>
+<td>Tài khoản đóng vai của <code>demo</code> không có gì chặn khỏi <code>pilot</code></td>
+<td>AD-16, AD-26</td>
+<td>rubric F10, phản biện 9</td>
+</tr>
+<tr>
+<td>Phiên bản OpenAPI của hợp đồng chưa chốt (springdoc mặc định 3.1); <code>enumUnknownDefaultCase</code> của <code>dart-dio</code> mặc định <code>false</code>, trái AD-1 quy tắc 6</td>
+<td>AD-1</td>
+<td>web F5</td>
+</tr>
+<tr>
+<td>Spring Boot 4.2.0 đã phát hành và là mặc định của Initializr, kèm Gradle; R1 còn ghi "đang ở bản RC"</td>
+<td>Stack, R1</td>
+<td>web F2</td>
+</tr>
+<tr>
+<td>springdoc 3.2.1 chạy Jackson 3, gỡ điểm đầu của R1; chưa ai chạy thử trên Boot 4.1</td>
+<td>Stack, R1</td>
+<td>web F3</td>
+</tr>
+<tr>
+<td>PostgreSQL 18.7 là bản vá bảo mật; spine ghi 18.6</td>
+<td>Stack</td>
+<td>web F4</td>
+</tr>
+<tr>
+<td>CORS: origin thật là <code>https://h5.zdn.vn</code> (chỉ quan sát trên iOS); preflight phải cho <code>Authorization</code>; spine chưa có danh sách header</td>
+<td>AD-22</td>
+<td>đối chiếu F-06</td>
+</tr>
+<tr>
+<td>Đổi token qua <code>/v2.0/me/info</code> cần access token và <code>code</code>; token dùng một lần</td>
+<td>AD-6 quy tắc 3</td>
+<td>đối chiếu F-14</td>
+</tr>
+<tr>
+<td>Ảnh album có thể là PNG và vượt 2 MB</td>
+<td>AD-14</td>
+<td>đối chiếu F-07</td>
+</tr>
+<tr>
+<td>Quy ước "một nhánh chính" không khớp mô hình <code>main</code> và <code>develop</code> trong README; nền tảng CI chưa có tên</td>
+<td>Conventions</td>
+<td>rubric F9</td>
+</tr>
+<tr>
+<td>Khóa ký APK và file cấu hình Firebase không có trong danh sách secret</td>
+<td>AD-26</td>
+<td>rubric F11</td>
+</tr>
+<tr>
+<td>AI Module lấy trọng số ở đâu, có được ra Internet không</td>
+<td>AD-11, AD-22</td>
+<td>rubric F12</td>
+</tr>
+<tr>
+<td>Phát hành và quay lui chưa được chốt, hoãn hay hỏi</td>
+<td>AD-26</td>
+<td>rubric F14</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="spike-s0-en-s10">Spike S0 đến S10</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Điểm</th>
+<th>Trạng thái ngày 22/11</th>
+<th>Việc với spine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S0 đăng nhập Zalo</td>
+<td>Đạt (một máy iPhone 13)</td>
+<td>Gỡ AD-6 quy tắc 5; thêm điều kiện "Zalo App đã kích hoạt"</td>
+</tr>
+<tr>
+<td>S1 tải ảnh bằng <code>fetch</code></td>
+<td>Đạt</td>
+<td>AD-14 quy tắc 1 được xác nhận; <code>/uploads</code> không cần vé tải lên</td>
+</tr>
+<tr>
+<td>S2 số điện thoại, vị trí</td>
+<td>Đạt với tài khoản Developer; xét duyệt quyền chưa chạy</td>
+<td>Xem phát hiện 7</td>
+</tr>
+<tr>
+<td>S3 gọi backend trên máy dev</td>
+<td>Đạt qua ngrok; IP LAN chưa thử</td>
+<td>Sửa dòng <code>local</code></td>
+</tr>
+<tr>
+<td>S4 <code>appsecret_proof</code></td>
+<td>Graph không bắt buộc; công thức chưa kiểm được</td>
+<td>Thêm quy tắc vào AD-6</td>
+</tr>
+<tr>
+<td>S5 origin của webview</td>
+<td><code>https://h5.zdn.vn</code>, chỉ iOS</td>
+<td>Gỡ thẻ <code>[ASSUMPTION]</code> ở AD-22 quy tắc 2</td>
+</tr>
+<tr>
+<td>S6 bản đồ trong webview</td>
+<td>Chưa chạy</td>
+<td>AD-21 phần Mini App còn là giả định</td>
+</tr>
+<tr>
+<td>S7 workspace pnpm</td>
+<td>Chưa chạy trên điện thoại; pnpm 10, chưa thử <code>workspace:*</code></td>
+<td>AD-1 quy tắc 4 phần Mini App còn là giả định</td>
+</tr>
+<tr>
+<td>S8 bản nháp</td>
+<td>Chưa chạy</td>
+<td>AD-19, AD-5 quy tắc 5 còn là giả định</td>
+</tr>
+<tr>
+<td>S9 <code>id</code> Zalo có đổi không</td>
+<td>Không kiểm được bằng spike</td>
+<td>Khớp spine</td>
+</tr>
+<tr>
+<td>S10 EXIF</td>
+<td>Đạt với ảnh album có vị trí; ảnh chụp trong <code>chooseImage</code> không có GPS</td>
+<td>Sửa thẻ <code>[ASSUMPTION]</code> ở AD-14 quy tắc 9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mọi điểm "đạt" đến từ một máy iPhone; chưa có quan sát trên Android.</p>
+<h2 id="stack">Stack</h2>
+<p>Reviewer kiểm 45 mục trên nguồn gốc: 27 xác nhận, 14 có bản mới hơn hoặc lỗi thời, 1 sai, 3 không kiểm được.</p>
+<ul>
+<li><strong>Sai:</strong> dòng 455 ghi Flyway bản cộng đồng với PostgreSQL 18 là "tương thích, kiểm thử hạn chế"; ma trận của Redgate đặt PostgreSQL 12 đến 18 ở mức được hỗ trợ.</li>
+<li><strong>Không kiểm được:</strong> Firebase Admin SDK trên Java 25; giấy phép trọng số CLIP; Thumbnailator có bỏ metadata ngoài EXIF không.</li>
+<li><strong>Đã xác nhận theo mã nguồn:</strong> giao dịch chỉ-đọc thành <code>BEGIN READ ONLY</code>; <code>PESSIMISTIC_WRITE</code> phát <code>FOR NO KEY UPDATE</code>; <code>MANDATORY</code> báo lỗi khi không có giao dịch. Ba điều này dựa vào cấu hình mặc định, nên AD-27 nên ghi "không đổi".</li>
+<li><strong>Không được kiểm trong lượt này:</strong> Caddy, Docker Compose, Zalo Graph, Geocoding, Python.</li>
+</ul>
+<h2 id="ieu-ung-vung">Điều đứng vững</h2>
+<p>Lens phản biện không phá được các điểm sau:</p>
+<ul>
+<li>Khóa và deadlock: <code>lockGroups</code> theo id tăng dần, bản ghi idempotency chèn trước khi khóa, tác vụ nền đi qua cùng lệnh.</li>
+<li>Lãnh đạo chỉ đọc: guard chỉ cho GET và HEAD, GET chạy trong giao dịch chỉ-đọc.</li>
+<li>Kết quả AI về muộn không đè Mức cuối và quyết định gom (AD-12 quy tắc 5).</li>
+<li>Phản ánh bị từ chối: ẩn theo trường và <code>revealHidden</code> khớp FR-17, FR-41.</li>
+<li>Phạm vi AI theo Lĩnh vực chỉ có một nơi giữ.</li>
+</ul>
+<p>Rubric: 58 FR và 11 NFR đều có dòng trong bảng Capability; các AD mạnh nhất là AD-7, AD-8, AD-9, AD-12, AD-13, AD-19, AD-25, AD-27.</p>
+<h2 id="cham-theo-checklist">Chấm theo checklist</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Mục</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Chốt đủ điểm lệch thật cho tầng epic và story</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Rule của từng AD kiểm được và chặn đúng điều ghi ở Prevents</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Không mục Deferred nào để hai đơn vị lệch nhau</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Công nghệ nêu tên có bằng chứng kiểm và ngày kiểm</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Xác nhận codebase đang có, không nói ngược</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Phủ hết năng lực của spec</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Mỗi chiều thuộc tầng này đã chốt, hoãn, hoặc thành câu hỏi mở</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>Thêm</td>
+<td>Kích cỡ đúng với việc của nó (778 dòng, 161 quy tắc)</td>
+<td>Đạt một phần</td>
+</tr>
+<tr>
+<td>Thêm</td>
+<td>Mâu thuẫn nội bộ và câu đã cũ</td>
+<td>Không đạt (5 chỗ)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="viec-nen-lam-theo-thu-tu">Việc nên làm, theo thứ tự</h2>
+<ol>
+<li>Chạy một lượt Update trên spine cho các chỗ sửa đã rõ: phát hiện 1, 2, 3, 4, 6 và phần <code>appsecret_proof</code>.</li>
+<li>Nhóm quyết ba điểm: thông báo khi chuyển quyền phụ trách (5), đường số điện thoại tự nhập (7), FID hay token FCM (9).</li>
+<li>Chạy nốt S6, S7, S8 trên điện thoại; thêm một gói <code>workspace:*</code> và pnpm 12 vào tiêu chí S7.</li>
+<li>Khi dựng khung <code>apps/api</code>: chọn tường minh Spring Boot 4.1.x, Maven, Java 25 (mặc định của Initializr nay là Boot 4.2 và Gradle); PostgreSQL từ 18.7; chốt phiên bản OpenAPI của hợp đồng; thử springdoc 3.2.1.</li>
+<li>Đổi <code>status</code> của spine cho tới khi bước 1 và 2 xong.</li>
+</ol>
+<h2 id="file">File</h2>
+<ul>
+<li><code>review-2026-11-22-rubric.md</code></li>
+<li><code>review-2026-11-22-adversarial.md</code></li>
+<li><code>review-2026-11-22-reconcile-spike-and-decisions.md</code></li>
+<li><code>review-2026-11-22-web-verification.md</code></li>
+<li><code>validation-report-2026-11-22.md</code> và <code>validation-report-2026-11-22.html</code> (báo cáo này)</li>
+</ul>
+</main>
+</body>
+</html>

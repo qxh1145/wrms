@@ -6307,7 +6307,7 @@ tôi muốn Nhóm có Cờ Chờ xác nhận luôn đứng đầu Hàng chờ v�
 **And** story này làm truy vấn và hai route cho cả Admin, Cán bộ phường và Lãnh đạo; màn hình của Lãnh đạo (chỉ xem, Story 9.12) dùng lại route này
 
 **Yêu cầu:** FR-13, FR-51, FR-61; AD-2. Truy vấn đặt ở `modules/intake` theo AD-2 quy tắc 8. Cần: Story 12.9; Epic 4 (Hàng chờ).
-**Cần chốt:** AD-2 quy tắc 8 ghi `GET /officer/hazard-groups` chỉ cho `WARD_LEADER`, `WARD_OFFICER` nhận 403; đây là giả định của kiến trúc, lệch FR-13 (Cán bộ phường có danh sách này trong phạm vi Nhóm mình phụ trách). Story theo PRD; cần sửa AD-2 hoặc đặt route khác cho Cán bộ phường. Khi chốt, sửa cùng lúc Story 9.12 (bỏ tiêu chí 403 cho Cán bộ phường).
+**Đã chốt 22/11/2026:** AD-2 quy tắc 8 đã sửa theo FR-13: `GET /officer/hazard-groups` mở cho `WARD_OFFICER` (chỉ Nhóm mình phụ trách) và `WARD_LEADER` (toàn phường), khớp các tiêu chí ở trên; `GET /officer/queue` vẫn chỉ cho `WARD_LEADER` (file chốt, quyết định 35). Story 9.12 không có tiêu chí 403 nào cho Cán bộ phường ở route này, nên không phải sửa.
 
 ### Story 12.14: Khóa thao tác khi Nhóm có Cờ nguy hại
 
