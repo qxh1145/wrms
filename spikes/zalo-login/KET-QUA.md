@@ -34,3 +34,35 @@ Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
 
 - Graph trả HTTP 200 cả khi từ chối; phân biệt bằng `body` có `id` hay `error`. Thử với token giả từ máy dev (22/11/2026): cả ba biến thể trả `{"error":452,"message":"Session key invalid..."}`, tức backend gọi tới Graph được.
 - Che token và secret trong mọi bằng chứng; `id` Zalo chỉ giữ 4 ký tự cuối.
+
+## Kết quả Story 0.2: ảnh, số điện thoại, vị trí, EXIF
+
+Cách chạy: [`README.md`](README.md) mục 7.
+
+### Thông tin lần chạy
+
+| Mục | Giá trị |
+| --- | --- |
+| Ngày chạy | `<dd/mm/yyyy>` |
+| Người chạy | `<họ tên>` |
+| Tài khoản chạy thử | Developer (`<4 ký tự cuối id Zalo>`) |
+| Điện thoại | `<máy, hệ điều hành>` |
+| Phiên bản Zalo | `<x.y.z>` |
+| Bản deploy | `<zdev-...>` (ngày, quota `<n>/300`) |
+| Ảnh thử | `<HEIC/JPEG trong app Ảnh>`, có GPS khi xem trong app Ảnh: `<có/không>` |
+
+### Kết quả
+
+Trạng thái: `Đạt` / `Không đạt` / `Chưa chạy`.
+
+**Quy tắc:**
+- S1 `Không đạt` với `fetch` + `FormData`: ghi phương án `openMediaPicker` với `serverUploadUrl` (vé dùng một lần trong `?ticket=`, vì Zalo tự POST, không mang header của Mini App) và dạng JSON server đã thử (`{"error":0,"message":"Success","data":{"urls":[...]}}`), kèm việc Mini App có nhận lại nguyên thân đó trong `data` không.
+- S10 ảnh mất GPS (`EXIF GPS: không` với ảnh đã kiểm có GPS ở [`README.md`](README.md) mục 7.3): ghi "nhánh EXIF của FR-7 không có dữ liệu". GPS chỉ kết luận từ dòng `EXIF GPS` trên màn hình (cách 1 tải đúng blob đó lên, so `bytes` của phần `file` bằng `size`). `exifMarker` của backend chỉ cho biết khối `Exif\0\0` (JPEG/HEIC) còn hay không, không nói gì về GPS, và luôn `false` với PNG; ở cách 2 không có cách kết luận GPS.
+- S2: kết quả chạy là của tài khoản **Developer**, không phải Người dân thật (SDK không chặn Developer/Admin). S2 chỉ đóng khi dòng xét duyệt quyền có kết quả.
+
+| Điểm | Câu hỏi | Trạng thái | Bằng chứng | Phương án chọn |
+| --- | --- | --- | --- | --- |
+| S1 | Ảnh từ `chooseImage` tải lên backend bằng `fetch` + `FormData` kèm `Authorization`; nếu không thì `openMediaPicker` + `serverUploadUrl` | Chưa chạy | Album: <br> Camera: <br> Cách 2 (nếu cần): | |
+| S2 | `getPhoneNumber`, `getLocation` trên bản Development (tài khoản Developer) | Chưa chạy | Số điện thoại: <br> Vị trí: | |
+| S2 xét duyệt | Zalo duyệt quyền `getPhoneNumber`, `getLocation` cho Mini App `2834270151776967659` | Chưa chạy | Ngày gửi: <br> Ngày trả lời: <br> `getPhoneNumber`: duyệt/từ chối, lý do: <br> `getLocation`: duyệt/từ chối, lý do: | |
+| S10 | Ảnh chọn bằng `chooseImage` còn tọa độ EXIF | Chưa chạy | `EXIF GPS` (màn hình): <br> `exifMarker` (backend): | |
