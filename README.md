@@ -6,12 +6,13 @@ Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trườn
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `apps/api` | Backend |
-| `apps/web` | Web cho Cán bộ phường, Lãnh đạo, Admin |
+| `apps/api` | Backend (Java Spring Boot) |
+| `apps/web` | Web cho Admin, Cán bộ phường, Lãnh đạo |
 | `apps/mini-app` | Zalo Mini App cho Người dân |
-| `apps/mobile` | App mobile cho Cán bộ phòng ban |
+| `apps/mobile` | App mobile (Flutter) cho Cán bộ phòng ban |
 | `services/ai` | AI Module |
-| `packages/contracts` | Hợp đồng dùng chung giữa backend và client |
+| `packages/api-client` | Kiểu và hàm gọi API sinh từ `contracts/openapi.json`, cho web và Mini App |
+| `contracts` | `openapi.json` do backend sinh ra; fixture của hợp đồng với AI Module |
 | `config` | Ranh giới Khu vực, dữ liệu seed |
 | `deploy` | Triển khai, sao lưu |
 
@@ -30,7 +31,7 @@ Không merge `develop` vào `main`: merge sẽ kéo tài liệu AI theo. Chỉ l
 
 ```bash
 git switch main
-git checkout develop -- apps services packages config deploy README.md .gitignore
+git checkout develop -- apps services packages contracts config deploy README.md .gitignore
 git commit -m "chore: sync code from develop"
 ```
 

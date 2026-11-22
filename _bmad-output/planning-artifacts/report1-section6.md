@@ -1,32 +1,32 @@
 # Report 1 – Section 6: Project Scope & Limitations (WRMS)
 
-Nguồn: `chot-2026-10-29.md` (ưu tiên khi lệch PRD), `prds/prd-DATN-2026-10-23/prd.md` §5, §9, §10. Phần dưới đường kẻ đầu tiên là nội dung tiếng Anh để dán vào doc.
+Nguồn: `chot-2026-10-29.md` (ưu tiên khi lệch PRD), `prds/prd-DATN-2026-10-23/prd.md` §5, §9, §10. Phần dưới đường kẻ đầu tiên là nội dung tiếng Anh để dán vào doc. Cập nhật 13/11/2026 theo `chot-2026-10-29.md` mục 8 và mục 9.
 
 ---
 
 ## 6. Project Scope & Limitations
 
-WRMS digitizes the handling of on-site environmental reports at Hoa Xuan Ward, from the moment a citizen submits a report to the moment a ward officer accepts the result. The scope covers five environmental categories: (1) waste and sanitation, (2) water pollution, (3) air pollution and odor, (4) noise, and (5) drainage and residential sanitation. The system has three front ends: a Zalo Mini App for citizens, a mobile app for unit officers who handle tasks in the field, and a role-based web application for ward officers, ward leaders and administrators. All AI outputs are suggestions; a ward officer makes every final decision.
+WRMS digitizes the handling of on-site environmental reports at Hoa Xuan Ward, from the moment a citizen submits a report to the moment a ward officer accepts the result. The scope covers five environmental categories: (1) waste and environmental sanitation, (2) water pollution, (3) air pollution, smoke, dust and odor, (4) noise pollution, and (5) drainage, clogged sewers and residential sanitation. The system has three front ends: a Zalo Mini App for citizens, a mobile app for unit officers who handle tasks in the field, and a role-based web application for the Admin, ward officers and ward leaders. All AI outputs are suggestions; the Admin or a ward officer makes every final decision.
 
 ### 6.1 Major Features
 
-FE-01: Citizen Reporting. Through the Zalo Mini App, citizens submit a report in one of the five environmental categories with photos, a description and a location (device GPS or a pin on the map), give consent to personal-data processing, and track the status of their own reports in the Mini App.
+FE-01: Citizen Reporting. Through the Zalo Mini App, citizens register with their Zalo account, submit a report in one of the five environmental categories with photos, a description and a location (device GPS, photo EXIF data when available, or a pin on the map), give consent to personal-data processing, and track the status of their own reports in the Mini App.
 
-FE-02: AI Analysis. For waste and drainage reports, an image AI module flags invalid photos (not a real scene, unreadable, duplicate), proposes grouping of reports about the same site, and suggests a priority level. The other three categories use keyword and report-type rules. Reports are always accepted into the queue, even when the AI module is unavailable.
+FE-02: AI Analysis. For all five categories, an image AI module flags invalid photos (not a real scene, unreadable, duplicate) and proposes grouping of reports about the same site by location, category and photo. For waste reports it also suggests a priority level. Routing for the other categories uses keyword and report-type rules. Reports are always accepted into the queue, even when the AI module is unavailable.
 
-FE-03: Report Intake. Ward officers review reports grouped by site, confirm or reject grouping suggestions, accept or reject reports with a reason, set the final priority, request more information, and close reports that are outside the ward's jurisdiction with a note to the citizen.
+FE-03: Report Intake. The Admin reviews reports grouped by site, confirms or rejects grouping suggestions, rejects reports with a reason, or accepts them and forwards each group to the appropriate ward officer. The ward officer sets the final priority and requests more information when needed. Reports outside the ward's jurisdiction are closed with a note to the citizen.
 
-FE-04: Task Routing. A configurable rule table suggests a lead unit and supporting units for each report group (by report type, keywords, submission time and AI image labels). After the officer confirms, the system creates one parallel task per unit. Ward police are handled in off-system coordination mode: the officer contacts them directly and records the outcome.
+FE-04: Task Routing. A configurable rule table suggests a lead unit and supporting units for each report group (by report type, keywords and submission time). After the officer confirms, the system creates one parallel task per unit. Ward police are handled in off-system coordination mode: the officer contacts them directly and records the outcome.
 
 FE-05: Task Tracking. Ward officers assign tasks to an individual or a team, set deadlines (default 10 working days, 1 working day for urgent cases, configurable), reassign or revoke tasks, and track whether the assignee has read, processed and replied. The system sends reminders before the deadline and marks overdue tasks.
 
 FE-06: Field Execution. Through the staff mobile app, unit officers receive task notifications and deadline reminders, accept or decline tasks with a reason, and submit before/after photo evidence from the site. Ward officers compare before/after photos, approve or return the work, and the citizen sees the result in the Mini App.
 
-FE-07: Hazard Safety. When the AI module (waste category) or an officer detects signs of hazardous or medical waste (needles, chemicals, batteries), the system raises a red alert to all ward officers and locks task assignment until an officer confirms or removes the flag, so no officer is sent to clean it up by hand.
+FE-07: Hazard Safety. When the AI module (waste category) or an officer detects signs of hazardous or medical waste (needles, chemicals, batteries), the system raises a red alert to the Admin and the responsible ward officer and locks task assignment until one of them confirms or removes the flag, so no officer is sent to clean it up by hand.
 
-FE-08: Monitoring. Ward officers view a heat map of reports and statistics by category, area, unit, processing time and overdue tasks. Ward leaders (Chairman, Vice Chairmen) have read-only access to all reports.
+FE-08: Monitoring. The Admin views a ward-wide heat map of reports and statistics by category, area, unit, processing time and overdue tasks; ward officers see the same views limited to the report groups assigned to them. Ward leaders (Chairman, Vice Chairmen) have read-only access to all reports.
 
-FE-09: Administration. Administrators manage staff accounts, the two-level catalog (category, report type), ward units and their mode, routing rules and default deadlines, without access to report content.
+FE-09: Administration. Administrators manage staff accounts, the two-level catalog (category, report type), ward units and their mode, routing rules and default deadlines.
 
 *Figure 1: WRMS feature tree (file report1-section6-feature-tree.png, generated by draw_feature_tree.py).*
 
@@ -38,7 +38,7 @@ LI-02: WRMS handles reception and coordination within the ward only. It does not
 
 LI-03: WRMS does not replace and does not receive reports from existing city channels such as the 1022 hotline, the Gop y Da Nang app, or Zalo Official Account chat.
 
-LI-04: AI is advisory only. It never rejects a report, assigns a task, or confirms a hazardous-waste flag on its own. Image-based AI covers only waste and drainage reports; routing uses a rule table, not machine learning. No external AI API is called.
+LI-04: AI is advisory only. It never rejects a report, assigns a task, or confirms a hazardous-waste flag on its own. Photo screening and photo-based grouping run for all five categories, image labels cover only waste and drainage, and priority suggestion covers only waste; routing uses a rule table, not machine learning. No external AI API is called.
 
 LI-05: WRMS does not handle complaints, denunciations or administrative procedures. It does not issue violation records, identify polluters, impose penalties, or manage hazardous-waste collection documents.
 
@@ -56,13 +56,13 @@ LI-07: The system is designed for about 100 reports per month at the ward. Publi
 
 | FE | FR trong PRD | Ghi chú |
 |---|---|---|
-| FE-01 | FR-6, FR-7, FR-8, FR-31, FR-44, FR-45 | Bỏ EXIF, chỉ Mini App (chot #8, §5) |
-| FE-02 | FR-9, FR-10, FR-11, FR-12 | AI ảnh cho rác và thoát nước (chot #4) |
-| FE-03 | FR-13 đến FR-21, FR-56 | |
+| FE-01 | FR-1, FR-6, FR-7, FR-8, FR-31, FR-44, FR-45 | Chỉ Mini App (chot #8); vị trí có nhánh EXIF (chot #28) |
+| FE-02 | FR-9, FR-10, FR-11, FR-12 | Sàng lọc và so ảnh khi gom cho mọi Lĩnh vực (chot #30); Mức gợi ý chỉ cho rác (chot #4, #22) |
+| FE-03 | FR-13 đến FR-21, FR-56 | Admin duyệt và chuyển, Cán bộ phường xử lý (chot #31, #32) |
 | FE-04 | FR-57, FR-58, FR-59 | Công an: chot #13 |
-| FE-05 | FR-22 đến FR-25, FR-39, FR-40, FR-43 | "đã đọc, đã trả lời" theo chot #7, PRD chưa có FR riêng |
+| FE-05 | FR-22 đến FR-25, FR-39, FR-40, FR-43, FR-62, FR-63 | "đã đọc, đã xử lý, đã trả lời" theo chot #7 (FR-62, FR-63) |
 | FE-06 | FR-26 đến FR-30, FR-42 | App mobile riêng cho Cán bộ phòng ban (người dùng chốt 02/11, thay chot #8 phần web responsive) |
 | FE-07 | FR-50 đến FR-53, FR-55 | |
-| FE-08 | FR-36, FR-37, FR-38 | Lãnh đạo: chot #6, PRD chưa có FR riêng |
-| FE-09 | FR-1 đến FR-5, FR-57 (cấu hình) | |
+| FE-08 | FR-36, FR-37, FR-38, FR-61 | Admin xem toàn phường, Cán bộ phường xem phần mình phụ trách (chot #31, #32); Lãnh đạo: chot #6 (FR-61) |
+| FE-09 | FR-2 đến FR-5, FR-57 (cấu hình) | Admin kiêm quản trị (chot #31) |
 | (chung) | FR-32 đến FR-35, FR-41 | Thông báo, lịch sử, xóa dữ liệu: nằm rải trong FE-01, FE-05, FE-06 |

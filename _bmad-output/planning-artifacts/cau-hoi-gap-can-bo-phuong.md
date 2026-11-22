@@ -14,7 +14,7 @@
 
 ## Lời giới thiệu (nói đầu buổi, khoảng 1 phút)
 
-> Chúng em là nhóm sinh viên năm cuối Đại học FPT Đà Nẵng. Đồ án tốt nghiệp của nhóm là làm một phần mềm giúp phường nhận và xử lý tin báo của người dân về những việc ngoài đường: rác đổ bừa, lấn chiếm vỉa hè, đường hư, cống nghẹt, đèn đường không sáng. Hôm nay nhóm muốn hỏi anh/chị phường đang làm những việc này như thế nào, để phần mềm làm đúng theo cách phường đang làm.
+> Chúng em là nhóm sinh viên năm cuối Đại học FPT Đà Nẵng. Đồ án tốt nghiệp của nhóm là làm một phần mềm giúp phường nhận và xử lý tin báo của người dân về môi trường sống: rác đổ bừa, cống nghẹt, nước thải, khói bụi và mùi hôi, tiếng ồn. Hôm nay nhóm muốn hỏi anh/chị phường đang làm những việc này như thế nào, để phần mềm làm đúng theo cách phường đang làm.
 
 ---
 
@@ -36,7 +36,7 @@ Nghe hết rồi hỏi thêm:
 2. ★ Một tháng phường nhận khoảng bao nhiêu tin báo kiểu này? Có tháng nào nhiều hơn hẳn không (mùa mưa, dịp Tết)?
 3. ★ Có hay gặp chuyện nhiều người cùng báo một chỗ không? Khoảng bao nhiêu phần? Khi đó phường gộp lại thành một việc hay xử lý từng tin?
 4. Nhận tin xong thì ghi vào đâu? (sổ tay, sổ theo dõi, máy tính, nhóm Zalo...) Cho em xem mẫu được không?
-5. Loại việc nào được báo nhiều nhất? (rác, vỉa hè, đường, cống, đèn, việc khác)
+5. Loại việc nào được báo nhiều nhất? (rác, nước thải, khói bụi và mùi hôi, tiếng ồn, cống nghẹt, việc khác)
 6. Có tin báo nào phường không nhận không? (báo sai, báo đùa, không rõ chỗ, chỗ đó không thuộc phường) Khi không nhận, phường có báo lại lý do cho người báo không?
 
 ## Phần 3. Xem xét và quyết định làm việc nào trước
@@ -44,7 +44,7 @@ Nghe hết rồi hỏi thêm:
 7. ★ Ai quyết định việc nào làm trước, việc nào làm sau? Dựa vào đâu để biết một việc là gấp?
 8. Cán bộ có xuống tận nơi xem trước khi cử người đi xử lý không? Khi xuống xem có phải ghi chép hay lập giấy tờ gì không?
 9. Tin báo thiếu thông tin (không rõ chỗ, ảnh mờ) thì phường có gọi lại hỏi người báo không? Ai gọi?
-10. Có khi nào xuống tới nơi thì việc đã hết không? (đã có người dọn, đèn đã sáng lại) Khi đó phường ghi nhận và kết thúc việc đó thế nào?
+10. Có khi nào xuống tới nơi thì việc đã hết không? (đã có người dọn, cống đã thông) Khi đó phường ghi nhận và kết thúc việc đó thế nào?
 
 ## Phần 4. Giao việc
 
@@ -53,9 +53,10 @@ Nghe hết rồi hỏi thêm:
 | Loại việc | Bộ phận hoặc người đi xử lý | Của phường hay đơn vị bên ngoài? |
 | --- | --- | --- |
 | Rác đổ bừa, vệ sinh môi trường | | |
-| Lấn chiếm vỉa hè, trật tự đô thị | | |
-| Đường hư, cống nghẹt | | |
-| Đèn đường hỏng | | |
+| Ô nhiễm nguồn nước (nước thải, kênh mương) | | |
+| Khói bụi, mùi hôi | | |
+| Tiếng ồn | | |
+| Cống nghẹt, thoát nước, vệ sinh khu dân cư | | |
 | Việc khác: ................ | | |
 
 12. ★ Giao việc bằng cách nào? (nói miệng, gọi điện, nhắn Zalo, giấy giao việc có ký) Có ghi lại đã giao cho ai, lúc nào không?
@@ -80,7 +81,7 @@ Nghe hết rồi hỏi thêm:
 
 ## Phần 7. Việc không thuộc phường
 
-25. ★ Những việc nào phường không tự xử lý được, phải báo cho thành phố hoặc đơn vị khác? (ví dụ đèn trên đường lớn, cống chính, đường do thành phố quản lý) Từ khi không còn cấp quận, những đường, cống, đèn nào do phường quản lý?
+25. ★ Những việc nào phường không tự xử lý được, phải báo cho thành phố hoặc đơn vị khác? (ví dụ cống chính, kênh mương lớn, sông hồ, bãi rác do thành phố quản lý) Từ khi không còn cấp quận, những tuyến cống, mương và điểm tập kết rác nào do phường quản lý?
 26. Phường chuyển việc đi bằng cách nào? (gọi đường dây nóng, gửi công văn, nhập vào phần mềm của thành phố) Ai ký? Đơn vị đó có báo lại kết quả cho phường không?
 27. Có khi nào đơn vị kia trả lại và nói "việc này của phường" không? Khi đó phường làm gì tiếp?
 28. Phường có danh sách đơn vị cần liên hệ cho từng loại việc, kèm số điện thoại, không? Cho em xin được không?
@@ -92,9 +93,9 @@ Nghe hết rồi hỏi thêm:
 
 ## Phần 9. Người sẽ dùng phần mềm
 
-31. ★ Nếu có phần mềm, ai ở phường sẽ dùng hằng ngày để nhận tin và giao việc? Bao nhiêu người, thuộc bộ phận nào? Nếu nhiều người thì chia việc thế nào? (theo khu vực, theo loại việc, ai rảnh thì nhận)
+31. ★ Nếu có phần mềm, ai ở phường sẽ dùng hằng ngày? Ai nhận tin đầu tiên và chia cho cán bộ xử lý, ai giao việc cho người đi xử lý? Bao nhiêu người, thuộc bộ phận nào? Chia tin theo cách nào? (theo khu vực, theo loại việc, ai rảnh thì nhận)
 32. ★ Người đi xử lý ngoài đường có dùng điện thoại có cài được ứng dụng không? Đó là loại điện thoại nào?
-33. Phường có người phụ trách máy tính, mạng không? Người đó có thể lo việc cấp và khóa tài khoản cho cán bộ không?
+33. Phường có người phụ trách máy tính, mạng không? Người đó có thể lo việc cấp và khóa tài khoản cho cán bộ không? Hay người nhận tin đầu tiên lo luôn việc này?
 34. Khi thống kê, phường chia địa bàn theo cách nào? (theo tổ dân phố, theo khu dân cư, hay theo ba nơi cũ là Hòa Xuân, Hòa Châu, Hòa Phước)
 35. Cán bộ thường xem tin nhắn công việc ở đâu nhiều nhất? (máy tính ở phòng, Zalo, tin nhắn điện thoại)
 

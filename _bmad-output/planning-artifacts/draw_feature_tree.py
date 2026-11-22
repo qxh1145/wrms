@@ -4,9 +4,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = "Citizen Field\nReport Intake and\nTask Assignment\nSystem (WRMS)"
 TREE = [  # (L1 label, [L2...]); first 5 go right, rest left
-    ("Citizen\nReporting", ["Submit Report", "Location Pinning", "Data Consent", "Status Tracking"]),
+    ("Citizen\nReporting", ["Account Registration", "Submit Report", "Location Pinning", "Data Consent", "Status Tracking"]),
     ("AI\nAnalysis", ["Photo Screening", "Duplicate Grouping", "Priority Suggestion", "Keyword Rules"]),
-    ("Report\nIntake", ["Review Queue", "Accept or Reject", "Final Priority", "Jurisdiction Closure"]),
+    ("Report\nIntake", ["Review Queue", "Accept or Reject", "Report Forwarding", "Final Priority", "Jurisdiction Closure"]),
     ("Task\nRouting", ["Routing Rules", "Unit Suggestion", "Parallel Tasks", "Police Coordination"]),
     ("Task\nTracking", ["Task Assignment", "Deadline Setting", "Progress Tracking", "Overdue Reminders"]),
     ("Field\nExecution", ["Accept or Decline", "Photo Evidence", "Result Acceptance"]),
