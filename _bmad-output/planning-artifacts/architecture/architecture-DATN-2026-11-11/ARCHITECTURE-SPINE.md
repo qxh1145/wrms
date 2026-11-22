@@ -7,7 +7,7 @@ paradigm: 'Monolith mô-đun với lõi vòng đời dùng chung (aggregate là 
 scope: 'Toàn hệ thống WRMS v1: Zalo Mini App, app mobile cho cán bộ, web, backend, AI Module, triển khai demo'
 status: final
 created: '2026-11-11'
-updated: '2026-11-11'
+updated: '2026-11-16'
 binds:
   - 'PRD FR-1 đến FR-63 (trừ FR-46 đến FR-49, FR-54 đã bỏ)'
   - 'PRD NFR-1 đến NFR-11'
@@ -24,6 +24,12 @@ companions: []
 
 Tài liệu này chốt những điều mà 12 nhóm nghiệp vụ (12 epic) phải làm giống nhau. Thuật ngữ theo PRD §4. Phần **Invariants & Rules** và **Consistency Conventions** là ràng buộc. Phần **Stack** và **Structural Seed** là điểm xuất phát; khi đã có code thì code là nguồn đúng. `[ADOPTED]` là điều đã chốt ở PRD hoặc file chốt. `[ASSUMPTION]` là điều tài liệu này tự suy ra, chờ nhóm xác nhận. Lý do của từng quyết định nằm trong `.memlog.md` cùng thư mục.
 
+**Sửa ngày 13/11/2026** theo `chot-2026-10-29.md` mục 8 (sáu điểm theo đơn đăng ký): app mobile viết bằng Flutter (AD-1, A1, Stack); bản đồ dùng Google Maps Platform (AD-21, AD-22); model là CLIP và YOLOv8n (AD-23); vị trí có nhánh EXIF (AD-14 quy tắc 9); Người dân đăng ký tài khoản (AD-6); so ảnh khi gom cho mọi Lĩnh vực (AD-11). Các chỗ sửa này chưa qua vòng kiểm lại độc lập như bản 11/11.
+
+**Sửa ngày 13/11/2026 (phân quyền)** theo `chot-2026-10-29.md` mục 9: Admin duyệt Hàng chờ, tiếp nhận và chuyển Nhóm, xem toàn phường, kiêm quản trị (AD-4 viết lại); Cán bộ phường chỉ thấy và xử lý Nhóm mình phụ trách (AD-2 quy tắc 8, 9); mở lại dữ liệu ẩn chuyển sang Admin (AD-15); thành viên nhóm không giữ tài khoản Admin ở `pilot` (AD-26). Cũng chưa qua vòng kiểm lại độc lập.
+
+**Sửa ngày 16/11/2026** để khớp PRD sau review: AD-2 (Lãnh đạo đọc Hàng chờ và danh sách Nhóm nguy hại qua `/officer`; `/admin` không có danh sách thông báo), AD-4 (`confirmHazard` và `raiseHazard` gắn tay trên Nhóm `SUBMITTED` đòi `ownerOfficer`), AD-10 (quy tắc 7: Admin không có thông báo), AD-15 (quy tắc 2: phạm vi của Phản ánh bị từ chối) và điểm mở M7. Các chỗ sửa này chưa qua vòng kiểm lại độc lập.
+
 ## Design Paradigm
 
 **Monolith mô-đun** cho backend, cộng **một dịch vụ suy luận AI không trạng thái**. Trong backend có ba ý chính:
@@ -34,7 +40,7 @@ Tài liệu này chốt những điều mà 12 nhóm nghiệp vụ (12 epic) ph�
 
 | Tầng | Thư mục | Chứa |
 | --- | --- | --- |
-| Hợp đồng | `contracts/`, `packages/api-client` | `openapi.json` do backend sinh ra; fixture của hợp đồng AI; kiểu TypeScript và hàm gọi API sinh từ `openapi.json` cho ba client |
+| Hợp đồng | `contracts/`, `packages/api-client`, `apps/mobile/lib/api/generated` | `openapi.json` do backend sinh ra; fixture của hợp đồng AI; kiểu TypeScript và hàm gọi API sinh từ `openapi.json` cho web và Mini App; client Dart của app mobile sinh từ cùng file |
 | Lõi | gói `core` trong `apps/api` | `db` (bộ lọc giao dịch chỉ-đọc, cấu hình kết nối và JSON), `lifecycle`, `routing`, `history`, `notification`, `auth`, `scope`, `settings`, `storage`, `idempotency`, `calendar`, `error` |
 | Tính năng | gói `modules` trong `apps/api` | Controller, DTO và use case của từng nhóm nghiệp vụ, cùng các bảng riêng của nó |
 | Tác vụ nền | gói `jobs` trong `apps/api` | System Timer, gửi AI, đẩy thông báo, dọn, xóa |
@@ -48,7 +54,7 @@ Chiều phụ thuộc dưới đây là quy tắc. Mũi tên nghĩa là "đượ
 flowchart LR
   WEB[apps/web] --> AC[packages/api-client]
   MINI[apps/mini-app] --> AC
-  MOB[apps/mobile] --> AC
+  MOB[apps/mobile] -.->|sinh client Dart từ| OAS
   AC -.->|sinh từ| OAS[contracts/openapi.json]
   MOD[api: modules] --> CORE[api: core]
   MOD --> INT[api: integrations]
@@ -60,7 +66,7 @@ flowchart LR
   AI -->|tải ảnh qua URL có chữ ký| FILES[api: /files]
 ```
 
-Bốn điều suy ra từ sơ đồ. Module tính năng không import module tính năng khác; thứ gì hai module cùng cần thì nằm trong `core`. `core` không import `modules` hay `integrations`. `services/ai` không biết tới DB. Client không import gì từ backend ngoài `api-client`; Nét đứt là quan hệ sinh mã, không phải import: một test của backend ghi ra `contracts/openapi.json`, và `api-client` sinh từ file đó (AD-1). Test của backend và của `services/ai` được đọc `contracts/ai-fixtures`. Một test kiến trúc trong `apps/api` kiểm chiều phụ thuộc giữa các gói theo sơ đồ này.
+Bốn điều suy ra từ sơ đồ. Module tính năng không import module tính năng khác; thứ gì hai module cùng cần thì nằm trong `core`. `core` không import `modules` hay `integrations`. `services/ai` không biết tới DB. Web và Mini App không import gì từ backend ngoài `api-client`; app mobile viết bằng Dart nên không dùng gói này mà sinh client riêng từ cùng `openapi.json`. Nét đứt là quan hệ sinh mã, không phải import: một test của backend ghi ra `contracts/openapi.json`, và `api-client` sinh từ file đó (AD-1). Test của backend và của `services/ai` được đọc `contracts/ai-fixtures`. Một test kiến trúc trong `apps/api` kiểm chiều phụ thuộc giữa các gói theo sơ đồ này.
 
 ## Invariants & Rules
 
@@ -70,25 +76,26 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Prevents:** ba client tự cài quy tắc nghiệp vụ hoặc tự khai kiểu dữ liệu, rồi lệch nhau và lệch backend; hợp đồng với AI Module lệch mà không test nào báo.
 - **Rule:**
   1. Quy tắc nghiệp vụ, chuyển trạng thái và kiểm quyền chỉ có ở `apps/api`. Client chỉ kiểm nhập liệu để báo lỗi sớm; backend luôn kiểm lại.
-  2. Lệnh gửi phản ánh bị backend từ chối khi thiếu một trong các điều sau: đã đồng ý phiên bản nội dung hiện hành (FR-8); tài khoản có số điện thoại (FR-1); có Loại phản ánh đang hiển thị; có từ một ảnh tới số ảnh tối đa (FR-6); vị trí trong ranh giới (FR-7).
+  2. Lệnh gửi phản ánh bị backend từ chối khi thiếu một trong các điều sau: đã đồng ý phiên bản nội dung hiện hành (FR-8); tài khoản đã đăng ký, tức đã có số điện thoại (FR-1); có Loại phản ánh đang hiển thị; có từ một ảnh tới số ảnh tối đa (FR-6); vị trí trong ranh giới (FR-7).
   3. DTO, enum và mã lỗi của API khai một lần, trong `apps/api`. Một test của backend sinh `contracts/openapi.json` từ code; file này được commit, và CI báo lỗi nếu nó khác bản vừa sinh. Sau khi rebase thì sinh lại, không gộp tay. springdoc được cấu hình một lần trong `core`: mỗi enum là một schema riêng; trường không đánh dấu nullable là bắt buộc; giá trị vắng luôn được ghi là `null`; khóa được sắp xếp; `ApiError` được khai một lần làm response lỗi của mọi operation.
-  4. `packages/api-client` là kiểu TypeScript và hàm gọi API sinh từ `contracts/openapi.json`. Ba client dùng gói này, không tự khai kiểu request, response hay enum, và không sửa tay mã sinh ra. Hàm sinh ra gọi qua một adapter HTTP mà phần vỏ của từng client đăng ký lúc khởi động. Enum được sinh thành kiểu hợp chuỗi.
+  4. `packages/api-client` là kiểu TypeScript và hàm gọi API sinh từ `contracts/openapi.json`. Web và Mini App dùng gói này, không tự khai kiểu request, response hay enum, và không sửa tay mã sinh ra. Hàm sinh ra gọi qua một adapter HTTP mà phần vỏ của từng client đăng ký lúc khởi động. Enum được sinh thành kiểu hợp chuỗi. App mobile viết bằng Flutter (A1) nên không dùng gói này: client Dart của nó sinh từ cùng `contracts/openapi.json` vào `apps/mobile/lib/api/generated`, cũng không sửa tay, và CI báo lỗi khi mã sinh lệch file hợp đồng. `[ASSUMPTION: sinh client Dart bằng OpenAPI Generator, generator dart-dio]`
   5. Hợp đồng giữa backend và AI Module gồm lớp Java trong `integrations/ai` và model pydantic trong `services/ai`, tên trường dạng camelCase. Cả hai ở chế độ chặt: trường lạ là lỗi. Hai bên cùng chạy test trên một bộ fixture JSON trong `contracts/ai-fixtures`; fixture có đủ mọi trường tùy chọn. Nhãn và loại rác là chuỗi; giá trị mà backend chưa biết được lưu nguyên và bỏ qua khi suy hệ quả.
   6. Client coi giá trị enum lạ trong response là `UNKNOWN` và không dừng. Backend trả 426 với mã `APP_VERSION_TOO_OLD` cho app dưới phiên bản tối thiểu trong setting. Pull request nào thêm giá trị enum mà app mobile nhận được thì tăng phiên bản tối thiểu.
 
 ### AD-2 — API chia theo đối tượng dùng
 
-- **Binds:** NFR-4; FR-22, FR-30, FR-31, FR-32, FR-42, FR-44, FR-55, FR-61, FR-62
+- **Binds:** NFR-4; FR-18, FR-22, FR-30, FR-31, FR-32, FR-36, FR-37, FR-42, FR-44, FR-55, FR-61, FR-62
 - **Prevents:** một endpoint trả nhiều hình dạng theo vai trò; trường lọt sang vai trò không được xem (thông tin Nhiệm vụ tới Người dân, ảnh của Người gửi khác trong cùng Nhóm, Nhiệm vụ của đơn vị khác tới Cán bộ phòng ban).
 - **Rule:**
-  1. Mọi route nằm dưới `/api/v1`. Route nghiệp vụ nằm dưới đúng một tiền tố: `/resident` (Người dân), `/assignee` (Cán bộ phòng ban), `/officer` (Cán bộ phường và Lãnh đạo), `/admin` (Admin).
-  2. Các tiền tố dùng chung là `/auth`, `/me`, `/config`, `/uploads`, `/files`, `/health`. Trừ `/files` trả chính file ảnh, chúng không trả dữ liệu phản ánh và không trả URL ảnh. Danh sách thông báo vì thế nằm dưới từng tiền tố đối tượng.
+  1. Mọi route nằm dưới `/api/v1`. Route nghiệp vụ nằm dưới đúng một tiền tố: `/resident` (Người dân), `/assignee` (Cán bộ phòng ban), `/officer` (Cán bộ phường và Lãnh đạo), `/admin` (Admin: quản trị, duyệt Hàng chờ và xem toàn phường).
+  2. Các tiền tố dùng chung là `/auth`, `/me`, `/config`, `/uploads`, `/files`, `/health`. Trừ `/files` trả chính file ảnh, chúng không trả dữ liệu phản ánh và không trả URL ảnh. Danh sách thông báo vì thế nằm dưới từng tiền tố đối tượng, trừ `/admin`: Admin không có danh sách thông báo (AD-10 quy tắc 7).
   3. Một guard toàn cục ánh xạ tiền tố sang vai trò và mặc định từ chối. Ba chỗ nằm ngoài guard vai trò: các route đăng nhập dưới `/auth`, `/files` (chỉ kiểm chữ ký, AD-14) và `/health`. Route không thuộc tiền tố nào bị từ chối; một test liệt kê mọi route và xác nhận từng route thuộc đúng một tiền tố.
   4. Mỗi tiền tố có bộ DTO đầu ra riêng. Controller chỉ trả DTO của tiền tố mình và không bao giờ trả entity. Không có DTO "đầy đủ" dùng chung giữa các tiền tố. Một test kiến trúc kiểm điều này.
   5. Mỗi tiền tố có một phạm vi dòng do `core/scope` cấp, dưới dạng điều kiện SQL có tham số. Truy vấn đọc nào của tiền tố cũng ghép điều kiện này; không có hàm đọc nào chạy không phạm vi. Dòng ngoài phạm vi trả 404. Mỗi tiền tố có một test gọi từng GET với một id ngoài phạm vi và với một Phản ánh đang ẩn.
   6. Phạm vi của resident: Phản ánh của chính mình; cộng ảnh kết quả của Nhóm khi Nhóm đã `COMPLETED` (ảnh Minh chứng đã duyệt của Đơn vị chủ trì, ảnh Kết thúc xử lý nguy hại). Không bao giờ gồm nội dung Phản ánh của người khác.
   7. Phạm vi của assignee: Nhiệm vụ mình là Người nhận hoặc thành viên Nhóm xử lý, kèm tên và vai trò (chủ trì hay phối hợp) của các Đơn vị khác trong cùng Nhóm, không kèm nội dung Nhiệm vụ của họ (FR-42). Nội dung của Nhóm (ảnh, mô tả, vị trí) chỉ có khi Nhiệm vụ đó còn mở; khi đã đóng chỉ còn dòng tóm tắt và Minh chứng của chính mình. `[ASSUMPTION]`
-  8. Phạm vi của officer: mọi Nhóm. Riêng danh sách Nhiệm vụ: `WARD_OFFICER` thấy Nhiệm vụ của các Nhóm mình phụ trách (FR-22); `WARD_LEADER` thấy mọi Nhiệm vụ (FR-61).
+  8. Phạm vi của officer theo vai trò: `WARD_OFFICER` chỉ thấy Nhóm mà mình là Cán bộ phụ trách (`ownerOfficer`), cùng Nhiệm vụ, điểm trên bản đồ và số liệu của các Nhóm đó (FR-18, FR-22, FR-36, FR-37); `WARD_LEADER` thấy mọi Nhóm và mọi Nhiệm vụ (FR-61). Hàng chờ và danh sách Nhóm nguy hại (FR-13) nằm dưới `/admin` (AD-4 quy tắc 1), mà `/admin` đóng với `WARD_LEADER`; vì vậy hai màn hình này có bản đọc riêng dưới `/officer`: `GET /officer/queue` và `GET /officer/hazard-groups`. Guard toàn cục chỉ cho `WARD_LEADER` gọi hai route này; `WARD_OFFICER` nhận 403. Hai route trả DTO của tiền tố `/officer` (quy tắc 4), và truy vấn đọc lấy từ `modules/intake`, cùng module đang phục vụ Hàng chờ của `/admin`. Test liệt kê route ở quy tắc 3 bao cả hai route. `[ASSUMPTION: Lãnh đạo đọc Hàng chờ và danh sách Nhóm nguy hại qua route chỉ-đọc riêng dưới /officer]`
+  9. Phạm vi của admin: mọi Nhóm, mọi Nhiệm vụ, bản đồ và số liệu toàn phường, cộng danh mục, tài khoản và cấu hình (AD-4).
 
 ### AD-3 — Lãnh đạo chỉ đọc bằng cấu trúc
 
@@ -97,17 +104,18 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Rule:**
   1. Guard toàn cục chỉ cho vai trò `WARD_LEADER` gọi GET và HEAD dưới `/officer`. Ngoài ra vai trò này chỉ dùng `/auth`, `/me`, `/config`.
   2. Mọi request GET và HEAD, trừ `/files` và `/health`, chạy trong giao dịch chỉ-đọc ở mức DB, do một bộ lọc của `core/db` mở (AD-27), nên lệnh ghi trong GET bị PostgreSQL từ chối; một test xác nhận điều này. GET không đổi dữ liệu nghiệp vụ, không ghi lịch sử, không ghi số đo. Việc ghi thời điểm hoạt động gần nhất của phiên do bộ lọc phiên làm trước đó, trong giao dịch riêng.
-  3. Việc xem nào cần ghi lại là một lệnh POST riêng, áp cho mọi vai trò trừ `WARD_LEADER`: ghi Mốc đã đọc (AD-20); ghi một lượt xem được đo vào `view_log`, gồm mở và đóng chi tiết Phản ánh của Cán bộ phường và lần đầu Người gửi mở phản ánh sau khi có kết quả (FR-38), mỗi lượt mang id do client sinh nên gửi lại không ghi trùng; mở lại dữ liệu đang ẩn, có ghi lịch sử (FR-41, AD-15); xuất CSV, có ghi lịch sử (FR-38).
+  3. Việc xem nào cần ghi lại là một lệnh POST riêng, áp cho mọi vai trò trừ `WARD_LEADER`: ghi Mốc đã đọc (AD-20); ghi một lượt xem được đo vào `view_log`, gồm mở và đóng chi tiết Phản ánh của Admin khi duyệt Hàng chờ và lần đầu Người gửi mở phản ánh sau khi có kết quả (FR-38), mỗi lượt mang id do client sinh nên gửi lại không ghi trùng; mở lại dữ liệu đang ẩn, có ghi lịch sử (FR-41, AD-15); xuất CSV, có ghi lịch sử (FR-38).
   4. Hệ quả: Lãnh đạo không mở lại được dữ liệu ẩn, không xuất CSV, không sinh số đo. Web không hiện dải Cảnh báo đỏ và danh sách thông báo cho Lãnh đạo.
 
-### AD-4 — Admin không chạm nội dung phản ánh
+### AD-4 — Admin duyệt và quản trị; quyền ghi nghiệp vụ của Admin dừng ở lúc chuyển `[ADOPTED: theo đơn đăng ký, chốt 13/11/2026]`
 
-- **Binds:** NFR-4; PRD §8.1; FR-3, FR-4, FR-5, FR-57
-- **Prevents:** tài khoản Admin (có thể do sinh viên giữ) đọc dữ liệu cá nhân của Người dân qua API quản trị; việc Admin tự tạo hoặc chiếm một tài khoản đọc được mà không ai biết.
+- **Binds:** NFR-4; PRD §8.1; FR-3, FR-4, FR-5, FR-13 đến FR-18, FR-36, FR-37, FR-38, FR-41, FR-51, FR-52, FR-56, FR-57
+- **Prevents:** Admin và Cán bộ phường cùng sửa một Nhóm; Admin lấn sang giao việc và nghiệm thu; Cán bộ phường thao tác trên Nhóm không phải của mình; tài khoản Admin, nay đọc được dữ liệu cá nhân toàn phường và cấp được tài khoản, bị dùng mà không ai biết.
 - **Rule:**
-  1. Vai trò `ADMIN` chỉ dùng `/admin`, `/auth`, `/me`, `/config`.
-  2. Schema đầu ra của `/admin` không có mô tả, ảnh, vị trí, địa chỉ, Người gửi, bản đồ hay thống kê. Chỉ có danh mục, tài khoản, cấu hình và số đếm (số Nhiệm vụ đang mở của một cán bộ, số cán bộ của một Đơn vị).
-  3. Quy tắc 1 và 2 chặn đường API quản trị. Chúng không chặn được việc Admin tạo tài khoản `WARD_OFFICER` hoặc `WARD_LEADER`, hay đặt lại mật khẩu của tài khoản đó, rồi đăng nhập bằng nó (FR-3 cho phép các thao tác này). Vì vậy: mọi lần tạo, mở khóa, đổi vai trò, đặt lại mật khẩu của hai loại tài khoản này ghi một sự kiện phạm vi `ACCOUNT`; mọi `WARD_OFFICER` và `WARD_LEADER` đọc được danh sách sự kiện đó; mật khẩu do Admin đặt phải được đổi ở lần đăng nhập đầu.
+  1. Vai trò `ADMIN` chỉ dùng `/admin`, `/auth`, `/me`, `/config`. Dưới `/admin` có ba nhóm route: quản trị (tài khoản, danh mục, Đơn vị, bộ quy tắc, setting), duyệt (Hàng chờ và các lệnh ở quy tắc 2), và xem toàn phường (Nhóm, Nhiệm vụ, bản đồ, số liệu). `/admin` đóng với `WARD_LEADER`; Lãnh đạo đọc Hàng chờ và danh sách Nhóm nguy hại qua `GET /officer/queue` và `GET /officer/hazard-groups` (AD-2 quy tắc 8).
+  2. Lệnh lifecycle mà `ADMIN` gọi được: `decideMergeProposal`, `mergeGroups`, `splitReports`, `decideFlaggedImage`, `setRepresentative`, `changeCategory`, `rejectReport`, `receiveGroup` (bắt buộc kèm `ownerOfficer`), `transferOwner`, `revealHidden`; và `raiseHazard`, `confirmHazard`, `removeHazard`, `closeOutOfJurisdiction` khi Nhóm ở `SUBMITTED`. Mọi lệnh lifecycle khác từ chối `ADMIN`. Khi `ADMIN` gọi `confirmHazard`, hoặc `raiseHazard` gắn tay (xác nhận ngay trong cùng lệnh, FR-51), trên Nhóm `SUBMITTED` thì `ownerOfficer` là bắt buộc: lệnh tiếp nhận Nhóm trước trong cùng lệnh (cùng tác dụng với `receiveGroup`) rồi mới xác nhận Cờ (FR-52). Thiếu `ownerOfficer` thì lệnh bị từ chối, và có một test từ chối cho điều này.
+  3. `WARD_OFFICER` chỉ gọi được lệnh trên Nhóm mà mình là `ownerOfficer`, và không gọi được các lệnh gom, tách, gộp, tiếp nhận, từ chối, chuyển quyền phụ trách, mở lại dữ liệu ẩn. Lifecycle kiểm cả hai điều này sau khi khóa Nhóm (AD-7 quy tắc 3); mỗi điều có một test từ chối.
+  4. Mọi lần tạo, mở khóa, đổi vai trò, đặt lại mật khẩu của tài khoản `ADMIN`, `WARD_OFFICER`, `WARD_LEADER` ghi một sự kiện phạm vi `ACCOUNT`; mọi `ADMIN`, `WARD_OFFICER` và `WARD_LEADER` đọc được danh sách sự kiện đó; mật khẩu do Admin đặt phải được đổi ở lần đăng nhập đầu. Việc này không ngăn được Admin tự tạo một tài khoản `WARD_OFFICER` rồi dùng nó để giao việc và nghiệm thu (FR-3 cho phép tạo); nó chỉ làm việc đó lộ ra (M12).
 
 ### AD-5 — Phiên phía server; một cơ chế cho ba client
 
@@ -128,7 +136,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   1. Mini App lấy access token bằng `getAccessToken` và gửi tới `POST /auth/zalo`. Use case này nằm ở `modules/accounts`: gọi `integrations/zalo` để lấy `id` từ Zalo Graph `/v2.0/me`, rồi gọi `core/auth` để tạo phiên.
   2. `id` đó là khóa của tài khoản Người dân và có ràng buộc duy nhất. Backend không nhận `id` do client tự gửi, kể cả giá trị từ `getUserID`.
   3. Token số điện thoại và token vị trí chỉ được đổi ở backend qua `/v2.0/me/info`. App secret chỉ có ở backend.
-  4. Tài khoản được tạo ở lần đổi thành công đầu tiên, vai trò cố định là `RESIDENT`. Số điện thoại tự nhập (phương án dự phòng của FR-1) lưu kèm `phoneVerified = false`.
+  4. Dòng tài khoản được tạo ở lần đổi thành công đầu tiên, vai trò cố định là `RESIDENT`, ở trạng thái chưa đăng ký. Tài khoản thành đã đăng ký khi Người dân hoàn tất bước đăng ký ở FR-1, tức cung cấp số điện thoại qua `POST /resident/phone`; thời điểm lưu ở `registeredAt`. Tài khoản chưa đăng ký không gửi được phản ánh (AD-1 quy tắc 2). Số điện thoại tự nhập (phương án dự phòng của FR-1) lưu kèm `phoneVerified = false`. `[ASSUMPTION: "đăng ký" trong đơn đăng ký là bước này; chốt 13/11/2026]`
   5. Luồng ở quy tắc 1 chưa được chạy thử trên bản Development (điểm kiểm S0). Không có phương án dự phòng nào còn thỏa FR-1.
 
 ### AD-7 — Nhóm phản ánh là aggregate; `core/lifecycle` là nơi duy nhất ghi các bảng của nó
@@ -138,7 +146,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Rule:**
   1. `core/lifecycle` là nơi duy nhất ghi mọi cột của `report`, `report_group`, `task`, `task_member`, `merge_proposal`, `hazard_flag`, `hazard_source`. Module tính năng và tác vụ nền chỉ đổi các bảng này qua lệnh có tên (danh sách ở Structural Seed).
   2. Ba máy trạng thái ở PRD §4.1 được cài một lần, dưới dạng bảng chuyển trong một file. Thêm một chuyển trạng thái là sửa file đó qua pull request do người sở hữu `core/lifecycle` duyệt.
-  3. Mỗi lệnh có dạng `(actor, input)` và chạy trong giao dịch của use case gọi nó (AD-25). Việc đầu tiên của lệnh là gọi `lockGroups`: lấy khóa ghi bi quan trên dòng Nhóm, hai Nhóm thì theo id tăng dần, và nạp lại trạng thái sau khi có khóa. Trong lifecycle không có cách nào khác để lấy một Nhóm. Lệnh nhận id Nhiệm vụ hoặc id Phản ánh thì tra id Nhóm bằng một truy vấn chỉ trả id, khóa, rồi kiểm lại rằng đối tượng vẫn thuộc Nhóm đó. Sau đó lệnh kiểm trạng thái và kiểm người thao tác theo cột "Ai" ở §4.1 (ví dụ chỉ Người nhận chấp nhận được Nhiệm vụ). Guard theo tiền tố chỉ kiểm vai trò. Lệnh cũng kiểm các điều kiện tiên quyết ghi ở phần Consequences của những FR nó hiện thực (ví dụ có Mức cuối trước khi giao, khóa giao việc khi Nhóm nguy hại, Hạn chót không ở quá khứ); mỗi điều kiện có một test từ chối.
+  3. Mỗi lệnh có dạng `(actor, input)` và chạy trong giao dịch của use case gọi nó (AD-25). Việc đầu tiên của lệnh là gọi `lockGroups`: lấy khóa ghi bi quan trên dòng Nhóm, hai Nhóm thì theo id tăng dần, và nạp lại trạng thái sau khi có khóa. Trong lifecycle không có cách nào khác để lấy một Nhóm. Lệnh nhận id Nhiệm vụ hoặc id Phản ánh thì tra id Nhóm bằng một truy vấn chỉ trả id, khóa, rồi kiểm lại rằng đối tượng vẫn thuộc Nhóm đó. Sau đó lệnh kiểm trạng thái và kiểm người thao tác theo cột "Ai" ở §4.1 (ví dụ chỉ Người nhận chấp nhận được Nhiệm vụ, chỉ Cán bộ phụ trách giao được Nhiệm vụ của Nhóm, chỉ Admin tiếp nhận; AD-4). Guard theo tiền tố chỉ kiểm vai trò. Lệnh cũng kiểm các điều kiện tiên quyết ghi ở phần Consequences của những FR nó hiện thực (ví dụ có Mức cuối trước khi giao, khóa giao việc khi Nhóm nguy hại, Hạn chót không ở quá khứ); mỗi điều kiện có một test từ chối.
   4. Mỗi lệnh kết thúc bằng một bước chung `settleGroup`. Bước này là nơi duy nhất xét hai chuyển trạng thái suy ra của Nhóm (Received sang In Progress, In Progress sang Completed), ghi Mốc đã trả lời công dân và chèn thông báo kết quả. Không lệnh nào tự cài hai chuyển trạng thái đó.
   5. Chuyển không hợp lệ trả 409 với mã `INVALID_STATE`.
   6. Phản ánh không có cột trạng thái: trạng thái của Phản ánh là trạng thái Nhóm của nó. Phản ánh bị từ chối được tách thành nhóm một phần tử ở `REJECTED`.
@@ -177,9 +185,9 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   3. Danh sách thông báo và số chưa đọc ở cả ba client đọc bảng này.
   4. Đẩy là việc giao lại dòng đó do tác vụ quét làm (AD-13), theo kiểu ít nhất một lần: gửi xong mới ghi `pushedAt`. Client bỏ trùng theo id thông báo. Đẩy lỗi không ảnh hưởng dòng.
   5. Ở v1 chỉ đẩy tới app mobile của Cán bộ phòng ban, qua FCM. Payload chỉ gồm id thông báo, loại, id đối tượng và một tiêu đề cố định theo loại. Loại "Nhiệm vụ chuyển On Hold" dùng tiêu đề an toàn cố định và mức ưu tiên cao của FCM (FR-33).
-  6. `device_token` lưu token FCM gốc của máy, lấy bằng `getDevicePushTokenAsync`. Mỗi token là duy nhất, gắn lại khi đăng nhập, bị xóa khi đăng xuất, khi tài khoản bị khóa, hoặc khi FCM báo token hết hiệu lực.
-  7. Người dân chỉ có thông báo trong Mini App. Cán bộ phường chỉ có thông báo trên web. Thông báo "cần xử lý" của Cán bộ phường (FR-34) hiển thị theo trạng thái của đối tượng, không theo cờ đã đọc.
-  8. Cảnh báo đỏ không phải dòng thông báo: web hỏi định kỳ danh sách Cờ đang `PENDING`.
+  6. `device_token` lưu token FCM gốc của máy, lấy bằng `FirebaseMessaging.instance.getToken()` của gói `firebase_messaging`. Mỗi token là duy nhất, gắn lại khi đăng nhập, bị xóa khi đăng xuất, khi tài khoản bị khóa, hoặc khi FCM báo token hết hiệu lực.
+  7. Người dân chỉ có thông báo trong Mini App. Cán bộ phường có thông báo trên web. Admin không có dòng nào trong `notification` và không có danh sách thông báo: Admin chỉ thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ (FR-34). Thông báo "cần xử lý" của Cán bộ phường (FR-34) hiển thị theo trạng thái của đối tượng, không theo cờ đã đọc.
+  8. Cảnh báo đỏ không phải dòng thông báo: web hỏi định kỳ danh sách Cờ đang `PENDING`. Danh sách theo phạm vi của người hỏi: Admin thấy mọi Cờ, Cán bộ phường thấy Cờ của Nhóm mình phụ trách (FR-51).
 
 ### AD-11 — AI Module không trạng thái; backend giữ mọi trạng thái `[ADOPTED: dịch vụ riêng, không gọi AI API ngoài]`
 
@@ -187,7 +195,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Prevents:** hai nơi cùng giữ trạng thái gom nhóm; AI Module ghi vào DB nghiệp vụ; bản sao ảnh hoặc vector nằm ngoài tầm xóa của FR-41; phạm vi AI theo Lĩnh vực bị viết cứng ở hai nơi; logic gom nhóm khi chạy thật khác logic được đánh giá.
 - **Rule:**
   1. AI Module chỉ có `POST /v1/analyze` và `GET /health`, chỉ nghe trên mạng nội bộ. Nó không có DB, không giữ ảnh hay vector giữa hai request, không đọc DB của backend, và không gọi backend ngoài việc tải ảnh qua URL có chữ ký (AD-14) nằm trong request.
-  2. Request mang: dữ kiện của Phản ánh; URL ảnh; tập so sánh do backend chọn; các ngưỡng lấy từ setting; và hai cờ phạm vi do backend tính từ cấu hình: có so ảnh khi gom không (Lĩnh vực có AI ảnh), có nhận diện loại rác không, gồm cả nhãn nguy hại và y tế (Lĩnh vực thí điểm). Sàng lọc và Nhãn ảnh chạy cho mọi Phản ánh. AI Module không chứa mã Lĩnh vực nào.
+  2. Request mang: dữ kiện của Phản ánh; URL ảnh; tập so sánh do backend chọn; các ngưỡng lấy từ setting; và một cờ phạm vi do backend tính từ cấu hình: có nhận diện loại rác không, gồm cả nhãn nguy hại và y tế (Lĩnh vực thí điểm). Sàng lọc, Nhãn ảnh và so ảnh khi gom chạy cho mọi Phản ánh; so ảnh cho mọi Lĩnh vực là chốt ngày 13/11/2026, theo đơn đăng ký. AI Module không chứa mã Lĩnh vực nào.
   3. Tập so sánh gồm các Nhóm đang mở trong một bán kính thô, kèm Loại phản ánh, vị trí, thời điểm và dấu vân tay ảnh; cộng mã băm gọn của mọi ảnh chưa ẩn để kiểm "lặp lại".
   4. Response mang kết quả thô. Theo từng ảnh: cờ sàng lọc với đúng một lý do, các nhãn kèm độ tin cậy, dấu vân tay kèm phiên bản. Theo Phản ánh: Mức gợi ý kèm loại rác phát hiện được, và nhiều nhất một Nhóm đích kèm điểm. Kèm theo là phiên bản model và thời gian xử lý.
   5. Toàn bộ logic sàng lọc, gom nhóm, nhãn và Mức gợi ý nằm trong `services/ai/pipelines`, dùng chung cho API và cho đánh giá offline.
@@ -220,7 +228,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 
 ### AD-14 — Ảnh: một đường tải lên, một đường tải xuống có chữ ký
 
-- **Binds:** NFR-5, NFR-7, NFR-10; FR-6, FR-15, FR-20, FR-21, FR-29, FR-30, FR-51, FR-52, FR-55; A4
+- **Binds:** NFR-5, NFR-7, NFR-10; FR-6, FR-7, FR-15, FR-20, FR-21, FR-29, FR-30, FR-51, FR-52, FR-55; A4
 - **Prevents:** đường dẫn ảnh công khai; mỗi client một kiểu tải lên; ảnh nằm trong JSON hoặc trong DB; bản sao ảnh ngoài tầm xóa; một tài khoản Zalo làm đầy đĩa máy chủ.
 - **Rule:**
   1. Tải lên qua `POST /uploads`, mỗi request một ảnh trong một phần `file` kèm các trường chữ phẳng, cần phiên. Backend kiểm loại bằng nội dung file, kiểm dung lượng và số điểm ảnh, mã hóa lại sao cho giữ đúng chiều ảnh và bỏ metadata, lưu vào kho riêng tư dưới khóa ngẫu nhiên, rồi trả `uploadId`.
@@ -231,6 +239,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   6. URL do schema đầu ra cấp sau khi qua phạm vi dòng của người xem (AD-2), sống ngắn theo setting. Ai có URL còn hạn thì tải được. URL trong response và trong request gửi AI Module là đường dẫn tương đối; mỗi bên tự ghép địa chỉ gốc của mình.
   7. Reverse proxy không phục vụ thư mục kho. Client nén ảnh về tối đa 2 MB trước khi tải; backend vẫn áp giới hạn riêng. Trần multipart của máy chủ là một giá trị triển khai, đặt cao hơn giới hạn nghiệp vụ trong setting.
   8. Ở v1 kho ảnh là một thư mục trên đĩa của máy chủ, đứng sau một bộ hàm duy nhất trong `core/storage`.
+  9. Vị trí từ EXIF (FR-7): Mini App đọc tọa độ trong EXIF của ảnh ngay trên máy, trước khi nén, trong `apps/mini-app/src/zalo` (AD-24). Tọa độ đó chỉ là một nguồn cho vị trí của Phản ánh: lệnh gửi phản ánh mang vị trí kèm nguồn (`GPS`, `EXIF` hoặc `PIN`), và backend kiểm ranh giới như mọi vị trí khác (AD-17). Backend không đọc EXIF và vẫn bỏ metadata khi mã hóa lại (quy tắc 1). `[ASSUMPTION: đọc EXIF ở client; chờ điểm kiểm S10]`
 
 ### AD-15 — Ẩn theo trường, xóa theo chủ dữ liệu, sao lưu có hạn
 
@@ -238,8 +247,8 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Prevents:** dữ liệu đã ẩn vẫn hiện ở một đường đọc; Phản ánh bị từ chối biến mất khỏi danh sách của Người gửi và khỏi thống kê; tác vụ xóa bỏ sót một bản sao; khôi phục sao lưu làm sống lại dữ liệu đã xóa.
 - **Rule:**
   1. Ẩn là đặt `hiddenAt` và `purgeAfter` trên Phản ánh bị từ chối và ảnh bị loại; số ngày giữ là setting, mặc định 90. Lifecycle đặt trên Phản ánh, và gọi hàm của `core/storage` để đặt trên ảnh.
-  2. Ẩn theo trường, không theo dòng. Dòng vẫn nằm trong mọi phạm vi. Nội dung có thể ẩn (ảnh, mô tả, tọa độ chính xác, địa chỉ) chỉ được đọc qua view của chủ bảng; view trả NULL khi đang ẩn. Ngoài chủ bảng, không truy vấn nào đọc thẳng các cột đó. Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiển thị.
-  3. Mở lại dữ liệu ẩn (FR-41) là lệnh `revealHidden` của lifecycle, chỉ cho `WARD_OFFICER`, có ghi một sự kiện lịch sử. Lệnh không lưu trạng thái: các trường ẩn và URL ảnh có cờ mở lại chỉ có trong response của chính lệnh POST đó, không có trong GET nào sau đó.
+  2. Ẩn theo trường, không theo dòng. Dòng vẫn nằm trong phạm vi của những ai đã có nó theo AD-2: chủ Phản ánh (Người gửi), `ADMIN` và `WARD_LEADER`. Phản ánh bị từ chối khi còn `SUBMITTED` chưa có `ownerOfficer`, nên không nằm trong phạm vi của `WARD_OFFICER` nào và không nằm trong số liệu của họ (FR-37). Nội dung có thể ẩn (ảnh, mô tả, tọa độ chính xác, địa chỉ) chỉ được đọc qua view của chủ bảng; view trả NULL khi đang ẩn. Ngoài chủ bảng, không truy vấn nào đọc thẳng các cột đó. Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiển thị.
+  3. Mở lại dữ liệu ẩn (FR-41) là lệnh `revealHidden` của lifecycle, chỉ cho `ADMIN`, có ghi một sự kiện lịch sử. Lệnh không lưu trạng thái: các trường ẩn và URL ảnh có cờ mở lại chỉ có trong response của chính lệnh POST đó, không có trong GET nào sau đó.
   4. Ảnh đang ẩn không vào tập so sánh gửi AI.
   5. Xóa theo chủ dữ liệu. Module nào giữ chữ tự do, vị trí hoặc file sinh ra từ một Phản ánh thì có một hàm xóa cho Phản ánh đó. Tác vụ xóa gọi mọi hàm ấy khi tới `purgeAfter`. Danh sách hiện có: mô tả, tọa độ chính xác và địa chỉ; file ảnh; câu trả lời Yêu cầu bổ sung; kết quả thô và dấu vân tay AI; lý do trong Gợi ý phân luồng. Tác vụ ghi một sự kiện lịch sử chỉ có id và chạy lại nhiều lần vẫn cho cùng kết quả.
   6. Bản ghi idempotency và dòng thông báo chỉ chứa id, mã và trạng thái, nên không cần xóa.
@@ -255,7 +264,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   1. Có ba nơi, và mỗi giá trị thuộc đúng một nơi.
   2. Bảng danh mục, Admin sửa được: Lĩnh vực, Loại phản ánh, Đơn vị xử lý và chế độ, bộ quy tắc phân luồng (AD-18).
   3. Bảng `setting`, Admin sửa được: Hạn chót mặc định, lịch ngày làm việc, mốc nhắc sắp quá hạn, Hạn đọc, khung giờ đêm, bán kính lân cận, số ngày giữ dữ liệu ẩn, số tháng giữ phản ánh khác, các ngưỡng AI, thời hạn và giãn cách thử lại của phân tích AI, số ảnh tối đa, hạn mức tải lên, thời hạn giữ ảnh chưa gắn, hạn của URL ảnh, nội dung đồng ý và phiên bản, thời hạn phiên, phiên bản app tối thiểu, chu kỳ của từng tác vụ quét.
-  4. Cấu hình triển khai, không sửa qua giao diện: mã Lĩnh vực thí điểm, mã hai Lĩnh vực có AI ảnh, secret, file ranh giới, nguồn bản đồ, danh sách CORS, trần multipart, tài khoản Admin đầu tiên.
+  4. Cấu hình triển khai, không sửa qua giao diện: mã Lĩnh vực thí điểm, mã hai Lĩnh vực ứng với hai Nhãn ảnh (FR-60), secret, file ranh giới, khóa Google Maps của từng client và của backend, danh sách CORS, trần multipart, tài khoản Admin đầu tiên.
   5. Khóa setting và kiểu giá trị của từng khóa khai trong một enum Java ở `core/settings`. Module này kiểm khi đọc và khi ghi; khóa trong DB mà không có trong enum làm ứng dụng không khởi động được.
   6. Giá trị mặc định lấy từ PRD §2.1 và `de-xuat-phan-luong-2026-10-29.md` §2 và §3, đặt trong `config/seed`, được đóng gói cùng backend. Lúc khởi động, nơi ghi của từng bảng tự nạp phần của mình và chỉ chèn dòng còn thiếu, nên không ghi đè giá trị đã sửa. Không nạp dữ liệu mặc định bằng Flyway. Mỗi lần nạp là một use case và ghi một sự kiện `CONFIG` với tác nhân `SYSTEM`. `modules/accounts` tạo tài khoản Admin đầu tiên từ cấu hình triển khai, buộc đổi mật khẩu ở lần đăng nhập đầu; tài khoản đóng vai của `demo` nạp từ `config/seed`.
   7. Code backend đọc qua `core/settings`. Client lấy qua `/config`, là một phép chiếu theo vai trò với DTO riêng. Không nơi nào chứa hằng số của các giá trị này.
@@ -306,15 +315,15 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   4. Mốc đã trả lời công dân là `group.citizenAnsweredAt`, do `settleGroup` ghi trong chính giao dịch chèn thông báo kết quả cho mọi Người gửi khi Nhóm sang `COMPLETED` hoặc `CLOSED`. `[ASSUMPTION: "đã gửi" nghĩa là dòng thông báo đã được lưu, vì v1 không đẩy tới Người dân]`
   5. Yêu cầu bổ sung không có cột trạng thái. Nó "đang mở" khi chưa có câu trả lời và Nhóm của Phản ánh đang ở `RECEIVED` hoặc `IN_PROGRESS`.
 
-### AD-21 — Bản đồ: một họ thư viện; geocode qua backend
+### AD-21 — Bản đồ: Google Maps Platform; geocode qua backend `[ADOPTED: theo đơn đăng ký, chốt 13/11/2026]`
 
 - **Binds:** FR-7, FR-36, FR-42; NFR-8
-- **Prevents:** ba client dùng ba SDK và ba khóa bản đồ; client gửi dữ liệu ra dịch vụ ngoài mà backend không biết.
+- **Prevents:** ba client dùng ba nhà cung cấp bản đồ; một khóa dùng chung bị lộ; client gửi dữ liệu ra dịch vụ ngoài mà backend không biết.
 - **Rule:**
-  1. Web và Mini App dùng MapLibre GL JS; mobile dùng MapLibre React Native.
-  2. Nguồn bản đồ là một giá trị trong cấu hình triển khai. `/config` trả một mô tả gồm kiểu (`vector-style` hoặc `raster-tiles`), URL và dòng ghi công. Bản đồ bị giới hạn trong khung của phường.
-  3. Việc đổi tọa độ thành địa chỉ chỉ do `integrations/map` của backend gọi; kết quả được lưu vào Phản ánh lúc gửi. Dịch vụ lỗi thì địa chỉ để trống và việc gửi vẫn thành công.
-  4. Client không gọi thẳng API geocode nào. Chỉ tọa độ rời hệ thống.
+  1. Cả ba client dùng Google Maps Platform: web và Mini App dùng Maps JavaScript API, nạp qua `@googlemaps/js-api-loader`; app mobile dùng gói `google_maps_flutter` (Maps SDK for Android).
+  2. Khóa API nằm trong cấu hình triển khai, mỗi nơi một khóa có giới hạn riêng. Khóa của web và Mini App chỉ bật Maps JavaScript API, giới hạn theo HTTP referrer, tới client qua `/config`. Khóa của app mobile giới hạn theo tên gói và chữ ký APK, đặt vào bản build. Khóa của backend chỉ bật Geocoding API, giới hạn theo IP máy chủ, không rời backend. Bản đồ bị giới hạn trong khung của phường.
+  3. Việc đổi tọa độ thành địa chỉ chỉ do `integrations/map` của backend gọi, qua Geocoding API; kết quả được lưu vào Phản ánh lúc gửi. Dịch vụ lỗi thì địa chỉ để trống và việc gửi vẫn thành công. `[ASSUMPTION: điều khoản của Google cho phép lưu địa chỉ này; chờ M4]`
+  4. Client không gọi thẳng API geocode nào. Qua backend chỉ có tọa độ rời hệ thống; ngoài ra Google thấy vùng bản đồ mà client đang xem.
 
 ### AD-22 — Biên mạng và luồng ra ngoài
 
@@ -323,14 +332,18 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Rule:**
   1. Chỉ reverse proxy mở cổng ra ngoài, và chỉ HTTPS: `/` là web, `/api` là backend. AI Module, PostgreSQL và kho ảnh chỉ nghe trên mạng nội bộ của Compose. Backend chỉ tin header chuyển tiếp đến từ reverse proxy trong mạng đó. Cookie phiên luôn có `Secure`. Giới hạn tần suất tính theo tài khoản; request chưa đăng nhập thì tính theo IP được chuyển tiếp.
   2. CORS chỉ cho origin của Mini App và không bật credentials. Quyền chỉ đến từ Bearer token, vì nhiều Mini App của Zalo có thể dùng chung một origin. `[ASSUMPTION: origin thật chờ điểm kiểm S5]`
-  3. Backend chỉ gọi ra ba nơi: Zalo Graph (token), FCM (payload theo AD-10), nhà cung cấp bản đồ (tọa độ).
+  3. Backend chỉ gọi ra ba nơi: Zalo Graph (token), FCM (payload theo AD-10), Geocoding API của Google Maps Platform (tọa độ). Ba client tự tải bản đồ từ Google (AD-21).
   4. Log không ghi mô tả, số điện thoại, tọa độ, token, hay query của `/files`.
 
 ### AD-23 — Giấy phép của model và thư viện AI
 
 - **Binds:** NFR-8; PRD §1 (mục tiêu phường dùng thật), §6; addendum (kiểm giấy phép dataset)
 - **Prevents:** chọn model theo thói quen rồi không bàn giao được cho phường.
-- **Rule:** Mã và trọng số model trong `services/ai` phải theo giấy phép Apache-2.0, MIT hoặc BSD. Mọi giấy phép khác (AGPL, GPL, giấy phép riêng, chỉ cho nghiên cứu, phi thương mại) chỉ được thêm sau khi nhóm và GVHD quyết định bằng văn bản. Mỗi model và dataset ghi giấy phép trong `services/ai/MODELS.md`.
+- **Rule:**
+  1. Model đã chốt theo đơn đăng ký (13/11/2026): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh, chạy qua thư viện `transformers` (thư viện theo Apache-2.0, mã CLIP của OpenAI theo MIT; giấy phép của trọng số kiểm lại khi ghi `MODELS.md`); YOLOv8n của Ultralytics cho nhận diện loại rác (AGPL-3.0).
+  2. YOLOv8n là ngoại lệ có tên của quy tắc 3. Hệ quả của AGPL-3.0: muốn giữ kín mã nguồn thì phải mua giấy phép Enterprise của Ultralytics; không mua thì mã dùng YOLOv8n phải công bố theo AGPL-3.0. Phạm vi của "mã dùng YOLOv8n" (chỉ `services/ai` hay cả hệ thống) chưa được xác định. Nhóm và GVHD chốt bằng văn bản trước khi huấn luyện (M5). Gói `ultralytics` và trọng số YOLO chỉ được import trong `services/ai/pipelines`.
+  3. Mã và trọng số model khác trong `services/ai` phải theo giấy phép Apache-2.0, MIT hoặc BSD. Mọi giấy phép khác (AGPL, GPL, giấy phép riêng, chỉ cho nghiên cứu, phi thương mại) chỉ được thêm sau khi nhóm và GVHD quyết định bằng văn bản.
+  4. Mỗi model và dataset ghi giấy phép trong `services/ai/MODELS.md`.
 
 ### AD-24 — Phần phụ thuộc spike Zalo được cô lập
 
@@ -357,7 +370,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 - **Prevents:** dữ liệu thật nằm chung với tài khoản đóng vai của sinh viên; secret nằm trong repo; tác vụ nền hoặc sao lưu ngừng mà không ai biết.
 - **Rule:**
   1. Ba môi trường: `local`, `demo`, `pilot` (bảng ở Structural Seed). `local` và `demo` chỉ có dữ liệu mẫu. Dữ liệu thật chỉ có ở `pilot`, là một bản triển khai riêng với DB và kho ảnh riêng.
-  2. Ở `pilot`, thành viên nhóm không giữ tài khoản `WARD_OFFICER` hay `WARD_LEADER` (PRD §8.1).
+  2. Ở `pilot`, thành viên nhóm không giữ tài khoản `ADMIN`, `WARD_OFFICER` hay `WARD_LEADER` (PRD §8.1), vì từ 13/11/2026 Admin đọc được dữ liệu toàn phường (AD-4). Tài khoản Admin đầu tiên của `pilot` (AD-16 quy tắc 6) được bàn giao cho cán bộ phường ngay sau khi dựng.
   3. Secret (app secret của Zalo, khóa dịch vụ FCM, khóa HMAC của `/files`, mật khẩu DB, khóa mã hóa sao lưu) chỉ đến từ biến môi trường hoặc file nằm ngoài repo. Repo chỉ có danh sách tên trong `deploy/`. Khóa mã hóa sao lưu do hai người có tên giữ.
   4. `/health` là một controller thường trong `core`; nếu dùng Actuator thì chỉ mở trên cổng nội bộ mà reverse proxy không chuyển tới; endpoint tài liệu của springdoc tắt ngoài `local`. `GET /health` trả trạng thái DB, trạng thái AI Module và lần chạy gần nhất của từng tác vụ nền. Script sao lưu kết thúc với mã lỗi khi hỏng. Một người có tên xem hai thứ này mỗi ngày trong thời gian thí điểm.
   5. Triển khai là một script trong `deploy/`, chạy từ nhánh chính. Migration được chạy thử trên một DB mẫu trước khi chạy ở `pilot`.
@@ -384,20 +397,20 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 
 | # | Chốt | Ở đâu |
 | --- | --- | --- |
-| A1 | React Native qua Expo, TypeScript | Stack |
+| A1 | Flutter, Dart `[ADOPTED: theo đơn đăng ký, chốt 13/11/2026; thay React Native qua Expo]` | Stack, AD-1 |
 | A2 | Android trước `[ADOPTED: quyết định 18]`. Code nghiệp vụ không dùng API chỉ có ở Android, để iOS còn làm được sau | Stack, Deferred |
 | A3 | Backend gửi thẳng FCM HTTP v1 tới token FCM gốc của máy. Thông báo trong app là nguồn chính | AD-10 |
 | A4 | Chụp bằng camera trong app, không chọn từ thư viện ảnh; lấy GPS lúc chụp; nén về tối đa 2 MB trước khi tải | AD-14 |
 | A5 | Hàng đợi gửi lại trên máy, chỉ cho nộp Minh chứng | AD-19 |
 | A6 | Tài khoản do Admin tạo; token phiên trong secure storage; đăng nhập sai nền tảng báo lỗi | AD-5 |
-| A7 | APK cài tay, build bằng EAS (profile nội bộ, định dạng apk) hoặc Gradle trên máy; không lên store. Backend từ chối app dưới phiên bản tối thiểu | Stack, AD-1, AD-16 |
+| A7 | APK cài tay, build bằng `flutter build apk` trên máy hoặc trong CI; không lên store. Backend từ chối app dưới phiên bản tối thiểu | Stack, AD-1, AD-16 |
 
 ## Consistency Conventions
 
 | Concern | Convention |
 | --- | --- |
-| Tên trong code | Tiếng Anh, theo bảng thuật ngữ bên dưới. Bảng và cột DB dạng `snake_case`, tên bảng số ít; trường JSON dạng `camelCase`. Backend theo quy ước Java: gói chữ thường, lớp `PascalCase`. Client đặt tên file dạng `kebab-case`. Controller và DTO đặt tên theo đối tượng dùng, ví dụ `IntakeOfficerController`, `OfficerGroupDetailDto`. Tên DTO là duy nhất trong toàn backend, vì tên này thành tên schema trong `openapi.json` |
-| Enum | Giá trị `UPPER_SNAKE` tiếng Anh, khai một lần ở backend, tới client qua `api-client`. Nhóm: `SUBMITTED`, `RECEIVED`, `IN_PROGRESS`, `COMPLETED`, `REJECTED`, `CLOSED`, cộng `MERGED` (AD-7). Nhiệm vụ: `ASSIGNED`, `ACCEPTED`, `DECLINED`, `SUBMITTED`, `APPROVED`, `RETURNED`, `CANCELLED`, `ON_HOLD`. Cờ: `PENDING`, `CONFIRMED`, `REMOVED`, `RESOLVED`. Chế độ Đơn vị: `IN_SYSTEM`, `EXTERNAL`. Vai trò: `RESIDENT`, `WARD_OFFICER`, `TASK_ASSIGNEE`, `WARD_LEADER`, `ADMIN` |
+| Tên trong code | Tiếng Anh, theo bảng thuật ngữ bên dưới. Bảng và cột DB dạng `snake_case`, tên bảng số ít; trường JSON dạng `camelCase`. Backend theo quy ước Java: gói chữ thường, lớp `PascalCase`. Web và Mini App đặt tên file dạng `kebab-case`; app mobile theo quy ước Dart, tên file dạng `snake_case`. Controller và DTO đặt tên theo đối tượng dùng, ví dụ `IntakeAdminController`, `OfficerGroupDetailDto`. Tên DTO là duy nhất trong toàn backend, vì tên này thành tên schema trong `openapi.json` |
+| Enum | Giá trị `UPPER_SNAKE` tiếng Anh, khai một lần ở backend, tới web và Mini App qua `api-client`, tới app mobile qua client Dart sinh ra (AD-1). Nhóm: `SUBMITTED`, `RECEIVED`, `IN_PROGRESS`, `COMPLETED`, `REJECTED`, `CLOSED`, cộng `MERGED` (AD-7). Nhiệm vụ: `ASSIGNED`, `ACCEPTED`, `DECLINED`, `SUBMITTED`, `APPROVED`, `RETURNED`, `CANCELLED`, `ON_HOLD`. Cờ: `PENDING`, `CONFIRMED`, `REMOVED`, `RESOLVED`. Chế độ Đơn vị: `IN_SYSTEM`, `EXTERNAL`. Vai trò: `RESIDENT`, `WARD_OFFICER`, `TASK_ASSIGNEE`, `WARD_LEADER`, `ADMIN` |
 | Id | UUID, do backend sinh lúc tạo. Id của lượt xem và khóa idempotency do client sinh. Không dùng số tăng dần trong URL |
 | Thời gian | Lưu `timestamptz`; API trả ISO-8601 theo UTC; client hiển thị theo giờ Việt Nam. Kiểu Java và múi giờ theo AD-27 quy tắc 9. Cộng ngày làm việc chỉ qua `core/calendar` |
 | Tọa độ | WGS84, hai số `lat` và `lng` |
@@ -408,11 +421,11 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 | Schema và migration | Flyway là nơi duy nhất đổi schema: file SQL có phiên bản trong `apps/api/src/main/resources/db/migration`, tên dạng `V<yyyyMMddHHmm>__mo_ta.sql` để năm người không trùng số (CI kiểm dạng tên), commit cùng pull request, không sửa sau khi đã vào nhánh chính. Bật `out-of-order` của Flyway, để file có dấu thời gian cũ hơn vẫn chạy khi nhánh của nó được gộp sau. Hibernate chỉ kiểm khớp schema, không tự tạo hay sửa bảng. Trigger và chỉ mục duy nhất một phần viết thẳng bằng SQL. Cột enum là `text` kèm `CHECK`, sửa trong cùng pull request với enum Java. Trước khi triển khai, migration được chạy thử trên một bản sao schema của môi trường đích |
 | Giá trị của AI và của người | Lưu ở cột riêng (ví dụ `suggestedPriority` và `finalPriority`). Giá trị suy ra được thì không lưu lần hai |
 | Văn bản | Giao diện và thông báo bằng tiếng Việt, dùng đúng thuật ngữ PRD §4. Câu chữ của lỗi và thông báo do server dựng |
-| Vỏ của từng client | Mỗi app (`web`, `mini-app`, `mobile`) có một người giữ phần vỏ: lớp gọi HTTP (header, khóa idempotency, xử lý 401 và 426), đăng nhập, danh sách thông báo, hàng đợi gửi lại. Người làm tính năng chỉ thêm màn hình và gọi qua lớp đó. Hàm gọi API do orval sinh ra cũng đi qua lớp HTTP này (AD-1). Riêng lời gọi `/uploads` do phần vỏ tự viết, không dùng hàm sinh |
-| Trạng thái phía client | Dữ liệu từ server giữ bằng TanStack Query; không chép vào store toàn cục. Ba client không dùng chung component giao diện |
+| Vỏ của từng client | Mỗi app (`web`, `mini-app`, `mobile`) có một người giữ phần vỏ: lớp gọi HTTP (header, khóa idempotency, xử lý 401 và 426), đăng nhập, danh sách thông báo, hàng đợi gửi lại. Người làm tính năng chỉ thêm màn hình và gọi qua lớp đó. Hàm gọi API sinh ra (orval cho web và Mini App, client Dart cho app mobile) cũng đi qua lớp HTTP này (AD-1). Riêng lời gọi `/uploads` do phần vỏ tự viết, không dùng hàm sinh |
+| Trạng thái phía client | Dữ liệu từ server giữ bằng TanStack Query trên web và Mini App, bằng Riverpod trên app mobile `[ASSUMPTION: Riverpod]`; không chép vào store toàn cục. Ba client không dùng chung component giao diện |
 | Log | JSON ra stdout, có id request; không ghi dữ liệu cá nhân (AD-22) |
 | Test | Máy trạng thái, phân luồng và lịch ngày làm việc là hàm thuần, kiểm bằng bảng test. Mỗi dòng trong ba bảng chuyển ở PRD §4.1 có một test tích hợp. Test tích hợp chạy trên PostgreSQL thật qua Testcontainers, vì khóa dòng và chỉ mục duy nhất một phần không có ở DB nhúng |
-| Git và CI | Một nhánh chính và pull request. CI bắt buộc: build và test backend; lint, kiểm kiểu và test của ba client; test kiến trúc (AD-27 quy tắc 12; controller chỉ trả DTO; tên DTO duy nhất và không khai lồng; mọi route thuộc một tiền tố); `contracts/openapi.json` khớp với code; test fixture của hợp đồng AI ở cả hai phía; kiểm file ranh giới. File khóa phiên bản của client được commit |
+| Git và CI | Một nhánh chính và pull request. CI bắt buộc: build và test backend; lint, kiểm kiểu và test của web và Mini App; `flutter analyze` và `flutter test` của app mobile, kèm kiểm client Dart khớp `contracts/openapi.json`; test kiến trúc (AD-27 quy tắc 12; controller chỉ trả DTO; tên DTO duy nhất và không khai lồng; mọi route thuộc một tiền tố); `contracts/openapi.json` khớp với code; test fixture của hợp đồng AI ở cả hai phía; kiểm file ranh giới. File khóa phiên bản của client được commit |
 
 **Thuật ngữ sang tên trong code**
 
@@ -432,7 +445,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 
 ## Stack
 
-Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/2026. Ghim đúng dòng lớn; số trong ngoặc là bản mới nhất lúc kiểm. Thư viện Java nào Spring Boot đã quản lý phiên bản thì dùng đúng bản đó. Công cụ test và lint của client theo mặc định của khung dựng sẵn.
+Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/2026. Các dòng Flutter, Google Maps, `exifr`, `transformers` và `ultralytics` kiểm trên pub.dev, npm, PyPI và kho bản phát hành của Flutter ngày 13/11/2026. Ghim đúng dòng lớn; số trong ngoặc là bản mới nhất lúc kiểm. Thư viện Java nào Spring Boot đã quản lý phiên bản thì dùng đúng bản đó. Công cụ test và lint của client theo mặc định của khung dựng sẵn.
 
 | Name | Version | Dùng cho |
 | --- | --- | --- |
@@ -452,33 +465,37 @@ Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/
 | JUnit | 6 (6.0.3, theo Boot 4.1) | Test backend |
 | Testcontainers | 2.0 (2.0.5); gói `testcontainers-postgresql` | Test tích hợp trên PostgreSQL thật |
 | ArchUnit | 1.5 (1.5.1) | Test kiến trúc |
-| Node.js | 26 LTS (26.13.0) | Công cụ build của ba client |
-| pnpm | 12 (12.18.0) | Workspace của ba client và `packages/api-client` |
-| TypeScript | 6.0 (6.0.3) | Ba client; là bản mà khung dựng sẵn của Expo SDK 58 ghim |
+| Node.js | 26 LTS (26.13.0) | Công cụ build của web và Mini App |
+| pnpm | 12 (12.18.0) | Workspace của web, Mini App và `packages/api-client` |
+| TypeScript | 6.0 (6.0.3) | Web và Mini App |
 | orval | 8 (8.47.0) | Sinh `packages/api-client` từ `contracts/openapi.json` |
 | React (web) | 19.3 (19.3.1) | `apps/web` |
 | Vite (web) | 8 (8.3.8) | `apps/web` |
 | React Router | 8 (8.5.1) | `apps/web` |
-| TanStack Query | 5 (5.107.1) | Cả ba client |
+| TanStack Query | 5 (5.107.1) | Web và Mini App |
 | Ant Design | 6 (6.7.0) | `apps/web` |
-| MapLibre GL JS | 6 (6.17.0) | Bản đồ trên web và Mini App |
+| Maps JavaScript API của Google, nạp qua `@googlemaps/js-api-loader` | Loader 2 (2.1.3) | Bản đồ trên web và Mini App |
+| exifr | 7 (7.1.3) | Đọc tọa độ EXIF trong Mini App (AD-14 quy tắc 9) |
 | zmp-cli | 4 (4.0.7) | Tạo và deploy Mini App |
 | zmp-sdk | 2.53 (2.53.4) | API của Zalo trong Mini App |
 | zmp-ui | 1.11 (1.11.15-2) | Thành phần giao diện Mini App |
 | React (Mini App) | 18.2 | `apps/mini-app`; zmp-ui chưa xác nhận chạy với React 19 |
 | Vite (Mini App) | 5.4 | `apps/mini-app`; zmp-vite-plugin 1.1.6 chỉ hỗ trợ Vite 4 và 5 |
-| Expo SDK | 58 (expo 58.0.23; React Native 0.88; React 19.3.0) | `apps/mobile`, development build |
-| expo-notifications, expo-secure-store, expo-camera, expo-location, expo-image-manipulator, expo-file-system | Dòng 58, bản đi kèm SDK 58 (ví dụ expo-notifications 58.1.8) | Đẩy, lưu token, chụp ảnh, GPS, nén ảnh, bản nháp |
-| @maplibre/maplibre-react-native | 11 (11.5.1) | Bản đồ trên mobile |
-| EAS CLI | 27 (27.7.2) | Build APK |
+| Flutter | 3.50 (3.50.0; Dart 3.14.0) | `apps/mobile`, Android trước |
+| firebase_messaging; flutter_secure_storage; camera; geolocator; flutter_image_compress; path_provider | 17 (17.0.1); 11 (11.2.0); 0.12 (0.12.2); 14 (14.1.2); 2.5 (2.5.1); 2.1 (2.1.6) | Đẩy, lưu token, chụp ảnh, GPS, nén ảnh, bản nháp |
+| google_maps_flutter | 2.19 (2.19.0) | Bản đồ trên mobile |
+| dio; flutter_riverpod | 5 (5.11.1); 3 (3.5.0) | Lớp HTTP và trạng thái của app mobile `[ASSUMPTION]` |
 | Python | 3.14 | `services/ai` |
 | FastAPI | 0.162 (0.162.4) | API của AI Module |
 | Pydantic | 2 (2.14) | Model request và response của AI Module |
 | Uvicorn | 0.54 (0.54.0) | Chạy AI Module |
 | PyTorch | 2.15 (2.15.0), bản CPU | Suy luận; có thể đổi sang ONNX Runtime 1.31 |
+| transformers | 5 (5.23.0), Apache-2.0 | Chạy CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh |
+| ultralytics | 8.4 (8.4.212), AGPL-3.0 | YOLOv8n cho nhận diện loại rác (AD-23) |
 | Caddy | 2.11 (2.11.9) | Reverse proxy, HTTPS tự động |
 | Docker Compose | 5 (5.7.0) | Triển khai |
 | Zalo Graph API | v2.0 | Xác thực danh tính, đổi token |
+| Geocoding API của Google Maps Platform | Dịch vụ web | Đổi tọa độ thành địa chỉ, gọi từ backend |
 | FCM | HTTP v1 | Đẩy tới Android |
 
 ## Structural Seed
@@ -508,7 +525,7 @@ flowchart TB
   AIS -->|tải ảnh qua URL có chữ ký| API
   API -->|token| ZG[Zalo Graph]
   API -->|payload tối thiểu| FCM[FCM]
-  API -->|tọa độ| MAP[Nhà cung cấp bản đồ]
+  API -->|tọa độ| MAP[Google Maps Platform: Geocoding]
   PG --> BK
   VOL --> BK
 ```
@@ -630,11 +647,13 @@ Người sở hữu `core/lifecycle` dựng khung (bảng chuyển, khóa, `sett
       src/main/resources/db/migration/   # Flyway
     web/               # Cán bộ phường, Lãnh đạo, Admin
     mini-app/          # Người dân; src/zalo/ chứa mọi lời gọi zmp-sdk
-    mobile/            # Cán bộ phòng ban
+    mobile/            # Cán bộ phòng ban; Flutter, nằm ngoài workspace pnpm;
+                       # lib/api/generated sinh từ contracts/openapi.json
   services/
     ai/                # app/ (API), pipelines/, eval/, MODELS.md
   packages/
-    api-client/        # kiểu và hàm gọi API sinh từ contracts/openapi.json; không sửa tay
+    api-client/        # kiểu và hàm gọi API sinh từ contracts/openapi.json; không sửa tay;
+                       # cho web và Mini App
   contracts/
     openapi.json       # do backend sinh ra, được commit
     ai-fixtures/       # fixture JSON của hợp đồng backend và AI Module
@@ -653,14 +672,14 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | 1. Tài khoản, danh mục, Đơn vị (FR-1 đến FR-5) | `core/auth`, `modules/accounts`, `modules/catalog`, `integrations/zalo` | AD-1, AD-4, AD-5, AD-6, AD-8, AD-10, AD-16, AD-24 |
 | 2. Gửi phản ánh (FR-6 đến FR-8) | `modules/submission`, `core/lifecycle`, `core/storage`, `apps/mini-app` | AD-1, AD-12, AD-14, AD-15, AD-16, AD-17, AD-19, AD-21, AD-24 |
 | 3. Phân tích tự động (FR-9 đến FR-12, FR-50, FR-60) | `modules/analysis`, `jobs`, `services/ai` | AD-7, AD-11, AD-12, AD-13, AD-16, AD-23 |
-| 4. Duyệt và tiếp nhận (FR-13 đến FR-18) | `modules/intake`, `core/lifecycle` | AD-7, AD-12, AD-14, AD-15, AD-16 |
+| 4. Duyệt và tiếp nhận (FR-13 đến FR-18) | `modules/intake`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-12, AD-14, AD-15, AD-16 |
 | 5. Xử lý của Cán bộ phường (FR-19 đến FR-22) | `modules/casework`, `core/lifecycle` | AD-2, AD-7, AD-14, AD-19, AD-20 |
 | 6. Phân công (FR-23 đến FR-25, FR-43) | `modules/assignment`, `core/lifecycle` | AD-7, AD-8, AD-16 |
 | 7. Nhận hoặc từ chối Nhiệm vụ (FR-26 đến FR-28, FR-42) | `modules/tasks`, `core/lifecycle`, `apps/mobile` | AD-2, AD-7, AD-19, AD-20, AD-21 |
 | 8. Nghiệm thu (FR-29, FR-30) | `modules/acceptance`, `core/lifecycle` | AD-2, AD-7, AD-14, AD-19, AD-25 |
 | 9. Theo dõi và thông báo (FR-31 đến FR-35, FR-44, FR-45, FR-61, FR-62) | `modules/tracking`, `core/notification`, `core/history`, `core/scope` | AD-2, AD-3, AD-8, AD-9, AD-10, AD-13, AD-15, AD-20, AD-25 |
-| 10. Bản đồ, dashboard, số liệu (FR-36 đến FR-38) | `modules/insights` | AD-3, AD-9, AD-15, AD-17, AD-20, AD-21 |
-| 11. Tác vụ theo thời gian (FR-39 đến FR-41, FR-63) | `jobs`, `core/lifecycle` | AD-3, AD-9, AD-10, AD-13, AD-15, AD-16, AD-17, AD-20 |
+| 10. Bản đồ, dashboard, số liệu (FR-36 đến FR-38) | `modules/insights` | AD-2, AD-3, AD-4, AD-9, AD-15, AD-17, AD-20, AD-21 |
+| 11. Tác vụ theo thời gian (FR-39 đến FR-41, FR-63) | `jobs`, `core/lifecycle` | AD-3, AD-4, AD-9, AD-10, AD-13, AD-15, AD-16, AD-17, AD-20 |
 | 12. Phân luồng, ngoài thẩm quyền, chất thải nguy hại (FR-51 đến FR-53, FR-55 đến FR-59) | `core/routing`, `modules/hazard`, `modules/catalog`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-8, AD-9, AD-10, AD-13, AD-14, AD-16, AD-18, AD-19 |
 | NFR-1 Phản hồi khi gửi | `modules/submission` | AD-12 |
 | NFR-2, NFR-9 Thời gian phân tích, ghi log | `modules/analysis`, `jobs` | AD-12, AD-16, AD-26 |
@@ -689,7 +708,7 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | Xóa hoặc ẩn danh Phản ánh không bị từ chối khi hết thời hạn lưu; Người dân rút đồng ý hoặc xóa tài khoản | PRD §14 câu 10, 11 chưa có quy tắc. Số tháng giữ đã là setting; AD-8 đã chốt không xóa cứng | Trước khi dựng `pilot` |
 | Làm mờ mặt người và biển số | Quyết định 21 | Sau v1 |
 | Giám sát và cảnh báo tự động; xoay vòng secret; kế hoạch sau 04/2027 | AD-26 đã có mức tối thiểu; phần còn lại theo PRD §14 câu 12 | Khi phường duyệt |
-| Model cụ thể, ngưỡng, dataset, cấu tạo của dấu vân tay ảnh | Thuộc phần nghiên cứu ở PRD §6; đã bị AD-11 và AD-23 giới hạn | Trước khi huấn luyện |
+| Ngưỡng, dataset, cấu tạo của dấu vân tay ảnh | Thuộc phần nghiên cứu ở PRD §6; model đã chốt ở AD-23, hợp đồng ở AD-11 | Trước khi huấn luyện |
 | Tên cột, tham số lọc và sắp xếp của từng danh sách, từng schema | Code và `contracts/openapi.json` là nguồn đúng; dạng route và lỗi đã chốt ở Conventions | Trong từng story |
 
 ## Điểm còn mở
@@ -701,15 +720,15 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | M1 | Đã chốt ngày 11/11/2026: backend dùng Java Spring Boot. Còn hai lựa chọn bên trong: công cụ build, và tầng truy cập dữ liệu | `[ASSUMPTION]` Maven và Spring Data JPA. Đổi sang Gradle chỉ đổi Stack. Đổi JPA sang jOOQ thì phải viết lại AD-27 quy tắc 1 đến 3 và bỏ R8 |
 | M2 | Ai sở hữu `core/` (trước hết là `core/lifecycle`), ai giữ khung của `jobs/`, và ai giữ phần vỏ của từng client. Cả 12 nhóm nghiệp vụ phụ thuộc `core/`, nên nó phải có khung trước các sprint tính năng | `[ASSUMPTION]` Trưởng nhóm sinh viên sở hữu `core/lifecycle`, vì đang giữ các nhóm nghiệp vụ 4, 5, 8. Phần còn lại chưa phân |
 | M3 | Máy chủ đặt ở đâu, cấu hình nào, tên miền nào; có đặt tại Việt Nam không; ai có quyền vào máy chủ; ai xem `health` và sao lưu mỗi ngày; hai người nào giữ khóa sao lưu | `[ASSUMPTION]` Một máy chủ tại Việt Nam, suy luận bằng CPU. Liên quan PRD §14 câu 12 |
-| M4 | Nhà cung cấp tile và geocode | Chưa chọn; giá trị nằm trong cấu hình triển khai. Tile của OpenStreetMap và Nominatim dùng được ở mức nhẹ nhưng không có cam kết dịch vụ; VietMap và Goong có gói dùng thử, số liệu hạn mức chưa kiểm chắc |
-| M5 | Mã nguồn WRMS công bố hay giữ kín | Giữ kín, nên AD-23 chặn model theo AGPL (trong đó có Ultralytics YOLO) |
-| M6 | Tài khoản Firebase, Expo và Zalo App đứng tên ai | Chưa có. Liên quan câu 12 trong file chốt |
-| M7 | Người dân không có thông báo đẩy ở v1, chỉ có danh sách trong Mini App. PRD §4 mô tả Notification Service đẩy tới điện thoại Người dân, còn quyết định 9 không dùng OA | Theo quyết định 9. SM-4 có thể thấp vì lý do này |
+| M4 | Bản đồ dùng Google Maps Platform (chốt 13/11/2026, theo đơn đăng ký). Còn mở: tài khoản thanh toán đứng tên ai, ai trả khi vượt hạn mức miễn phí; điều khoản của Google có cho lưu địa chỉ đổi từ tọa độ vào Phản ánh không | Chưa có tài khoản; hạn mức và điều khoản chưa kiểm. Nếu điều khoản không cho lưu, AD-21 quy tắc 3 đổi thành chỉ lưu tọa độ và đổi sang địa chỉ lúc hiển thị |
+| M5 | Mã nguồn WRMS công bố hay giữ kín. Từ 13/11/2026 đơn đăng ký chốt YOLOv8n (AGPL-3.0), nên câu này thành: công bố theo AGPL-3.0, hay mua giấy phép Enterprise của Ultralytics | Chưa chốt. Mặc định cũ "giữ kín" không đi cùng YOLOv8n được nếu không mua giấy phép (AD-23 quy tắc 2) |
+| M6 | Tài khoản Firebase, Google Cloud (Google Maps Platform) và Zalo App đứng tên ai | Chưa có. Liên quan câu 12 trong file chốt |
+| M7 | Người dân không có thông báo đẩy ở v1, chỉ có danh sách trong Mini App. PRD §4 và FR-32 đã sửa cho khớp ngày 16/11/2026: Notification Service chỉ đẩy tới điện thoại Cán bộ phòng ban, Người gửi nhận thông báo trong danh sách của Mini App (quyết định 9). Đẩy tới Người dân qua Zalo OA là hướng mở rộng sau | Theo quyết định 9. SM-4 có thể thấp vì lý do này |
 | M8 | Token phiên là chuỗi mờ có phiên ở server, không phải JWT tự chứa như chữ ở chot mục 4 | Theo AD-5, vì FR-2 đòi khóa tài khoản có hiệu lực ngay |
 | M9 | Nội dung đồng ý ở FR-8 có nêu rằng bản sao lưu còn giữ dữ liệu tối đa 14 ngày sau mốc 90 ngày không | Chưa nêu. Đây là việc sửa PRD, ngoài phạm vi tài liệu này |
 | M10 | AI Module chạy trên CPU có đạt NFR-2 (95% trong 2 phút) không | Chưa đo. Người sở hữu nhóm nghiệp vụ 3 đo với model dự kiến |
 | M11 | NFR-5 viết "đường dẫn có kiểm tra quyền". AD-14 kiểm quyền lúc cấp URL, rồi URL có chữ ký và hạn ngắn tự nó là quyền | `[ASSUMPTION]` Cách hiểu này được chấp nhận, vì thẻ ảnh trong Mini App không gửi được header. Hạn mặc định của URL là setting |
-| M12 | Tài khoản Admin không bị ngăn về kỹ thuật khi tự tạo tài khoản Cán bộ phường rồi đăng nhập; AD-4 chỉ làm việc đó lộ ra | Chấp nhận, kèm quy tắc 2 của AD-26 |
+| M12 | Admin đọc được dữ liệu toàn phường và cấp được tài khoản (AD-4). Về kỹ thuật không gì ngăn Admin tự tạo tài khoản Cán bộ phường rồi dùng nó để giao việc và nghiệm thu; AD-4 quy tắc 4 chỉ làm việc đó lộ ra. Phường có muốn tách người quản trị kỹ thuật khỏi người duyệt không: PRD §14, câu 46 | Chấp nhận, kèm quy tắc 2 của AD-26 |
 
 **Chờ phường; giá trị mặc định đã nằm trong cấu hình (AD-16)**
 
@@ -719,7 +738,7 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | Câu 29, 33 | Hạn chót mặc định; Hạn đọc và cách tính giờ; có cần hạn trả lời công dân không | Setting; thêm một tác vụ quét nếu cần hạn mới |
 | Câu 26 | Cảnh báo đỏ có cần kênh ngoài web không | Thêm một kênh giao trong `jobs` (Deferred) |
 | Câu 16 | Cách đóng một Nhóm đã Received mà không cần xử lý | Thêm một dòng vào bảng chuyển của `core/lifecycle` |
-| Câu 4, 5 | Một người giữ hai vai trò; cách chia phản ánh giữa nhiều Cán bộ phường | Mô hình một vai trò mỗi tài khoản ở AD-5; `ownerOfficer` và quy tắc 8 của AD-2 |
+| Câu 4, 46, 47 | Một người giữ hai vai trò; Admin có tách khỏi quản trị kỹ thuật không; Admin chọn Cán bộ phường theo tiêu chí nào. Câu 5 đã chốt ngày 13/11/2026: Admin chia | Mô hình một vai trò mỗi tài khoản ở AD-5; AD-4; `ownerOfficer` và quy tắc 8 của AD-2 |
 | Câu 32 | "Người phụ trách" là ai; có cần câu trả lời bằng chữ cho công dân không | AD-20. Hiện Mốc đã trả lời công dân do hệ thống tự ghi, theo giả định của PRD ở FR-62 |
 | Câu 10, 11 | Thời hạn lưu; ảnh thật có dùng cho huấn luyện không; rút đồng ý | Setting; giả định ở AD-15; Deferred |
 
@@ -737,19 +756,22 @@ Spike Zalo một ngày ở chot mục 4 chưa làm. Tài liệu này không gi�
 | S3 | Điện thoại gọi được backend trên máy dev | Không nói | Dùng tunnel HTTPS, hoặc dùng máy chủ `demo` làm backend chung khi phát triển Mini App. Không đổi code |
 | S4 | `appsecret_proof` khi gọi `/v2.0/me`: công thức, đặt ở header hay tham số, có bắt buộc không | Trang API không nhắc; diễn đàn có lỗi 453 về proof sai | Sửa trong `integrations/zalo` |
 | S5 | Origin thật mà webview gửi; có phải khai tên miền API ở trang quản lý không | Không nói. `https://h5.zdn.vn` là kết quả tra cứu cũ ở chot mục 4 | Sửa danh sách CORS trong cấu hình triển khai |
-| S6 | MapLibre GL JS (cần WebGL và tải tile ngoài) chạy trong webview của Mini App; gói app vẫn dưới 10 MB và mỗi file dưới 3 MB | Không nói; Zalo không có thành phần bản đồ riêng | Mini App dùng Leaflet 1.9.4 với nguồn kiểu `raster-tiles` (AD-21 quy tắc 2). Đây là ngoại lệ của AD-21 quy tắc 1, chỉ sửa trong `apps/mini-app` |
+| S6 | Maps JavaScript API của Google chạy trong webview của Mini App (script nạp từ máy chủ Google); khóa giới hạn theo referrer dùng được với origin của Mini App, vốn có thể chung giữa nhiều Mini App; gói app vẫn dưới 10 MB và mỗi file dưới 3 MB | Không nói; Zalo không có thành phần bản đồ riêng | Mini App dùng Leaflet 1.9.4 với tile raster. Đây là ngoại lệ của AD-21 quy tắc 1 và lệch đơn đăng ký, nên phải báo GVHD; chỉ sửa trong `apps/mini-app` |
 | S7 | `zmp-cli` chạy trong workspace pnpm; `app-config.json` phải ở gốc dự án Mini App; React 18 cùng repo với React 19 | Không nói | Đưa `apps/mini-app` ra ngoài workspace. Mini App tự sinh kiểu từ `contracts/openapi.json` của cùng commit, không dùng gói `api-client` chung |
 | S8 | Bản nháp phản ánh sống qua lần khởi động lại app | Đường dẫn ảnh tạm bị xóa khi khởi động lại; `nativeStorage` giới hạn 5 MB và tự xóa dữ liệu cũ nhất khi đầy | Nháp chỉ giữ chữ, vị trí và `uploadId`; ảnh chưa tải lên thì Người dân chọn lại |
 | S9 | `id` Zalo của một người có đổi theo thời gian không | Không nói | Không kiểm được bằng spike. Nếu đổi, Người dân mất liên kết với phản ánh cũ |
+| S10 | Ảnh Người dân chọn bằng `chooseImage` còn tọa độ EXIF khi Mini App đọc file | Tài liệu `chooseImage` không nhắc EXIF | Nhánh EXIF của FR-7 không có dữ liệu; Mini App chỉ dùng GPS và ghim. Không đổi backend |
 
 | # | Rủi ro khác | Cách xử lý |
 | --- | --- | --- |
 | R1 | Spring Boot 4 khác Boot 3 ở nhiều chỗ mà hướng dẫn cũ chưa theo kịp: Jackson 3 đổi tên gói, starter tách theo mô-đun, annotation test đổi. Bốn điểm chưa xác nhận được trên tài liệu: springdoc 3.2.0 đọc DTO bằng Jackson 2 nên tên trường trong `openapi.json` có thể lệch JSON thật; Flyway bản cộng đồng với PostgreSQL 18; Firebase Admin SDK trên Java 25; Thumbnailator có bỏ hết metadata khi mã hóa lại không. Boot 4.2 đang ở bản RC | Điều kiện xong của sprint đầu là khung `apps/api` chạy được bảy việc: một test có khóa dòng; một chỉ mục duy nhất một phần tạo bằng Flyway; một GET cố ghi DB và bị từ chối; test kiến trúc; sinh `openapi.json` rồi sinh `api-client`, kèm một test so tên trường của JSON thật với `openapi.json`; mã hóa lại một ảnh bị xoay và kiểm metadata đã mất; gửi thử một thông báo FCM. Ở lại Boot 4.1 trong suốt v1 |
-| R2 | Expo SDK 58 mới ra ngày 15/10/2026. Gói miễn phí của EAS chỉ có 15 lượt build Android. Bản Development của Mini App giới hạn 300 lượt deploy mỗi tháng, bản Testing 60 lượt | Dùng development build từ đầu. Chuẩn bị đường build Gradle trên máy. Không deploy Mini App tự động theo từng commit |
+| R2 | Bản Development của Mini App giới hạn 300 lượt deploy mỗi tháng, bản Testing 60 lượt. `google_maps_flutter` 2.19 đòi Flutter từ 3.47 và `camera` 0.12 đòi từ 3.44, nên app mobile phải theo bản Flutter mới | Không deploy Mini App tự động theo từng commit. Ghim bản Flutter trong repo và build APK bằng đúng bản đó |
 | R3 | Kiểm quyền ở NFR-4 chỉ có ở tầng ứng dụng. Người có quyền vào máy chủ đọc được DB và kho ảnh | Giới hạn người có quyền vào máy chủ `pilot`; ghi rõ khi trả lời M3 |
 | R4 | Thời điểm và vị trí của ảnh "chụp trực tiếp" do client khai | PRD NFR-7 đã chấp nhận mức chống ảnh cũ thấp trên web. Backend ghi thêm thời điểm nhận |
 | R5 | `core/lifecycle` là điểm nghẽn: bảy trong mười hai epic viết lệnh vào đó | Dựng khung và danh sách lệnh trong sprint đầu; chủ epic tự viết lệnh của mình (Structural Seed) |
 | R6 | UrbanDumpSight mới chỉ thấy bài báo, chưa thấy link tải hay giấy phép. Giấy phép từng ảnh của TACO chưa rõ | Người sở hữu nhóm nghiệp vụ 3 kiểm trước khi huấn luyện; ghi vào `MODELS.md` |
-| R7 | Theo FR-12, phân tích chỉ được thử lại khi Nhóm còn Submitted. Nhóm được tiếp nhận trong lúc AI Module lỗi sẽ không có phát hiện chất thải nguy hại tự động | Nhãn "chưa phân tích" nhắc Cán bộ phường tự xem ảnh và gắn Cờ tay (FR-12, FR-51). Nêu lại với chủ PRD vì PRD §8.2 coi bỏ sót là phía kém an toàn |
+| R7 | Theo FR-12, phân tích chỉ được thử lại khi Nhóm còn Submitted. Nhóm được tiếp nhận trong lúc AI Module lỗi sẽ không có phát hiện chất thải nguy hại tự động | Nhãn "chưa phân tích" nhắc Admin tự xem ảnh và gắn Cờ tay khi duyệt (FR-12, FR-51). Nêu lại với chủ PRD vì PRD §8.2 coi bỏ sót là phía kém an toàn |
 | R8 | JPA tự ghi mọi entity bị sửa trong giao dịch. Một module cầm được entity của lifecycle thì sửa được bảng đó mà không cần gọi repository | Entity không rời gói của nơi ghi (Conventions, dòng "Ghi dữ liệu"); test kiến trúc kiểm điều này |
-| R9 | Backend Java, client TypeScript, AI Python: người làm fullstack một epic phải viết hai ngôn ngữ, và kiểu dữ liệu không còn dùng chung trực tiếp | Kiểu của client sinh từ `openapi.json` (AD-1); CI báo khi file này lệch code |
+| R9 | Backend Java, web và Mini App TypeScript, app mobile Dart, AI Python: bốn ngôn ngữ cho năm người. Người làm fullstack một epic có phần mobile phải viết ba ngôn ngữ, và app mobile không dùng chung mã với web | Kiểu của web và Mini App, và client Dart của app mobile, đều sinh từ `openapi.json` (AD-1); CI báo khi file này lệch code |
+| R10 | YOLOv8n theo AGPL-3.0 (AD-23). Giữ kín mã mà không mua giấy phép là vi phạm giấy phép; mục tiêu "phường dùng thật" ở PRD §1 làm việc này thành vấn đề thật, không chỉ là chuyện của đồ án | Chốt M5 trước khi huấn luyện. Cô lập `ultralytics` trong `services/ai/pipelines` để đổi model chỉ sửa một chỗ |
+| R11 | Google Maps Platform cần tài khoản thanh toán và tính phí khi vượt hạn mức miễn phí; khóa của web và Mini App nằm ở client nên ai cũng đọc được | Giới hạn từng khóa theo AD-21 quy tắc 2; đặt hạn mức và cảnh báo chi phí trên Google Cloud; chốt M4 |
