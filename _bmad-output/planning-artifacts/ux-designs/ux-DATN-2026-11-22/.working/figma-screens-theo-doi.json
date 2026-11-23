@@ -1,0 +1,47 @@
+{
+  "fileKey": "f7jpZyWzYK4uQsQOl19yYC",
+  "builtAt": "2026-11-23",
+  "sections": {
+    "2 · Theo dõi": "21:423",
+    "Kiểm reflow 320": "23:2"
+  },
+  "sectionUrls": {
+    "2 · Theo dõi": "https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=21-423",
+    "Kiểm reflow 320": "https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=23-2"
+  },
+  "pages": {
+    "Mini App — 375": "2:4",
+    "Mini App — 320": "2:5"
+  },
+  "frames": {
+    "20 Thông báo": "21:424",
+    "21 Phản ánh của tôi": "21:493",
+    "22 Chi tiết — Đã xử lý xong": "21:634",
+    "23 Chi tiết — Đã chấm sao": "21:779",
+    "24 Chi tiết — Đang xử lý": "21:873",
+    "25 Chi tiết — Cần bổ sung thông tin": "21:959",
+    "26 Trả lời Yêu cầu bổ sung": "22:1125",
+    "27 Chi tiết — Không được tiếp nhận": "22:1164",
+    "28 Chi tiết — Ngoài thẩm quyền": "22:1243",
+    "29 Chi tiết — Có chất thải nguy hại": "22:1350",
+    "30 Hồ sơ": "22:1465",
+    "31 Xem ảnh": "22:1527",
+    "Chi tiết — Đã xử lý xong · 320": "23:3",
+    "B3 Vị trí · 320": "23:149",
+    "Chi tiết — Có chất thải nguy hại · 320": "23:222"
+  },
+  "newElementsOutsideComponents": [
+    "Nhãn frame (text style label) phía trên mỗi frame",
+    "Tiêu đề mục h2 ('Hiện trường trước và sau', 'Ảnh đã gửi', 'Mô tả', 'Tiến trình xử lý', 'Lý do', 'Cỡ chữ', 'Ảnh') và đoạn chữ body/meta (Lĩnh vực, mô tả, lý do, câu cố định Ngoài thẩm quyền, dòng số gọi dự phòng 1022, lời giải thích quyền ảnh, bộ đếm ảnh)",
+    "Tiêu đề h1 tên Loại phản ánh và dòng địa chỉ (icon/map-pin 20px ink-secondary + chữ) ở đầu Chi tiết",
+    "Khung auto-layout bọc danh sách có đường kẻ trên color/line; khung chân màn 26 chứa button-primary 'Gửi trả lời'"
+  ],
+  "decisionsBeyondSpine": [
+    "Màn cấp 1 (20, 21, 30) dùng top-bar với Show back=false làm tiêu đề màn",
+    "31 Xem ảnh dùng thanh trên riêng của image-viewer (nút Đóng), không thêm top-bar",
+    "Khối 'Phản ánh đã đóng, không mở lại.' và 'Ngoài thẩm quyền của phường' + ghi chú cán bộ dùng inline-message Tone=Thông tin",
+    "Hồ sơ: họ tên và số điện thoại dùng list-row Type=Xem lại; Cỡ chữ dùng category-picker/option làm radio",
+    "Ảnh hiện trường để ô đặt ảnh (fill line-strong) của component, không chèn ảnh thật"
+  ],
+  "detached": []
+}

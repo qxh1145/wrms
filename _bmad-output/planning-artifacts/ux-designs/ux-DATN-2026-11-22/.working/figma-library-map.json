@@ -1,0 +1,89 @@
+{
+  "fileKey": "f7jpZyWzYK4uQsQOl19yYC",
+  "fileUrl": "https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC",
+  "builtAt": "2026-11-23",
+  "font": "Inter",
+  "fontNote": "SF Pro Text / SF Pro Display không có trong file (chỉ có 'SF Pro' bản hợp nhất, font cục bộ) nên dùng Inter (Regular, Semi Bold). Mọi text component dùng text style bên dưới.",
+  "pages": {
+    "Cover": "0:1",
+    "Foundations": "2:2",
+    "Components": "2:3",
+    "Mini App — 375": "2:4",
+    "Mini App — 320": "2:5"
+  },
+  "variableCollections": {
+    "WRMS / Color": "VariableCollectionId:2:6",
+    "WRMS / Spacing": "VariableCollectionId:2:26",
+    "WRMS / Radius": "VariableCollectionId:2:36"
+  },
+  "variableNames": {
+    "WRMS / Color (mode Light)": ["color/accent", "color/on-accent", "color/surface-base", "color/surface-card", "color/surface-selected", "color/ink", "color/ink-secondary", "color/line", "color/line-strong", "color/border-input", "color/status-submitted", "color/status-received", "color/status-in-progress", "color/status-completed", "color/status-completed-surface", "color/status-rejected", "color/status-closed", "color/warning", "color/warning-surface"],
+    "WRMS / Spacing (mode Default)": ["spacing/1", "spacing/2", "spacing/3", "spacing/4", "spacing/5", "spacing/screen-margin", "spacing/section-gap", "spacing/row-padding-y", "spacing/tap-min"],
+    "WRMS / Radius (mode Default)": ["rounded/sm", "rounded/md", "rounded/lg", "rounded/full"]
+  },
+  "textStyles": {
+    "display": "S:349e8218bf8788efc6e6b8e4f6b531435cb7de2d,",
+    "h1": "S:803f93515a8607a17e8db261de20fdb748427b28,",
+    "h2": "S:8b7949ae316e53770654ddf69e96dca853719c11,",
+    "body": "S:9b0409ce5228725eca434d438f593c276c78f507,",
+    "body-strong": "S:ed3558b9fe3b4db9341b575c5b4e792ffea1493e,",
+    "meta": "S:9563d2bbc5c597a68bf5f69b63045411894e66ab,",
+    "label": "S:6849a1994803ce82a8f4924565d23495f3428759,",
+    "button": "S:9d91b74b548c22c2fb84f884cade1ffd613272a6,",
+    "button-hero": "S:8bf1da147a1d8cb566babb92838b519f9667c3fc,",
+    "tab": "S:0ed54b06ae7f7f2233272c38addf77f08425f37d,",
+    "tab-active": "S:48fafec599245df476f16fe719dca1e95686d780,"
+  },
+  "components": {
+    "button-primary": { "id": "4:12", "key": "b67fc894faceb058c4d134857068b2b045eb1b33", "type": "COMPONENT_SET", "variants": ["State=Default", "State=Disabled"], "properties": ["Label#4:0 (TEXT)", "State (VARIANT: Default | Disabled)"], "size": [327, 52] },
+    "button-primary-hero": { "id": "4:15", "key": "7b1ce0197f93e2004fdf6e35b09333b71dcc7919", "type": "COMPONENT", "variants": [], "properties": ["Title#4:3 (TEXT)", "Subtitle#4:4 (TEXT)"], "size": [327, 72] },
+    "button-secondary": { "id": "4:36", "key": "a5382add0d51e7c0a9727f673e076ba723a59623", "type": "COMPONENT_SET", "variants": ["State=Default, Tone=Default", "State=Pressed, Tone=Default", "State=Disabled, Tone=Default", "State=Default, Tone=Destructive", "State=Pressed, Tone=Destructive", "State=Disabled, Tone=Destructive"], "properties": ["Label#4:5 (TEXT)", "State (VARIANT: Default | Pressed | Disabled)", "Tone (VARIANT: Default | Destructive)"], "size": [327, 52], "note": "Label mặc định dùng chung mọi biến thể; với Tone=Destructive đặt Label = 'Bỏ' / 'Xóa'." },
+    "button-call": { "id": "4:75", "key": "0b051dcb3aabbb60148d34f74b9cbcc7e6e96049", "type": "COMPONENT_SET", "variants": ["Number=115, State=Default", "Number=115, State=Pressed", "Number=115, State=Disabled", "Number=114, State=Default", "Number=114, State=Pressed", "Number=114, State=Disabled", "Number=1022, State=Default", "Number=1022, State=Pressed", "Number=1022, State=Disabled"], "properties": ["Number (VARIANT: 115 | 114 | 1022)", "State (VARIANT: Default | Pressed | Disabled)"], "size": [327, 52] },
+    "text-link": { "id": "4:78", "key": "e171134cb8badd80d1c6622ba4c527e3b9da9cb8", "type": "COMPONENT", "variants": [], "properties": ["Label#4:12 (TEXT)"], "size": [83, 44] },
+    "top-bar": { "id": "5:18", "key": "a114df761184c3ca9628b5b0911521064cb57a21", "type": "COMPONENT", "variants": [], "properties": ["Title#5:0 (TEXT)", "Show back#5:1 (BOOLEAN)"], "size": [375, 56] },
+    "bottom-tab-bar": { "id": "5:118", "key": "be8d6b9e706f73cab0f8c78138e49f4143a9aaaa", "type": "COMPONENT_SET", "variants": ["Active=Trang chủ", "Active=Phản ánh của tôi", "Active=Thông báo", "Active=Hồ sơ"], "properties": ["Show badge#5:2 (BOOLEAN)", "Badge count#5:7 (TEXT)", "Active (VARIANT: Trang chủ | Phản ánh của tôi | Thông báo | Hồ sơ)"], "size": [375, 77] },
+    "wizard-progress": { "id": "5:149", "key": "059812ded746a90197a0538268218c2df492a2d7", "type": "COMPONENT_SET", "variants": ["Step=1", "Step=2", "Step=3", "Step=4"], "properties": ["Step (VARIANT: 1 | 2 | 3 | 4)"], "size": [327, 37] },
+    "wizard-footer": { "id": "5:162", "key": "b46723dbe34c24d8f24fc30a16ccde866c173b42", "type": "COMPONENT_SET", "variants": ["State=Enabled", "State=Disabled"], "properties": ["Reason#5:12 (TEXT)", "State (VARIANT: Enabled | Disabled)", "nested exposed: Button (button-primary, đổi Label 'Tiếp'/'Gửi')"], "size": [375, 82] },
+    "status-chip": { "id": "6:70", "key": "6bef70211b2e2ed5270e9a91dcac658727980d3e", "type": "COMPONENT_SET", "variants": ["Status=Đã gửi", "Status=Đã tiếp nhận", "Status=Đang xử lý", "Status=Đã xử lý xong", "Status=Không được tiếp nhận", "Status=Ngoài thẩm quyền", "Status=Cần bổ sung thông tin", "Status=Nhãn nguy hại"], "properties": ["Status (VARIANT: 8 giá trị như variants)"], "size": [64, 17], "note": "Status=Nhãn nguy hại rộng cố định 239, chữ xuống dòng; đặt FILL khi dùng." },
+    "status-chip-header-completed": { "id": "6:73", "key": "95b12e781cb99756bef7ea9fda8ac8eb901b9aa0", "type": "COMPONENT", "variants": [], "properties": [], "size": [132, 27] },
+    "list-row": { "id": "6:173", "key": "ae280bde2b7a70970484ac416cd7226c01254553", "type": "COMPONENT_SET", "variants": ["Type=Phản ánh, State=Default", "Type=Phản ánh, State=Pressed", "Type=Thông báo chưa đọc, State=Default", "Type=Thông báo chưa đọc, State=Pressed", "Type=Thông báo đã đọc, State=Default", "Type=Thông báo đã đọc, State=Pressed", "Type=Dòng đơn, State=Default", "Type=Dòng đơn, State=Pressed", "Type=Xem lại, State=Default", "Type=Xem lại, State=Pressed", "Type=Tải thêm lỗi, State=Default", "Type=Tải thêm lỗi, State=Pressed"], "properties": ["Icon#6:0 (INSTANCE_SWAP, preferred: icon/trash-2, droplets, wind, volume-2, waves)", "Show hazard#6:13 (BOOLEAN, mặc định false)", "Type (VARIANT)", "State (VARIANT: Default | Pressed)", "nested exposed: Status (status-chip), Hazard (status-chip Nhãn nguy hại), Retry link (text-link)"], "size": [327, 97], "note": "Không có TEXT property; sửa chữ trực tiếp trên layer 'Title', 'Meta' (Phản ánh/Thông báo), 'Label' + 'Value' (Xem lại)." },
+    "timeline/item": { "id": "6:239", "key": "a539b58c0066b3ae740f48317194b9ce480a3b8b", "type": "COMPONENT_SET", "variants": ["State=Đã qua", "State=Hiện tại · Đã gửi", "State=Hiện tại · Đã tiếp nhận", "State=Hiện tại · Đang xử lý", "State=Hiện tại · Đã xử lý xong", "State=Hiện tại · Không được tiếp nhận", "State=Hiện tại · Ngoài thẩm quyền"], "properties": ["Show connector#6:26 (BOOLEAN)", "State (VARIANT)"], "size": [327, 68], "note": "Sửa layer 'Title' và 'Time'; tắt Show connector ở mốc cuối." },
+    "timeline": { "id": "6:242", "key": "5a2c3a5dc58020c15aca717ac2a43ed2812e3487", "type": "COMPONENT", "variants": [], "properties": [], "size": [327, 251], "note": "Mẫu 4 mốc Đã gửi → Đã xử lý xong (instances 'Milestone 1..4')." },
+    "skeleton": { "id": "6:293", "key": "264b7f8c0b8dab28c1cd40903c50292a980e9d69", "type": "COMPONENT_SET", "variants": ["Kind=Dòng danh sách", "Kind=Dòng chữ", "Kind=Ảnh"], "properties": ["Kind (VARIANT)"], "size": [327, 87] },
+    "safety-note": { "id": "7:118", "key": "1f0c2ddd5ed06169c422e8dc9a1ac3d1e02f1185", "type": "COMPONENT_SET", "variants": ["Variant=Đầy đủ B1", "Variant=Nhắc B2"], "properties": ["Variant (VARIANT: Đầy đủ B1 | Nhắc B2)"], "size": [327, 135] },
+    "category-picker/option": { "id": "7:128", "key": "71617853a4224d8b9c6e9e76412ce3ec26461eed", "type": "COMPONENT_SET", "variants": ["Selected=Chưa chọn", "Selected=Đã chọn"], "properties": ["Label#7:0 (TEXT)", "Selected (VARIANT: Chưa chọn | Đã chọn)"], "size": [327, 48] },
+    "category-picker/domain": { "id": "7:170", "key": "5370797ba6a8e7b9ed01c37cd6af66d55ef22db3", "type": "COMPONENT_SET", "variants": ["State=Đóng", "State=Mở"], "properties": ["Icon#7:3 (INSTANCE_SWAP, preferred: 5 icon Lĩnh vực)", "Title#7:6 (TEXT)", "Show safety note#7:9 (BOOLEAN)", "State (VARIANT: Đóng | Mở)"], "size": [327, 61], "note": "State=Mở chứa 4 instance category-picker/option ('Option 1..4', sửa Label) và khung 'Safety note' (safety-note B1) dưới Loại đang chọn. Icon Lĩnh vực: Rác → trash-2, Nước → droplets, Không khí/mùi → wind, Tiếng ồn → volume-2, Thoát nước → waves." },
+    "text-input": { "id": "7:209", "key": "cef5593cda8f6c0683107806fda6c26d7fd34bb2", "type": "COMPONENT_SET", "variants": ["State=Default, Lines=Single", "State=Typing, Lines=Single", "State=Error, Lines=Single", "State=Default, Lines=Multi", "State=Typing, Lines=Multi", "State=Error, Lines=Multi"], "properties": ["Label#7:12 (TEXT)", "Placeholder#7:19 (TEXT, chỉ State=Default)", "Value#7:26 (TEXT, Typing/Error)", "Helper#7:33 (TEXT)", "Error#7:40 (TEXT, State=Error)", "Show helper#7:47 (BOOLEAN)", "State (VARIANT: Default | Typing | Error)", "Lines (VARIANT: Single | Multi)"], "size": [327, 108] },
+    "photo-tile": { "id": "8:153", "key": "ea89d7c7474d4c67f354d2cde604045dadeffc02", "type": "COMPONENT_SET", "variants": ["State=Thêm ảnh", "State=Có ảnh", "State=Đang tải", "State=Lỗi"], "properties": ["State (VARIANT: Thêm ảnh | Có ảnh | Đang tải | Lỗi)"], "size": [103, 103], "note": "Ô 103×103 cho lưới 3 cột trên khung 375 (gap 8); khung 320 dùng 2 cột ~132. 'Photo'/'Thumb' là ô đặt ảnh (fill line-strong). State=Lỗi là hàng rộng 327 dưới lưới: sửa layer 'Error', nút 'Retry'/'Remove' là button-secondary." },
+    "map-pin/control": { "id": "8:156", "key": "ac7c80ef62821de2d7c72c61ae296d12837efd57", "type": "COMPONENT", "variants": [], "properties": ["Icon#8:0 (INSTANCE_SWAP: plus, minus, arrow-up, arrow-down, arrow-left, arrow-right)"], "size": [44, 44] },
+    "map-pin/pin": { "id": "8:165", "key": "842957f824bb60d9b921c832b5a8d9e0d0f83092", "type": "COMPONENT", "variants": [], "properties": [], "size": [40, 48], "note": "Đầu nhọn tại (20, 43) trong khung." },
+    "map-pin": { "id": "8:227", "key": "02bbd70d704275021d32121e69dcec256e126a98", "type": "COMPONENT_SET", "variants": ["State=Có ghim", "State=Chưa có ghim"], "properties": ["State (VARIANT: Có ghim | Chưa có ghim)"], "size": [327, 463], "note": "'Map' 327×280 là nền thư viện bản đồ (fill line). Sửa layer 'Source' (Có ghim) hoặc 'Hint' (Chưa có ghim). Khối inline-message ngoài phường đặt ngay dưới 'Map' ở màn." },
+    "consent-block": { "id": "8:292", "key": "f5e35dc12cd996b80741abc650044304e36426e7", "type": "COMPONENT_SET", "variants": ["Screen=1/2", "Screen=2/2", "Screen=2/2 · Mở chi tiết"], "properties": ["Screen (VARIANT)"], "size": [327, 237], "note": "Nút chính là instance button-primary 'Button'. Biến thể SELF_ENTRY: thay 'Body' bằng text-input Single (Label 'Số điện thoại') và Label nút 'Tiếp tục'." },
+    "before-after/item": { "id": "9:192", "key": "24d6508493376f9b4333faf291ceb332039377bd", "type": "COMPONENT_SET", "variants": ["Label=Trước, State=Có ảnh", "Label=Trước, State=Lỗi", "Label=Sau, State=Có ảnh", "Label=Sau, State=Lỗi"], "properties": ["Label (VARIANT: Trước | Sau)", "State (VARIANT: Có ảnh | Lỗi)"], "size": [157, 146], "note": "'Image' khóa tỉ lệ 4:3, FILL ngang; fill của 'Image' là ô đặt ảnh." },
+    "before-after": { "id": "9:217", "key": "fc6938748f6c4f91074aabe8bd336e07b67f198e", "type": "COMPONENT_SET", "variants": ["Layout=Hai cột", "Layout=Một cột"], "properties": ["Layout (VARIANT: Hai cột | Một cột)", "nested exposed: Before, After (before-after/item)"], "size": [327, 146], "note": "Một cột rộng 272 (khung 320), ảnh 272×204." },
+    "image-viewer": { "id": "9:220", "key": "20a6a8a5871dee356dc70aaf9ff6e31864502189", "type": "COMPONENT", "variants": [], "properties": ["Counter#9:0 (TEXT)"], "size": [375, 812] },
+    "rating": { "id": "9:294", "key": "faba7e43d9ac7f036485e61d3958c5d0eb789a73", "type": "COMPONENT_SET", "variants": ["State=Chưa chọn", "State=Đã chọn", "State=Đã gửi"], "properties": ["State (VARIANT: Chưa chọn | Đã chọn | Đã gửi)"], "size": [327, 178] },
+    "safety-note-hazard": { "id": "9:297", "key": "8c61a3d217ca00c202c03af36632e12b482ca1c4", "type": "COMPONENT", "variants": [], "properties": [], "size": [327, 337], "note": "Gồm 2 button-call ('Call 115', 'Call 114') và dòng 'Fallback'." },
+    "inline-message": { "id": "9:338", "key": "d7834fcca904d0e14b983ac5d7f69c58b53534c9", "type": "COMPONENT_SET", "variants": ["Tone=Lỗi", "Tone=Thông tin", "Tone=Yêu cầu"], "properties": ["Show title#9:1 (BOOLEAN)", "Tone (VARIANT: Lỗi | Thông tin | Yêu cầu)"], "size": [327, 104], "note": "Sửa layer 'Title', 'Body' (và 'Time' ở Yêu cầu) trực tiếp; dòng 'Đã trả lời · thời điểm' = Tone=Thông tin, tắt Show title." },
+    "modal": { "id": "9:341", "key": "2a9e2e1e60394935698386de03b3e349ea890e5f", "type": "COMPONENT", "variants": [], "properties": ["Title#9:5 (TEXT)", "Body#9:6 (TEXT)", "nested exposed: Primary (button-primary 'Ở lại'), Destructive (button-secondary Destructive 'Bỏ')"], "size": [375, 812], "note": "Phủ toàn khung 375×812, lớp phủ ink 40%." },
+    "snackbar": { "id": "9:352", "key": "abfc890b1627a78ea2a6a6fa1cde3f8b61dff82d", "type": "COMPONENT", "variants": [], "properties": ["Message#9:7 (TEXT)", "Action#9:8 (TEXT)", "Show action#9:9 (BOOLEAN)"], "size": [343, 52] }
+  },
+  "icons": {
+    "trash-2": "3:14", "droplets": "3:22", "wind": "3:31", "volume-2": "3:40", "waves": "3:49",
+    "house": "3:57", "list": "3:69", "bell": "3:77", "user": "3:85",
+    "camera": "3:93", "image-plus": "3:104", "plus": "3:112", "minus": "3:117", "x": "3:125", "rotate-cw": "3:133",
+    "map-pin": "3:141", "locate-fixed": "3:153", "arrow-up": "3:161", "arrow-down": "3:169", "arrow-left": "3:177", "arrow-right": "3:185",
+    "chevron-right": "3:190", "chevron-down": "3:195", "chevron-up": "3:200", "check": "3:205", "triangle-alert": "3:214", "phone": "3:219",
+    "star": "3:224", "star-filled": "3:229", "info": "3:238", "clock": "3:246", "wifi-off": "3:259", "lock": "3:267", "type": "3:276",
+    "send": "3:284", "circle-check": "3:292", "circle-x": "3:301", "circle-arrow-out-up-right": "3:310", "message-circle-question": "3:319",
+    "circle-alert": "3:328", "image-off": "3:340", "loader-circle": "3:345"
+  },
+  "iconAliases": { "back (quay lại)": "arrow-left", "zoom-in (phóng to)": "plus", "zoom-out (thu nhỏ)": "minus", "retry (thử lại)": "rotate-cw", "text-size (cỡ chữ)": "type", "spinner": "loader-circle" },
+  "notesForStep2": [
+    "Icon là component 'icon/<tên>' 24×24, một layer 'Vector' (stroke 1.6 bám color/ink). Đổi màu trong instance: gán stroke của 'Vector' bằng biến; star-filled đổi cả fill.",
+    "TEXT property trên component set dùng chung giá trị mặc định cho mọi biến thể; chỗ nào không có TEXT property thì sửa characters trực tiếp theo tên layer (nạp font Inter Regular + Semi Bold trước).",
+    "Paint có opacity bám biến: tạo bằng setBoundVariableForPaint rồi clone, đặt color = giá trị đã resolve của biến và opacity; nếu để color {0,0,0} Figma vẽ đen.",
+    "Khung màn 375×812 (lề spacing/screen-margin 24, nội dung 327); bản 320 cho Chi tiết Đã xử lý xong và B3 Vị trí (nội dung 272, before-after Layout=Một cột, lưới ảnh 2 cột).",
+    "Không có component riêng cho dòng số điện thoại dưới nhóm nút gọi ở Chi tiết Closed: dùng text meta ink-secondary như layer 'Fallback' của safety-note-hazard."
+  ]
+}

@@ -842,7 +842,7 @@ tôi muốn khung lệnh lifecycle có sẵn khóa Nhóm, bảng chuyển trạn
 **Given** một lệnh lifecycle chạy xong phần của mình
 **When** lệnh kết thúc
 **Then** lệnh gọi `settleGroup`, nơi duy nhất xét Received sang In Progress và In Progress sang Completed
-**And** `assertGroupState` có sẵn cho use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhóm
+**And** `assertGroupState(actor, id Nhóm hoặc id Phản ánh, các trạng thái cho phép)` có sẵn cho use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhóm. Ở story này nó chỉ kiểm trạng thái; phần kiểm `ownerOfficer` thêm ở Story 4.3, phần kiểm Người gửi thêm ở Story 5.7 (AD-25 quy tắc 3)
 **And** ở story này `settleGroup` chỉ là khung: test xác nhận lệnh mẫu gọi nó; quy tắc Received sang In Progress viết ở Story 7.5 và điều kiện Completed viết ở Story 8.6, khi đã có bảng `task`
 
 **Given** một hàm ghi của `core` được gọi khi không có giao dịch
@@ -862,7 +862,7 @@ tôi muốn khung lệnh lifecycle có sẵn khóa Nhóm, bảng chuyển trạn
 
 **Given** tài liệu khung trong repo
 **When** chủ epic đọc
-**Then** có danh sách tên lệnh của `core/lifecycle` kèm epic sở hữu từng lệnh, và quy trình gửi pull request cho người sở hữu khung duyệt
+**Then** có danh sách tên lệnh của `core/lifecycle` kèm epic sở hữu từng lệnh, danh sách bước nội bộ dùng chung, quy tắc lệnh lifecycle không gọi lệnh lifecycle khác (AD-7 quy tắc 9), và quy trình gửi pull request cho người sở hữu khung duyệt
 
 **Yêu cầu:** R1 (việc 1); R5; AD-7, AD-9, AD-19, AD-25; M2. Cần: Story 0.4, Story 0.7.
 
@@ -1596,21 +1596,22 @@ tôi muốn đăng ký tài khoản WRMS bằng một bước xác nhận và s�
 **And** bước đăng ký hiện lời xác nhận dùng tài khoản Zalo và lời giải thích mục đích xin số điện thoại: Cán bộ phường liên hệ khi cần
 **And** bước đăng ký không có trường nào khác ngoài số điện thoại, không mật khẩu, không mã SMS
 
-**Given** kết quả S2 ghi `getPhoneNumber` chạy được
+**Given** cấu hình triển khai đặt nguồn số điện thoại là `ZALO` (mặc định)
 **When** Người dân đồng ý cho số điện thoại
 **Then** Mini App gọi `getPhoneNumber` và gửi token tới `POST /api/v1/resident/phone`
 **And** backend đổi token lấy số qua Zalo Graph `/v2.0/me/info`, lưu số với `phoneVerified = true` và ghi `registeredAt`
 **And** ở phương án này, request gửi thẳng một số điện thoại thay cho token bị trả 400
 
-**Given** kết quả S2 ghi `getPhoneNumber` chạy được
+**Given** cấu hình triển khai đặt nguồn số điện thoại là `ZALO` (mặc định)
 **When** Người dân từ chối cho số điện thoại
 **Then** tài khoản vẫn ở trạng thái chưa đăng ký và Người dân ở lại bước đăng ký
 **And** Mini App giải thích cần số điện thoại để gửi phản ánh, và cho thử lại
 
-**Given** kết quả S2 ghi `getPhoneNumber` không chạy trên bản Development
+**Given** cấu hình triển khai đặt nguồn số điện thoại là `SELF_ENTRY`
 **When** Người dân tự nhập số điện thoại và xác nhận
 **Then** `POST /api/v1/resident/phone` lưu số với `phoneVerified = false` và ghi `registeredAt`, không có bước xác minh nào
 **And** số không đúng dạng số điện thoại Việt Nam bị trả 400 kèm lỗi theo trường; không nhập số thì không đăng ký được
+**And** ở phương án này, request gửi token thay cho số bị trả 400
 
 **Given** token số điện thoại đã hết hạn, hoặc Zalo Graph trả lỗi
 **When** gọi `POST /resident/phone`
@@ -1626,7 +1627,7 @@ tôi muốn đăng ký tài khoản WRMS bằng một bước xác nhận và s�
 **Then** backend trả 403
 **And** số điện thoại không xuất hiện trong log
 
-**Yêu cầu:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Ghi các cột số điện thoại, `phoneVerified`, `registeredAt` do Story 1.8 tạo. Việc backend từ chối lệnh gửi phản ánh của tài khoản chưa đăng ký thuộc Story 2.4. Cần: Story 1.8; kết quả Story 0.2 (S2) quyết định phương án nào được bật.
+**Yêu cầu:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Ghi các cột số điện thoại, `phoneVerified`, `registeredAt` do Story 1.8 tạo. Việc backend từ chối lệnh gửi phản ánh của tài khoản chưa đăng ký thuộc Story 2.4. Cần: Story 1.8; cấu hình triển khai quyết định phương án nào được bật (AD-6 quy tắc 4); S2 ngày 22/11/2026 đạt với tài khoản Developer, nên `demo` dùng `ZALO`.
 **Cần chốt:** PRD dòng 318 chỉ nói Người dân tự nhập số điện thoại, không xác minh; quy tắc dạng số Việt Nam là do story hiểu: 10 chữ số bắt đầu bằng 0, hoặc `+84` kèm 9 chữ số.
 
 ### Story 1.10: Người dân xem và sửa hồ sơ của mình
@@ -1649,7 +1650,7 @@ tôi muốn xem và sửa hồ sơ của mình trong Mini App,
 
 **Given** màn hình hồ sơ
 **When** Người dân đổi số điện thoại
-**Then** Mini App dùng lại đúng luồng của Story 1.9 (`POST /resident/phone`), theo phương án S2 đang bật
+**Then** Mini App dùng lại đúng luồng của Story 1.9 (`POST /resident/phone`), theo phương án đang bật trong cấu hình triển khai
 **And** số mới thay số cũ, `registeredAt` giữ nguyên giá trị lần đăng ký đầu
 
 **Given** một Người dân chưa đăng ký
@@ -2902,6 +2903,8 @@ tôi muốn tiếp nhận một Nhóm và chuyển cho một Cán bộ phường
 **Then** có một sự kiện lịch sử phạm vi `CASE`, tác nhân là Admin, liệt kê id Nhóm, id mọi Phản ánh và id Cán bộ phụ trách
 **And** mỗi Người gửi trong Nhóm có đúng một dòng thông báo "phản ánh đã Received", kể cả Người gửi có nhiều Phản ánh trong Nhóm
 **And** Cán bộ phụ trách có một dòng thông báo "có Nhóm mới"
+**And** phần tiếp nhận (kiểm Cán bộ phụ trách, đặt Received và `ownerOfficer`, ghi sự kiện tiếp nhận, chèn thông báo có Nhóm mới) viết thành bước nội bộ `receiveStep` của `core/lifecycle`; `receiveGroup` gọi bước này. Story 12.15 và 12.16 gọi lại đúng bước đó, không gọi `receiveGroup` (AD-7 quy tắc 9)
+**And** story này thêm phần kiểm `ownerOfficer` vào `assertGroupState`, kèm một test từ chối với Cán bộ phường không phụ trách Nhóm (AD-25 quy tắc 3)
 
 **Given** Admin mở hộp chọn Cán bộ phụ trách
 **When** web gọi `GET /api/v1/admin/owner-officers`
@@ -3105,7 +3108,7 @@ tôi muốn sửa Loại phản ánh bị chọn sai và chọn Phản ánh rõ 
 **Then** backend trả 403
 
 **Yêu cầu:** FR-13 (Admin sửa Loại phản ánh trong Hàng chờ; Admin đổi Phản ánh đại diện); NFR-4; AD-4, AD-7, AD-9. Cần: Story 4.6. Gợi ý sửa Loại theo Nhãn ảnh và việc tính lại Gợi ý phân luồng sau khi sửa Loại thuộc Epic 12.
-**Cần chốt:** Không FR nào mô tả thao tác Cán bộ phụ trách sửa Loại phản ánh; FR-58 và FR-60 chỉ nhắc gián tiếp. Story đang hiểu: chỉ Admin sửa, và chỉ khi Nhóm ở Submitted. Cần chốt Cán bộ phụ trách có sửa được Loại phản ánh của Nhóm đã chuyển không; nếu có thì thêm một route dưới `/officer` gọi cùng lệnh `changeCategory`.
+**Đã chốt 22/11/2026** (AD-4, bảng "Lệnh theo vai trò"): Admin sửa khi Nhóm ở Submitted; Cán bộ phụ trách sửa khi Nhóm ở Received hoặc In Progress, qua route `/officer` của Story 12.7, cùng lệnh `changeCategory`.
 
 ### Story 4.8: Hàng chờ hiển thị nhãn phân tích và Mức gợi ý
 
@@ -3231,9 +3234,13 @@ tôi muốn giữ hoặc loại từng Ảnh bị gắn cờ,
 **And** từ lúc đó không schema đầu ra của tiền tố nào cấp URL cho ảnh này, và URL đã cấp trước đó không tải được ảnh nữa
 **And** ảnh không được dùng làm ảnh trước khi Nghiệm thu và không hiển thị cho Cán bộ phòng ban
 
-**Given** một ảnh không bị gắn cờ, một ảnh đã bị loại, hoặc một ảnh thuộc Nhóm không ở Submitted
+**Given** một ảnh không bị gắn cờ, một ảnh đã bị loại, hoặc một ảnh thuộc Nhóm ở Completed, Closed hay `REJECTED`
 **When** Admin gọi lệnh quyết định
 **Then** backend trả 409 với mã `INVALID_STATE`
+
+**Given** một Ảnh bị gắn cờ chưa có quyết định, thuộc Nhóm ở Received hoặc In Progress
+**When** Admin mở chi tiết Nhóm từ danh sách toàn phường và quyết định
+**Then** lệnh chạy như với Nhóm ở Submitted; Cán bộ phụ trách không có route này (PRD §4.1, FR-15; chốt 22/11/2026)
 
 **Given** một Nhóm một phần tử mà mọi ảnh của Phản ánh đã bị loại
 **When** Admin gọi lệnh tiếp nhận
@@ -4807,6 +4814,8 @@ tôi muốn thấy thông báo về các Nhóm mình phụ trách trên web, kè
 **When** Cán bộ phụ trách cũ mở vùng thông báo
 **Then** thông báo cũ về Nhóm đó chỉ hiện câu chung, không kèm chi tiết của Nhóm
 **And** không mục nào của Nhóm đó còn trong phần "Cần xử lý" của người cũ
+**And** Cán bộ phụ trách mới thấy trong phần "Cần xử lý" mọi việc đang chờ của Nhóm đó, dù thông báo gốc đã gửi cho người cũ
+**And** phần "Cần xử lý" là truy vấn theo `ownerOfficer` hiện tại (AD-10 quy tắc 7)
 
 **Given** một tài khoản `WARD_LEADER`
 **When** gọi `GET /officer/notifications` hoặc `GET /officer/notifications/unread-count`
@@ -6039,7 +6048,7 @@ tôi muốn sửa Loại phản ánh của một Phản ánh trong Nhóm mình p
 **And** `WARD_LEADER` gọi nhận 403
 
 **Yêu cầu:** FR-58, FR-60, FR-35; AD-4, AD-7, AD-18. Cần: Story 12.3; Epic 4 (`changeCategory`); Epic 5.
-**Cần chốt:** Không FR nào mô tả thao tác này; FR-58 và FR-60 chỉ nhắc "Admin hay Cán bộ phụ trách sửa Loại phản ánh". Story cho Cán bộ phụ trách sửa khi Nhóm ở Received hoặc In Progress, dùng cùng lệnh với Admin (AD-4 không cấm). Cần nhóm xác nhận, và xác nhận Admin còn sửa được sau khi đã chuyển Nhóm hay không.
+**Đã chốt 22/11/2026** (AD-4, bảng "Lệnh theo vai trò"): Cán bộ phụ trách sửa khi Nhóm ở Received hoặc In Progress; Admin không sửa sau khi đã chuyển Nhóm. Route này đặt ở `modules/intake`, cùng module với route của Admin (AD-4 quy tắc 5; giả định M16).
 
 ### Story 12.8: Đóng Nhóm ngoài thẩm quyền và báo Người gửi
 
@@ -6069,7 +6078,7 @@ tôi muốn đóng một Nhóm không thuộc thẩm quyền phường kèm ghi 
 
 **Given** lệnh đóng
 **When** Admin gọi trên Nhóm đã Received hoặc In Progress
-**Then** backend trả 403
+**Then** backend trả 409 với mã `INVALID_STATE` (AD-4 quy tắc 3)
 **And** Cán bộ phường gọi trên Nhóm còn ở Submitted hoặc Nhóm không do mình phụ trách nhận 404
 **And** `WARD_LEADER` gọi nhận 403
 **And** gọi trên Nhóm đã Completed hoặc Closed trả 409 với mã `INVALID_STATE`
@@ -6366,7 +6375,7 @@ tôi muốn xác nhận một Cờ đang Chờ xác nhận,
 **When** tôi bấm xác nhận Cờ trên web (`confirmHazard`, `POST /api/v1/officer/groups/:id/confirm-hazard`)
 **Then** Cờ sang `CONFIRMED`, lưu người xác nhận và thời điểm
 **And** mọi Nhiệm vụ On Hold của Nhóm sang Cancelled với lý do "Phát hiện chất thải nguy hại", người thao tác ghi là tôi
-**And** việc chuyển On Hold sang Cancelled dùng `cancelTask` đã mở rộng ở Story 12.10
+**And** việc chuyển On Hold sang Cancelled dùng bước nội bộ thu hồi Nhiệm vụ của `core/lifecycle`, là bước mà `cancelTask` (Story 6.3, mở rộng ở Story 12.10) cũng gọi; `confirmHazard` không gọi lệnh `cancelTask` (AD-7 quy tắc 9)
 **And** Nhiệm vụ ở Declined chưa xét và Nhiệm vụ phối hợp ngoài hệ thống giữ nguyên
 **And** `settleGroup` chuyển Nhóm ở Received sang In Progress
 
@@ -6380,7 +6389,7 @@ tôi muốn xác nhận một Cờ đang Chờ xác nhận,
 
 **Given** một Nhóm ở Submitted có Cờ `PENDING` và không có Đề xuất gom chờ duyệt
 **When** Admin xác nhận Cờ và chọn một Cán bộ phường không bị khóa làm Cán bộ phụ trách (`POST /api/v1/admin/groups/:id/confirm-hazard`, trường `ownerOfficer`)
-**Then** trong cùng giao dịch, Nhóm được tiếp nhận trước với mọi điều kiện và hệ quả của `receiveGroup`: Submitted sang Received, ghi Cán bộ phụ trách và phiên bản bộ quy tắc, Cán bộ phụ trách nhận thông báo có Nhóm mới
+**Then** trong cùng giao dịch, Nhóm được tiếp nhận trước bằng bước `receiveStep` của Story 4.3 (AD-7 quy tắc 9), với mọi điều kiện và hệ quả của bước đó: Submitted sang Received, ghi Cán bộ phụ trách và phiên bản bộ quy tắc, Cán bộ phụ trách nhận thông báo có Nhóm mới
 **And** rồi Cờ sang `CONFIRMED` và Nhóm sang In Progress
 **And** theo AD-10 một lần chạy lệnh sinh nhiều nhất một dòng cho mỗi cặp người nhận và loại: mỗi Người gửi nhận một thông báo đổi trạng thái mang trạng thái cuối (In Progress) và một thông báo "Cờ nguy hại Đã xác nhận", không có thông báo Received riêng
 **And** Nhóm rời Hàng chờ và có trong danh sách Nhóm nguy hại của Cán bộ phụ trách
@@ -6398,7 +6407,7 @@ tôi muốn xác nhận một Cờ đang Chờ xác nhận,
 **Given** lệnh xác nhận
 **When** Nhóm không có Cờ, hoặc Cờ không ở `PENDING`
 **Then** backend trả 409 với mã `INVALID_STATE`
-**And** Admin gọi trên Nhóm đã Received hoặc In Progress nhận 403
+**And** Admin gọi trên Nhóm đã Received hoặc In Progress nhận 409 với mã `INVALID_STATE` (AD-4 quy tắc 3)
 **And** Cán bộ phường gọi trên Nhóm không do mình phụ trách, hoặc Nhóm còn ở Submitted, nhận 404
 **And** `WARD_LEADER` gọi nhận 403
 
@@ -6424,7 +6433,7 @@ tôi muốn tự gắn Cờ nguy hại cho một Nhóm kèm lý do,
 
 **Given** một Nhóm ở Submitted
 **When** Admin gắn Cờ kèm lý do và chọn Cán bộ phụ trách (`POST /api/v1/admin/groups/:id/raise-hazard`, trường `ownerOfficer`)
-**Then** Nhóm được tiếp nhận trước như Story 12.15, rồi Cờ sang `CONFIRMED`
+**Then** Nhóm được tiếp nhận trước bằng `receiveStep` như Story 12.15, rồi Cờ sang `CONFIRMED`
 **And** Người gửi nhận thông báo như Story 12.15: một thông báo đổi trạng thái mang trạng thái cuối và một thông báo Cờ Đã xác nhận
 **And** Gợi ý phân luồng của Nhóm được tính lại
 **And** thiếu `ownerOfficer` trả 400 và không gì đổi
@@ -6444,7 +6453,7 @@ tôi muốn tự gắn Cờ nguy hại cho một Nhóm kèm lý do,
 
 **Given** lệnh gắn Cờ tay
 **When** Admin gọi trên Nhóm đã Received hoặc In Progress
-**Then** backend trả 403
+**Then** backend trả 409 với mã `INVALID_STATE` (AD-4 quy tắc 3)
 **And** Cán bộ phường gọi trên Nhóm không do mình phụ trách, hoặc Nhóm còn ở Submitted, nhận 404
 **And** gọi trên Nhóm đã Completed, Closed hoặc Rejected trả 409 với mã `INVALID_STATE`
 **And** `WARD_LEADER` gọi nhận 403
@@ -6502,7 +6511,7 @@ tôi muốn gỡ một Cờ Chờ xác nhận khi kiểm tra thấy không có c
 **Given** lệnh gỡ Cờ
 **When** Nhóm không có Cờ, hoặc Cờ ở Đã gỡ, Đã xử lý
 **Then** backend trả 409 với mã `INVALID_STATE`
-**And** Admin gọi trên Nhóm đã chuyển nhận 403
+**And** Admin gọi trên Nhóm đã chuyển nhận 409 với mã `INVALID_STATE` (AD-4 quy tắc 3)
 **And** Cán bộ phường gọi trên Nhóm không do mình phụ trách, hoặc Nhóm còn ở Submitted, nhận 404
 **And** `WARD_LEADER` gọi nhận 403
 

@@ -1,0 +1,29 @@
+{
+  "fileKey": "f7jpZyWzYK4uQsQOl19yYC",
+  "page": "Mini App — 375 (2:4)",
+  "sectionId": "18:214",
+  "sectionName": "1 · Gửi phản ánh",
+  "sectionUrl": "https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=18-214",
+  "frames": {
+    "01 Trang chủ": "18:215",
+    "02 Trang chủ — lần đầu": "18:216",
+    "03 Trang chủ — có bản nháp": "18:217",
+    "04 Đăng ký 1/2": "18:218",
+    "05 Đăng ký 2/2": "18:219",
+    "06 B1 Loại": "18:220",
+    "07 B2 Ảnh + mô tả": "18:221",
+    "08 B2 — ảnh lỗi tải": "18:222",
+    "09 B3 Vị trí": "18:223",
+    "10 B3 — ngoài phường": "18:224",
+    "11 B4 Xem lại": "18:225",
+    "12 B4 — mất mạng": "18:226",
+    "13 Xác nhận đã nhận": "18:227"
+  },
+  "scrollFrames": { "06 B1 Loại": 916, "08 B2 — ảnh lỗi tải": 831, "10 B3 — ngoài phường": 933 },
+  "notes": [
+    "bottom-tab-bar: nhãn tab 2 đổi thành 'Phản ánh' ở cả 4 biến thể; tên biến thể giữ 'Active=Phản ánh của tôi'. Thanh cao 61 (trước 77).",
+    "button-primary-hero: vòng tròn icon bỏ gắn biến on-accent (biến làm mất độ đục 20%, vẽ trắng đặc che icon dấu cộng); dùng trắng 20% không gắn biến.",
+    "10: map-pin đã detach (component không có chỗ chèn inline-message giữa 'Map' và 'Source'); instance con vẫn giữ.",
+    "Phần tử mới ngoài component: text tiêu đề/nội dung (có text style), khung Content/List/Actions auto-layout, Spacer ở 11, nhãn màn."
+  ]
+}

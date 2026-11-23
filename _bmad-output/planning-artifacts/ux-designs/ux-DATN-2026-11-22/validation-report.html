@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>UX Design Validation: WRMS</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="container">
+<header class="report-header"><div class="title"><h1>WRMS (Zalo Mini App cho Người dân) — UX Design Validation Report</h1><div class="subtitle">_bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/</div></div></header>
+<div class="synthesis">
+<p>Cặp spine chắc tay và dùng được làm hợp đồng cho story-dev: mọi token màu có hex, mọi tham chiếu {path} đều giải được, mọi nguồn trong frontmatter tồn tại, tên UJ khớp nguyên văn PRD, và các số tương phản đã tính lại đều khớp. Không có finding critical hay high ở rubric. Rủi ro chính nằm ở (a) phạm vi màu nhấn rộng hơn memlog mà chưa có mục override, (b) vài khối có hành vi nhưng không có hàng component (chân wizard, khối đồng ý/Đăng ký lần đầu, Modal/Snackbar, ô ảnh dạng lưới), và (c) hai trạng thái thiếu (đăng nhập ngầm đang chạy, từ chối quyền ảnh). Phạm vi chỉ Mini App được ghi rõ ở đầu cả hai file.</p>
+<p>Lens Accessibility làm đổi bức tranh: 1 critical và 6 high. Spine đủ làm hợp đồng cho dev, nhưng chưa sẵn sàng cho người dân thật. Lưu ý nguy hại có thể không tới mắt người chụp ảnh đúng lúc; cỡ chữ hệ thống và reflow 320px/200% chưa có cơ chế bảo đảm; người đọc màn hình hoặc không dùng được bản đồ có thể kẹt ở B3; token số điện thoại 2 phút làm người chậm phải làm lại; nút gọi khẩn chưa rõ chức năng; lỗi ảnh trượt tương phản. Nên xử lý nhóm critical/high trước khi dựng Figma. Sau gộp trùng: 48 finding (1 critical, 6 high, 19 medium, 22 low).</p>
+</div>
+<div class="dimension-summary">
+<div class="dim-card"><div class="dim-name">Flow coverage</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+<div class="dim-card"><div class="dim-name">Token completeness</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Component coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">State coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Visual reference coverage</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Bloat &amp; overspecification</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Inheritance discipline</div><div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div></div>
+<div class="dim-card"><div class="dim-name">Shape fit</div><div class="dim-verdict" style="color: var(--verdict-strong)">strong</div></div>
+</div>
+<section class="dimension"><details><summary><h2>Flow coverage</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã trích UJ-1, UJ-8, UJ-9 (PRD §3.3) và các FR người dân nêu trong source-digest §2.1. Mỗi UJ có nhân vật, bước đánh số, một beat ĐỈNH và nhánh lỗi; override memlog (đồng ý chuyển vào Đăng ký lần đầu) được áp đúng ở UJ-1 #7. Tên UJ khớp nguyên văn prd.md.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Hồ sơ và nhánh Không được tiếp nhận không có beat riêng</h3>
+              <span class="finding-location">§ Key Flows 1d; § State Patterns Hồ sơ</span>
+            </header>
+            <div class="finding-note">Sửa họ tên, đổi số điện thoại và nhánh Không được tiếp nhận ở 1d #5 chỉ xuất hiện trong bảng trạng thái.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hai dòng nhánh lỗi cho Hồ sơ hoặc ghi rõ &quot;không có hành trình riêng, theo bảng trạng thái&quot;.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Token completeness</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã trích 17 màu, 10 kiểu chữ, 4 bo góc, 9 spacing, 20 component. Mọi màu có hex (chỉ light mode); mọi tham chiếu {path} giải được. Tính lại WCAG 2.x: 11 hàng bảng tương phản đều khớp.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Token display mồ côi, tiêu đề Trang chủ chưa chốt</h3>
+              <span class="finding-location">DESIGN Open Question 5; EXPERIENCE § IA, Voice and Tone</span>
+            </header>
+            <div class="finding-note">typography.display (30px) dành cho tiêu đề lớn Trang chủ nhưng nội dung chưa chốt và EXPERIENCE không nêu. Màn đầu tiên thiếu một thành phần.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chốt câu tiêu đề trung tính (ví dụ &quot;WRMS · Phường Hòa Xuân&quot;) hoặc bỏ token display.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Không có tỷ lệ tương phản cho chữ lỗi trên ảnh, ghim và ranh giới trên bản đồ</h3>
+              <span class="finding-location">DESIGN § Components Ô ảnh, Bản đồ và ghim</span>
+            </header>
+            <div class="finding-note">Chữ lỗi status-rejected trên lớp phủ 70% đè ảnh, ghim accent và nét đứt trên nền bản đồ do thư viện vẽ: nền thay đổi nên không có tỷ lệ. <em>(Gộp vào Accessibility: lỗi ảnh (high) và ghim/ranh giới (medium))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Dùng lớp phủ đặc ở ô lỗi; nêu ngưỡng 3:1 cho ghim và ranh giới, kiểm trên cả Google Maps lẫn Leaflet.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Giá trị chưa thành token</h3>
+              <span class="finding-location">DESIGN § Components</span>
+            </header>
+            <div class="finding-note">Độ đục 20%/70%/92%, vòng tiêu điểm 2px, dải mờ chân wizard, labelBackground, markerCurrentBackground viết bằng chữ tự do thay vì {path}.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm colors.scrim / opacity.* hoặc ghi nhất quán &quot;theo surface-base ở 92%&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Thang spacing và giá trị thô không khớp</h3>
+              <span class="finding-location">DESIGN § Layout &amp; Spacing; before-after.gap; status-chip-header-completed.padding</span>
+            </header>
+            <div class="finding-note">Thang nêu 4/8/12/16/24 nhưng prose và component dùng 3, 5, 10, 14, 18, 28px; spacing.1 đến spacing.5 không được tham chiếu.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Dùng {spacing.*} hoặc mở rộng thang.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Bảng tương phản thiếu vài cặp thực dùng</h3>
+              <span class="finding-location">DESIGN § Accessibility</span>
+            </header>
+            <div class="finding-note">Thiếu status-completed trên surface-base (6.37, đạt), ink-secondary trên surface-selected (5.70), đường nối dòng thời gian line-strong (1.42:1, trang trí).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hàng; ghi &quot;trang trí, thông tin nằm ở chữ&quot; cho đường nối.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Mâu thuẫn nội bộ về chân wizard</h3>
+              <span class="finding-location">DESIGN § Layout &amp; Spacing vs § Elevation &amp; Depth</span>
+            </header>
+            <div class="finding-note">Layout nói nội dung &quot;không bao giờ nằm dưới nút&quot;, Elevation nói &quot;nội dung cuộn dưới chân bị cắt rõ&quot; bằng dải mờ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thống nhất một mô hình: nội dung cuộn trong vùng trên chân, dải mờ chỉ là gợi ý cuộn.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Component coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã trích 20 tên component ở DESIGN § Components; cả 20 có hàng ở EXPERIENCE § Component Patterns với quy tắc hành vi thật. Chiều ngược lại (EXPERIENCE dùng mà DESIGN chưa có hàng) còn thiếu.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Chân wizard chưa có hàng component</h3>
+              <span class="finding-location">DESIGN § Layout &amp; Spacing; EXPERIENCE § Interaction Primitives</span>
+            </header>
+            <div class="finding-note">Thành phần trung tâm (Tiếp/Gửi, dòng thiếu điều kiện, vùng an toàn, dải mờ) chỉ có trong prose, không có hàng ở cả hai file.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm wizard-footer.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Đăng ký lần đầu / khối đồng ý không có hàng component và bố cục mơ hồ</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Nút chính; § Key Flows 1a; § Quyền riêng tư</span>
+            </header>
+            <div class="finding-note">Cổng FR-8 (bắt buộc xét duyệt Zalo). &quot;Phần 1/2/3&quot; trong một màn nhưng không nói cuộn một trang hay hiện lần lượt. Ít nhất ba hành động trong khi quy tắc là tối đa một nút chính; kiểu nút của hai hành động đầu chưa gán.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm consent-block và bảng phân vai nút cho màn này.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Component có hành vi nhưng không có hình</h3>
+              <span class="finding-location">EXPERIENCE § Interaction Primitives, Component Patterns, State Patterns</span>
+            </header>
+            <div class="finding-note">zmp-ui Modal (hộp &quot;Bỏ phản ánh đang soạn?&quot;, nút phá hủy), Snackbar, ImageViewer, skeleton không có hàng DESIGN.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hàng DESIGN cho modal, snackbar, skeleton.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Khối không có hàng component ở cả hai file</h3>
+              <span class="finding-location">EXPERIENCE § State Patterns B4, Chi tiết theo trạng thái</span>
+            </header>
+            <div class="finding-note">Mục tóm tắt B4 (bốn mục chạm để về bước), khối &quot;Cán bộ cần thêm thông tin&quot;, dòng &quot;Đã trả lời&quot;, nhãn nguy hại ở danh sách.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi rõ dựng bằng list-row / inline-message / safety-note-hazard nào, hoặc thêm hàng.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">photo-tile thiếu số cột, khoảng cách lưới; ô lỗi không xếp vừa</h3>
+              <span class="finding-location">DESIGN § Components Ô ảnh; § Accessibility vùng chạm 44px</span>
+            </header>
+            <div class="finding-note">Khung 375px, lề 24px: mỗi ô ~100px nhưng ô lỗi phải chứa nút bỏ ảnh 44px, chữ &quot;Chưa tải lên được&quot; và hai nút chữ. <em>(Gộp vào Accessibility: lỗi ảnh (high))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Nêu cột/gap và bố cục ô lỗi (ví dụ lỗi chuyển sang hàng đầy đủ bên dưới lưới).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Chip: đếm &quot;ba trạng thái còn lại chưa vẽ&quot; thiếu</h3>
+              <span class="finding-location">DESIGN § Components Chip trạng thái</span>
+            </header>
+            <div class="finding-note">Chưa có icon cho Đã gửi, Không được tiếp nhận, Ngoài thẩm quyền, Cần bổ sung thông tin và nhãn nguy hại, trong khi Do&#x27;s yêu cầu mọi trạng thái có icon. <em>(Gộp vào Accessibility: icon sáu trạng thái (low))</em></div>
+            <div class="finding-fix"><strong>Fix:</strong> Sửa đếm và liệt kê đủ.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">wizard-progress thiếu tiêu đề B3, B4</h3>
+              <span class="finding-location">DESIGN § Components wizard-progress</span>
+            </header>
+            <div class="finding-note">Chỉ có chữ bước 1 và ví dụ B2 trong a11y.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Một dòng liệt kê bốn tiêu đề bước.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>State coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Đã đi qua 12 màn IA. Trang chủ, B1-B4, Xác nhận, Thông báo, Phản ánh của tôi, Chi tiết, Trả lời Yêu cầu bổ sung, Hồ sơ đều có rỗng/tải/lỗi/mất mạng phù hợp; vị trí, số điện thoại, mất mạng, UPLOAD_EXPIRED, CONSENT_REQUIRED được phủ kỹ.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Thiếu trạng thái cold-load khi đăng nhập ngầm đang chạy</h3>
+              <span class="finding-location">EXPERIENCE § State Patterns &quot;Mọi màn&quot;</span>
+            </header>
+            <div class="finding-note">Chỉ có trường hợp thất bại; webview Zalo có thể mất vài giây trước khi có Trang chủ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nêu màn chờ (khung Trang chủ hay màn trống) và ngưỡng chuyển sang lỗi.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Thiếu permission-denied cho quyền ảnh/camera (chooseImage)</h3>
+              <span class="finding-location">EXPERIENCE § Giải thích xin quyền; addendum.md</span>
+            </header>
+            <div class="finding-note">Chỉ có điện thoại và vị trí. Quyền này cũng bị Zalo xét duyệt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hàng quyền ảnh (lời giải thích, hành vi khi từ chối, cách vào lại).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Thiếu trạng thái đang gửi/lỗi mạng cho &quot;Gửi đánh giá&quot;; lỗi tải thêm/hết danh sách</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Dòng danh sách; nhánh 1c</span>
+            </header>
+            <div class="finding-note">Chỉ có ALREADY_EXISTS trong nhánh 1c.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm các trạng thái còn thiếu.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Chưa nêu nút Back cứng của Android và vuốt quay lại</h3>
+              <span class="finding-location">EXPERIENCE § B1, B4</span>
+            </header>
+            <div class="finding-note">Đặc biệt ở B1 (hộp &quot;Bỏ phản ánh đang soạn?&quot;) và B4 đang gửi (nút quay lại khóa). Memlog ghi chưa quan sát Android.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nêu hành vi Back phần cứng cho hai màn này.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Ảnh Chi tiết/cặp trước-sau, bản đồ nhỏ ở B4 tải lỗi; trạng thái pressed</h3>
+              <span class="finding-location">EXPERIENCE § State Patterns</span>
+            </header>
+            <div class="finding-note">Chưa có trạng thái; trạng thái nhấn của dòng danh sách và nút cũng chưa nêu.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hàng trạng thái.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Visual reference coverage</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>mockups/ và wireframes/ không tồn tại; imports/ rỗng. Toàn bộ tham chiếu nằm ở .working/ (directions-mini-app.html, hai file .excalidraw). Câu &quot;spine thắng khi mâu thuẫn&quot; có một lần ở mỗi file; có mục &quot;Lệch so với wireframe&quot; cụ thể (ba điểm).</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Link hình chỉ ở khối đầu file, mô tả quá chung</h3>
+              <span class="finding-location">EXPERIENCE § IA, Key Flows, State Patterns; DESIGN § Components</span>
+            </header>
+            <div class="finding-note">IA không link sơ đồ IA; Key Flows và State Patterns không link wireframe; mô tả không nói khung nào minh họa trạng thái nào.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Link tại § IA, § Key Flows, § State Patterns kèm tên khung.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Chỉ có ba màn mock (hướng B) cho 12 màn và ~20 component</h3>
+              <span class="finding-location">DESIGN Open Question 4</span>
+            </header>
+            <div class="finding-note">9+ component chưa có hình, hình của chúng là [ASSUMPTION]. Đây là nguồn cho bước dựng Figma.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chốt key-screen mock cho Đăng ký lần đầu, B2, B3, Chi tiết các trạng thái trước khi dựng Figma.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Mọi file nằm trong .working/ (thư mục tạm)</h3>
+              <span class="finding-location">DESIGN, EXPERIENCE (khối đầu)</span>
+            </header>
+            <div class="finding-note">Link sẽ hỏng khi dọn; spine đã tự ghi &quot;chưa chuyển&quot;.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chuyển sang wireframes/, mockups/ khi chốt.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Wireframe &quot;chưa kiểm bằng mắt&quot; nhưng spine không nêu caveat</h3>
+              <span class="finding-location">EXPERIENCE (khối đầu); .memlog.md</span>
+            </header>
+            <div class="finding-note">Memlog ghi chưa kiểm; spine coi là tham chiếu.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm một câu caveat.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Bloat &amp; overspecification</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>EXPERIENCE dài (463 dòng) nhưng phần lớn mang quyết định. Ba mục thêm (Quyền riêng tư, An toàn chất thải nguy hại, Offline và bản nháp) có lý do tồn tại. DESIGN tiết chế, giọng biên tập vừa đủ.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Quy tắc nguy hại lặp ở năm nơi</h3>
+              <span class="finding-location">EXPERIENCE § Voice and Tone, Component Patterns, State Patterns, An toàn chất thải nguy hại, UJ-9</span>
+            </header>
+            <div class="finding-note">&quot;Người dân chỉ thấy phản ánh của mình&quot; lặp ba nơi. Nguy cơ lệch khi sửa một chỗ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Giữ § An toàn làm nơi duy nhất, các nơi khác trỏ tới.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">§ Quyền riêng tư liệt kê lại nội dung đồng ý theo PRD §8.1</h3>
+              <span class="finding-location">EXPERIENCE § Quyền riêng tư</span>
+            </header>
+            <div class="finding-note">Nội dung do server cấp (GET /resident/consent), Mini App không viết cứng.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Rút còn quy tắc hiển thị.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">DESIGN lặp giá trị frontmatter, lẫn quy tắc hành vi; Open Questions 26 mục</h3>
+              <span class="finding-location">DESIGN § prose; EXPERIENCE § State Patterns; Open Questions</span>
+            </header>
+            <div class="finding-note">DESIGN prose lặp chiều cao, bo, đệm và chứa quy tắc hành vi; EXPERIENCE State Patterns chứa chi tiết hình; vài câu hỏi không quyết định gì (DESIGN 8, EXPERIENCE 16, 17).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Giữ giá trị ở một nơi; gom câu hỏi không chặn.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Inheritance discipline</h2><span class="verdict-pill verdict-adequate">adequate</span></summary><div class="dim-body"><div class="dim-judgment"><p>Cả 8 file sources: tồn tại. Tên UJ-1, UJ-8, UJ-9 khớp nguyên văn. Thuật ngữ PRD §4 dùng đúng; nhãn Người dân thấy khớp PRD dòng 725-726. Các Story/FR/NFR được trích đều có trong nguồn. Tên component giống nhau ở mọi mục hai file.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Màu nhấn lệch memlog, chưa có mục (override)</h3>
+              <span class="finding-location">DESIGN § Colors, § Do&#x27;s and Don&#x27;ts, Open Question 2; .memlog.md</span>
+            </header>
+            <div class="finding-note">Memlog: cam đất #B4481F &quot;chỉ ở nút chính và liên kết&quot;. Spine dùng thêm cho tab, radio, tiến độ, sao, huy hiệu, chấm chưa đọc, ghim, tên Lĩnh vực, viền ô nhập, viền khối an toàn, vòng tiêu điểm. Công khai nhưng: (1) memlog không có override; (2) câu &quot;chỉ báo điều khiển đang chọn hoặc lời nhắc an toàn&quot; chưa đúng với huy hiệu, chấm, ghim, sao; (3) Do&#x27;s nói hẹp hơn và bỏ lời nhắc an toàn.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Người dùng duyệt rồi ghi (override) vào memlog; đồng bộ câu chữ Colors, Do&#x27;s, Open Question 2.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Chuỗi &quot;nguyên văn từ PRD&quot; cho FR-6 không phải chuỗi UI</h3>
+              <span class="finding-location">EXPERIENCE § Chuỗi nguyên văn từ PRD</span>
+            </header>
+            <div class="finding-note">PRD FR-6 (dòng 376) là mô tả; spine chia ba dòng, viết hoa, thêm dấu chấm.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chuyển sang bảng [ASSUMPTION] hoặc ghi &quot;diễn đạt lại từ FR-6&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">&quot;Loại&quot; và &quot;Loại phản ánh&quot; dùng lẫn</h3>
+              <span class="finding-location">EXPERIENCE (&quot;Chưa chọn Loại&quot;, &quot;B1 Loại&quot;); DESIGN; PRD</span>
+            </header>
+            <div class="finding-note">Thuật ngữ PRD là &quot;Loại phản ánh&quot;.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Dùng &quot;Loại phản ánh&quot; ở văn bản UI; &quot;Loại&quot; chỉ làm tên màn nếu ghi chú.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Tên Lĩnh vực trong spine là tên đầy đủ, PRD §4 dùng tên ngắn</h3>
+              <span class="finding-location">EXPERIENCE § B1; source-digest §5.2</span>
+            </header>
+            <div class="finding-note">Spine nói &quot;lấy từ danh mục&quot; nhưng không nêu ánh xạ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Một dòng ghi chú ánh xạ.</div>
+          </article>
+</div></details></section>
+<section class="dimension"><details><summary><h2>Shape fit</h2><span class="verdict-pill verdict-strong">strong</span></summary><div class="dim-body"><div class="dim-judgment"><p>DESIGN.md đúng thứ tự canonical, thêm Open Questions hợp lý. EXPERIENCE.md đủ 8 mục bắt buộc cùng Inspiration &amp; Anti-patterns và Responsive &amp; Platform; ba mục thêm đều có lý do. Frontmatter đủ name, status, created, updated, design, sources.</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Frontmatter không có trường phạm vi/bề mặt; name: WRMS nghe như hệ thống chung</h3>
+              <span class="finding-location">Frontmatter DESIGN.md và EXPERIENCE.md</span>
+            </header>
+            <div class="finding-note">Token chỉ cho Mini App (Web sẽ dùng Ant Design 6). Dễ nhầm khi thêm Web, Flutter bằng Update.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm surface: zalo-mini-app hoặc đổi name.</div>
+          </article>
+</div></details></section>
+<section class="reviewer-section"><details><summary><h2>Accessibility review</h2><span class="reviewer-source">review-accessibility.md</span></summary><div class="dim-body"><div class="dim-judgment"><p>Giọng phản biện giữ nguyên: nền tảng tốt (chữ và nút đạt AA với biên rộng, trạng thái và lỗi đều có chữ kèm icon, vùng chạm 44px, có nhãn đọc cho icon, có quản lý tiêu điểm khi chuyển bước) nhưng chưa đạt để chạy với dân thật ở ba chỗ: (1) lưu ý an toàn nguy hại có thể không tới mắt người dùng đúng lúc chụp ảnh; (2) cỡ chữ hệ thống, reflow 200% và 320px chưa có cơ chế bảo đảm trong webview, trong khi spine dùng px cố định và chân wizard cố định; (3) người đọc màn hình hoặc không dùng được bản đồ có thể bị kẹt ở B3, và người dùng chậm gặp token số điện thoại hết hạn. Một cặp tương phản thật sự trượt (chữ lỗi ảnh trên lớp phủ). Chuẩn: WCAG 2.2 AA. Số liệu: 1 critical, 6 high, 9 medium, 4 low (chưa gộp trùng với rubric).</p></div></div><div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-critical">critical</span>
+              <h3 class="finding-title">Lưu ý an toàn nguy hại có thể không được thấy trước khi chụp</h3>
+              <span class="finding-location">EXPERIENCE § An toàn chất thải nguy hại, § Component Patterns Mục chọn; WCAG 1.3.1, 4.1.3, 3.3.2</span>
+            </header>
+            <div class="finding-note">Ở B1 khối &quot;hiện ngay dưới danh sách&quot; khi chọn Loại; với 5 Lĩnh vực và một đang mở, danh sách dài hơn một màn, khối có thể nằm ngoài màn hình và người đọc màn hình không được thông báo khi khối chèn vào. Chân cố định cho bấm Tiếp mà không cuộn tới khối. Khối cũng biến mất ở B2, đúng bước mở camera.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đặt khối ngay dưới dòng Loại đang chọn và cuộn vào vùng nhìn; báo qua vùng live role=&quot;status&quot; kèm tiêu đề; lặp dòng nhắc rút gọn ở B2 phía trên ô Thêm ảnh khi Loại thuộc Lĩnh vực thí điểm (&quot;Không chạm, chụp từ xa, không tự thu dọn.&quot;); không đổi quy tắc không chặn đi tiếp.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Cỡ chữ hệ thống chưa có cơ chế thực thi</h3>
+              <span class="finding-location">DESIGN § Typography; Open Questions 6, 13; WCAG 1.4.4</span>
+            </header>
+            <div class="finding-note">Token là px cố định, chồng font -apple-system không tự bật Dynamic Type trong webview; Android WebView co theo textZoom của Zalo chứ không nhất thiết theo hệ thống. NFR-7 và &quot;không cắt chữ&quot; khó đạt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi token sang rem (gốc 16px) và dùng font: -apple-system-body làm gốc trên iOS; kiểm Android bằng cỡ chữ lớn nhất; nếu Zalo khóa cỡ chữ, thêm nút &quot;Cỡ chữ lớn&quot; trong Hồ sơ nhân gốc 1.0 / 1.25 / 1.5 (lưu nativeStorage).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Reflow 320px và 200% chưa đảm bảo</h3>
+              <span class="finding-location">DESIGN § Components before-after, § Layout; EXPERIENCE § Accessibility Floor, Open Question 17; WCAG 1.4.10</span>
+            </header>
+            <div class="finding-note">Cặp ảnh trước/sau &quot;luôn cạnh nhau&quot;: ở 320px mỗi ảnh ~131px, ở 200% còn ~56px, nhãn đè ảnh. Chân wizard cố định (~130-150px) cộng thanh đầu 56px và tiến độ có thể chiếm hết khung nhìn ở 200% hoặc khi bàn phím mở. Chiều rộng tối thiểu chưa chốt.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chốt tối thiểu 320px; cặp ảnh xếp chồng một cột khi dưới ~360px hoặc cỡ chữ ≥125%, thứ tự Trước rồi Sau; chân wizard chuyển position: static khi khung thấp, cỡ chữ lớn hoặc bàn phím mở, hoặc giới hạn chiều cao ≤ 25% khung nhìn.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Bước Vị trí có thể chặn hoàn toàn người không dùng được bản đồ trực quan</h3>
+              <span class="finding-location">EXPERIENCE § Ghim kéo được; WCAG 2.5.1, 2.5.7, 1.1.1, 2.1.1</span>
+            </header>
+            <div class="finding-note">Tiếp khóa tới khi có ghim; không có GPS và EXIF thì chỉ còn chạm bản đồ. Người đọc màn hình hoặc run tay không đặt ghim chính xác được; không có nút chỉnh ghim hay phóng to thu nhỏ; xác nhận chỉ có &quot;Nguồn: GPS&quot; không có độ chính xác. Chạm bản đồ đã thay cho kéo (đạt 2.5.7) nhưng câu lỗi ngoài ranh giới lại bảo &quot;Kéo ghim&quot;.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm nhóm nút &quot;Dịch ghim&quot; (bước 10 m) và nút +/−; sau mỗi lần đặt ghim báo qua vùng live &quot;Ghim ở trong phường Hòa Xuân. Nguồn: GPS, sai số khoảng 15 m&quot;; khi GPS bị từ chối, B3 cho chọn Khu vực (Hòa Xuân / Hòa Châu / Hòa Phước) làm vị trí thô (cần xác nhận với PRD FR-7, là quyết định nghiệp vụ).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Token getPhoneNumber hết hạn sau 2 phút và nằm trước bước đồng ý</h3>
+              <span class="finding-location">EXPERIENCE § 1a, § State Patterns Đăng ký lần đầu, Open Question 8b; source-digest 6.1; WCAG 2.2.1, 3.3.7</span>
+            </header>
+            <div class="finding-note">Nếu backend đổi token lúc bấm &quot;Tiếp tục&quot; ở cuối cổng (sau khi đọc nội dung đồng ý dài và gõ họ tên), người đọc chậm hoặc lớn tuổi gặp lỗi hết hạn và phải xin quyền lại. Bảng lỗi không có câu riêng cho token hết hạn.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gọi backend đổi token ngay khi Zalo trả về, lưu số phía server hoặc nativeStorage. Nếu không được: câu riêng &quot;Phiên chia sẻ số điện thoại đã hết hạn. Chia sẻ lại để tiếp tục.&quot;, giữ nguyên đồng ý và họ tên đã nhập.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Nút gọi khẩn cần rõ hơn và khó bấm nhầm hơn</h3>
+              <span class="finding-location">DESIGN § Nút gọi điện; EXPERIENCE Component Patterns, Open Question 12; WCAG 2.5.8, 3.3.2, 1.3.1</span>
+            </header>
+            <div class="finding-note">Nhãn nhìn thấy chỉ là &quot;Gọi 115&quot;, &quot;Gọi 114&quot;; chức năng chỉ có ở nhãn đọc màn hình. Hai nút cạnh nhau, khoảng cách không định, ~132px mỗi nút ở 320px. tel: trong webview Zalo chưa kiểm, nếu hỏng không có phương án.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nhãn gồm chức năng (&quot;Gọi 115 · Cấp cứu&quot;, &quot;Gọi 114 · Cứu nạn, cứu hộ&quot;, &quot;Gọi 1022 · Tổng đài thành phố&quot;); xếp chồng một cột, cách ≥ 12px; in số thành chữ chọn được dưới nút làm phương án khi tel: không mở; thử tel: và API zmp-sdk trên iOS và Android trước khi chốt.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">Lỗi ảnh trên lớp phủ trượt tương phản và quá chật</h3>
+              <span class="finding-location">DESIGN § Ô ảnh; WCAG 1.4.3, 2.5.8, 1.4.10</span>
+            </header>
+            <div class="finding-note">&quot;Chưa tải lên được&quot; và bộ đếm trên lớp phủ 70% đạt 3.19 và 2.97 khi ảnh nền tối. Ô ảnh vuông phải chứa câu lỗi cộng hai nút chữ 44px: không vừa ở lưới 3 cột, tràn ở cỡ chữ lớn. (Gộp finding Token completeness #2 và Component coverage photo-tile của rubric.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ở trạng thái lỗi, lớp phủ đặc surface-base 100% cho chữ lỗi; hoặc chuyển tile lỗi thành dòng rộng hết bề ngang dưới lưới, có thumbnail nhỏ, câu lỗi và hai nút. Giữ tối thiểu hai cột ảnh ở 320px.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Thông báo trạng thái động chưa phủ đủ</h3>
+              <span class="finding-location">EXPERIENCE § Accessibility Floor Thông báo động; WCAG 4.1.3</span>
+            </header>
+            <div class="finding-note">Thiếu vùng aria-live cho: bộ đếm ảnh &quot;3/5&quot;, dòng lý do phía trên nút Tiếp, &quot;Đang lấy vị trí...&quot;, nguồn vị trí đổi, &quot;Bản đồ chưa tải được&quot;, mất mạng và &quot;đã giữ làm bản nháp&quot;, Snackbar, ô được bỏ. Chỉ nêu polite trong khi lỗi chặn nên là role=&quot;alert&quot;. Snackbar zmp-ui chưa rõ role. Khi thân B4 bị thay bằng thông báo mất mạng, tiêu điểm có thể lạc.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Lập bảng sự kiện → mức live: lỗi chặn, mất mạng, gửi thất bại dùng role=&quot;alert&quot;; thành công, bộ đếm, tải ảnh dùng role=&quot;status&quot;; chuyển tiêu điểm vào tiêu đề inline-message khi nó thay thân màn; xác nhận bằng TalkBack/VoiceOver (Open Question 13).</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Nút chính &quot;khóa&quot; mất khỏi thứ tự tiêu điểm</h3>
+              <span class="finding-location">DESIGN § Nút chính; EXPERIENCE § Component Patterns; WCAG 4.1.2, 3.3.1, 1.4.3</span>
+            </header>
+            <div class="finding-note">Nếu dùng thuộc tính disabled, người đọc màn hình không biết có nút Tiếp và vì sao khóa; chữ khóa chỉ 4.44. Dòng lý do không gắn với nút.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Dùng aria-disabled=&quot;true&quot;, gắn lý do bằng aria-describedby, bấm khi khóa thì đọc lý do và đưa tiêu điểm tới phần thiếu; đổi chữ khóa sang ink hoặc nền khóa nhạt hơn để ≥ 4.5.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Tiêu điểm có thể bị chân cố định che</h3>
+              <span class="finding-location">EXPERIENCE § Accessibility Floor, § Layout &amp; Spacing; WCAG 2.4.11</span>
+            </header>
+            <div class="finding-note">Chân wizard, dải mờ và thanh tab dưới là lớp cố định; ô mô tả, dòng Loại cuối danh sách và liên kết cuộn sát đáy có thể nằm dưới chân.</div>
+            <div class="finding-fix"><strong>Fix:</strong> scroll-padding-bottom bằng chiều cao chân + 16px; scrollIntoView({block:&#x27;center&#x27;}) khi nhận tiêu điểm; đo chiều cao chân động.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Ảnh trước/sau, ô ảnh và ImageViewer thiếu mô tả và phương án không vuốt</h3>
+              <span class="finding-location">EXPERIENCE § Khác; WCAG 1.1.1, 1.3.1, 2.5.1</span>
+            </header>
+            <div class="finding-note">Không có văn bản thay thế; nhãn &quot;Trước&quot;/&quot;Sau&quot; trong ảnh trùng chú thích. ImageViewer vuốt ngang, mâu thuẫn &quot;không vuốt&quot;.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gộp role=&quot;group&quot; &quot;Hiện trường trước và sau xử lý&quot;; alt = chú thích hiển thị, thêm ngày giờ nếu có; nhãn trong ảnh aria-hidden; ô ảnh &quot;Ảnh 2 trên 5&quot;; ImageViewer có nút &quot;Ảnh trước&quot;/&quot;Ảnh sau&quot; và bộ đếm.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Thuật ngữ và chữ khó với người lớn tuổi</h3>
+              <span class="finding-location">EXPERIENCE § Voice and Tone, § Quyền riêng tư; WCAG 3.1.3</span>
+            </header>
+            <div class="finding-note">&quot;Nguồn: GPS / Ảnh / Ghim tay&quot; khó hiểu; &quot;Ngoài thẩm quyền&quot; chỉ kèm ghi chú nếu có; &quot;Ranh giới&quot; trong câu lỗi; nội dung đồng ý dài, nhiều mệnh đề pháp lý.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi nhãn thành &quot;Vị trí lấy từ: định vị điện thoại / vị trí trong ảnh / chấm trên bản đồ&quot;; Ngoài thẩm quyền thêm câu cố định &quot;Việc này thuộc cấp thành phố, phường không xử lý được. Gọi 1022 để được hướng dẫn.&quot;; đồng ý có tóm tắt 3 dòng, chi tiết gập mở; &quot;ranh giới&quot; đổi &quot;trong phường Hòa Xuân&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Khối nguy hại và nhãn danh sách thiếu độ nổi bật</h3>
+              <span class="finding-location">DESIGN § safety-note-hazard; WCAG 1.3.3, 1.4.1</span>
+            </header>
+            <div class="finding-note">warning-surface chỉ 1.04:1 so với nền; còn viền trái 3px và tiêu đề nâu gần ink; spec chỉ định icon cảnh báo cho khối lưu ý B1 nhưng không cho khối nguy hại và nhãn danh sách. Không in hoa, không còi là hợp lý nhưng cần dấu hiệu hình dạng.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Icon cảnh báo 24px nét mảnh ở đầu khối và nhãn danh sách; viền 1px warning bao quanh; role=&quot;region&quot; nhãn đọc &quot;Cảnh báo chất thải nguy hại&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Ngữ nghĩa mục chọn Lĩnh vực/Loại chưa nêu</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns; WCAG 4.1.2, 1.3.1</span>
+            </header>
+            <div class="finding-note">Chưa chỉ định aria-expanded, role=&quot;radiogroup&quot; có nhãn, aria-checked, ngữ cảnh &quot;Đổ rác, xà bần trái phép, thuộc Rác thải và vệ sinh môi trường&quot;.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi vào spine: Lĩnh vực là button aria-expanded; Loại trong radiogroup có nhãn là tên Lĩnh vực; khi mở Lĩnh vực mới thông báo &quot;Đã đóng X, mở Y&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Hết hạn ảnh và bản nháp làm người dùng chậm phải nhập lại</h3>
+              <span class="finding-location">EXPERIENCE § Offline và bản nháp; ARCHITECTURE-SPINE AD-14; WCAG 2.2.1, 3.3.7</span>
+            </header>
+            <div class="finding-note">UPLOAD_EXPIRED đưa về B2 chọn lại ảnh mà không nêu thời hạn uploadId; bản nháp mất ảnh chưa tải; người đứng ngoài trời chờ mạng dễ gặp.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi thời hạn uploadId vào spine, hiển thị &quot;Ảnh còn giữ đến HH:mm&quot; khi gần hết hạn; khi hết hạn giữ thumbnail cục bộ chọn lại một chạm, không xóa mô tả/vị trí/Loại; báo qua role=&quot;alert&quot;.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">Ghim và ranh giới có thể mờ trên nền bản đồ</h3>
+              <span class="finding-location">DESIGN § Bản đồ và ghim; WCAG 1.4.11</span>
+            </header>
+            <div class="finding-note">Ghim accent không viền, nét đứt ink 2px đè lên tile Google/Leaflet; trên nền xanh lá hoặc cam có thể dưới 3:1. (Gộp phần ghim của Token completeness #2 trong rubric.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghim có viền ngoài trắng 2px và halo tối; nét ranh giới có lớp lót trắng 4px dưới nét ink 2px; kiểm ≥3:1 trên cả hai nguồn tile.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Mặc định zmp-ui lọt qua spine</h3>
+              <span class="finding-location">DESIGN § Elevation, Components</span>
+            </header>
+            <div class="finding-note">Placeholder (xám thường gặp 2.61:1), nút Modal/Snackbar mặc định xanh #0068FF (4.75:1, đạt nhưng trái &quot;không xanh Zalo&quot;), Spinner, BottomNavigation.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi token ghi đè cho placeholder (ink-secondary), nút Modal (accent), Snackbar; kiểm từng component trên thiết bị.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Trạng thái dùng chung màu; icon ba trạng thái chưa vẽ</h3>
+              <span class="finding-location">DESIGN § Chip trạng thái</span>
+            </header>
+            <div class="finding-note">&quot;Đã gửi&quot; và &quot;Ngoài thẩm quyền&quot; cùng #6B5C4C; phân biệt chỉ bằng chữ (đạt 1.4.1) nhưng quét nhanh dễ nhầm. (Gộp finding Chip icon của rubric.)</div>
+            <div class="finding-fix"><strong>Fix:</strong> Vẽ icon riêng cho cả sáu trạng thái trước khi dựng; icon Ngoài thẩm quyền khác Đã gửi.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">Câu lỗi ngoài ranh giới dùng &quot;Kéo ghim&quot; trong khi phương án chính là chạm</h3>
+              <span class="finding-location">EXPERIENCE § Voice and Tone (lỗi ngoài ranh giới); WCAG 2.5.7</span>
+            </header>
+            <div class="finding-note">Phương án chính cho 2.5.7 là chạm.</div>
+            <div class="finding-fix"><strong>Fix:</strong> &quot;Chạm vào bản đồ trong phường Hòa Xuân để chuyển ghim.&quot; Giữ message server khi có.</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">&quot;Bỏ ảnh&quot; không có hoàn tác</h3>
+              <span class="finding-location">EXPERIENCE § Component Patterns Ô ảnh</span>
+            </header>
+            <div class="finding-note">Người run tay dễ chạm nhầm nút 44px ở góc ô.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Snackbar &quot;Đã bỏ ảnh 2. Hoàn tác&quot; 5 giây; hoặc nút ở dòng riêng dưới ô ảnh khi cỡ chữ lớn.</div>
+          </article>
+</div></details></section>
+<div class="mechanical"><h3>Mechanical notes</h3><ul><li>Tồn tại: 8/8 sources: có thật; .working/ có đủ 3 file hình và 2 file ghi chú. Không có Mermaid. Tham chiếu {path} không lỗi.</li><li>Đối chiếu memlog nhất quán: nhãn trạng thái, wizard 4 bước, không xưng hô, đồng ý ở cổng Đăng ký lần đầu, B4 chỉ hỏi lại khi đổi phiên bản, tab ẩn ở màn xếp chồng, tổng đài dạng nút gọi, không dark mode, bo 14/12/10/chip, đậm tối đa 600, H1 26, H2 17, lề 24, nhóm 28, không bóng, không họa tiết.</li><li>Lệch memlog: chỉ phạm vi màu nhấn (Inheritance discipline). status-closed, warning, warning-surface, border-input là bổ sung ngoài memlog, đều gắn [ASSUMPTION] và có trong Open Questions.</li><li>Số liệu tương phản tính lại khớp bảng DESIGN (sai số ±0.01).</li><li>Lưu ý: status-submitted, status-closed, ink-secondary cùng hex #6B5C4C; &quot;Đã gửi&quot; và &quot;Ngoài thẩm quyền&quot; chỉ phân biệt bằng chữ và icon (icon chưa vẽ).</li><li>Phạm vi: Web và Flutter ngoài phạm vi có chủ đích, thêm qua Update mode; không tính là lỗ hổng.</li><li>Accessibility, ngoài phạm vi kiểm được (cần thử trên máy thật): VoiceOver/TalkBack trong webview Zalo; cỡ chữ hệ thống lớn nhất; bàn phím ảo và nút Back Android; Google Maps JS/Leaflet trong webview và độ chói ngoài nắng; tel: trên iOS/Android; ảnh chụp thật tối/ngược sáng; Reduce Motion; thử với 5-8 người dân từ 55 tuổi.</li></ul></div>
+<footer class="report-footer"><div class="meta"><span>Rubric: _bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/review-rubric.md</span><span>Generated: 2026-11-23</span></div></footer>
+</div>
+</body>
+</html>
