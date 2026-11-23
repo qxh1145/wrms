@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobile-8 · Chụp ảnh (Minh chứng)</title>
+<style>
+/*
+Màn: Mobile-8 Chụp ảnh, chế độ Minh chứng (key-mobile-camera). Spine quản:
+- DESIGN.md: § Components/Mobile — Hiện trường (mobile-camera: dải vị trí, khung ngắm, dải đáy, hàng ảnh 56dp bo md,
+  nút chụp 72dp, nút thu phóng 1×/2×, 'Xong'); § Colors/Mobile (surface-base trên ink 16.23:1); § Shapes/Mobile
+  (nút chụp tròn, A26); § Elevation & Depth/Mobile (camera phủ toàn màn nền ink).
+- EXPERIENCE.md: Component Patterns/Mobile (mobile-camera: Hành vi, Trạng thái 'Minh chứng, chưa có vị trí');
+  State Patterns/Mobile (Chụp ảnh); Key Flows Mobile UJ-3 #5 và nhánh lỗi 'định vị tắt'; Copy Deck/Mobile.
+- .memlog.md: GPS chỉ bật khi mở camera (C-6); Minh chứng cần vị trí, báo nguy hại thì không.
+Khung ngắm và ảnh nhỏ là hình giữ chỗ vẽ bằng token màu. Mọi hex là token DESIGN.md.
+
+*/
+
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;--s-rej:#A33224;--warn:#8A3A1A;--warn-bg:#FFF7EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,-apple-system,"SF Pro Text","Segoe UI",sans-serif;background:var(--line2);color:var(--ink);line-height:1.45}
+.page{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.page>h1{font-size:20px;font-weight:600}.page>p{font-size:14px;color:var(--ink2);max-width:780px;margin-top:4px}
+.cols{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px;align-items:flex-start}
+.col{width:360px;max-width:100%}
+.cap{font-size:14px;font-weight:600;margin-bottom:8px;min-height:62px}.cap span{display:block;font-weight:400;color:var(--ink2)}
+/* Khung Android 360 x 800dp: thanh trạng thái 24dp, thanh cử chỉ 24dp */
+.ph{width:360px;height:800px;background:var(--base);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px var(--ink2)}
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600}
+.sb .si{display:flex;gap:6px;align-items:center}
+.gb{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--base)}.gb i{width:108px;height:4px;border-radius:2px;background:var(--ink)}
+/* top-bar (AppBar): giữa, h2, nút quay lại 48dp */
+.tb{display:flex;align-items:center;min-height:56px;padding:4px;flex:none;background:var(--base)}
+.tb h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.3}
+.tb .bk,.tb .sp{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+.sc{flex:1;overflow:hidden;position:relative}
+.bd{padding:8px 24px 24px;display:flex;flex-direction:column;gap:28px}
+.lbd{padding:0 24px}
+/* status-chip: icon 16 nét 1.6 + label 14/600, không nền */
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.2}
+.c-sub{color:var(--s-sub)}.c-rec{color:var(--s-rec)}.c-prog{color:var(--s-prog)}.c-rej{color:var(--s-rej)}.c-warn{color:var(--warn)}.c-ink{color:var(--ink)}
+/* mobile-task-row = list-row biến thể không icon */
+.row{display:flex;align-items:center;gap:12px;padding:14px 0;min-height:76px;border-bottom:1px solid var(--line)}
+.row .tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.row b{font-size:16px;font-weight:600;line-height:1.45}.row .m2{font-size:14px;color:var(--ink2);line-height:1.4}.row .m3{font-size:14px;color:var(--ink);line-height:1.4}
+.row>svg{color:var(--ink2);flex:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink);min-height:48px}
+.lnk{color:var(--accent);font-weight:600;font-size:16px;min-height:48px;min-width:48px;display:inline-flex;align-items:center}
+/* inline-message */
+.im{display:flex;gap:8px;border-left:3px solid var(--ink2);padding:4px 0 4px 14px}
+.im.warn{border-color:var(--warn)}.im.warn>svg{color:var(--warn)}.im.info>svg{color:var(--ink2)}
+.im>svg{flex:none;margin-top:2px}.im b{display:block;font-size:16px;font-weight:600}.im p{font-size:16px;color:var(--ink)}
+.im .lnk{margin-bottom:-8px}
+.lst{margin-bottom:12px}
+/* mobile-tab-bar (NavigationBar 80dp) */
+.nav{height:80px;flex:none;display:flex;border-top:1px solid var(--line);background:var(--base)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;line-height:1.2;color:var(--ink2);text-decoration:none}
+.nav a.on{color:var(--accent);font-weight:600}
+.ti{position:relative;display:flex}
+.badge{position:absolute;top:-7px;left:13px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 6px}
+/* Nút */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600;line-height:1.2;font-family:inherit}
+.pri{background:var(--accent);color:var(--on-accent);border:0}
+.haz{background:var(--card);border:1px solid var(--s-rej);color:var(--s-rej)}
+/* mobile-action-bar = wizard-footer */
+.ab{background:var(--base);padding:12px 16px 18px;position:relative;flex:none}
+.ab::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px;background:linear-gradient(rgba(255,252,245,0),var(--base))}
+/* mobile-hazard-band = web-alert-band, ngoài vùng cuộn */
+.hz{background:var(--s-rej);color:var(--on-accent);padding:12px 24px;min-height:48px;display:flex;gap:12px;flex:none}
+.hz svg{flex:none;margin-top:2px}.hz b{display:block;font-size:16px;font-weight:600}.hz p{font-size:16px}
+/* mobile-detail-section */
+.hd{display:flex;flex-direction:column;gap:8px}
+.hd h1{font-size:26px;font-weight:600;line-height:1.25}
+.dl{font-size:16px;font-weight:600;color:var(--ink)}
+.stale{font-size:14px;color:var(--ink)}
+.safety{font-size:16px;color:var(--ink)}
+.sec h3{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:12px}
+.sec p{font-size:16px}.sec .mt{font-size:14px;color:var(--ink2)}
+.lr{padding:14px 0;border-bottom:1px solid var(--line);min-height:76px;display:flex;flex-direction:column;justify-content:center}
+.lr:first-of-type{border-top:1px solid var(--line)}
+.lr b{font-size:16px;font-weight:600}.lr span{font-size:14px;color:var(--ink2)}
+/* photo-tile */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--line)}
+.tile svg.img{display:block;width:100%;height:100%}
+.rm{position:absolute;top:0;right:0;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.rm i{width:30px;height:30px;border-radius:50%;background:rgba(255,252,245,.92);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.add{border:1px dashed var(--bi);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;color:var(--ink)}
+figure{margin:0}figcaption{font-size:14px;color:var(--ink2);margin-top:4px;line-height:1.4;overflow-wrap:anywhere}
+.cnt{font-size:14px;color:var(--ink);margin-bottom:8px}
+/* text-input */
+.fl{display:flex;flex-direction:column;gap:8px}.fl label{font-size:16px;font-weight:600}
+.ta{background:var(--card);border:1px solid var(--bi);border-radius:10px;min-height:96px;padding:12px;font-size:16px;color:var(--ink)}
+/* map-pin chỉ xem */
+.map{position:relative;height:280px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.mc{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px}
+.mbtn{width:48px;height:48px;background:var(--card);border:1px solid var(--bi);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.mz{position:absolute;right:8px;bottom:8px;width:auto;padding:0 12px;font-size:16px;font-weight:600}
+.pin{position:absolute;left:50%;top:44%;transform:translate(-50%,-100%)}
+.loc{font-size:16px;margin-top:12px}
+/* snackbar floating */
+.snk{position:absolute;left:16px;right:16px;bottom:40px;background:var(--ink);color:var(--base);border-radius:14px;min-height:52px;padding:12px 16px;font-size:16px;display:flex;align-items:center;z-index:2}
+/* mobile-camera */
+.cam{background:var(--ink);color:var(--base)}
+.cam .sb,.cam .gb{background:var(--ink);color:var(--base)}.cam .gb i{background:var(--base)}
+.gps{padding:12px 24px;font-size:16px;font-weight:600;flex:none}
+.vf{flex:1;position:relative;overflow:hidden}.vf svg{position:absolute;inset:0;width:100%;height:100%}
+.cb{padding:12px 16px 0;flex:none}
+.thr{display:flex;align-items:center;gap:8px;min-height:56px}
+.thr .cnt{color:var(--base);margin:0 auto 0 0}
+.th{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none}.th svg{display:block;width:100%;height:100%}
+.why{font-size:16px;color:var(--base);margin-top:12px}
+.crow{display:grid;grid-template-columns:1fr 72px 1fr;align-items:center;height:104px}
+.cbtn{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--base);font-size:16px;font-weight:600}
+.shut{width:72px;height:72px;border-radius:50%;background:var(--base);box-shadow:0 0 0 2px var(--ink)}
+.shut.lk{background:transparent;border:2px solid var(--base);box-shadow:none}
+.rt{display:flex;align-items:center;justify-content:space-between;padding-left:12px}
+</style></head>
+<body><div class="page"><h1>Mobile-8 · Chụp ảnh (Minh chứng)</h1><p>Anh Tuấn chụp Minh chứng ở bãi chiều 24/11/2026 (UJ-3 #5). Không có lựa chọn thư viện ảnh; không chữ đè lên khung ngắm.</p><div class="cols"><div class="col"><p class="cap">A · Đã có vị trí<span>Đã chụp hai ảnh; ảnh mới nhất bên phải.</span></p><div class="ph cam"><div class="sb"><span>15:25</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div><div class="gps" role="status">Đã có vị trí</div><div class="vf"><svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Khung ngắm"><rect width="360" height="460" fill="#E2D5BC"/><rect y="250" width="360" height="210" fill="#94836F"/><rect y="250" width="360" height="5" fill="#6B5C4C"/><rect x="40" y="120" width="5" height="135" fill="#6B5C4C"/><rect x="250" y="150" width="90" height="100" fill="#EBE1CE"/><rect x="200" y="330" width="44" height="16" rx="4" fill="#EBE1CE"/></svg></div><div class="cb"><div class="thr"><span class="cnt">2 ảnh</span><span class="th"><svg class="img" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh Minh chứng"><rect width="120" height="120" fill="#E2D5BC"/><rect y="62" width="120" height="58" fill="#94836F"/><rect x="70" y="30" width="40" height="34" fill="#FFFCF5"/><rect x="70" y="30" width="40" height="34" fill="none" stroke="#6B5C4C" stroke-width="2"/></svg></span><span class="th"><svg class="img" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh Minh chứng"><rect width="120" height="120" fill="#EBE1CE"/><rect y="70" width="120" height="50" fill="#94836F"/><rect y="70" width="120" height="3" fill="#6B5C4C"/><rect x="10" y="34" width="3" height="40" fill="#6B5C4C"/><rect x="80" y="86" width="16" height="6" rx="2" fill="#E2D5BC"/></svg></span></div><div class="crow"><span class="cbtn" role="button" aria-label="Quay lại"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span><span class="shut" role="button" aria-label="Chụp ảnh"></span><span class="rt"><span class="cbtn" role="button" aria-label="Phóng to 2 lần">1×</span><span class="cbtn" role="button">Xong</span></span></div></div><div class="gb"><i></i></div></div></div><div class="col"><p class="cap">B · Chưa có vị trí (Minh chứng)<span>Nút chụp khóa thành vòng rỗng; dòng lý do ngay trên nút; app vẫn tiếp tục lấy vị trí.</span></p><div class="ph cam"><div class="sb"><span>15:21</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div><div class="gps" role="status">Đang lấy vị trí...</div><div class="vf"><svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Khung ngắm"><rect width="360" height="460" fill="#E2D5BC"/><rect y="250" width="360" height="210" fill="#94836F"/><rect y="250" width="360" height="5" fill="#6B5C4C"/><rect x="40" y="120" width="5" height="135" fill="#6B5C4C"/><rect x="250" y="150" width="90" height="100" fill="#EBE1CE"/><rect x="200" y="330" width="44" height="16" rx="4" fill="#EBE1CE"/></svg></div><div class="cb"><div class="thr"><span class="cnt">0 ảnh</span></div><p class="why">Chưa có vị trí. Minh chứng cần vị trí lúc chụp; bật định vị hoặc ra chỗ thoáng.</p><div class="crow"><span class="cbtn" role="button" aria-label="Quay lại"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span><span class="shut lk" role="button" aria-label="Chụp ảnh, chưa dùng được vì chưa có vị trí"></span><span class="rt"><span class="cbtn" role="button" aria-label="Phóng to 2 lần">1×</span><span class="cbtn" role="button">Xong</span></span></div></div><div class="gb"><i></i></div></div></div></div></div></body></html>

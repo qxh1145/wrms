@@ -1,6 +1,6 @@
 ---
-name: WRMS — Mini App Người dân và Web cán bộ
-description: Zalo Mini App cho Người dân phường Hòa Xuân gửi và theo dõi phản ánh hiện trường về môi trường sống (zmp-ui 1.11), và Web cho Admin, Cán bộ phường, Lãnh đạo trên Ant Design 6, khung thiết kế 1366px, reflow tới 320px. Hướng hình ảnh B "Giấy kem", chỉ light mode. Token chữ tính bằng rem, gốc 16px; Web dùng giá trị px tương đương.
+name: WRMS — Mini App Người dân, Web cán bộ và app Cán bộ phòng ban
+description: Zalo Mini App cho Người dân phường Hòa Xuân gửi và theo dõi phản ánh hiện trường về môi trường sống (zmp-ui 1.11); Web cho Admin, Cán bộ phường, Lãnh đạo trên Ant Design 6, khung thiết kế 1366px, reflow tới 320px; và app Flutter cho Cán bộ phòng ban (Android, Material 3), khung 360dp, kiểm 320dp. Hướng hình ảnh B "Giấy kem", chỉ light mode. Token chữ tính bằng rem, gốc 16px; Web dùng giá trị px tương đương, Mobile dùng số tương đương bằng dp.
 status: final
 created: 2026-11-22
 updated: 2026-11-23
@@ -110,6 +110,8 @@ spacing:
   web-control-height: 44px # nút, ô nhập, ô chọn, mục menu
   web-control-height-sm: 36px # chip lọc nhanh, nút trong dòng bảng, vùng bấm ô chọn dòng
   web-row-min: 56px # cao tối thiểu của dòng bảng và dòng web-list-row
+  # Mobile (Flutter Material 3, Android)
+  mobile-tap-min: 48px # vùng chạm tối thiểu Android (C-4); MaterialTapTargetSize.padded
 components:
   button-primary:
     background: '{colors.accent}'
@@ -673,13 +675,119 @@ components:
     menuButtonSize: '{spacing.tap-min}'
     drawerWidth: '{components.web-layout.siderWidth}'
     controlMinHeight: '{spacing.tap-min}'
+  # Mobile (Update 23/11, Flutter Material 3)
+  # Tên dùng chung với EXPERIENCE.md. Số đo đọc là dp (1px ở đây = 1dp). Mỗi component ghi "giống" một component có sẵn
+  # và chỉ nêu phần khác; số ngoài quyết định là [ASSUMPTION], Sổ giả định A20–A44.
+  # Vùng chạm: mọi khóa ...Size bằng {spacing.tap-min} của component Mini App dùng lại (top-bar.backButtonSize,
+  # photo-tile.removeButtonSize, map-pin, image-viewer, snackbar, text-link) đọc là {spacing.mobile-tap-min} trên Mobile.
+  mobile-tab-bar:
+    note: 'giống bottom-tab-bar; NavigationBar'
+    height: 80px
+    borderTop: '1px solid {colors.line}'
+    indicator: transparent
+    labelLines: '1'
+    labelMaxTextScale: '1.3'
+    badgeBackground: '{colors.accent}'
+    badgeForeground: '{colors.on-accent}'
+    badgeTypography: '{typography.tab}'
+    badgeFontWeight: '600'
+    badgeLargeSize: 20px
+    badgeMaxTextScale: '2'
+    badgeMaxCount: '99'
+    tooltipShowDuration: 5s
+  mobile-task-row:
+    note: 'giống list-row biến thể không icon; InkWell + Column, bốn dòng'
+    deadlineTypography: '{typography.meta}'
+    deadlineColor: '{colors.ink}'
+    unreadDot: '{components.list-row.unreadDot}'
+    unreadDotSize: '{components.list-row.unreadDotSize}'
+    onHoldForeground: '{colors.status-rejected}'
+    pressedBackground: '{colors.surface-selected}'
+  mobile-filter-chips:
+    note: 'giống web-filter-chips; FilterChip trong Wrap, không cuộn ngang'
+    height: '{spacing.web-control-height-sm}'
+    tapTarget: '{spacing.mobile-tap-min}'
+    border: '1px solid {colors.border-input}'
+  mobile-detail-section:
+    note: 'Chi tiết Nhiệm vụ (Mobile-6); map-pin chỉ xem, không nhóm Dịch ghim'
+    title: '{typography.h1}'
+    deadline: '{typography.body-strong}'
+    deadlineColor: '{colors.ink}'
+    sectionTitle: '{typography.h2}'
+    reasonBorderLeft: '{components.inline-message.borderLeftWarning}'
+  mobile-action-bar:
+    note: 'giống wizard-footer, tới hai nút; Scaffold.bottomNavigationBar + SafeArea'
+    paddingX: '{components.wizard-footer.paddingX}'
+    gap: '{spacing.3}'
+    maxHeightRatio: '{components.wizard-footer.maxHeightRatio}'
+    layout: OverflowBar
+    overflowSpacing: '{spacing.3}'
+    consequenceTypography: '{typography.meta}'
+    consequenceColor: '{colors.ink}'
+  mobile-hazard-button:
+    note: 'giống button-secondary; OutlinedButton.icon, đứng ngoài mobile-action-bar'
+    border: '1px solid {colors.status-rejected}'
+    foreground: '{colors.status-rejected}'
+    icon: triangle-alert
+    iconColor: '{colors.status-rejected}'
+  mobile-hazard-band:
+    note: 'giống web-alert-band, dưới top-bar, không nút đóng; Semantics(liveRegion: true)'
+    background: '{colors.status-rejected}'
+    foreground: '{colors.on-accent}'
+    minHeight: '{components.web-alert-band.minHeight}'
+    position: 'ngay dưới top-bar, ngoài vùng cuộn'
+    extraLineTypography: '{typography.body}'
+  mobile-camera:
+    note: 'giống image-viewer; gói camera + geolocator, không chọn ảnh từ thư viện'
+    background: '{colors.ink}'
+    gpsBandBackground: '{colors.ink}'
+    gpsBandForeground: '{colors.surface-base}'
+    shutterSize: 72px
+    shutterColor: '{colors.surface-base}'
+    shutterRingOuter: '2px {colors.ink}'
+    shutterLocked: 'vòng rỗng 2px {colors.surface-base}'
+    controlSize: '{spacing.mobile-tap-min}'
+    bottomBarBackground: '{colors.ink}'
+    thumbSize: 56px
+    counterTypography: '{typography.meta}'
+  mobile-evidence-review:
+    note: 'giống bước B2 Ảnh và mô tả: photo-tile (ô cuối Chụp thêm) và text-input ghi chú'
+    caption: '{typography.meta}'
+    removeButtonSize: '{spacing.mobile-tap-min}'
+  mobile-pending-evidence:
+    note: 'giống inline-message biến thể thông tin; khi có khối này thì không có mobile-action-bar'
+    borderLeft: '{components.inline-message.borderLeftInfo}'
+    borderLeftStuck: '{components.inline-message.borderLeftError}'
+    borderLeftHazard: '{components.inline-message.borderLeftError}'
+  mobile-decline-sheet:
+    note: 'giống modal; showModalBottomSheet(isScrollControlled: true, useSafeArea: true)'
+    background: '{colors.surface-card}'
+    radiusTop: '{rounded.lg}'
+    padding: '{spacing.5}'
+    scrim: '{components.modal.scrim}'
+    scrimOpacity: '{components.modal.scrimOpacity}'
+    closeButtonSize: '{spacing.mobile-tap-min}'
+  mobile-permission-explainer:
+    note: 'giống consent-block; Mobile-3 thêm text-link Để sau; biến thể khối trong danh sách'
+    blockBorderLeft: '{components.inline-message.borderLeftWarning}'
+  mobile-update-blocker:
+    note: 'giống consent-block, không thanh tab; PopScope(canPop: false)'
+    version: '{typography.meta}'
+  mobile-login:
+    note: 'giống web-login nhưng không khung thẻ; ô nhập theo text-input'
+    background: transparent
+    border: none
+    width: '100%'
+    inputHeight: '{spacing.mobile-tap-min}'
+    inputRadius: '{rounded.sm}'
+    passwordToggleSize: '{spacing.mobile-tap-min}'
 ---
 
-# WRMS — DESIGN.md (Zalo Mini App cho Người dân, Web cho cán bộ)
+# WRMS — DESIGN.md (Zalo Mini App cho Người dân, Web cho cán bộ, app Flutter cho Cán bộ phòng ban)
 
 > **Spine thắng hình.** Khi spine mâu thuẫn với Figma, mock hay wireframe, spine thắng.
 >
-> **Phạm vi.** Spine này phủ hai bề mặt: Zalo Mini App cho Người dân, và Web cho Admin, Cán bộ phường (gồm Cán bộ phụ trách) và Lãnh đạo, thêm qua Update mode 23/11. Phần Web nằm ở tiểu mục **Web** cuối mỗi section; mọi đoạn khác là Mini App. App Flutter (Cán bộ phòng ban) chưa thiết kế. Hành vi, câu chữ và trạng thái nằm ở [`EXPERIENCE.md`](EXPERIENCE.md).
+> **Phạm vi.** Spine này phủ ba bề mặt: Zalo Mini App cho Người dân; Web cho Admin, Cán bộ phường (gồm Cán bộ phụ trách) và Lãnh đạo; app Flutter trên Android cho Cán bộ phòng ban. Web và app Flutter thêm qua Update mode 23/11. Phần Web nằm ở tiểu mục **Web**, phần app Flutter ở tiểu mục **Mobile** ngay sau Web, cuối mỗi section; mọi đoạn khác là Mini App. Hành vi, câu chữ và trạng thái nằm ở [`EXPERIENCE.md`](EXPERIENCE.md).
 >
 > **Viết tắt.** B1–B4: bốn bước của wizard Gửi phản ánh (tiêu đề ở `wizard-progress`). IA: information architecture, kiến trúc thông tin. memlog: nhật ký quyết định của dự án (`.memlog.md`).
 
@@ -694,6 +802,7 @@ components:
 
   Các component còn lại có hình trên Figma, chờ duyệt (Open Questions 1).
 - **Web**: chưa có Figma. [`mockups/web-density-options.html`](mockups/web-density-options.html) so hai mật độ cho Hàng chờ của Admin ở 1366 × 768: phương án B "Thoáng" và sắc đỏ `#A33224` được chọn; phương án A "Gọn" và sắc đỏ còn lại bị loại. Danh sách điểm spine khác mock nằm một chỗ: `EXPERIENCE.md` § Tham chiếu hình, đoạn Web.
+- **Mobile**: chưa có Figma hay wireframe. Bốn mock HTML khung Android 360 × 800dp, light mode, chủ dự án duyệt 23/11 (Open Questions MB23, đã giải quyết): [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) minh họa Mobile-4 Cần xử lý lúc có sóng và lúc mất sóng có dải nhắc (`mobile-tab-bar`, `mobile-task-row`, chip trạng thái, nhãn suy ra); [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) minh họa Mobile-6 Đang xử lý (đầu màn và đã cuộn) và Tạm dừng (`mobile-detail-section`, `mobile-hazard-button`, `mobile-action-bar`, `mobile-hazard-band`); [`mobile-camera.html`](mockups/mobile-camera.html) minh họa Mobile-8 chế độ Minh chứng lúc đã có và chưa có vị trí (`mobile-camera`); [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) minh họa Mobile-9 rồi Mobile-6 lúc Minh chứng chờ gửi và lúc đã gửi (`mobile-evidence-review`, `mobile-pending-evidence`, `snackbar`). Ảnh và bản đồ trong mock là hình giữ chỗ vẽ bằng token. Mười màn còn lại (Mobile-1, 2, 3, 5, 7, 10, 11, 12, 13, 14) chỉ có đặc tả chữ, theo lựa chọn của chủ dự án (memlog 23/11). Chi tiết nhỏ mock chưa chốt: Sổ giả định A45–A49.
 
 ## Brand & Style
 
@@ -712,6 +821,14 @@ Web là chỗ làm việc của cán bộ: Admin duyệt Hàng chờ, Cán bộ 
 Web áp nguyên tắc HIG cho máy tính, không bắt chước hình thức macOS: phân cấp bằng chữ và khoảng trắng; Sider tối đa hai cấp; split view giữ highlight dòng đang chọn; bảng rộng có nền dòng xen kẽ; nút chính cuối hàng; tô màu tiết chế, chỉ cho trạng thái và hành động chính. Không lấy cỡ chữ 13 pt của macOS: mật độ theo phương án B "Thoáng" (chữ thân 16px, điều khiển 44px, bo 12px), gần Mini App.
 
 Web dựng trên Ant Design 6 (React 19); spine chỉ nêu phần khác mặc định (§ Components, Web — Ant Design 6 theme). Khung thiết kế 1366px; mọi màn reflow tới 320px (§ Layout & Spacing, Web). Một điểm khác Mini App có chủ đích: dải Cảnh báo đỏ nền đặc (§ Colors).
+
+### Mobile
+
+App Flutter là công cụ của Cán bộ phòng ban: nhận Nhiệm vụ, đọc chi tiết, nộp Minh chứng, báo chất thải nguy hại. Có hai bối cảnh dùng (C-2): ở văn phòng (Wi-Fi ổn, ngồi bàn, đọc kỹ rồi Nhận hoặc Từ chối) và ở hiện trường (4G chập chờn, ngoài nắng, một tay cầm máy, chụp và nộp). Hình theo Mini App, không theo Web (memlog 23/11): hướng B "Giấy kem", nền kem, một màu nhấn cam đất, chỉ light mode, không logo, câu chữ không xưng hô. Tên app trên máy là "WRMS" `[ASSUMPTION]` (A32).
+
+App dựng trên Material 3 (gọi tắt M3) của Flutter; không tự dựng lại zmp-ui, không dùng Cupertino (memlog 23/11). M3 là bộ khung. Màu, chữ và bo góc đặt bằng token của spine qua `ThemeData` để màn nhìn như Mini App. Spine chỉ nêu phần khác mặc định M3 (§ Components, Mobile — Material 3 theme). Nguyên tắc HIG của Mini App giữ nguyên (rõ ràng, tiết chế, phân cấp bằng chữ và khoảng trắng); riêng vùng chạm theo Android, 48dp.
+
+Hai điểm khác Mini App có chủ đích: dải đỏ nền đặc khi Nhiệm vụ Tạm dừng vì chất thải nguy hại (như dải của Web, § Colors), và nút báo nguy hại viền đỏ hiện ở Chi tiết Nhiệm vụ mỗi khi trạng thái cho phép.
 
 ## Colors
 
@@ -810,6 +927,50 @@ Web dùng nguyên bảng màu trên, không thêm hex nào. Ánh xạ sang token
 
 Các màu tự suy tính theo thuật toán bảng màu của Ant Design (`@ant-design/colors`); kiểm lại bằng `theme.getDesignToken()` khi dựng.
 
+### Mobile
+
+Mobile dùng nguyên bảng màu trên, không thêm hex nào. M3 nhận màu qua một `ColorScheme` ghi đủ hex, không sinh bằng `fromSeed` (bảng ánh xạ ở § Components, Mobile — Material 3 theme).
+
+- **Dải đỏ** (`mobile-hazard-band`): nền `{colors.status-rejected}`, chữ và icon `{colors.on-accent}` (6.91:1), cùng cặp màu và cùng nghĩa với `web-alert-band`. Đây là mảng màu đặc duy nhất của Mobile.
+- **Nút báo nguy hại** (`mobile-hazard-button`): viền, chữ và icon `{colors.status-rejected}` trên nền `{colors.surface-card}` (6.91:1).
+- **Đỏ** trên Mobile chỉ dành cho nguy hại, lỗi và nhãn Tạm dừng; huy hiệu số dùng `{colors.accent}` như Mini App, thay nền đỏ mặc định của `Badge`.
+- **Thông tin phải đọc ngoài nắng** (Hạn chót, cảnh báo, lý do trả lại) dùng `{colors.ink}` hoặc màu trạng thái, không dùng `{colors.ink-secondary}` (C-3). Chữ phụ khác vẫn dùng `{colors.ink-secondary}`.
+- **Lớp phủ nhấn** của M3 (`onSurface` 10%) làm chữ `accent` trên nó tụt dưới 4.5:1, nên đổi thành `{colors.surface-selected}`, như nền khi nhấn của Mini App.
+- **Màu nhấn** không thêm nhóm. Chỗ dùng trên Mobile xếp vào bốn nhóm của § Colors:
+  - Hành động: nút chính, liên kết.
+  - Điều khiển đang chọn: tab đang chọn (icon và nhãn), chip lọc đang chọn (viền, chữ, dấu tích), viền ô nhập khi đang nhập, vòng tiêu điểm.
+  - Chỉ báo cần chú ý: huy hiệu số ở tab Thông báo, chấm chưa đọc ở `mobile-task-row` và dòng thông báo, ghim bản đồ.
+  - Lời nhắc an toàn: không có chỗ dùng mới.
+
+**Tỷ lệ tương phản thêm cho Mobile** (WCAG 2.x; các cặp ở bảng tương phản của Mini App và của Web phía trên vẫn áp):
+
+| Cặp | Tỷ lệ | Ngưỡng |
+| --- | --- | --- |
+| `on-accent` trên `status-rejected` (`mobile-hazard-band`) | 6.91 | 4.5 |
+| `status-rejected` trên `surface-card` / `surface-base` (`mobile-hazard-button`, nhãn Tạm dừng) | 6.91 / 6.74 | 4.5 |
+| `status-rejected` trên `warning-surface` (`onErrorContainer` trên `errorContainer`) | 6.51 | 4.5 |
+| `status-rejected` trên `surface-selected` (`mobile-hazard-button` và dòng Tạm dừng khi nhấn) | 6.12 | 4.5 |
+| `accent` trên `surface-selected` (`onPrimaryContainer` trên `primaryContainer`; chữ `accent` khi nhấn, chip lọc đang chọn) | 4.78 | 4.5 |
+| `accent` trên `surface-base` (icon và nhãn tab đang chọn) | 5.27 | 4.5 |
+| `on-accent` trên `accent` (`Badge`, `FilledButton`) | 5.40 | 4.5 |
+| `surface-base` trên `ink` (`mobile-camera`, dải GPS, `snackbar`) | 16.23 | 4.5 |
+| `warning` trên `surface-selected` (chip Bị trả lại, nhãn quá hạn ở dòng đang nhấn) | 6.88 | 4.5 |
+| `status-in-progress` trên `surface-base` / `surface-selected` (Chờ nghiệm thu, Minh chứng chờ gửi) | 5.58 / 5.06 | 4.5 |
+| `border-input` trên `surface-base` (viền `Chip` sau ghi đè) | 3.57 | 3 |
+| `ink-secondary` trên `line` (`FilledButton`, `OutlinedButton` khóa sau ghi đè) | 4.97 | Điều khiển khóa được miễn; spine vẫn giữ như Mini App |
+
+**Mặc định M3, để đối chiếu** (đã ghi đè, trừ lớp phủ nhấn trên `FilledButton`):
+
+| Cặp | Tỷ lệ | Ngưỡng |
+| --- | --- | --- |
+| Mặc định M3, `FilledButton` khóa: chữ `onSurface` 38% (≈ `#9D968F`) trên nền `onSurface` 12% (≈ `#E5E1DA`) | 2.24 | Được miễn, nhưng khó đọc ngoài nắng: ghi đè |
+| Mặc định M3, `OutlinedButton` khóa: chữ `onSurface` 38% (≈ `#ADA7A0`) trên `surface-base` | 2.33 | Như trên: ghi đè |
+| Mặc định M3, viền `Chip` bằng `outlineVariant` (= `line`) trên `surface-base` | 1.27 | 3: không đạt, ghi đè |
+| Mặc định M3, lớp phủ nhấn `onSurface` 10% trên `surface-base` (≈ `#E9E6DE`) dưới chữ `accent` | 4.33 | 4.5: không đạt, ghi đè |
+| Mặc định M3, lớp phủ nhấn `onPrimary` 10% trên `FilledButton` (≈ `#BC5A35`) dưới chữ `on-accent` | 4.51 | 4.5: đạt sát ngưỡng, giữ |
+
+Màu lớp phủ tính bằng trộn alpha rồi làm tròn về hex; kiểm lại trên máy khi dựng.
+
 ## Typography
 
 Figma: [Foundations → 11 text style](https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=2-2). Figma dùng Inter làm font đại diện; app thật dùng font hệ thống (SF trên iPhone, Roboto trên Android).
@@ -863,6 +1024,31 @@ Quy tắc:
 - `button`, `button-hero` và `tab` không dùng trên Web.
 - Bậc tiêu đề tách khỏi cỡ chữ. `Typography.Title level={n}` sinh đúng thẻ `<hn>`, nên: cấp 1 là `h1` (26, một mỗi trang), cấp 2 là `web-heading` (20), cấp 3 là `h2` (17), cấp 4 là `body-strong` (16). Số liệu `display` không dựng bằng `Typography.Title`. Cỡ tiêu đề `web-header` ở trang có `web-page-header`: § Components, `web-header`. Bậc trong từng màn: `EXPERIENCE.md` § Accessibility Floor, Web.
 
+### Mobile
+
+Font là Roboto, font mặc định của Flutter trên Android (đã có trong chồng font của spine); không nạp font, không thêm token chữ. Thang chữ dùng lại token của Mini App; ánh xạ sang `TextTheme` ở § Components, Mobile — Material 3 theme.
+
+**Đơn vị.** `fontSize` của Flutter tính bằng dp và tự nhân theo cỡ chữ hệ thống (`MediaQuery.textScalerOf`), nên token rem đổi thẳng sang số tương đương ở gốc 16: `body` 16, `meta` 14, `h1` 26. Không chặn `textScaler` ở cấp app.
+
+| Token | Cỡ (dp) / đậm | Dùng cho trên Mobile |
+| --- | --- | --- |
+| `h1` | 26 / 600 | Tên Loại phản ánh ở đầu Chi tiết Nhiệm vụ; tiêu đề `mobile-login`, `mobile-permission-explainer`, `mobile-update-blocker` |
+| `h2` | 17 / 600 | Tiêu đề `top-bar` (`AppBar`), tiêu đề khối của `mobile-detail-section`, tiêu đề `mobile-decline-sheet` và hộp thoại |
+| `body` | 16 / 400 | Thân, ô nhập, `snackbar`, chữ mặc định của `Text` |
+| `body-strong` | 16 / 600 | Dòng 1 của `mobile-task-row`, Hạn chót ở đầu Chi tiết Nhiệm vụ, nhãn ô nhập, liên kết |
+| `meta` | 14 / 400 | Dòng 2 và 3 của `mobile-task-row`, chú thích ảnh, chữ chip lọc chưa chọn, dòng phiên bản ở `mobile-update-blocker` |
+| `label` | 14 / 600 | Chip trạng thái, chip lọc đang chọn |
+| `button` | 17 / 600 | Nút chính, nút phụ, `mobile-hazard-button` |
+| `tab` | 13 / 400, đang chọn 600 | Nhãn `mobile-tab-bar`; số trên huy hiệu (đậm 600) |
+
+`display` và `button-hero` không dùng trên Mobile.
+
+Quy tắc:
+
+- Quy tắc chữ của Mini App giữ nguyên: đậm tối đa 600; không cắt chữ bằng dấu ba chấm ở Loại phản ánh, nhãn nút, nhãn trạng thái, Hạn chót và tiêu đề màn (`top-bar`, tối đa hai dòng); không viết hoa toàn bộ, không chữ nghiêng.
+- Bố cục chịu được cỡ chữ hệ thống 200% (C-10); từng component dàn lại theo bảng Reflow ở § Layout & Spacing, Mobile.
+- **Ngoại lệ duy nhất:** nhãn `mobile-tab-bar` giữ giới hạn cỡ chữ 130% mặc định của `NavigationBar`. Icon vẫn rõ, TalkBack đọc đủ tên mục, nhấn giữ hiện tooltip chữ lớn trong 5 giây. Mọi chữ khác co giãn tới 200%, kể cả số trên huy hiệu; viên huy hiệu cao theo chữ (memlog 23/11 `(override)`; MB9 đã giải quyết). Cách kiểm: `EXPERIENCE.md` § Accessibility Floor, Mobile.
+
 ## Layout & Spacing
 
 Figma: [Foundations → WRMS / Spacing](https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=2-2).
@@ -904,6 +1090,28 @@ Ba khoảng màn (hành vi từng khoảng: `EXPERIENCE.md` § Responsive & Plat
 | 768–1199px | Một cột rộng tối đa 720px giữa vùng chính, Sider thu gọn, `web-action-panel` đứng trên cột hiện trường; Hàng chờ không chia đôi mà là danh sách `web-list-row` | Bảng giữ dạng bảng, ẩn cột phụ `[ASSUMPTION]`; bảng Quản trị cuộn ngang bên trong khung bảng |
 | Dưới 768px (`web-mobile-shell`) | Một cột hẹp, Sider thành `Drawer`, lề `{spacing.web-page-margin}`; màn chụp ảnh `capture` chỉ có ở Cán bộ phường | Mọi điều khiển cao từ `{spacing.tap-min}`, không dùng cỡ `{spacing.web-control-height-sm}`; `web-table` thành danh sách `web-list-row` `[ASSUMPTION]`, trừ bảng Quản trị (giữ bảng, cuộn ngang trong khung) |
 
+### Mobile
+
+**Đơn vị.** Số đo ở frontmatter ghi bằng px; trên Flutter đọc là dp (logical pixel).
+
+Chỉ điện thoại Android (C-1). Khung thiết kế 360dp dọc, kiểm ở 320dp; không thiết kế riêng cho máy tính bảng. Một cột, cuộn dọc, như Mini App.
+
+- **Hướng màn:** không khóa (C-1 đổi 23/11 theo WCAG 1.3.4). Xoay ngang dùng cùng bố cục một cột, rộng tối đa 600dp, căn giữa; khung nhìn thấp dưới 480dp thì chỉ `top-bar` và `mobile-hazard-band` cố định, `mobile-action-bar` chuyển xuống cuối vùng cuộn `[ASSUMPTION]` (A36).
+- **Lề** `{spacing.screen-margin}` như Mini App, không thêm token: nội dung rộng 312dp ở 360dp, 272dp ở 320dp (bằng Mini App ở 320px). Giữa các mục lớn `{spacing.section-gap}`.
+- **Vùng chạm:** mọi điều khiển từ `{spacing.mobile-tap-min}` × `{spacing.mobile-tap-min}` (Android; Mini App dùng `{spacing.tap-min}`), giữ `materialTapTargetSize: padded`. Mọi chỗ component Mini App dùng `{spacing.tap-min}` (`top-bar`, `photo-tile`, `map-pin`, `image-viewer`, `snackbar`, `text-link`) đổi thành `{spacing.mobile-tap-min}` trên Mobile. Chip lọc nhìn cao `{spacing.web-control-height-sm}` nhưng vùng chạm vẫn `{spacing.mobile-tap-min}`.
+- **Thao tác chính ở đáy** (C-4): nút chính nằm ở `mobile-action-bar` cố định cuối màn, cộng vùng an toàn đáy (`SafeArea`); không đặt thao tác chính ở góc trên. Hai nút đặt trong `OverflowBar`, cách `{spacing.3}`, đệm ngang `{components.wizard-footer.paddingX}`; khi không đủ chỗ: bảng Reflow bên dưới. Thanh cao tối đa `{components.wizard-footer.maxHeightRatio}` chiều cao khung nhìn, như `wizard-footer`.
+- **Thanh tab** (`mobile-tab-bar`) chỉ hiện ở bốn màn tab; màn xếp chồng (Chi tiết Nhiệm vụ, Camera, Nộp Minh chứng…) ẩn thanh tab.
+
+**Reflow khi hẹp hoặc chữ lớn.** Bảng reflow của Mini App vẫn áp cho `photo-tile`. Thêm:
+
+| Component | Mặc định | Khi hẹp hoặc chữ lớn |
+| --- | --- | --- |
+| `mobile-action-bar` | Hai nút một hàng | Không đủ chỗ cho hai nhãn: `OverflowBar` xếp dọc, rộng hết vùng nội dung, nút chính dưới cùng `[ASSUMPTION]` (A22) |
+| `top-bar` | Tiêu đề một dòng | Tiêu đề hai dòng, thanh cao theo chữ, tối thiểu `{components.top-bar.minHeight}` |
+| `mobile-task-row` | Bốn dòng | Mỗi dòng xuống hàng, dòng cao lên; Hạn chót không bị cắt |
+| `mobile-filter-chips` | `Wrap` | Thêm hàng chip, không cuộn ngang `[ASSUMPTION]` (A25); chiều cao ở 320dp × 200% đo khi dựng Figma (Mobile-5 không có mock; MB23) |
+| `mobile-tab-bar` | Nhãn một dòng | Nhãn dừng ở 130% (ngoại lệ ở § Typography, Mobile) |
+
 ## Elevation & Depth
 
 Phẳng. Phân cấp đến từ khoảng trắng, đường kẻ 1px và cỡ chữ, không từ bóng đổ.
@@ -928,6 +1136,22 @@ Các lớp chồng:
 - `message` (thông báo ngắn): nằm ngay dưới dải và thanh đầu trang, không đè lên dải; hình ở § Components, Web — Ant Design 6 theme.
 - `web-action-panel` dính khi cuộn (chỉ ở bố cục hai cột), không thêm bóng khi dính.
 - Khung nhìn thấp dưới 500px (zoom lớn, điện thoại xoay ngang): chỉ dải còn dính; thanh đầu trang, `web-action-panel` và chân `web-compare` thành tĩnh `[ASSUMPTION]` (`EXPERIENCE.md` § Accessibility Floor, Web).
+
+### Mobile
+
+Vẫn phẳng. M3 mặc định có bóng hoặc tông nâng ở vài widget; theme tắt hết (§ Components, Mobile — Material 3 theme):
+
+- `AppBar` (`top-bar`): `scrolledUnderElevation` 0, `surfaceTint` trong suốt, nên thanh không đổ bóng và không đổi màu khi nội dung cuộn dưới nó.
+- `Card` (elevation 1, có bóng) không dùng cho danh sách; danh sách là dòng kẻ mảnh như Mini App.
+- `NavigationBar` (`mobile-tab-bar`): không bóng (mặc định M3), tách khỏi nội dung bằng đường kẻ trên `{colors.line}`.
+
+Các lớp chồng:
+
+- `mobile-decline-sheet` và hộp thoại (`modal`): nền `{colors.surface-card}`, lớp phủ `{colors.ink}` độ đục `{components.modal.scrimOpacity}` thay `black54` của M3, không bóng.
+- `mobile-camera` phủ toàn màn nền `{colors.ink}`, như `image-viewer`.
+- `snackbar`: kiểu `floating` (thay `fixed` mặc định), nằm trên `mobile-action-bar` hoặc thanh tab, không bóng.
+- `mobile-hazard-band` nằm ngay dưới `top-bar`, ngoài vùng cuộn, nên luôn thấy `[ASSUMPTION]` (A21).
+- `mobile-update-blocker` là màn chặn toàn màn, không thanh tab, không lớp phủ.
 
 ## Shapes
 
@@ -954,6 +1178,21 @@ Cùng thang bo, gán theo vai trò thay vì theo component Mini App (phương á
 | `rounded.full` | 9999px | `web-filter-chips`, `web-hazard-tag`, nhãn AI ("đề xuất gom"...), huy hiệu số |
 
 Khác Mini App: nút Web bo `{rounded.md}` (Mini App `{rounded.lg}`), ô nhập Web bo `{rounded.md}` (Mini App `{rounded.sm}`). Mục menu, dòng danh sách và dòng bảng vuông góc, rộng hết khung chứa (mock B). `Checkbox` 16px với `borderRadiusSM` 10px gần thành hình tròn, dễ lẫn `Radio`: hạ riêng bo `Checkbox` về khoảng 4px `[ASSUMPTION]`.
+
+### Mobile
+
+Cùng thang bo và cùng vai trò như Mini App, không theo Web: nút `{rounded.lg}`, ô nhập `{rounded.sm}`, hộp thoại và sheet `{rounded.lg}`. Hình mặc định của M3 đổi như sau:
+
+| Widget M3 | Mặc định M3 | Trên Mobile |
+| --- | --- | --- |
+| `FilledButton`, `OutlinedButton` | Viên thuốc (`StadiumBorder`), tối thiểu 64 × 40 | `{rounded.lg}`, cao tối thiểu `{components.button-primary.minHeight}` |
+| `BottomSheet` | Bo trên 28 | Bo trên `{rounded.lg}` |
+| `Dialog` | Bo 28 | `{rounded.lg}` |
+| `SnackBar` | Bo 4 | `{rounded.lg}`, như `snackbar` |
+| `Chip`, `FilterChip` | Bo 8 | `{rounded.full}`, như `web-filter-chips` |
+| `OutlineInputBorder` | Mặc định của widget | `{rounded.sm}`, như `text-input` |
+
+Dòng Nhiệm vụ không có khung nên không bo. `inline-message`, khối Minh chứng chờ gửi và dải đỏ có góc vuông, không bo. Nút chụp của `mobile-camera` tròn `[ASSUMPTION]` (A26). Ảnh luôn theo góc khung chứa nó.
 
 ## Components
 
@@ -1183,6 +1422,171 @@ Ghi đè thêm ngoài bảng:
 - **Biểu đồ** (`web-chart`) — thư viện chưa chọn (Open Questions W11). Tiêu đề `{typography.h2}` nêu ý chính (HIG). Màu chuỗi theo § Colors, Web; cột có gốc 0; lưới ngang mảnh, thưa, `{colors.line}`; nhãn giá trị ghi thẳng trên cột hoặc điểm `{typography.label}` `{colors.ink}`; nhãn trục `{typography.meta}` `{colors.ink-secondary}`. Cột chồng nhiều trạng thái có khe trắng `{components.web-chart.segmentGap}` giữa các đoạn ("Đã gửi" và "Ngoài thẩm quyền" cùng hex). Nút phụ "Xem dạng bảng" ở góc phải trên (hành vi ở `EXPERIENCE.md`, `web-chart`).
 - **Bản đồ điểm nóng** (`web-map`) — Google Maps JS API (AD-21). Khung bo `{rounded.lg}`, viền `{colors.line}`. Dưới bản đồ là danh sách điểm `web-list-row`, cùng bộ lọc. Điểm: chấm `{colors.accent}` 16px, viền kép như ghim `map-pin` (trong `{colors.surface-card}`, ngoài `{colors.ink}`). Ranh giới phường như `map-pin`. Bộ lọc nằm trên bản đồ, góc trái trên: `web-filter-chips` trên tấm nền `{colors.surface-card}`, viền `{colors.line}`, bo `{rounded.lg}`. Nút phóng to, thu nhỏ như nút điều khiển `map-pin`, vuông `{spacing.web-control-height}`.
 
+### Mobile — Material 3 theme
+
+Một `ThemeData` light với `useMaterial3: true`. Spine chỉ nêu phần nhìn khác mặc định M3; widget không nhắc tới thì giữ mặc định sau khi nhận theme. Giá trị số của 14 component `mobile-*` nằm ở frontmatter; hành vi và điều kiện hiện, ẩn nằm ở `EXPERIENCE.md`, dưới cùng tên component; mục này chỉ giữ hình. Nguồn kiểm mặc định M3: `.working/flutter-m3-notes.md`; kiểm lại trên Flutter 3.50 khi dựng.
+
+**Dùng lại từ Mini App, cùng tên:** `button-primary`, `button-secondary`, `text-link`, `top-bar`, `status-chip`, `inline-message`, `text-input`, `photo-tile`, `image-viewer`, `map-pin` (bỏ nhóm Dịch ghim), `modal`, `snackbar`, `skeleton`, `list-row` (dòng thông báo ở Mobile-11, dòng Hồ sơ, dòng thành viên Nhóm xử lý). Hình giữ như mục Mini App cùng tên sau khi nhận theme; chỉ vùng chạm đổi sang `{spacing.mobile-tap-min}`. Không dùng `timeline`: `/assignee` không trả lịch sử (Story 9.9).
+
+**`ColorScheme`.** `ColorScheme(...)` ghi đủ hex, không dùng `fromSeed`: vai trò nào bỏ trống thì Flutter tự điền màu khác (ví dụ `outline`, `outlineVariant` thành `onSurface`), nên bảng dưới gán mọi vai trò. Trong một ô, dấu phẩy nối các vai trò cùng màu, dấu gạch chéo tách các nhóm; cột Hex và cột Từ spine theo đúng thứ tự đó.
+
+| Vai trò `ColorScheme` | Hex | Từ spine |
+| --- | --- | --- |
+| `primary` / `onPrimary` | `#B4481F` / `#FFFFFF` | `{colors.accent}` / `{colors.on-accent}` |
+| `primaryContainer`, `secondaryContainer` / `onPrimaryContainer`, `onSecondaryContainer` | `#FBEFE6` / `#B4481F` | `{colors.surface-selected}` / `{colors.accent}` (4.78:1) |
+| `secondary` / `onSecondary` | `#6B5C4C` / `#FFFFFF` | `{colors.ink-secondary}` / `{colors.surface-card}` |
+| `error` / `onError` | `#A33224` / `#FFFFFF` | `{colors.status-rejected}` / `{colors.on-accent}` |
+| `errorContainer` / `onErrorContainer` | `#FFF7EE` / `#A33224` | `{colors.warning-surface}` / `{colors.status-rejected}` (6.51:1) |
+| `surface`, `surfaceContainer` / `onSurface` / `onSurfaceVariant` | `#FFFCF5` / `#271C14` / `#6B5C4C` | `{colors.surface-base}` / `{colors.ink}` / `{colors.ink-secondary}` |
+| `surfaceContainerLowest`, `surfaceContainerLow`, `surfaceContainerHigh` | `#FFFFFF` | `{colors.surface-card}` |
+| `surfaceContainerHighest`, `outlineVariant` / `outline` | `#EBE1CE` / `#94836F` | `{colors.line}` / `{colors.border-input}` |
+| `inverseSurface` / `onInverseSurface`, `inversePrimary` | `#271C14` / `#FFFCF5` | `{colors.ink}` / `{colors.surface-base}` |
+| `scrim`, `shadow` / `surfaceTint` | `#271C14` / trong suốt | `{colors.ink}` / — |
+
+**`TextTheme`.** `fontFamily` để trống (Roboto); mọi kiểu đậm tối đa 600.
+
+| Kiểu M3 | Token spine | Ghi chú |
+| --- | --- | --- |
+| `headlineSmall` | `{typography.h1}` | |
+| `titleLarge` | `{typography.h2}` | Tiêu đề `AppBar` |
+| `titleMedium` | `{typography.body-strong}` | |
+| `bodyLarge`, `bodyMedium` | `{typography.body}` | M3 đặt `bodyMedium` 14, mà đây là chữ mặc định của `Text`, `SnackBar` và thân `Dialog` |
+| `bodySmall` | `{typography.meta}` | |
+| `labelLarge` | `{typography.label}` | |
+| `labelMedium` | `{typography.tab}` | Nhãn tab |
+| `labelSmall` | `{typography.tab}` đậm 600 | `Badge` |
+| Nút chính, nút phụ | `{typography.button}` | Đặt qua `style` của từng loại nút, vì nút M3 mặc định lấy `labelLarge` (đã gán `label`) |
+
+**Ghi đè bắt buộc** (mặc định M3 lệch hướng B hoặc không đạt tương phản; tỷ lệ ở § Colors, Mobile):
+
+- `FilledButton` (nút chính): bỏ viên thuốc 64 × 40, bo `{rounded.lg}`, cao tối thiểu `{components.button-primary.minHeight}`. Khóa: nền `{colors.line}`, chữ `{colors.ink-secondary}` (4.97:1) thay mặc định 2.24:1, dòng lý do ngay trên nút như `wizard-footer`. Giữ lớp phủ nhấn mặc định (≈ `#BC5A35`, 4.51:1 với chữ `on-accent`).
+- `OutlinedButton` (nút phụ): chữ `primary` mặc định đổi thành `{colors.ink}` (`mobile-hazard-button` dùng `{colors.status-rejected}`); viền `outline` = `{colors.border-input}` đã đúng; khóa như nút chính (mặc định 2.33:1); nhấn nền `{colors.surface-selected}`.
+- `NavigationBar` (`mobile-tab-bar`): viên chỉ báo `secondaryContainer` thành trong suốt; nhãn đang chọn `onSurface` mặc định đổi thành `{colors.accent}` (5.27:1); icon đang chọn `onSecondaryContainer` = `{colors.accent}`, chưa chọn `onSurfaceVariant` = `{colors.ink-secondary}`, đã đúng sau ánh xạ. Tooltip của nhãn hiện 5 giây (`TooltipThemeData`) thay khoảng 1.5 giây mặc định.
+- `Badge`: nền `error` mặc định đổi thành `{colors.accent}`, chữ `{colors.on-accent}` (5.40:1); `largeSize` 20 nhân hệ số cỡ chữ (tối đa gấp đôi), chữ không kẹp, `maxCount` 99 `[ASSUMPTION]` (A30).
+- `AppBar` (`top-bar`): `centerTitle: true` (Android mặc định căn trái; spine giữ tiêu đề giữa như Mini App), `scrolledUnderElevation` 0, `toolbarHeight` tối thiểu `{components.top-bar.minHeight}` và tăng theo cỡ chữ (mặc định M3 cố định 64), tiêu đề `maxLines: 2`, không cắt; nền `surface` = `{colors.surface-base}`.
+- `InputDecorationTheme` (`text-input`): `filled`, `fillColor` `{colors.surface-card}` (mặc định `surfaceContainerHighest` = `{colors.line}`), `OutlineInputBorder` bo `{rounded.sm}`, `floatingLabelBehavior: never` (nhãn nằm trên ô như Mini App). Viền `outline`, tiêu điểm `primary` 2px, lỗi `error` đã khớp `text-input` sau ánh xạ.
+- `BottomSheet`, `Dialog`: bo `{rounded.lg}` thay 28; nền `{colors.surface-card}` (M3 lấy `surfaceContainerLow`, `surfaceContainerHigh`; hai vai trò này đã ánh xạ về `surface-card`, nên không cần đặt riêng); lớp phủ như `modal` thay `black54`. `Dialog` mặc định lấy tiêu đề `headlineSmall` (sau ánh xạ thành `h1`): đặt `titleTextStyle` `{typography.h2}`, như `modal`.
+- `SnackBar` (`snackbar`): bo `{rounded.lg}` thay 4, `floating` thay `fixed`, chữ `{typography.body}`; thời gian hiện và hàng đợi theo `EXPERIENCE.md` § Accessibility Floor, Mobile (Thông báo động) `[ASSUMPTION]` (A30). Nền `inverseSurface` = `{colors.ink}`, khớp `snackbar`.
+- `Chip`, `FilterChip`: viền `outlineVariant` (1.27:1) đổi thành `{colors.border-input}` (3.57:1), bo `{rounded.full}`. Đang chọn: nền `secondaryContainer` = `{colors.surface-selected}`, chữ và dấu tích `onSecondaryContainer` = `{colors.accent}` (4.78:1), viền `{colors.accent}`.
+- Lớp phủ nhấn (`splashColor`, `highlightColor`): `onSurface` 10% (≈ `#E9E6DE`, chữ `accent` trên nó 4.33:1) đổi thành `{colors.surface-selected}` (4.78:1) `[ASSUMPTION]` (A30).
+- `ProgressIndicator`: `{colors.ink}`, như `Spinner` của Mini App.
+
+**Tiêu điểm bàn phím.** M3 chỉ phủ lớp mờ khoảng 10% khi có tiêu điểm (nút có tiêu điểm chỉ khác nút thường khoảng 1.2:1) và không có token vòng tiêu điểm chung, nên đặt riêng theo widget khi `WidgetState.focused` `[ASSUMPTION]` (A30):
+
+| Widget | Khi có tiêu điểm |
+| --- | --- |
+| `FilledButton` | viền 2px `{colors.ink}` |
+| `OutlinedButton`, `mobile-hazard-button`, `FilterChip` | viền 2px `{colors.accent}` |
+| Dòng `InkWell` (`mobile-task-row`, `list-row`) | nền `{colors.surface-selected}` và viền 2px `{colors.accent}` |
+| Điều khiển trên nền `{colors.ink}` (`mobile-camera`) | vòng 2px `{colors.surface-base}` |
+| Điều khiển trên `mobile-hazard-band` | vòng 2px `{colors.on-accent}` |
+
+Kiểm bằng bàn phím trên emulator và golden test.
+
+**Quy tắc chung.**
+
+- Vùng chạm: giữ `materialTapTargetSize: padded`; điều khiển tự dựng bằng `InkWell` tự đặt 48dp.
+- Icon: Lucide nét 1.6px như Mini App và Web (memlog 23/11), không dùng `Icons` của Flutter (Material Icons, giấy phép Apache 2.0, trái quy tắc MIT/ISC). Gói dựng Lucide trên Flutter chưa chọn (Open Questions MB5). Icon nội bộ của widget M3 giữ mặc định `[ASSUMPTION]` (A30).
+- Trợ năng: mọi nút có nhãn đọc; cách đọc dải đỏ và khối chờ gửi (tiêu điểm, `liveRegion` dự phòng) ở `EXPERIENCE.md` § Accessibility Floor, Mobile; kiểm bằng widget test `meetsGuideline` và TalkBack trên máy thật.
+
+**Nút trên Mobile.** `FilledButton` và `OutlinedButton`, không thêm tên component.
+
+- Nút chính: như `button-primary`, rộng hết vùng nội dung (trong `mobile-action-bar` hai nút thì chia đôi hàng). Tối đa một nút chính mỗi màn. Khóa: như `FilledButton` ở trên.
+- Nút phụ: như `button-secondary`. Nút phá hủy ("Bỏ bản nháp", ở khối nháp kẹt và trong hộp thoại): kiểu nút phụ, chữ `{colors.status-rejected}`, theo biến thể phá hủy của `modal`; không bao giờ là nút chính.
+
+### Mobile — Khung màn
+
+- **Thanh tab dưới** (`mobile-tab-bar`) — `NavigationBar`, giống `bottom-tab-bar`. Bốn mục: Cần xử lý, Nhiệm vụ, Thông báo, Hồ sơ (`mobile.tab.labels`; tiêu đề màn của tab thứ hai là "Tất cả Nhiệm vụ"). Cao 80dp (mặc định M3), nền `{colors.surface-base}`, đường kẻ trên `{colors.line}`, không viên chỉ báo. Icon Lucide 24px trên nhãn `{typography.tab}`: Cần xử lý `clipboard-list`, Nhiệm vụ `list` `[ASSUMPTION]` (A45), Thông báo `bell`, Hồ sơ `user`; huy hiệu đặt ở góc trên bên phải icon Thông báo (hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html)). Mục đang chọn: icon và nhãn `{colors.accent}`, chữ đậm 600; chưa chọn: `{colors.ink-secondary}`. Huy hiệu số chưa đọc chỉ ở Thông báo (`Badge.count`): nền `{colors.accent}`, chữ `{colors.on-accent}` `{typography.tab}` đậm 600. Nhãn một dòng; cỡ chữ lớn thì dừng ở 130% (§ Typography, Mobile), khác Mini App (nhãn xuống hai dòng); huy hiệu không kẹp, viên cao theo chữ.
+- **Thanh đầu trang** — dùng lại `top-bar` qua `AppBar`: nền `{colors.surface-base}`, tiêu đề giữa `{typography.h2}` (`mobile.page.titles`), tối đa hai dòng, không cắt; nút quay lại icon `arrow-left` vùng chạm `{spacing.mobile-tap-min}`, không bóng, không đổi màu khi cuộn. Bốn màn tab không có nút quay lại; tiêu đề vẫn ở giữa.
+- **Thanh thao tác đáy** (`mobile-action-bar`) — giống `wizard-footer`, chứa tới hai nút: `Scaffold.bottomNavigationBar` bọc `SafeArea`, nền `{colors.surface-base}`, đệm ngang `{components.wizard-footer.paddingX}`, hai nút trong `OverflowBar` cách `{spacing.3}`. Nút nào hiện ở trạng thái nào: `EXPERIENCE.md`, `mobile-action-bar` và State Patterns (Vòng đời Nhiệm vụ trên app). Hình:
+  - Một nút: nút chính rộng hết vùng nội dung. Hai nút (Chờ nhận): "Từ chối…" (nút phụ) bên trái, "Nhận Nhiệm vụ" (nút chính) bên phải `[ASSUMPTION]` (A22); dòng hệ quả `mobile.accept.consequence` `{components.mobile-action-bar.consequenceTypography}` `{components.mobile-action-bar.consequenceColor}` ngay trên hàng nút.
+  - Đang gửi: nút khóa, chữ `btn.sending`. Khóa: dòng lý do ngay trên nút như `wizard-footer`.
+  - Mép trên thanh có dải mờ cao `{components.wizard-footer.scrollHintHeight}`, từ trong suốt sang `{components.wizard-footer.scrollHintColor}`, báo còn nội dung bên dưới, như `wizard-footer` (hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html), khung A và A').
+
+  Mobile-9 và Mobile-10 dùng cùng thanh với một nút chính (`mobile.btn.evidence-submit`, `mobile.btn.hazard-submit`; nút gửi ở Mobile-10 là `button-primary`, không phải `mobile-hazard-button`). Không đủ chỗ thì hai nút xếp dọc (§ Layout & Spacing, Mobile).
+- **Dải đỏ** (`mobile-hazard-band`) — giống `web-alert-band`: ngay dưới `top-bar` của Chi tiết Nhiệm vụ, **ngoài vùng cuộn** (thứ tự từ trên xuống: `top-bar`, dải, vùng cuộn), rộng hết màn, cao tối thiểu `{components.web-alert-band.minHeight}`, nền `{colors.status-rejected}`. Hàng đầu: icon `triangle-alert` 20px và câu `{typography.body-strong}`; các dòng sau `{components.mobile-hazard-band.extraLineTypography}`; mọi chữ và icon `{colors.on-accent}` (6.91:1). Tạm dừng: `web.hazard.onhold`, dòng sau `mobile.hazard.onhold-leave`; có báo cáo nguy hại chờ gửi thì thêm dòng `mobile.label.pending-hazard` kèm icon `cloud-upload`; Nhiệm vụ đã thu hồi vì nguy hại: một câu `mobile.hazard.leave` `[ASSUMPTION]` (A21). Không nút đóng; chữ dài thì xuống dòng và dải cao lên. Khi dải hiện, `mobile-action-bar` và `mobile-hazard-button` biến mất (ĐỈNH UJ-9 nhánh 1; hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html), khung B Tạm dừng). Trạng thái và cách đọc: `EXPERIENCE.md`, `mobile-hazard-band`.
+- **Đăng nhập** (`mobile-login`) — Mobile-1 và Mobile-2. Giống `web-login` nhưng không khung thẻ `[ASSUMPTION]` (A27): nội dung nằm thẳng trên nền `{colors.surface-base}`, rộng hết vùng giữa hai lề. Tiêu đề `web.login.title` `{typography.h1}`. Ô nhập theo `text-input` (cao từ `{spacing.mobile-tap-min}`, bo `{rounded.sm}`), cách nhau `{spacing.4}`; ô mật khẩu có nút hiện, ẩn mật khẩu vuông `{spacing.mobile-tap-min}` (`mobile.sr.password-toggle`). Nút chính rộng hết vùng nội dung. Dòng `mobile.help.admin` `{typography.meta}` `{colors.ink}` ở cuối màn. Các trạng thái lỗi: `EXPERIENCE.md`, `mobile-login`.
+- **Giải thích quyền** (`mobile-permission-explainer`) — Mobile-3 (thông báo) và Mobile-14 (máy ảnh và vị trí), hiện trước hộp hỏi quyền của Android (C-7). Giống `consent-block`: tiêu đề `{typography.h1}`, thân `{typography.body}` `{colors.ink}`, một `button-primary` ở cuối nội dung. Mobile-3 thêm `text-link` "Để sau" `[ASSUMPTION]` (A28). Bị từ chối vĩnh viễn: thân `mobile.perm.denied`, nút chính "Mở Cài đặt". **Biến thể khối** (dải nhắc đầu Cần xử lý `mobile.notif.off`, khối mời đầu Thông báo): `inline-message` biến thể cảnh báo (viền trái `{components.mobile-permission-explainer.blockBorderLeft}`), icon `bell-off` `{components.inline-message.iconSize}` màu `{colors.warning}` `[ASSUMPTION]` (A45), chữ `{typography.body}` `{colors.ink}`, `text-link` ở dòng cuối; đứng trên dòng đầu của danh sách, không nút đóng `[ASSUMPTION]` (A40). Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html), khung B.
+- **Cần cập nhật app** (`mobile-update-blocker`) — Mobile-13, khi server trả 426: màn chặn toàn màn, không thanh tab, không quay lại được (`PopScope(canPop: false)`). Giống `consent-block`: tiêu đề `mobile.update.title` `{typography.h1}`; rồi `message` của server, câu an toàn `mobile.hazard.safety` `{typography.body-strong}` `{colors.ink}`, `mobile.update.body`, `mobile.update.drafts` khi còn nháp, dòng phiên bản `{typography.meta}`, `mobile.help.admin`; một `button-primary` Thử lại ở cuối nội dung. Hành vi: `EXPERIENCE.md`, `mobile-update-blocker` `[ASSUMPTION]` (A27).
+
+### Mobile — Nhiệm vụ
+
+- **Dòng Nhiệm vụ** (`mobile-task-row`) — ở Cần xử lý (Mobile-4) và Tất cả Nhiệm vụ (Mobile-5). Giống `list-row` biến thể không icon (`InkWell` + `Column`): không nền, không khung, đường kẻ dưới `{colors.line}`, đệm `{spacing.row-padding-y}`; không khung icon Lĩnh vực vì Story 7.1 không trả Lĩnh vực. Bốn dòng `[ASSUMPTION]` (A24):
+  1. Loại phản ánh `{typography.body-strong}` `{colors.ink}`.
+  2. Khu vực · Đơn vị `{typography.meta}` `{colors.ink-secondary}`.
+  3. `mobile.row.meta` (Hạn chót, Mức cuối) `{typography.meta}` `{colors.ink}`, không dùng chữ phụ vì Hạn chót phải đọc được ngoài nắng (C-3).
+  4. `status-chip` theo bảng dưới, rồi nhãn suy ra; dòng Nhiệm vụ mà người dùng là thành viên Nhóm xử lý thêm `mobile.row.member` `{typography.meta}` `{colors.ink}`.
+
+  Dòng 4 xếp chip và nhãn trong `Wrap`, cách ngang `{spacing.3}`, cách dọc `{spacing.1}`. Mép phải dòng có icon `chevron-right` 20px `{colors.ink-secondary}`, căn giữa theo chiều cao dòng, chỉ để báo dòng chạm được.
+
+  Chưa đọc: chấm `{components.list-row.unreadDot}` cỡ `{components.list-row.unreadDotSize}` bên trái dòng 1, như dòng thông báo. Tạm dừng và báo cáo nguy hại chờ gửi: dòng 4 thêm câu `web.hazard.onhold` chữ `{colors.status-rejected}`, kèm icon `triangle-alert` cùng cỡ icon chip. Nhiệm vụ đã đóng: như dòng thường, chip theo trạng thái. Khi nhấn: nền `{colors.surface-selected}`. Nhãn đọc: `mobile.sr.task-row`. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html), khung A có sóng và khung B mất sóng.
+- **Đầu danh sách Cần xử lý** — từ trên xuống: dòng `mobile.list.updated` (mất sóng thì `mobile.offline.stale`) `{typography.meta}` `{colors.ink}` bên trái và `text-link` `mobile.btn.reload` bên phải, cao tối thiểu `{spacing.mobile-tap-min}`; rồi dải nhắc (biến thể khối của `mobile-permission-explainer`, khi có); rồi dòng đầu `[ASSUMPTION]` (A46). Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html), khung B.
+- **Chip lọc** (`mobile-filter-chips`) — ở đầu Tất cả Nhiệm vụ. `FilterChip` trong `Wrap`, giống `web-filter-chips`: viên bo `{rounded.full}`, cao `{spacing.web-control-height-sm}`, vùng chạm `{spacing.mobile-tap-min}`, cách nhau `{spacing.2}`. Chưa chọn: nền `{colors.surface-card}`, viền `{colors.border-input}`, chữ `{typography.meta}` `{colors.ink}`. Đang chọn: nền `{colors.surface-selected}`, viền và chữ `{colors.accent}` `{typography.label}`, dấu tích đứng trước chữ (4.78:1). Mỗi trạng thái một chip, thêm chip "Quá hạn"; không đủ chỗ thì thêm hàng, không cuộn ngang `[ASSUMPTION]` (A25).
+- **Chip trạng thái Nhiệm vụ** — dùng lại `status-chip`: icon nét mảnh và chữ `{typography.label}`, không nền. Nhãn theo góc nhìn của Người nhận, đã chốt (memlog 23/11); icon và màu như bảng Nhiệm vụ của Web (§ Components, Web — Trạng thái), nên khi Open Questions W12 đổi bảng Web thì bảng này đổi theo. Chữ nhãn chốt ở `EXPERIENCE.md` § Voice and Tone, Mobile (`mobile.status.task`); cột Nhãn Mobile ở đây chỉ để dò.
+
+  | Trạng thái gốc | Nhãn Mobile | Ví dụ Lucide | Token màu |
+  | --- | --- | --- | --- |
+  | Assigned | "Chờ nhận" | `send` | `{colors.status-submitted}` |
+  | Accepted | "Đang xử lý" | `check` | `{colors.status-received}` |
+  | Declined chưa xét / đã đóng | "Chờ xét từ chối" / "Đã từ chối" | `user-x` | `{colors.warning}` |
+  | Submitted | "Chờ nghiệm thu" | `clipboard-check` | `{colors.status-in-progress}` |
+  | Approved | "Đã duyệt" | `circle-check` | `{colors.status-completed}` |
+  | Returned | "Bị trả lại" | `undo-2` | `{colors.warning}` |
+  | Cancelled | "Đã thu hồi" | `ban` | `{colors.status-closed}` |
+  | On Hold | "Tạm dừng" | `octagon-pause` | `{colors.status-rejected}` |
+
+  Hai nhãn Declined cùng icon, cùng màu, chỉ khác chữ. "Chờ nhận" và "Đã thu hồi" cùng hex; "Chờ xét từ chối" và "Bị trả lại" cùng `{colors.warning}`: phân biệt bằng chữ và icon khác hình.
+
+  Nhãn suy ra, đứng sau chip ở dòng 4 của `mobile-task-row`:
+  - "quá hạn": `status-chip` `{colors.warning}`, icon `clock-alert` (như Web); cho Chờ nhận, Đang xử lý, Bị trả lại đã qua Hạn chót.
+  - "sắp quá hạn" (còn dưới 24 giờ tới Hạn chót; chỉ hiển thị, không có bộ lọc): `{colors.ink}`, icon `hourglass` `[ASSUMPTION]` (A23).
+  - "Minh chứng chờ gửi" (`mobile.label.pending`, bản nháp trên máy): `{colors.status-in-progress}`, icon `cloud-upload` `[ASSUMPTION]` (A23).
+  - "Báo cáo nguy hại chờ gửi" (`mobile.label.pending-hazard`): `{colors.status-rejected}`, icon `cloud-upload` `[ASSUMPTION]` (A23).
+  - Chưa đọc (Chờ nhận chưa có Mốc đã đọc): chỉ chấm `{colors.accent}` ở dòng 1, không chữ trên màn; nhãn đọc `sr.unread`.
+
+  Tab Cần xử lý không có huy hiệu số `[ASSUMPTION]` (A23).
+- **Chi tiết Nhiệm vụ** (`mobile-detail-section`) — Mobile-6. `mobile-hazard-band` (khi có) nằm ngay dưới `top-bar`, ngoài vùng cuộn. Thứ tự trong vùng cuộn `[ASSUMPTION]` (A20):
+  1. Đầu màn: Loại phản ánh `{typography.h1}`, `status-chip` và nhãn suy ra trên cùng một hàng `Wrap` như dòng 4 của `mobile-task-row`, Hạn chót `{typography.body-strong}` `{colors.ink}`, các hàng cách nhau `{spacing.2}`; dòng `mobile.offline.stale` `{typography.meta}` `{colors.ink}` khi dữ liệu lấy từ bản đọc trên máy.
+  2. `mobile-hazard-button`, thấy được không cần cuộn ở 320dp × 200%; ở Chờ nghiệm thu, dòng `mobile.hazard.safety` `{typography.body}` `{colors.ink}` thay cho nút.
+  3. `mobile-pending-evidence`, khi có bản nháp (biến thể nguy hại đứng trước).
+  4. Khối lý do (Bị trả lại, Đã thu hồi; mới nhất đầu): `inline-message` viền trái `{colors.warning}`, dòng đầu `mobile.detail.reason`, rồi lý do nguyên văn.
+  5. Sáu khối "Hiện trường", "Phản ánh", "Vị trí", "Đơn vị xử lý", "Nhóm xử lý", "Xác minh hiện trường" (`mobile.detail.sections`):
+     - Tiêu đề khối `{typography.h2}`, cách nội dung `{spacing.3}`; các khối cách nhau `{spacing.section-gap}`.
+     - Phản ánh: Loại phản ánh `{typography.body-strong}`, rồi mô tả `{typography.body}`.
+     - Vị trí: `map-pin` chỉ xem (không nhóm Dịch ghim, không nút "Dùng vị trí hiện tại"), cao `{components.map-pin.minHeight}`; dưới bản đồ luôn có vị trí từng Phản ánh bằng chữ `{typography.body}`. Nút phóng to, thu nhỏ, "Xem cả khu" như nút điều khiển của `map-pin`, vùng chạm `{spacing.mobile-tap-min}`: phóng to (`plus`) và thu nhỏ (`minus`) xếp dọc ở góc trên bên phải, "Xem cả khu" là nút chữ ở góc dưới bên phải khung bản đồ `[ASSUMPTION]` (A48).
+     - Đơn vị xử lý, Nhóm xử lý: các dòng `list-row` không icon; tên `{typography.body-strong}`, vai trò ở dòng phụ `{typography.meta}` `{colors.ink-secondary}` (vai trò chủ trì hoặc phối hợp; Trưởng nhóm ghi chữ "Trưởng nhóm").
+
+  Đã đóng (Story 7.2): bản rút gọn, bỏ ảnh, mô tả và vị trí; câu `mobile.detail.closed` `{typography.body}` thay các khối đó. Đang tải: `skeleton` theo bố cục thật. Nội dung từng khối: `EXPERIENCE.md`, `mobile-detail-section`.
+
+  Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) (khung A đầu màn, A' đã cuộn, B Tạm dừng); đầu màn có `mobile.offline.stale`, khối chờ gửi và dòng `mobile.hazard.safety` ở [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html), khung B và C.
+- **Nút báo nguy hại** (`mobile-hazard-button`) — `OutlinedButton.icon`, giống `button-secondary` (nền `{colors.surface-card}`, cao `{components.button-secondary.minHeight}`, bo `{rounded.lg}`, chữ `{typography.button}`). Khác `button-secondary`: viền 1px `{colors.status-rejected}` (memlog 23/11), chữ và icon `triangle-alert` cùng `{colors.status-rejected}` (6.91:1; khi nhấn trên `{colors.surface-selected}` 6.12:1) `[ASSUMPTION]` (A20). Nhãn `mobile.btn.hazard`. Nằm trong nội dung, ngay dưới đầu màn, trước khối lý do, tách khỏi `mobile-action-bar` (memlog 23/11). Khi nào hiện: `EXPERIENCE.md`, `mobile-hazard-button`; không hiện thì ẩn hẳn, không khóa xám. Phân biệt với nút chính (nền đặc cam đất) và dải đỏ (nền đặc đỏ) bằng hình: viền đỏ trên nền trắng, có icon tam giác. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html), khung A.
+- **Sheet từ chối** (`mobile-decline-sheet`) — Mobile-7, `showModalBottomSheet(isScrollControlled: true, useSafeArea: true)`, giống `modal`: nền `{colors.surface-card}`, bo trên `{rounded.lg}`, đệm `{spacing.5}`, lớp phủ `{components.modal.scrim}` độ đục `{components.modal.scrimOpacity}`. Đầu sheet: tiêu đề "Từ chối Nhiệm vụ" `{typography.h2}` và nút đóng `x` vuông `{components.mobile-decline-sheet.closeButtonSize}` bên phải. Ô lý do `text-input` nhiều dòng, nút chính `mobile.btn.decline-submit` ở cuối sheet; sheet đẩy lên theo bàn phím. Ô trống: nút khóa kèm dòng lý do `web.err.required-reason`. Trạng thái khác: `EXPERIENCE.md`, `mobile-decline-sheet`.
+
+### Mobile — Hiện trường
+
+- **Camera** (`mobile-camera`) — Mobile-8, gói `camera` và `geolocator`. Chỉ chụp trong app, không chọn ảnh từ thư viện (Story 8.1); GPS chỉ bật khi màn này mở (C-6). Giống `image-viewer`: phủ toàn màn nền `{colors.ink}`, điều khiển `{colors.surface-base}` vùng chạm `{components.mobile-camera.controlSize}`; không đặt chữ hay icon thẳng trên khung ngắm. Từ trên xuống `[ASSUMPTION]` (A26):
+  1. Dải vị trí nền đặc `{colors.ink}`, chữ `{colors.surface-base}` `{typography.body-strong}` (16.23:1): `b3.locating`, `mobile.gps.ok`, `mobile.gps.none-evidence`, `mobile.gps.none-hazard` hoặc `mobile.gps.approximate`; chế độ báo nguy hại thêm dòng `mobile.hazard.distance` `{typography.body}`. Minh chứng chưa có vị trí: dải giữ `b3.locating` vì app vẫn đang lấy, câu `mobile.gps.none-evidence` nằm ở dòng lý do trên nút chụp `[ASSUMPTION]` (A47).
+  2. Khung ngắm. Lỗi máy ảnh (`mobile.err.camera`) và định vị tắt (`mobile.err.location-off`) thay khung ngắm bằng khối chữ `{colors.surface-base}` trên `{colors.ink}` kèm nút.
+  3. Dải đáy nền đặc `{components.mobile-camera.bottomBarBackground}`, từ trên xuống:
+     - Hàng ảnh: bộ đếm `mobile.counter` `{components.mobile-camera.counterTypography}` bên trái, hiện cả lúc chưa chụp ("0 ảnh"); ảnh vừa chụp dồn về phải (ô vuông `{components.mobile-camera.thumbSize}`, bo `{rounded.md}`, ảnh mới nhất bên phải) `[ASSUMPTION]` (A47).
+     - Dòng lý do khi nút chụp khóa (`{typography.body}`, chữ `{colors.surface-base}`), ngay trên nút chụp.
+     - Hàng nút chia ba phần: quay lại `arrow-left` bên trái; nút chụp ở giữa; bên phải là nút thu phóng 1×/2× (nút chữ ghi mức đang dùng, "1×", chạm thành "2×") rồi "Xong" (`mobile.btn.done`, `text-link` chữ `{colors.surface-base}`) `[ASSUMPTION]` (A47).
+
+  Nút chụp tròn `{components.mobile-camera.shutterSize}` màu `{colors.surface-base}`, vòng ngoài `{components.mobile-camera.shutterRingOuter}` để thấy được cả trên khung ngắm sáng; khóa thì thành `{components.mobile-camera.shutterLocked}`, nhãn đọc `mobile.sr.shutter`. Xoay ngang: khung ngắm theo hướng máy, dải đáy chuyển sang cạnh ngắn `[ASSUMPTION]` (A36). Khi nào nút chụp khóa: `EXPERIENCE.md`, `mobile-camera`.
+
+  Hình: [`mobile-camera.html`](mockups/mobile-camera.html), khung A đã có vị trí và khung B Minh chứng chưa có vị trí (nút chụp khóa).
+- **Xem lại ảnh** (`mobile-evidence-review`) — Mobile-9 (Nộp Minh chứng) và Mobile-10 (Báo chất thải nguy hại). Giống bước B2 "Ảnh và mô tả" của Mini App.
+  - Bố cục chung: bộ đếm `mobile.counter` (không số tối đa, MB13) đứng trên lưới `photo-tile`; nút bỏ ảnh icon `x` như `photo-tile`, vùng chạm `{spacing.mobile-tap-min}`; ô cuối `mobile.btn.capture-more` thay "Thêm ảnh", viền `{components.photo-tile.addTileBorder}`, icon `plus` trên chữ. Dưới mỗi ảnh là giờ chụp, vị trí và sai số `{typography.meta}`, dạng "{giờ} · {vĩ độ}, {kinh độ} · sai số {N} m", ví dụ "15:24 · 16.0029, 108.2196 · sai số 6 m", xuống dòng khi hẹp `[ASSUMPTION]` (A49). Dưới lưới là `text-input` ghi chú nhiều dòng.
+  - Mobile-9: ghi chú tùy chọn, nút chính `mobile.btn.evidence-submit`. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html), khung A.
+  - Mobile-10: ghi chú bắt buộc, câu `mobile.hazard.consequence` `{typography.meta}` `{colors.ink}` nằm ngay trên nút chính `mobile.btn.hazard-submit` (`button-primary` trong `mobile-action-bar`), như dòng hệ quả của `web-action-panel` `[ASSUMPTION]` (A22).
+  - Trạng thái: chưa có ảnh thì nút gửi khóa kèm lý do `web.err.need-photo`. Ảnh lỗi: hàng ảnh lỗi của `photo-tile`. Đang gửi: nút khóa ghi `mobile.sending.progress`. Trạng thái khác: `EXPERIENCE.md`, `mobile-evidence-review`.
+- **Khối chờ gửi** (`mobile-pending-evidence`) — khối ở Chi tiết Nhiệm vụ khi có bản nháp; khi khối này hiện thì không có `mobile-action-bar`. Giống `inline-message` biến thể thông tin (viền trái `{colors.ink-secondary}`): icon `cloud-upload` `{components.inline-message.iconSize}` `[ASSUMPTION]` (A45), tiêu đề `{typography.body-strong}`, thân `{typography.body}`, `text-link` "Thử lại". Biến thể:
+  - Minh chứng: tiêu đề `mobile.label.pending`; khi Hạn chót dưới 24 giờ hoặc đã qua thì thêm dòng `mobile.pending.deadline` `{colors.ink}`. Chờ mạng và đang gửi giữ viền thông tin; chữ từng trạng thái ở `EXPERIENCE.md`, `mobile-pending-evidence`.
+  - Nguy hại: tiêu đề `mobile.label.pending-hazard`, thân `mobile.hazard.queued`, viền trái `{components.mobile-pending-evidence.borderLeftHazard}`; đứng trên khối Minh chứng khi có cả hai.
+  - Kẹt (C-13): viền trái `{colors.status-rejected}`, thân là `mobile.pending.stuck`, thêm nút phá hủy "Bỏ bản nháp" (Nút trên Mobile, § Components, Mobile — Material 3 theme), mở `modal` `mobile.modal.discard-draft`.
+
+  Gửi xong: khối biến mất. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html), khung B (chờ mạng, `snackbar` `floating` ngay trên thanh cử chỉ vì màn không có thanh đáy) và khung C (đã gửi).
+
 ## Do's and Don'ts
 
 Nơi gom mọi điều cấm về hình thức.
@@ -1216,6 +1620,25 @@ Các dòng trên vẫn áp cho Web; bảng này chỉ thêm điều riêng của
 | Bảng rộng: nền dòng xen kẽ cộng đường kẻ; danh sách hẹp: dòng kẻ mảnh | Bọc từng dòng trong thẻ; kẻ ô dọc ngang kiểu bảng tính |
 | Biểu đồ một chuỗi một màu `{colors.ink-secondary}`, nhãn giá trị trực tiếp, cột gốc 0 | Bảng màu nhiều sắc mặc định của thư viện biểu đồ; phân biệt chuỗi chỉ bằng màu |
 | Vòng tiêu điểm và màu hover đạt tương phản, ghi đè mặc định Ant Design khi không đạt | Để nguyên vòng tiêu điểm và màu hover tự suy của Ant Design (dưới ngưỡng, § Colors) |
+
+### Mobile
+
+Các dòng của Mini App vẫn áp cho Mobile; bảng này chỉ thêm điều riêng của app Flutter.
+
+| Do | Don't |
+| --- | --- |
+| M3 làm khung; màu, chữ, bo đặt bằng token spine qua `ThemeData`; `ColorScheme` ghi đủ hex | `ColorScheme.fromSeed` và bảng tông tự sinh; Cupertino; dựng lại zmp-ui; giống Web hơn Mini App |
+| Phẳng: `scrolledUnderElevation` 0, danh sách là dòng kẻ mảnh, lớp phủ `{colors.ink}` như `modal` | Bóng của `Card`, `AppBar` đổi màu khi cuộn, lớp phủ `black54`, bo 28 của sheet và hộp thoại |
+| Nút bo `{rounded.lg}`, cao `{components.button-primary.minHeight}`; thao tác chính ở `mobile-action-bar` dưới đáy | Nút viên thuốc mặc định M3; thao tác chính ở góc trên (`AppBar.actions`) |
+| Vùng chạm từ `{spacing.mobile-tap-min}`, giữ `materialTapTargetSize: padded` | `MaterialTapTargetSize.shrinkWrap`; dùng `{spacing.tap-min}` của Mini App trên Android |
+| Thanh tab không viên chỉ báo, mục đang chọn `{colors.accent}`; huy hiệu `{colors.accent}` | Viên chỉ báo `secondaryContainer`; huy hiệu đỏ mặc định của `Badge` |
+| Nền đỏ đặc chỉ ở `mobile-hazard-band`, nằm ngay dưới `top-bar`, ngoài vùng cuộn; `mobile-hazard-button` viền đỏ trên nền trắng, ẩn hẳn khi không dùng được | `mobile-hazard-button` nền đỏ đặc, làm nút chính, hay khóa xám; dải đỏ cuộn đi cùng nội dung |
+| Hạn chót, cảnh báo, lý do trả lại bằng `{colors.ink}` hoặc màu trạng thái | Thông tin phải đọc ngoài nắng bằng `{colors.ink-secondary}` |
+| Chữ GPS trên dải nền đặc ở `mobile-camera`; nút chụp có vòng ngoài `{colors.ink}` | Chữ hay icon đặt thẳng trên khung ngắm; nút chụp một màu không viền |
+| Lớp phủ nhấn `{colors.surface-selected}`; tiêu điểm bàn phím có viền 2px theo bảng ở § Components, Mobile — Material 3 theme | Lớp phủ nhấn `onSurface` 10% mặc định (chữ `accent` còn 4.33:1); để lớp phủ tiêu điểm mặc định của M3 làm dấu tiêu điểm duy nhất |
+| Chữ co theo cỡ chữ hệ thống tới 200%; chỉ nhãn `mobile-tab-bar` dừng ở 130%; tiêu đề `top-bar` xuống hai dòng | Chặn `textScaler` cả app; cắt Hạn chót, Loại phản ánh hay tiêu đề màn bằng dấu ba chấm |
+| Không khóa hướng màn; màn ngang dùng cùng bố cục một cột | Khóa dọc bằng `SystemChrome.setPreferredOrientations` |
+| Icon Lucide như Mini App và Web | `Icons` của Flutter (Material Icons) cho icon nội dung |
 
 ## Open Questions
 
@@ -1269,3 +1692,72 @@ Sắp theo mức chặn, nặng trước. Số `W` dùng chung với `EXPERIENCE
 | A17 | Biểu đồ nhiều trạng thái dùng màu `status-*` kèm nhãn chữ | § Colors, Web; frontmatter `web-chart` | Câu W11 |
 | A18 | Chi tiết Nhóm xếp theo khung chứa: hai cột từ `{components.web-action-panel.twoColumnMinContainer}`, hẹp hơn thì `web-action-panel` đứng trên cột hiện trường, không dính (gồm khung phải của Hàng chờ); khung nhìn thấp dưới 500px chỉ dải đỏ còn dính | § Layout & Spacing; § Elevation & Depth; § Components, Web — Danh sách và bảng | Chưa nêu (Web chưa có key screen) |
 | A19 | `web-compare` là route riêng toàn màn, không phải `Modal`; màn Cán bộ phường dưới 768px nhận cỡ chữ iOS qua `-apple-system-body` | § Components, Web — Chi tiết Nhóm và thao tác; § Typography | Chưa nêu; cỡ chữ iOS kiểm trên máy thật |
+
+### Mobile
+
+Sắp theo mức chặn, nặng trước. Số `MB` dùng chung với `EXPERIENCE.md`; ở đây chỉ ghi các câu chạm tới hình; cột "Chặn build?" khớp với `EXPERIENCE.md`.
+
+| # | Câu hỏi | Chủ | Chặn build? | Chặn gì |
+| --- | --- | --- | --- | --- |
+| MB5 | **Gói dựng icon Lucide trên Flutter.** Chủ dự án chọn Lucide, không Material Icons (memlog 23/11); chưa có gói nào trong `spine#Stack`, nên đây là phụ thuộc mới. Icon nội bộ của widget M3 lấy từ `Icons` (Material Icons, Apache 2.0), nên giả định A30 "giữ mặc định" còn vướng quy tắc giấy phép MIT/ISC. Nguồn: `.working/flutter-m3-notes.md`; memlog 23/11. Kiến trúc chọn gói nào, và icon nội bộ M3 được giữ hay phải thay? | Kiến trúc | **Có** | Mọi icon của Mobile; dòng A30 |
+| MB3 | **Ảnh báo nguy hại thiếu tọa độ.** Mobile cho chụp và gửi khi chưa có vị trí, ảnh ghi `mobile.hazard.no-location` (memlog 23/11); chưa rõ backend Story 12.9 nhận ảnh `CAMERA` thiếu tọa độ (mâu thuẫn F-2 của source-digest-flutter). Nếu nhận, ảnh báo nguy hại trên Web cũng thêm chú thích này. Backend có nhận không? | Kiến trúc, Epics 12.9 | **Có** | Trạng thái chưa có vị trí của `mobile-camera` và `mobile-evidence-review` khi báo nguy hại |
+| MB24 | **Bản đọc trên máy.** App lưu Cần xử lý và Chi tiết các Nhiệm vụ đang mở để mở được lúc mất sóng (memlog 23/11), vượt `ARCHITECTURE-SPINE.md` A5. Kiến trúc có nhận không? | Kiến trúc | **Có** | Dòng `mobile.offline.stale` ở đầu danh sách và đầu Chi tiết Nhiệm vụ; dòng A34 |
+| MB12 | **Nhiệm vụ đã đóng còn hiện Minh chứng của mình không** (mâu thuẫn F-3 của source-digest-flutter)? | Kiến trúc AD-2 | Không | Bản rút gọn của `mobile-detail-section` |
+| MB13 | **Số ảnh tối đa, độ dài ghi chú và lý do** (mâu thuẫn F-15 của source-digest-flutter)? | PRD | Không | Bộ đếm `mobile.counter` ở `mobile-camera` và `mobile-evidence-review`; chiều cao ô ghi chú, ô lý do của `mobile-decline-sheet` |
+| MB20 | **Người dùng và máy.** Số người, Đơn vị, ai ra hiện trường (mâu thuẫn F-11 của source-digest-flutter), máy nào, có từ Android 7.0 (API 24) không? | PRD, đội dự án | Không | Máy kiểm khung 360dp và 320dp |
+| MB22 | **iOS trong v1?** Spine hiện chỉ thiết kế Android. | Đội dự án | Không | Nếu có iOS: quyết định hình trên iOS (vùng chạm, thanh tab, hộp hỏi quyền) |
+
+Đã giải quyết 23/11, giữ số để tham chiếu cũ còn đúng:
+
+- **MB9** nhãn `NavigationBar` bị kẹp cỡ chữ 130%, chấp nhận chỉ ở nhãn tab (§ Typography, Mobile; `EXPERIENCE.md` § Accessibility Floor, Mobile; memlog 23/11 `(override)`).
+- **MB10** nhãn tab là "Nhiệm vụ", tiêu đề màn vẫn là "Tất cả Nhiệm vụ" (memlog 23/11).
+- **MB23** key screen Mobile: bốn mock HTML 360dp được chủ dự án duyệt (§ Brand & Style, Tham chiếu hình; memlog 23/11). Mock minh họa A20, A21, A23, A24, A26; A22, A25, A27, A28 và A36 không có mock. Mười màn còn lại dựng từ đặc tả chữ của spine theo lựa chọn của chủ dự án.
+
+**Còn mở tới khi dựng Figma:** kiểm 320dp và cỡ chữ 200%, chiều cao chip lọc, chi tiết nhỏ A45–A49.
+
+**Sổ giả định Mobile.** Mọi `[ASSUMPTION]` của phần Mobile ở hai spine; số A20 trở đi, nối tiếp Sổ giả định Web. A20–A33 chủ yếu về hình; A34–A44 về hành vi ở `EXPERIENCE.md` (thêm ở lượt áp review 23/11). A45–A49 là chi tiết nhỏ bốn mock vẽ nhưng chủ dự án chưa chốt, chốt khi dựng Figma (memlog 23/11). Chuỗi chờ duyệt gom ở A31; tại chỗ dùng chỉ giữ dấu ngắn và số dòng.
+
+**A20–A33: chủ yếu về hình.**
+
+| # | Giả định | Nơi dùng | Xác nhận ở |
+| --- | --- | --- | --- |
+| A20 | Thứ tự khối Mobile-6: đầu màn, nút nguy hại (trước khối lý do, để thấy không cần cuộn ở 320dp × 200%), khối chờ gửi, khối lý do, sáu khối nội dung; chữ, icon nút nguy hại màu `{colors.status-rejected}` (viền đỏ đã chốt) | § Components, Mobile — Nhiệm vụ; `EXPERIENCE.md` `mobile-detail-section`, `mobile-hazard-button` | Câu MB23 (đã minh họa ở mock) |
+| A21 | Dải đỏ ngay dưới `top-bar`, ngoài vùng cuộn; dòng thứ hai "Rời hiện trường." khi Tạm dừng (chạm ĐỈNH UJ-9 nhánh 1, chờ chủ dự án duyệt); Nhiệm vụ thu hồi vì nguy hại giữ dải `mobile.hazard.leave` | § Elevation & Depth, Mobile; § Components, Mobile — Khung màn; `EXPERIENCE.md` `mobile-hazard-band` | Câu MB23 (đã minh họa ở mock); dòng "Rời hiện trường." chờ chủ dự án |
+| A22 | Thanh đáy: "Từ chối…" trái, "Nhận Nhiệm vụ" phải, trong `OverflowBar` (không đủ chỗ thì xếp dọc, nút chính dưới cùng); Nhận một chạm có dòng hệ quả trên thanh; đệm nút 16; câu hệ quả của Mobile-10 ngay trên nút gửi | § Layout & Spacing, Mobile; § Components, Mobile — Khung màn, Hiện trường | Câu MB23 (chưa có mock; chốt khi dựng Figma) |
+| A23 | "sắp quá hạn" `{colors.ink}` `hourglass`; "Minh chứng chờ gửi" `{colors.status-in-progress}` `cloud-upload`; "Báo cáo nguy hại chờ gửi" `{colors.status-rejected}` `cloud-upload`; Cần xử lý không huy hiệu | § Components, Mobile — Nhiệm vụ | Câu MB23 (đã minh họa ở mock) |
+| A24 | Dòng Nhiệm vụ bốn dòng, không khung icon Lĩnh vực (Story 7.1 không trả Lĩnh vực) | § Components, Mobile — Nhiệm vụ | Câu MB23 (đã minh họa ở mock) |
+| A25 | Chip lọc: mỗi trạng thái một chip, "hoặc" giữa trạng thái, "và" với "Quá hạn"; `Wrap`, không cuộn ngang | § Layout & Spacing, Mobile; § Components, Mobile — Nhiệm vụ | Câu MB23 (chưa có mock; chốt khi dựng Figma) |
+| A26 | Camera: dải vị trí đặc trên cùng; dải đáy đặc chứa hàng ảnh, bộ đếm, dòng lý do, hàng nút; nút chụp tròn 72dp `{colors.surface-base}` có vòng ngoài `{colors.ink}`, khóa là vòng rỗng; nút thu phóng 1×/2× | § Shapes, Mobile; § Components, Mobile — Hiện trường; `EXPERIENCE.md` `mobile-camera` | Câu MB23 (đã minh họa ở mock) |
+| A27 | Sheet từ chối: mọi đường đóng đều đóng và giữ chữ trong phiên, có nút đóng `x`; đăng nhập không khung thẻ; màn 426 giữ nháp, có Thử lại | § Components, Mobile — Khung màn, Nhiệm vụ; `EXPERIENCE.md` | Câu MB23 (chưa có mock; chốt khi dựng Figma) |
+| A28 | Mobile-3 có "Để sau"; Mobile-14 hiện trước hộp hệ thống lần đầu và sau mỗi lần bị từ chối | § Components, Mobile — Khung màn; `EXPERIENCE.md` | Câu MB23 (chưa có mock; chốt khi dựng Figma) |
+| A29 | Push mở Mobile-6 chồng lên Cần xử lý; Mobile-2 dùng lại từ Hồ sơ; đăng xuất khi còn nháp thì hỏi, đếm theo loại | `EXPERIENCE.md` | Chưa nêu |
+| A30 | Theme: `Badge` `largeSize` 20 nhân hệ số cỡ chữ (tối đa gấp đôi), `maxCount` 99; tooltip nhãn tab 5 giây; nhấn `{colors.surface-selected}`; bảng tiêu điểm bàn phím theo widget; `snackbar` từ 5 giây (hoặc lâu hơn theo thiết lập Android), có Hoàn tác thì 10 giây hoặc giữ khi TalkBack bật; icon nội bộ M3 giữ mặc định | § Components, Mobile — Material 3 theme; `EXPERIENCE.md` § Accessibility Floor | Kiểm khi dựng; icon nội bộ: câu MB5 |
+| A31 | Mọi chuỗi `mobile.*` chưa ghi "chốt" là chờ duyệt; "Nhận Nhiệm vụ" viết hoa | `EXPERIENCE.md` § Copy Deck, Mobile | Chưa nêu |
+| A32 | Tên app trên máy "WRMS" (như `web.err.wrong-platform`) | § Brand & Style, Mobile | Chưa nêu |
+| A33 | Chi tiết từng bước của nhánh UJ-4 không chấp nhận, nhánh chị Thu, bảy nhánh phụ và các ĐỈNH đề xuất (danh sách nhánh đã duyệt) | `EXPERIENCE.md` § Key Flows, Information Architecture | memlog 23/11 (danh sách); chi tiết: chưa nêu |
+
+**A34–A44: hành vi ở `EXPERIENCE.md`.**
+
+| # | Giả định | Nơi dùng | Xác nhận ở |
+| --- | --- | --- | --- |
+| A34 | Bản đọc trên máy: lưu mọi trường chữ, trạng thái, vai trò, Hạn chót, lý do, tọa độ, địa chỉ của Cần xử lý và Chi tiết các Nhiệm vụ đang mở, không ảnh gốc; gắn tài khoản; xóa khi đăng xuất, khi đổi tài khoản, khi Nhiệm vụ đóng hay ngoài phạm vi | `EXPERIENCE.md` § State Patterns, Mobile | Câu MB24 |
+| A35 | Báo nguy hại trên máy: nháp tạo khi bấm gửi, dải đỏ hiện ngay; nháp nguy hại gửi trước nháp Minh chứng; nhánh dự phòng của MB2 vẫn hiện dải | `EXPERIENCE.md` § Interaction Primitives, Mobile; `mobile-hazard-band`; `mobile-evidence-review` | Câu MB2 |
+| A36 | Hướng màn: không khóa; ngang một cột rộng tối đa 600dp căn giữa; khung nhìn thấp dưới 480dp chỉ `top-bar` và dải đỏ cố định; camera theo hướng máy, hàng nút ở cạnh ngắn | § Layout & Spacing, Mobile; `EXPERIENCE.md` § Responsive & Platform, Mobile | Kiểm khi dựng; câu MB23 |
+| A37 | Hàng đợi: thời hạn chờ phản hồi phía app (15 giây chưa kết nối, 30 giây không nhận thêm dữ liệu); rời màn khi đang gửi thì thành nháp; bảng lớp kết quả gửi; khóa ảnh và ghi chú sau lần gửi đầu | `EXPERIENCE.md` § Interaction Primitives, Mobile; `mobile-evidence-review`; `mobile-action-bar` | Câu MB1 |
+| A38 | Phiên chụp ghi xuống máy từng ảnh và chữ đang soạn, khôi phục sau app chết, 401, 426; mở lại đúng màn sau khi đăng nhập lại cùng tài khoản; ngưỡng dung lượng trống trước khi mở máy ảnh | `EXPERIENCE.md` § Interaction Primitives, State Patterns, `mobile-camera` | Câu MB24 |
+| A39 | Vị trí: chỉ nhận vị trí lấy sau khi mở Mobile-8, sai số dưới ngưỡng đặt trong setting, lấy cho từng ảnh; vị trí gần đúng hay cũ coi như chưa có | `EXPERIENCE.md` `mobile-camera`, `mobile-permission-explainer` | Chưa nêu (setting do kiến trúc đặt) |
+| A40 | Thông báo: dải nhắc ở Cần xử lý và khối mời ở Thông báo khi quyền hoặc kênh An toàn tắt, kiểm lại mỗi lần về tiền cảnh, không nút đóng; mỗi Nhiệm vụ một thông báo trên khay; không hiện thông báo hệ thống khi Mobile-6 đúng Nhiệm vụ đang mở và dải đã hiện; kênh An toàn rung riêng | `EXPERIENCE.md` § Interaction Primitives, State Patterns; `mobile-permission-explainer` | Câu MB4 |
+| A41 | Nền tảng: Android tối thiểu 7.0 (API 24); `dio` và `flutter_riverpod` | `EXPERIENCE.md` § Foundation, Responsive & Platform | Câu MB20; kiến trúc |
+| A42 | Danh sách và điều hướng: sắp Cần xử lý trên máy; Nhiệm vụ đóng còn nháp kẹt ở lại Cần xử lý; mỗi tab giữ ngăn xếp riêng; gửi xong rời màn chụp; chip lọc không số, giữ khi đổi tab, mất khi khởi động lại; lọc hai nhãn Declined trên máy; enum lạ không hiện chip; thành viên không có chấm chưa đọc | `EXPERIENCE.md` § Information Architecture, Voice and Tone, Component Patterns, State Patterns | Chưa nêu |
+| A43 | Chi tiết và thao tác: Nhiệm vụ đóng ẩn ảnh, mô tả, tọa độ; thử lại ảnh xin URL mới; bản đồ không kéo bằng một ngón; chip theo server sau khi tải lại; 409 trong sheet; chờ GPS khoảng 15 giây; không nút đèn flash; hỏi bỏ ảnh khi quay lại; Nhận, báo nguy hại không hộp xác nhận; `UPLOAD_EXPIRED` tải lại từ tệp; tự gửi ở lần mở kế tiếp; sau gỡ Cờ không tự gửi; thông báo hệ thống khi gửi xong lúc app chạy nền | `EXPERIENCE.md` § Foundation, Component Patterns, Interaction Primitives | Câu MB1 (tự gửi); còn lại chưa nêu |
+| A44 | Phiên và tải lại: phiên 30 ngày; thông báo được bấm thì đánh dấu đã đọc; dải đỏ theo trạng thái server sau khi tải lại, không theo thứ tự thông báo; kiểm lại quyền khi về tiền cảnh; không cho đăng xuất khi mất mạng | `EXPERIENCE.md` § Foundation, Interaction Primitives, State Patterns, `mobile-hazard-band` | Câu MB7 (phiên); còn lại chưa nêu |
+
+**A45–A49: chi tiết nhỏ của bốn mock, chốt khi dựng Figma.**
+
+| # | Giả định | Nơi dùng | Xác nhận ở |
+| --- | --- | --- | --- |
+| A45 | Icon: tab Cần xử lý `clipboard-list`, tab Nhiệm vụ `list`; `inline-message` của dải nhắc `bell-off` màu `{colors.warning}`, của khối chờ gửi `cloud-upload` | § Components, Mobile — Khung màn, Hiện trường | Chốt khi dựng Figma |
+| A46 | Đầu Cần xử lý: dòng cập nhật (hoặc `mobile.offline.stale`) kèm Tải lại đứng trên dải nhắc, dải nhắc đứng trên dòng đầu | § Components, Mobile — Nhiệm vụ; `EXPERIENCE.md` § Information Architecture, Mobile | Chốt khi dựng Figma |
+| A47 | Camera: Minh chứng chưa có vị trí thì dải giữ `b3.locating`, câu `mobile.gps.none-evidence` ở dòng lý do trên nút chụp; bộ đếm hiện cả "0 ảnh"; nút thu phóng là nút chữ "1×"/"2×" đứng giữa nút chụp và "Xong" | § Components, Mobile — Hiện trường; `EXPERIENCE.md` `mobile-camera` | Chốt khi dựng Figma |
+| A48 | Bản đồ ở Mobile-6: phóng to, thu nhỏ xếp dọc ở góc trên bên phải; "Xem cả khu" ở góc dưới bên phải khung bản đồ | § Components, Mobile — Nhiệm vụ | Chốt khi dựng Figma |
+| A49 | Chú thích ảnh ở Mobile-9, Mobile-10: "{giờ} · {vĩ độ}, {kinh độ} · sai số {N} m" | § Components, Mobile — Hiện trường; `EXPERIENCE.md` `mobile-evidence-review` | Chốt khi dựng Figma |

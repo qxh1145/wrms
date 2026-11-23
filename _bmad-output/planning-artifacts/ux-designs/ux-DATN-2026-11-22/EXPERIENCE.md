@@ -1,5 +1,5 @@
 ---
-name: WRMS Mini App Người dân và Web cán bộ
+name: WRMS Mini App Người dân, Web cán bộ và app Flutter Cán bộ phòng ban
 status: final
 created: 2026-11-22
 updated: 2026-11-23
@@ -13,11 +13,14 @@ sources:
   - _bmad-output/planning-artifacts/research/domain-phong-ban-ubnd-phuong-hoa-xuan-2026-10-29/research.md
   - _bmad-output/planning-artifacts/chot-2026-10-29.md
   - _bmad-output/planning-artifacts/de-xuat-phan-luong-2026-10-29.md
+  - apps/mobile/README.md
+  - _bmad-output/planning-artifacts/gioi-thieu-he-thong.md
+  - _bmad-output/planning-artifacts/report1-section6.md
 ---
 
-# WRMS — EXPERIENCE.md (Zalo Mini App cho Người dân, Web cho cán bộ)
+# WRMS — EXPERIENCE.md (Zalo Mini App cho Người dân, Web cho cán bộ, app Flutter cho Cán bộ phòng ban)
 
-> **Phạm vi.** Spine này phủ hai bề mặt: Zalo Mini App cho Người dân, và Web cho Admin, Cán bộ phường (gồm Cán bộ phụ trách) và Lãnh đạo. App Flutter của Cán bộ phòng ban chưa thiết kế; hành trình của vai trò này (phía hiện trường của UJ-3, UJ-4) chỉ được nhắc khi nó đổi điều Người dân hay cán bộ trên Web thấy. Từ Foundation tới Open Questions, phần Web nằm ở tiểu mục `### Web` (hoặc `### Web — …`) cuối mỗi section; hành trình Web (UJ-2, UJ-5, UJ-7, UJ-9, UJ-10 và các nhánh phụ) nằm ở § Key Flows.
+> **Phạm vi.** Spine này phủ ba bề mặt: Zalo Mini App cho Người dân; Web cho Admin, Cán bộ phường (gồm Cán bộ phụ trách) và Lãnh đạo; app Flutter trên Android cho Cán bộ phòng ban. Từ Foundation tới Open Questions, phần Web nằm ở tiểu mục `### Web` (hoặc `### Web — …`) và phần app Flutter ở tiểu mục `### Mobile` (hoặc `### Mobile — …`) cuối mỗi section, phần Mobile đứng sau phần Web; hành trình Web (UJ-2, UJ-5, UJ-7, UJ-9, UJ-10 và các nhánh phụ) và hành trình Mobile (UJ-3, UJ-4, UJ-9 nhánh 1, nhánh của chị Thu và các nhánh phụ) nằm ở § Key Flows.
 >
 > **Spine thắng hình.** Khi spine mâu thuẫn với Figma, mock hay wireframe, spine thắng.
 
@@ -65,6 +68,10 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | WF-Luồng | Wireframe luồng gửi và theo dõi phản ánh, low-fi | [`wireframes/flow-gui-phan-anh-2026-11-22.excalidraw`](wireframes/flow-gui-phan-anh-2026-11-22.excalidraw) | State Patterns, Key Flows |
 | Mock | Bốn hướng hình ảnh | [`mockups/directions-mini-app.html`](mockups/directions-mini-app.html) | `DESIGN.md` |
 | W-Mật độ | Web: hai mật độ cho Hàng chờ của Admin (1366 × 768) và hai sắc đỏ của dải Cảnh báo đỏ | [`mockups/web-density-options.html`](mockups/web-density-options.html) | Web: Responsive & Platform, Key Flows UJ-2; `DESIGN.md` |
+| M-Cần xử lý | Mobile: Mobile-4 Cần xử lý lúc có sóng (A) và lúc mất sóng, kênh An toàn tắt (B); khung Android 360 × 800dp | [`mockups/mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) | Mobile: Information Architecture, Component Patterns, State Patterns, Key Flows UJ-3; `DESIGN.md` |
+| M-Chi tiết | Mobile: Mobile-6 Đang xử lý, đầu màn (A) và đã cuộn (A'); Tạm dừng (B) | [`mockups/mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) | Mobile: Component Patterns, State Patterns, Key Flows UJ-3, UJ-9 nhánh 1; `DESIGN.md` |
+| M-Camera | Mobile: Mobile-8 chế độ Minh chứng, đã có vị trí (A) và chưa có vị trí (B) | [`mockups/mobile-camera.html`](mockups/mobile-camera.html) | Mobile: Component Patterns, State Patterns, Key Flows UJ-3; `DESIGN.md` |
+| M-Chờ gửi | Mobile: Mobile-9 Nộp Minh chứng (A), Mobile-6 có Minh chứng chờ gửi (B) và đã gửi (C) | [`mockups/mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) | Mobile: Component Patterns, State Patterns, Key Flows UJ-3; `DESIGN.md` |
 
 - **WF-IA:** hàng bốn tab (Trang chủ, Phản ánh của tôi, Thông báo, Hồ sơ), khối "Chồng luồng gửi (từ Trang chủ)", khối "Chồng chi tiết (từ Trang chủ, Phản ánh của tôi hoặc Thông báo)", khối "Yếu tố xuyên suốt" (Bản nháp khi mất mạng, Chặn ngoài ranh giới phường, Lỗi tải ảnh từng ảnh).
 - **WF-Luồng:**
@@ -99,6 +106,8 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
   - Thanh đầu trang ghi họ tên và vai trò của tài khoản, không xưng hô (mock ghi "Chị Hà · Admin").
   - Bộ lọc Hàng chờ đủ bốn tiêu chí của FR-13: Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý (mock vẽ ba ô).
 
+**Mobile.** App Flutter chưa có Figma hay wireframe. Bốn mock HTML (M-Cần xử lý, M-Chi tiết, M-Camera, M-Chờ gửi) vẽ các màn quyết định bố cục, khung Android 360 × 800dp, light mode; chủ dự án duyệt ngày 23/11 (memlog 23/11; Open Questions MB23, đã giải quyết). Ảnh và bản đồ trong mock là hình giữ chỗ vẽ bằng token. Mười màn còn lại (Mobile-1, 2, 3, 5, 7, 10, 11, 12, 13, 14) chỉ có đặc tả chữ ở Information Architecture, Mobile, theo lựa chọn của chủ dự án; hình component ở `DESIGN.md` § Components, tiểu mục Mobile. Ngoài bảng trên, tiểu mục Mobile ghi link mock ngay tại chỗ dùng. Lúc duyệt, mock khớp spine; chi tiết nhỏ mock có vẽ nhưng chưa chốt thì ghi `[ASSUMPTION]` (Sổ giả định A45–A49), chốt khi dựng Figma.
+
 ## Tóm tắt nhanh
 
 - **Ba việc của Người dân:** gửi phản ánh qua wizard 4 bước (B1 Loại phản ánh → B2 Ảnh và mô tả → B3 Vị trí → B4 Xem lại và gửi); theo dõi tới khi xong qua Thông báo, Phản ánh của tôi và Chi tiết; trả lời Yêu cầu bổ sung khi cán bộ hỏi và chấm sao khi phản ánh đã xử lý xong.
@@ -107,6 +116,9 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 - **Web, ba vai trò:** Admin duyệt Hàng chờ (Đề xuất gom, Ảnh bị gắn cờ, Loại phản ánh, Từ chối Phản ánh), Tiếp nhận và chuyển mỗi Nhóm cho một Cán bộ phường, xử lý Cờ nguy hại trên Nhóm ở Submitted và quản trị hệ thống. Cán bộ phụ trách bắt đầu ở "Cần xử lý": đặt Mức cuối, giao Nhiệm vụ qua bảng Gợi ý phân luồng, nghiệm thu, thu hồi và giao lại, xử lý Nhóm nguy hại. Lãnh đạo chỉ xem: Nhiệm vụ toàn phường với ba mốc theo dõi, không có nút nào.
 - **Màn đỉnh của Web:** Hàng chờ chia đôi ngay sau Tiếp nhận và chuyển (UJ-2); dải Cảnh báo đỏ tắt khi xác nhận Cờ, rồi Kết thúc xử lý nguy hại ghi trên điện thoại (UJ-9); màn Nghiệm thu `web-compare` khi Duyệt (UJ-5); Nhiệm vụ lọc quá hạn (UJ-7); Nhiệm vụ lọc "chưa đọc" của Lãnh đạo (UJ-10).
 - **Ràng buộc lớn nhất của Web:** khung thiết kế 1366px và mọi màn reflow tới 320px, nhưng chỉ màn của Cán bộ phường phải dùng được trên trình duyệt điện thoại, kể cả chụp ảnh hiện trường; dải Cảnh báo đỏ chỉ đến qua truy vấn định kỳ (chu kỳ chưa có giá trị, W2), không có kênh ngoài web.
+- **Mobile, một vai trò:** Cán bộ phòng ban dùng app Flutter trên Android ở hai bối cảnh: văn phòng (đọc Chi tiết Nhiệm vụ, Nhận hoặc Từ chối) và hiện trường (chụp và nộp Minh chứng, báo chất thải nguy hại). Mở app vào "Cần xử lý"; thông báo đẩy mở thẳng Chi tiết Nhiệm vụ; thành viên Nhóm xử lý chỉ xem và báo chất thải nguy hại.
+- **Màn đỉnh của Mobile:** (1) Chi tiết Nhiệm vụ lúc Minh chứng chờ gửi tự gửi xong khi có sóng, chip sang Chờ nghiệm thu (UJ-3 #7); (2) Chi tiết Nhiệm vụ ngay khi bấm gửi báo chất thải nguy hại, kể cả lúc chưa có sóng: dải đỏ "Dừng xử lý, không tiếp xúc chất thải" hiện và mọi nút biến mất (UJ-9 nhánh 1 #4).
+- **Ràng buộc lớn nhất của Mobile:** hiện trường sóng yếu, ngoài nắng, một tay; Minh chứng và báo nguy hại giữ nháp trên máy, tự gửi lại còn chờ kiến trúc (MB1, MB2); bản đọc Cần xử lý và Chi tiết lưu trên máy để mở được lúc mất sóng (MB24); thông báo đẩy có thể tắt im lặng nên app tải lại khi về tiền cảnh; máy ảnh trong app, không thư viện ảnh, Minh chứng bắt buộc vị trí lúc chụp; APK cài tay, app cũ gặp 426 thì bị chặn.
 
 ## Foundation
 
@@ -149,6 +161,60 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
   - *Nguồn quyết định*: quyết định UX không ghi nguồn khác là của chủ dự án ngày 23/11 (`.memlog.md`); `(override)` đánh dấu chỗ lệch tài liệu nguồn.
   - *Đang hiểu*: cách spine diễn giải một Story còn "Cần chốt".
   - *Một chỗ cho một quy tắc*: component ở Component Patterns, trạng thái ở State Patterns, luồng nhiều màn ở Interaction Primitives, tiếp cận chung ở Accessibility Floor, điểm ngắt ở Responsive & Platform, câu chữ ở Copy Deck, số đo và màu ở `DESIGN.md`; chỗ khác trỏ tới.
+
+### Mobile
+
+> **Trạng thái.** Phần Mobile chưa dựng được tới khi các câu chặn build MB1–MB5 và MB24 có câu trả lời. `status: final` ở frontmatter áp cho cả ba bề mặt. Với Mobile, `final` chỉ có nghĩa là spine đủ để dựng Figma (bốn màn có mock, § Tham chiếu hình), không có nghĩa mọi câu hỏi đã có câu trả lời.
+
+- **Thuật ngữ và quy ước của tiểu mục Mobile.**
+  - Mã màn Mobile-1 đến Mobile-14: bảng màn ở Information Architecture (Mobile-n là màn F-n của `.working/flutter-proposal.md`, khác với mâu thuẫn F-n của source-digest-flutter). MB1 đến MB28: Open Questions. W-n (W6, W12): Open Questions của phần Web. Component `mobile-*`: hành vi ở Component Patterns, hình ở `DESIGN.md` § Components cùng tên. Id chuỗi `mobile.*`: Copy Deck. Sổ giả định A20 đến A49: `DESIGN.md`.
+  - *Tham chiếu*: tên mục không kèm tên tệp (ví dụ "State Patterns, Mọi màn") trỏ tới tiểu mục Mobile của mục đó; tham chiếu tới phần Mini App và tới mục chung đầu tệp (§ Tham chiếu hình) ghi §, tới phần Web ghi "phần Web".
+  - *C-n*: ràng buộc suy luận đã duyệt (`.working/flutter-proposal.md` §1; bảng Ràng buộc C-1 đến C-13 ở dưới). *Mâu thuẫn F-n của source-digest-flutter*: mâu thuẫn hay khoảng trống F-n ở `.working/source-digest-flutter.md` §6.
+  - *Nguồn quyết định*: quyết định UX không ghi nguồn khác là của chủ dự án ngày 23/11 (`.memlog.md`).
+  - *Minh chứng chờ gửi*: bản nháp Minh chứng chỉ có trên máy (Story 8.2). *Báo cáo nguy hại chờ gửi*: bản nháp báo chất thải nguy hại chỉ có trên máy (memlog 23/11). *Báo nguy hại*: cách viết gọn của báo chất thải nguy hại. *Mất sóng*, *mất mạng*: cùng nghĩa. *Bản đọc trên máy*: bản sao Cần xử lý và Chi tiết các Nhiệm vụ đang mở, để mở được lúc mất sóng (memlog 23/11; MB24). *Phiên chụp*: ảnh và chữ đang soạn, ghi xuống máy trước khi thành nháp (Interaction Primitives, Hàng đợi Minh chứng chờ gửi). *Màn xếp chồng*, *sheet*: như Mini App.
+  - *Một chỗ cho một quy tắc*: như phần Web.
+- **Bề mặt:** app Flutter cho Cán bộ phòng ban (`TASK_ASSIGNEE`; request mang `X-Client: mobile`), chỉ điện thoại Android; thiết kế cho chiều dọc, không khóa hướng màn (C-1 đổi 23/11; Responsive & Platform); APK cài tay, không lên store (NFR-7; `ARCHITECTURE-SPINE.md` A2, A7; Story 0.14). Android tối thiểu 7.0 (API 24), vì `firebase_messaging` 17 đòi mức này `[ASSUMPTION]` (Sổ giả định A41; MB20). Khung thiết kế 360dp, kiểm ở 320dp (Responsive & Platform). Tên app trên máy "WRMS" `[ASSUMPTION]` (Sổ giả định A32). iOS ngoài v1 tới khi có câu trả lời (MB22).
+- **Hai bối cảnh dùng** (memlog 23/11; C-2). Nơi duy nhất định nghĩa hai bối cảnh; các mục khác trỏ về đây.
+  - *Văn phòng*: Wi-Fi ổn, ngồi bàn, đọc kỹ. Việc chính: đọc Chi tiết Nhiệm vụ, Nhận hoặc Từ chối.
+  - *Hiện trường*: 4G chập chờn, đứng ngoài nắng, một tay cầm máy. Việc chính: chụp và nộp Minh chứng, báo chất thải nguy hại.
+  - PRD §4 coi Cán bộ phòng ban là người "xử lý ngoài hiện trường"; chủ dự án cho biết phần lớn ngồi văn phòng, một số ra hiện trường. Spine thiết kế cho cả hai, không sửa PRD. Người có tài khoản là người tự chụp ở hiện trường (đóng một phần mâu thuẫn F-11 của source-digest-flutter; MB20).
+  - Mười ba ràng buộc suy luận C-1 đến C-13 `[ASSUMPTION]` đã được chủ dự án duyệt (`.working/flutter-proposal.md` §1); spine ghi mỗi ràng buộc ở mục dùng nó.
+- **Ràng buộc C-1 đến C-13** (bảng tra nhanh; memlog 23/11):
+
+  | Mã | Ràng buộc |
+  | --- | --- |
+  | C-1 | Android, khung 360dp, kiểm 320dp, thiết kế dọc, không khóa hướng màn (đổi 23/11 theo WCAG 1.3.4) |
+  | C-2 | hai bối cảnh văn phòng, hiện trường |
+  | C-3 | light mode, thông tin bắt buộc không dùng chữ `{colors.ink-secondary}` |
+  | C-4 | nút chính ở thanh cố định đáy, vùng chạm 48dp |
+  | C-5 | hàng đợi Minh chứng tự gửi lại khi có mạng và nút Thử lại, báo nguy hại giữ nháp, Nhận và Từ chối không xếp hàng |
+  | C-6 | vị trí chỉ bật khi mở máy ảnh |
+  | C-7 | xin quyền đúng lúc, có màn giải thích, từ chối vĩnh viễn thì mở Cài đặt |
+  | C-8 | hai kênh thông báo Nhiệm vụ và An toàn |
+  | C-9 | màn khóa chỉ hiện tiêu đề cố định |
+  | C-10 | cỡ chữ 200% |
+  | C-11 | phiên 30 ngày |
+  | C-12 | màn chặn khi 426 |
+  | C-13 | nút Bỏ bản nháp cho nháp kẹt |
+- **Thư viện:** Flutter 3.50 (Dart 3.14), **Material 3** với theme đặt màu, chữ, bo góc bằng token của [`DESIGN.md`](DESIGN.md) (hướng B "Giấy kem") để app nhìn giống Mini App; không dựng lại zmp-ui, không dùng Cupertino (memlog 23/11). `ColorScheme`, `TextTheme` và các ghi đè mặc định Material 3 ở `DESIGN.md` § Components, tiểu mục Mobile. Gói theo `ARCHITECTURE-SPINE.md` Stack: `firebase_messaging`, `flutter_secure_storage`, `camera`, `geolocator`, `flutter_image_compress`, `path_provider` (bản nháp), `google_maps_flutter`, `dio` và `flutter_riverpod` `[ASSUMPTION]` (Sổ giả định A41). Client Dart sinh từ `contracts/openapi.json`, không sửa tay (`apps/mobile/README.md`; AD-1 quy tắc 4). Icon Lucide như Mini App và Web (giấy phép MIT/ISC); không dùng `Icons` có sẵn của Flutter (Material Icons); gói dựng Lucide do kiến trúc chọn (MB5). Spine chỉ đặc tả phần lệch khỏi mặc định Material 3; widget nào không nêu thì giữ hành vi Material 3.
+- **Phiên:** đăng nhập bằng tên đăng nhập và mật khẩu ở `mobile-login` (Mobile-1); token mờ có phiên ở backend, lưu trong `flutter_secure_storage`, gửi bằng `Authorization: Bearer` (FR-2; AD-5; Story 0.14, 1.6).
+  - Mở lại app khi phiên còn: vào thẳng Cần xử lý (Story 1.6). Thời hạn phiên mobile 30 ngày, để khi bấm thông báo đẩy, Cán bộ phòng ban không phải đăng nhập lại `[ASSUMPTION]` (Sổ giả định A44; C-11; MB7).
+  - Tài khoản có cờ phải đổi mật khẩu chỉ thấy Mobile-2 tới khi đổi xong (Story 1.6); mỗi lần khởi động app đọc cờ từ `GET /me` rồi mới chọn màn, nên tắt app giữa chừng vẫn về Mobile-2. Sai mật khẩu 5 lần liên tiếp thì bị chặn đăng nhập 15 phút (NFR-5).
+  - Tài khoản vai trò web đăng nhập app: backend trả `WRONG_PLATFORM`, app hiện `mobile.err.wrong-platform` (AD-5 quy tắc 3).
+  - Hết phiên hoặc bị Admin khóa: request nhận 401, app về Mobile-1, bản nháp trên máy giữ nguyên (State Patterns, Mọi màn). Bản nháp, phiên chụp và bản đọc trên máy gắn với id tài khoản: tài khoản khác đăng nhập trên cùng máy không thấy, không gửi chúng.
+  - Đăng xuất ở Hồ sơ: app xóa phiên, token thông báo (`device_token`) và bản đọc trên máy, máy không nhận thông báo đẩy nữa (Story 1.6); còn bản nháp thì hỏi trước (`mobile.modal.logout-draft`). Quên mật khẩu: Admin đặt lại trên Web (Story 1.5); app không có tự khôi phục, dòng `mobile.help.admin` ở Mobile-1, Hồ sơ và Mobile-13.
+- **Vai trò con và phạm vi dữ liệu.** Nguồn duy nhất của quy tắc phạm vi trên app; các mục khác trỏ về đây (NFR-4; AD-2 quy tắc 7).
+  - **Người nhận** (là Trưởng nhóm khi Nhiệm vụ giao cho Nhóm xử lý) là người duy nhất Nhận, Từ chối và Nộp Minh chứng (FR-24, FR-26, FR-27, FR-29).
+  - **Thành viên** Nhóm xử lý không phải Trưởng nhóm: thấy Nhiệm vụ trong danh sách và Chi tiết như Người nhận, nhận cùng thông báo; nút duy nhất là `mobile-hazard-button` (Story 7.8, 12.9). Nhiệm vụ của thành viên cũng lên Cần xử lý (Information Architecture). Nút của Người nhận **ẩn hẳn**, không khóa xám; dòng `mobile.detail.member` nói ai làm. Thành viên mở Chi tiết không ghi Mốc đã đọc (Story 7.4).
+  - Trên app, Cán bộ phòng ban chỉ thấy Nhiệm vụ mình là Người nhận hoặc thành viên, cùng tên và vai trò của các Đơn vị khác đang có Nhiệm vụ mở trong Nhóm (không thấy nội dung các Nhiệm vụ đó). Không thấy họ tên hay số điện thoại Người gửi (Story 7.2), không có Hàng chờ, không có lịch sử (Story 9.9), không thấy mốc của người khác (FR-62; Story 9.10). Ngoài phạm vi trả 404, app hiện `mobile.err.not-found`. Nhiệm vụ phối hợp ngoài hệ thống không có trên app (Story 12.4).
+  - Nhiệm vụ đã đóng (Đã duyệt, Đã thu hồi, Đã từ chối) chỉ còn trạng thái, Hạn chót, Đơn vị, Loại phản ánh, Khu vực và lý do thu hồi hoặc từ chối; không ảnh, mô tả, tọa độ, địa chỉ, không nút (Story 7.2; AD-2 quy tắc 7 `[ASSUMPTION]` (Sổ giả định A43); MB12).
+- **Thông báo:** thông báo đẩy FCM là kênh chính (FR-33; AD-10; Story 9.7); danh sách Thông báo trong app giữ mọi thông báo (FR-44; NFR-6; Story 9.6).
+  - Payload chỉ có id thông báo, loại, id Nhiệm vụ và tiêu đề cố định theo loại; không mô tả, địa chỉ, lý do hay tên người. Màn khóa vì vậy không lộ gì, đúng với máy dùng chung (C-9; NFR-8; AD-10 quy tắc 5).
+  - Hai kênh thông báo Android (C-8; memlog 23/11), tên ở `mobile.channel.names`: kênh Nhiệm vụ mức thường; kênh An toàn — chất thải nguy hại mức cao, có âm và rung riêng, cho `TASK_ON_HOLD` và `TASK_CANCELLED` khi thu hồi vì chất thải nguy hại (memlog 23/11; MB25). Tắt tiếng kênh Nhiệm vụ không tắt kênh An toàn. Cách tạo kênh và `channel_id` phía backend: MB4; kênh của `TASK_RESUMED`: MB6.
+  - Thông báo đẩy có thể tắt im lặng (từ chối quyền, tắt kênh, máy diệt app chạy nền), nên app không chỉ dựa vào nó: tải lại trạng thái mỗi lần về tiền cảnh và trước khi mở máy ảnh, và hiện dải nhắc ở Cần xử lý khi quyền thông báo hoặc kênh An toàn tắt (memlog 23/11; State Patterns, Quy tắc chung).
+  - Loại thông báo, người nhận và kênh: Interaction Primitives, Thông báo đẩy. Không có thông báo khi Nhiệm vụ được duyệt (mâu thuẫn F-4 của source-digest-flutter; MB11).
+- **Ngôn ngữ và giờ:** chỉ tiếng Việt; giờ Việt Nam (API trả UTC), dạng "25/11/2026 · 17:00" như Web. Câu lỗi và câu thông báo do backend viết; app hiện nguyên văn `message` (NFR-7; `ARCHITECTURE-SPINE.md` Conventions). Chuỗi mặc định của Material (tooltip, nhãn đọc của nút hệ thống) theo `Locale('vi')`; rà chuỗi tiếng Anh còn sót khi dựng.
+- **Chế độ màu:** chỉ light mode, như Mini App và Web; không theo dark mode của Android (C-3). Thông tin phải đọc được ngoài nắng (Hạn chót, cảnh báo, lý do) không dùng chữ `{colors.ink-secondary}` (C-3).
 
 ## Information Architecture
 
@@ -235,6 +301,57 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 **Quy tắc lớp chồng.** Một `web-modal` một lúc, không chồng hai hộp. Hộp đăng nhập lại khi hết phiên là ngoại lệ duy nhất: nằm trên mọi lớp, hộp bên dưới giữ dữ liệu đã nhập `[ASSUMPTION]`. Bước nối tiếp nhau (Xét lý do từ chối rồi Giao lại) đổi nội dung trong cùng một hộp, không mở hộp thứ hai.
 
 **Đóng IA.** Mỗi màn Web-1 đến Web-21 có ít nhất một hành trình (cột Hành trình). Mỗi nhu cầu của ba vai trò web ở `.working/source-digest.md` §2.2–2.5 có chỗ trên Web; bảng đối chiếu ở `.working/ia-closure-web.md`.
+
+### Mobile
+
+14 màn, đánh số Mobile-1 đến Mobile-14. Bốn màn tab nằm trên `mobile-tab-bar`; mọi màn khác xếp chồng lên trên và **ẩn thanh tab**, như Mini App. Khung chung từ trên xuống: `top-bar`, `mobile-hazard-band` (khi có), nội dung cuộn, `mobile-action-bar` cố định ở đáy (khi có); dải đỏ nằm ngoài vùng cuộn. Hình: § Tham chiếu hình; mười màn không có mock chỉ có bảng màn dưới đây (memlog 23/11).
+
+**Thanh tab** (`mobile.tab.labels`): Cần xử lý · Nhiệm vụ · Thông báo · Hồ sơ. Tiêu đề màn của tab thứ hai là "Tất cả Nhiệm vụ" (memlog 23/11; MB10 đã giải quyết). Mở app khi phiên còn thì vào Cần xử lý. Huy hiệu số chỉ ở tab Thông báo (Story 9.6); Cần xử lý không có huy hiệu `[ASSUMPTION]` (Sổ giả định A23).
+
+**Cần xử lý (Mobile-4)** chỉ chứa việc của mình phải làm (memlog 23/11).
+
+- Gồm: Nhiệm vụ mình là Người nhận hoặc thành viên ở Chờ nhận, Đang xử lý, Bị trả lại, Tạm dừng, và mọi dòng có bản nháp chờ gửi (Minh chứng hoặc báo nguy hại). Nhiệm vụ đã đóng còn nháp kẹt ở lại tới khi nháp được gửi hoặc bỏ `[ASSUMPTION]` (Sổ giả định A42). Dòng của thành viên không có chấm chưa đọc, dòng 4 có nhãn `mobile.row.member`.
+- Thứ tự: Tạm dừng và báo cáo nguy hại chờ gửi → quá hạn → còn lại, bất kể vai trò; trong mỗi nhóm, Hạn chót gần nhất trước. API chỉ sắp theo Hạn chót (Story 7.1), nên app tải hết các trang của bốn trạng thái rồi sắp trên máy `[ASSUMPTION]` (Sổ giả định A42).
+- Đầu danh sách: dòng `mobile.list.updated` kèm `text-link` `mobile.btn.reload` (làm mới bằng một chạm, ngoài kéo để tải lại); mất mạng thì dòng thành `mobile.offline.stale` và danh sách lấy từ bản đọc trên máy (State Patterns, Quy tắc chung). Quyền thông báo hoặc kênh An toàn tắt: dải nhắc `mobile.notif.off` trên dòng đầu (`mobile-permission-explainer`, biến thể khối). Thứ tự từ trên xuống: dòng cập nhật, dải nhắc, dòng đầu `[ASSUMPTION]` (Sổ giả định A46). Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html), khung A có sóng và khung B mất sóng.
+- Không có ở đây: Chờ xét từ chối, Chờ nghiệm thu và Nhiệm vụ đã đóng; chúng chỉ ở Tất cả Nhiệm vụ. Gửi Minh chứng xong thì Nhiệm vụ sang Chờ nghiệm thu và rời tab; từ chối xong cũng rời tab.
+- Rỗng: `web.empty.tasks`.
+
+**Tất cả Nhiệm vụ (Mobile-5):** mọi Nhiệm vụ mình là Người nhận hoặc thành viên, mọi trạng thái, Hạn chót gần nhất trước; lọc bằng `mobile-filter-chips`; kéo để tải lại hoặc chạm `mobile.btn.reload`; tải theo trang (FR-42; Story 7.1).
+
+**Bảng màn.** Cột Nhu cầu nêu việc của Cán bộ phòng ban mà màn đáp ứng, kèm nguồn; cột Hành trình trỏ tới Key Flows ("nhánh" là nhánh phụ `[ASSUMPTION]`, Sổ giả định A33). Hành vi trong từng màn nằm ở component ghi trong cột Nội dung chính.
+
+| # | Màn | Loại | Tới từ | Nội dung chính | Nhu cầu (nguồn) | Hành trình |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mobile-1 | Đăng nhập | Vào app | Mở app khi chưa có phiên; 401; Đăng xuất | `mobile-login`: `web.login.title`, ô tên đăng nhập, ô mật khẩu, nút `web.btn.login`, dòng `mobile.help.admin` | Vào app; sai nền tảng; bị khóa (FR-2; Story 1.6) | Nhánh Lần đầu đăng nhập; nhánh Đăng nhập nhầm; nhánh Hết phiên |
+| Mobile-2 | Đổi mật khẩu | Xếp chồng | Đăng nhập khi có cờ phải đổi mật khẩu; `mobile.btn.password` ở Hồ sơ | Mật khẩu hiện tại, mật khẩu mới, nhập lại; quy tắc mật khẩu dưới ô mới; nút `web.btn.password` | Cờ phải đổi; đổi từ Hồ sơ (FR-2; Story 1.6, 1.7) | Nhánh Lần đầu đăng nhập; nhánh Đổi máy |
+| Mobile-3 | Bật thông báo | Xếp chồng | Sau lần đăng nhập đầu, Android 13 trở lên, khi app chưa hỏi quyền thông báo | `mobile-permission-explainer`: `mobile.perm.notif`, nút `btn.continue`, liên kết `mobile.btn.later` | Nhận thông báo đẩy trên Android 13+ (FR-33; C-7) | Nhánh Lần đầu đăng nhập |
+| Mobile-4 | Cần xử lý | Tab | Mở app; tab; quay lại từ Mobile-6 | `mobile-task-row` theo thứ tự ở trên | Việc phải làm hôm nay (FR-42; memlog 23/11) | UJ-3 #4; chị Thu #2, #4; nhánh Lần đầu đăng nhập (rỗng) |
+| Mobile-5 | Tất cả Nhiệm vụ | Tab | Tab | `mobile-filter-chips`, `mobile-task-row` mọi trạng thái | Mọi trạng thái, lọc, quá hạn (FR-40, FR-42; Story 7.1, 11.2) | UJ-3 #11; UJ-4 #4 |
+| Mobile-6 | Chi tiết Nhiệm vụ | Xếp chồng | Dòng ở Mobile-4, Mobile-5, Mobile-11; thông báo đẩy | `mobile-detail-section`, `mobile-hazard-band`, `mobile-hazard-button`, `mobile-pending-evidence`, `mobile-action-bar` | Xem Nhiệm vụ; Nhận, Từ chối, Nộp Minh chứng, báo chất thải nguy hại (Story 7.2–7.8, 8.5, 12.9, 12.10) | Mọi hành trình |
+| Mobile-7 | Từ chối | Sheet | "Từ chối…" ở Mobile-6 | `mobile-decline-sheet`: ô Lý do (bắt buộc), nút gửi | Lý do từ chối bắt buộc (FR-27; Story 7.6) | UJ-4 #3 |
+| Mobile-8 | Chụp ảnh | Xếp chồng | "Nộp Minh chứng…" hoặc "Báo chất thải nguy hại…" ở Mobile-6 (qua Mobile-14 khi chưa có quyền); "Chụp thêm" ở Mobile-9, Mobile-10 | `mobile-camera`: khung ngắm, dải vị trí, nút chụp, hàng ảnh vừa chụp, "Xong" | Chụp trong app kèm vị trí, thời điểm (FR-29; Story 8.1; `ARCHITECTURE-SPINE.md` A4) | UJ-3 #5, #9; UJ-9 nhánh 1 #3 |
+| Mobile-9 | Nộp Minh chứng | Xếp chồng | "Xong" ở Mobile-8 (Minh chứng) | `mobile-evidence-review`: ảnh, ghi chú tùy chọn, nút "Nộp Minh chứng" | Nộp Minh chứng; hàng đợi khi mất mạng (FR-29; NFR-10; Story 8.1, 8.2) | UJ-3 #6, #9 |
+| Mobile-10 | Báo chất thải nguy hại | Xếp chồng | "Xong" ở Mobile-8 (báo nguy hại) | `mobile-evidence-review` biến thể nguy hại: ảnh, ghi chú (bắt buộc), `mobile.hazard.consequence`, nút gửi | Báo chất thải nguy hại bằng ảnh và ghi chú (FR-51; Story 12.9) | UJ-9 nhánh 1 #2–3 |
+| Mobile-11 | Thông báo | Tab | Tab | `list-row` mỗi thông báo, mới nhất trước, dấu chưa đọc; khối mời bật thông báo khi quyền đang tắt | Xem lại thông báo, mở Nhiệm vụ (FR-44; NFR-6; Story 9.6) | Nhánh Đọc lại thông báo |
+| Mobile-12 | Hồ sơ | Tab | Tab | `mobile.profile.fields` (họ tên sửa được), `mobile.btn.password`, `web.btn.logout` | Đổi mật khẩu, sửa họ tên, đăng xuất (FR-2; Story 1.7) | Nhánh Đổi máy |
+| Mobile-13 | Cần cập nhật app | Màn chặn | Mọi request nhận 426 | `mobile-update-blocker`: `mobile.update.title`, `message` của backend, `mobile.hazard.safety`, `mobile.update.body`, phiên bản đang cài, nút Thử lại | Chặn app cũ (Story 0.14; AD-1 quy tắc 6; C-12) | Nhánh App cũ |
+| Mobile-14 | Máy ảnh và vị trí | Xếp chồng | Bấm "Nộp Minh chứng…" hoặc "Báo chất thải nguy hại…" khi chưa có quyền máy ảnh hoặc vị trí | `mobile-permission-explainer`: `mobile.perm.camera`, nút `btn.continue`; khi bị từ chối vĩnh viễn: `mobile.perm.denied`, `mobile.btn.open-settings` | Xin quyền đúng lúc dùng (C-7) | UJ-3 #5 |
+
+Trạng thái của Mobile-6 (Tạm dừng, đã đóng, thành viên, Chờ xét từ chối, có Minh chứng chờ gửi, có báo cáo nguy hại chờ gửi, mở từ bản đọc trên máy) không phải màn riêng: State Patterns, Vòng đời Nhiệm vụ trên app.
+
+**Đường đi.**
+
+- Mở app → (chưa có phiên) Mobile-1 → (cờ phải đổi mật khẩu) Mobile-2 → (lần đầu, Android 13+) Mobile-3 → Cần xử lý.
+- Cần xử lý hoặc Tất cả Nhiệm vụ → một dòng → Mobile-6.
+- Mobile-6 → Nhận Nhiệm vụ (ở lại Mobile-6) · Từ chối… → Mobile-7 → Mobile-6 · Nộp Minh chứng… → (chưa có quyền) Mobile-14 → Mobile-8 → Mobile-9 → Mobile-6 · Báo chất thải nguy hại… → (chưa có quyền) Mobile-14 → Mobile-8 → Mobile-10 → Mobile-6.
+- Thông báo đẩy → Mobile-6 chồng lên ngăn xếp đang mở; app vừa mở từ thông báo thì chồng lên Cần xử lý; chưa có phiên thì qua Mobile-1 rồi mở đúng Nhiệm vụ (Story 9.7; Sổ giả định A29).
+- Thông báo → một dòng → Mobile-6 (thông báo được đánh dấu đã đọc; Story 9.6).
+- Hồ sơ → Đổi mật khẩu… → Mobile-2 → Hồ sơ. Hồ sơ → Đăng xuất → Mobile-1.
+- Mọi màn, request nhận 426 → Mobile-13.
+
+**Quy tắc ngăn xếp.** Mỗi tab giữ ngăn xếp của mình `[ASSUMPTION]` (Sổ giả định A42). Mobile-7 là sheet trên Mobile-6; không mở màn xếp chồng trên sheet hay `modal`. Nộp Minh chứng hoặc gửi báo nguy hại xong thì Mobile-8, Mobile-9, Mobile-10 rời ngăn xếp; nút quay lại từ Mobile-6 về danh sách, không về màn chụp `[ASSUMPTION]` (Sổ giả định A42). Nút Back của Android đi cùng đường với nút quay lại của `top-bar` ở mọi màn; ngoại lệ: Mobile-2 khi bắt buộc đổi mật khẩu và Mobile-13 không rời được bằng Back (Back ở Mobile-13 đưa app về nền; Back ở Mobile-2 khi bắt buộc đổi mật khẩu thì hiện `mobile.err.password-required`). Nhiệm vụ đang mở ở Mobile-7 đến Mobile-10 sang Tạm dừng thì lớp đó đóng, app về Mobile-6 (Interaction Primitives, Báo chất thải nguy hại).
+
+**Đóng IA.** Mỗi màn Mobile-1 đến Mobile-14 có ít nhất một hành trình (cột Hành trình), và mỗi hành trình ở Key Flows dừng ở một màn trong bảng. Mỗi việc của Cán bộ phòng ban ở `.working/source-digest-flutter.md` §2 có chỗ ở cột Nhu cầu. Các việc nguồn không nêu (tìm kiếm, sắp theo tiêu chí khác Hạn chót, chỉ đường, gọi điện, nhắn với Cán bộ phường, thống kê cá nhân; `.working/source-digest-flutter.md` §2.12) không có màn (MB18).
 
 ## Voice and Tone
 
@@ -325,6 +442,50 @@ Nhiệm vụ phối hợp ngoài hệ thống dùng cùng nhãn theo đường r
 | "Đã tiếp nhận và chuyển cho {họ tên}." | "Anh Minh đã được giao", "Bạn đã chuyển Nhóm" |
 | Nút "Từ chối Phản ánh…" mở hộp có ô lý do | Nút "Xóa", hoặc nút đỏ nổi bật làm nút chính |
 | "Nhóm vừa được người khác cập nhật. Trang đã tải lại trạng thái mới." | "409 Conflict", "INVALID_STATE" |
+
+### Mobile
+
+Cùng giọng với Mini App và Web: **không xưng hô**, không chào tên, không dấu chấm than, không emoji, tiếng Việt có dấu. Câu cho Cán bộ phòng ban ngắn và đặt việc lên trước, để đọc được khi đứng ngoài nắng: "Chưa có vị trí. …", không "Để nộp được Minh chứng, …". Tên người là họ tên Admin đã nhập, không thêm "anh", "chị".
+
+**Thuật ngữ** nguyên văn PRD §4: Nhiệm vụ, Người nhận, Nhóm xử lý, Trưởng nhóm, Hạn chót, Minh chứng, Nghiệm thu, Đơn vị xử lý, Đơn vị chủ trì, Đơn vị phối hợp, Mức cuối, Xác minh hiện trường, Chất thải nguy hại, Mốc đã đọc, Phản ánh, Loại phản ánh, Khu vực. Đối tượng công việc luôn là "Nhiệm vụ", không "khiếu nại" như cách gọi của chủ dự án khi mô tả (memlog 23/11). "Nhận Nhiệm vụ" viết hoa thuật ngữ, dù hành trình ghi "Nhận nhiệm vụ" `[ASSUMPTION]` (Sổ giả định A31). Tên Đơn vị, Loại phản ánh, Khu vực lấy từ dữ liệu backend, không viết cứng.
+
+**Cán bộ phòng ban không bao giờ thấy enum** (`ASSIGNED`, `ON_HOLD`…) hay tên trạng thái tiếng Anh. Trạng thái app chưa biết (enum lạ, đọc thành `UNKNOWN`; Story 0.14) không hiện chip; dòng vẫn mở được Chi tiết `[ASSUMPTION]` (Sổ giả định A42).
+
+**Nhãn trạng thái Nhiệm vụ trên app** (chốt, memlog 23/11; id `mobile.status.task`). Nhãn viết theo góc của Người nhận, khác bảng Web viết theo góc người giao (mâu thuẫn F-9 của source-digest-flutter). Icon và màu giống bảng Web, nối bằng cột trạng thái gốc (`DESIGN.md` § Components, Mobile); Nếu W12 đổi bảng Web thì icon và màu ở đây đổi theo, chữ giữ nguyên.
+
+| Trạng thái (PRD §4.1) | Nhãn app | Nhãn Web (W12) |
+| --- | --- | --- |
+| Assigned | Chờ nhận | Đã giao |
+| Accepted | Đang xử lý | Đã nhận |
+| Declined, chưa xét | Chờ xét từ chối | Người nhận từ chối |
+| Declined, đã đóng (lý do được chấp nhận) | Đã từ chối | Người nhận từ chối |
+| Submitted | Chờ nghiệm thu | Chờ nghiệm thu |
+| Approved | Đã duyệt | Đã duyệt |
+| Returned | Bị trả lại | Bị trả lại |
+| Cancelled | Đã thu hồi | Đã thu hồi |
+| On Hold | Tạm dừng | Tạm dừng |
+
+Hai nhãn Declined dùng chung icon và màu, chỉ khác chữ. "Đang xử lý" trùng chữ với nhãn Nhóm In Progress của Mini App và Web, nhưng Cán bộ phòng ban không thấy trạng thái Nhóm, nên không lẫn. "Đã từ chối" (Declined đã đóng, `user-x`) cũng trùng chữ với nhãn Phản ánh Rejected của Mini App và Web (`circle-x`), đây là lý do Web tránh "Bị từ chối". Cán bộ phòng ban không thấy nhãn Phản ánh. Khi trao đổi với Cán bộ phụ trách nên nói "Nhiệm vụ đã từ chối" (W12).
+
+**Nhãn suy ra** (không phải trạng thái; hiện cạnh chip, cách tính ở State Patterns, Nhãn suy ra): "quá hạn", "sắp quá hạn" (chữ nguyên văn PRD, `web.label.task`), "Minh chứng chờ gửi" (nguyên văn Story 8.2, `mobile.label.pending`) và "Báo cáo nguy hại chờ gửi" (`mobile.label.pending-hazard`). "chưa đọc" không có chữ trên màn: chỉ là chấm và nhãn đọc `sr.unread`.
+
+**Hai câu On Hold** (mâu thuẫn F-10 của source-digest-flutter; không đổi nghĩa). Dải đỏ và dòng Nhiệm vụ Tạm dừng dùng câu của FR-42, `web.hazard.onhold`; dải thêm dòng thứ hai `mobile.hazard.onhold-leave` "Rời hiện trường." vì Story 9.7 và FR-33 ghi nội dung On Hold có "rời hiện trường" `[ASSUMPTION]` (Sổ giả định A21; chạm ĐỈNH UJ-9 nhánh 1, chờ chủ dự án duyệt). Thông báo đẩy `TASK_ON_HOLD`, `TASK_CANCELLED` thu hồi vì chất thải nguy hại, và dải đỏ của Nhiệm vụ đã thu hồi vì chất thải nguy hại dùng câu của Story 9.7, `mobile.hazard.leave` `[ASSUMPTION]` (Sổ giả định A21). Không viết hoa toàn câu, không thêm "NGUY HIỂM", không biểu tượng còi.
+
+**Nút.** Nhãn bắt đầu bằng động từ và nêu đúng việc. Có "…" khi nút chỉ mở sheet hay màn khác: "Từ chối…", "Nộp Minh chứng…", "Báo chất thải nguy hại…", "Đổi mật khẩu…". Nút ghi ngay không có "…": "Nhận Nhiệm vụ", "Gửi lý do từ chối", "Nộp Minh chứng", "Báo chất thải nguy hại". Không "OK", "Đồng ý", "Xác nhận" trơn.
+
+**Lý do của Cán bộ phường** (trả lại, thu hồi, kết quả xét lý do từ chối) hiện nguyên văn, đủ chữ, không cắt bớt, kèm loại và thời điểm (`mobile.detail.reason`). Thông báo đẩy không mang lý do; lý do chỉ có trong Chi tiết (mâu thuẫn F-12 của source-digest-flutter).
+
+**Thành công** là câu quá khứ nêu việc: `mobile.msg.accepted`, `mobile.msg.evidence-sent`. **Câu lỗi** theo Mini App (§ Voice and Tone): nói việc gì xảy ra, cái gì còn giữ, làm gì tiếp; có `message` của backend thì hiện nguyên văn; không hiện mã lỗi. Thêm cho app: khi mất mạng luôn nói rõ dữ liệu nằm ở đâu ("đã lưu trên máy", "chữ đã nhập vẫn giữ"), và chỉ nói "đã lưu" sau khi ghi xong. Khi app không cho báo nguy hại (Chờ nghiệm thu, Mobile-13), câu an toàn cố định `mobile.hazard.safety` nói việc phải làm, không nói lý do kỹ thuật (memlog 23/11).
+
+| Do | Don't |
+| --- | --- |
+| "Đã gửi Minh chứng" | "Upload thành công!" kèm biểu tượng cảm xúc |
+| Nhãn "Chờ nhận" | "ASSIGNED", hoặc "Đã giao" (nhãn của người giao) |
+| "Chưa có mạng. Minh chứng đã lưu trên máy và sẽ tự gửi khi có mạng." | "Lỗi mạng", "Network error" |
+| "Dừng xử lý, không tiếp xúc chất thải" trên dải đỏ đặc | "NGUY HIỂM!" in hoa, biểu tượng còi |
+| "Trưởng nhóm {họ tên} nhận và nộp Minh chứng cho Nhóm xử lý." | Nút xám kèm "Bạn không có quyền" |
+| "Nhận Nhiệm vụ" | "OK", "Đồng ý" |
+| Tab "Cần xử lý" | Tab "Khiếu nại cần xử lý" |
 
 ## Component Patterns
 
@@ -602,6 +763,229 @@ Component Web dựng trên Ant Design 6; tên dùng chung với `DESIGN.md` § C
 - Đọc: Drawer là `dialog` có `aria-modal="true"`; mở thì tiêu điểm vào mục đang chọn, đóng thì về nút menu.
 - Ràng buộc: áp cho mọi vai trò để mọi màn reflow tới 320 CSS px, trang không cuộn ngang; cam kết điện thoại: Foundation, Bề mặt (W3, đã chốt). Mọi điều khiển cao `{spacing.web-control-height}`, không nhỏ hơn `{spacing.tap-min}`. Chụp ảnh: Interaction Primitives, Chụp ảnh trên điện thoại.
 
+### Mobile
+
+Component Mobile dựng trên Material 3 với theme ở `DESIGN.md` § Components, tiểu mục Mobile, cùng tên, nơi có hình và số đo. Bảng là mục lục: component có khối **Chi tiết** bên dưới thì mọi quy tắc của nó nằm ở khối đó, theo thứ tự Hành vi · Trạng thái · Đọc · Ràng buộc. Component ghi "giống `<tên Mini App>`" thì giữ hành vi của component đó và chỉ nêu phần khác. Câu chữ ghi bằng id của Copy Deck. Vùng chạm mọi điều khiển: `{spacing.mobile-tap-min}`, thay cho `{spacing.tap-min}` của Mini App (Accessibility Floor).
+
+| Component | Dùng ở | Quy tắc chính |
+| --- | --- | --- |
+| Thanh tab (`mobile-tab-bar`), giống `bottom-tab-bar` | Bốn màn tab | Bốn mục, icon Lucide; chi tiết bên dưới. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html). |
+| Dòng Nhiệm vụ (`mobile-task-row`), giống `list-row` không icon | Cần xử lý, Tất cả Nhiệm vụ | Bốn dòng chữ, chạm cả dòng mở Chi tiết; chi tiết bên dưới. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html). |
+| Chip lọc (`mobile-filter-chips`), giống `web-filter-chips` | Đầu Tất cả Nhiệm vụ | Lọc theo trạng thái và "Quá hạn"; chi tiết bên dưới. |
+| Thân Chi tiết Nhiệm vụ (`mobile-detail-section`) | Mobile-6 | Thứ tự khối cố định; chi tiết bên dưới. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html); đầu màn lúc mất sóng ở [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html). |
+| Thanh thao tác đáy (`mobile-action-bar`), giống `wizard-footer` | Mobile-6, Mobile-9, Mobile-10 | Nút theo trạng thái và vai trò; chi tiết bên dưới. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) (một nút), [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung A (Mobile-9). |
+| Nút báo nguy hại (`mobile-hazard-button`), giống `button-secondary` | Mobile-6 | Luôn hiện khi trạng thái cho phép, tách khỏi thanh đáy; chi tiết bên dưới. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) khung A; dòng thay nút ở Chờ nghiệm thu: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung C. |
+| Dải đỏ (`mobile-hazard-band`), giống `web-alert-band` | Mobile-6 | Dải nền đặc dưới `top-bar`, ngoài vùng cuộn, khi Tạm dừng, khi có báo cáo nguy hại chờ gửi và khi đã thu hồi vì nguy hại; chi tiết bên dưới. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) khung B. |
+| Máy ảnh (`mobile-camera`), giống `image-viewer` (nền tối) | Mobile-8 | Chụp trong app, không thư viện ảnh; chi tiết bên dưới. Hình: [`mobile-camera.html`](mockups/mobile-camera.html). |
+| Xem lại ảnh và ghi chú (`mobile-evidence-review`), giống B2 Ảnh và mô tả | Mobile-9, Mobile-10 | Lưới `photo-tile`, ô ghi chú, nút gửi; chi tiết bên dưới. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung A. |
+| Khối Minh chứng chờ gửi (`mobile-pending-evidence`), giống `inline-message` thông tin | Mobile-6, khi Nhiệm vụ có nháp | Thay thanh đáy, tự gửi khi có mạng; biến thể Báo cáo nguy hại chờ gửi; chi tiết bên dưới. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung B. |
+| Sheet từ chối (`mobile-decline-sheet`), giống `modal` | Mobile-7 | Lý do bắt buộc; chi tiết bên dưới. |
+| Màn giải thích quyền (`mobile-permission-explainer`), giống `consent-block` | Mobile-3, Mobile-14; biến thể khối ở Cần xử lý, Thông báo | Lời giải thích trước hộp hỏi quyền của Android; chi tiết bên dưới. Hình biến thể khối: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) khung B. |
+| Màn chặn cập nhật (`mobile-update-blocker`), giống `consent-block` | Mobile-13 | Một trạng thái, nút Thử lại; chi tiết bên dưới. |
+| Đăng nhập (`mobile-login`), giống `web-login` | Mobile-1, Mobile-2 | Không khung thẻ; chi tiết bên dưới. |
+
+**Dùng lại từ Mini App** (cả app), giữ hành vi của component cùng tên:
+
+- `button-primary`, `button-secondary` (nút khóa: Accessibility Floor, Nút khóa)
+- `text-link`
+- `top-bar` (tiêu đề `mobile.page.titles` căn giữa, tối đa hai dòng, không cắt; nút quay lại nhãn đọc `sr.back`, Back của Android đi cùng đường)
+- `status-chip` (nhãn ở Voice and Tone)
+- `inline-message`
+- `text-input`
+- `photo-tile` (mỗi ảnh tải riêng, lỗi một ảnh không chặn ảnh khác; nhãn đọc `mobile.sr.photo`)
+- `image-viewer` (ảnh ở Chi tiết Nhiệm vụ)
+- `map-pin` (chỉ xem, không có Dịch ghim; nút điều khiển 48dp)
+- `modal` (`mobile.modal.*`, nút Ở lại của `btn.modal`)
+- `snackbar` (thời gian hiện và hàng đợi: Accessibility Floor, Thông báo động; Sổ giả định A30)
+- `skeleton`
+- `list-row` (dòng Thông báo ở Mobile-11, dòng Hồ sơ, thành viên ở khối Nhóm xử lý)
+
+Không dùng `timeline`: `/assignee` không có lịch sử (Story 9.9).
+
+**Chi tiết theo component.**
+
+#### `mobile-tab-bar`
+
+- Hành vi: `NavigationBar` bốn mục `mobile.tab.labels`, icon Lucide. Chạm tab đang mở thì cuộn lên đầu danh sách. Ẩn ở mọi màn xếp chồng.
+- Trạng thái: huy hiệu số chỉ ở Thông báo, lấy từ `GET /assignee/notifications/unread-count` khi mở app và khi app trở lại tiền cảnh (Story 9.6). Huy hiệu không kẹp cỡ chữ, tối đa "99+".
+- Đọc: nhãn đọc `sr.tab-notif`; huy hiệu bằng 0 thì nhãn đọc chỉ là "Thông báo". Mỗi mục đọc là tab, có trạng thái chọn.
+- Ràng buộc: nhãn một dòng, cỡ chữ của nhãn dừng ở 130% (Accessibility Floor, ngoại lệ duy nhất); tooltip của nhãn hiện 5 giây.
+
+#### `mobile-task-row`
+
+- Hành vi: chạm cả dòng mở Mobile-6; không vuốt, không nhấn giữ. Bốn dòng `[ASSUMPTION]` (Sổ giả định A24): (1) Loại phản ánh của Phản ánh đại diện; (2) Khu vực · tên Đơn vị xử lý; (3) `mobile.row.meta`, Hạn chót bằng chữ `{colors.ink}` (C-3); (4) `status-chip` và nhãn suy ra. Không có icon Lĩnh vực, vì Story 7.1 không trả Lĩnh vực.
+- Trạng thái:
+  - Chưa đọc: Chờ nhận chưa có Mốc đã đọc; chấm `{colors.accent}` bên trái dòng 1, không thêm chữ trên màn. Chấm chỉ có trên dòng của Người nhận; thành viên không ghi Mốc đã đọc nên không thấy chấm `[ASSUMPTION]` (Sổ giả định A42).
+  - Thành viên: dòng 4 có nhãn `mobile.row.member` sau chip.
+  - Tạm dừng: dòng 4 có thêm `web.hazard.onhold` kèm icon, không nhãn quá hạn hay sắp quá hạn (FR-53). Có báo cáo nguy hại chờ gửi: như Tạm dừng, thêm nhãn `mobile.label.pending-hazard`.
+  - Có Minh chứng chờ gửi: nhãn `mobile.label.pending` ở dòng 4; Hạn chót dưới 24 giờ hoặc đã qua thì nhãn thời hạn vẫn đứng cạnh; nháp kẹt thì nhãn đi cùng chip Tạm dừng hoặc Đã thu hồi.
+  - Đã đóng: chỉ chip, không nhãn suy ra.
+- Đọc: cả dòng là một nút gộp nghĩa, nhãn đọc `mobile.sr.task-row` theo thứ tự nhìn và chứa mọi nhãn đang hiện (Đơn vị, Mức cuối, nhãn thời hạn, nhãn chờ gửi, câu Tạm dừng). Nhãn đọc và bốn dòng chữ dựng từ cùng một dữ liệu; widget test: nhãn đọc của dòng chứa mọi chữ đang hiện. Chấm và icon ẩn với TalkBack; "chưa đọc" nằm trong nhãn đọc (`sr.unread`); ngày giờ đọc theo dạng nói (Accessibility Floor, Ngày giờ).
+- Ràng buộc: cao theo nội dung; ở cỡ chữ 200% mỗi dòng xuống hàng, Hạn chót không bị cắt (C-10).
+
+#### `mobile-filter-chips`
+
+- Hành vi: một chip cho mỗi nhãn trạng thái app và một chip "Quá hạn" (bộ lọc "Nhiệm vụ quá hạn" của Story 7.1). Nhiều chip trạng thái cùng bật là "hoặc"; chip "Quá hạn" kết hợp "và" với chúng `[ASSUMPTION]` (Sổ giả định A25). Không chip "sắp quá hạn": nhãn này chỉ để nhìn (memlog 23/11; mâu thuẫn F-8 của source-digest-flutter). Chip không mang số, vì API không trả số theo trạng thái `[ASSUMPTION]` (Sổ giả định A42). Chip đang chọn giữ khi quay lại từ Mobile-6 và khi đổi tab, mất khi app khởi động lại `[ASSUMPTION]` (Sổ giả định A42).
+- Trạng thái: chọn có dấu tích trước chữ, ngoài nền và viền (WCAG 1.4.1); lọc rỗng ở State Patterns, Tất cả Nhiệm vụ. Hai nhãn Declined cùng một trạng thái gốc: nếu API chỉ lọc theo trạng thái gốc, hai chip này lọc thêm trên máy theo việc đã xét hay chưa `[ASSUMPTION]` (Sổ giả định A42).
+- Đọc: `FilterChip` đọc là nút bật tắt có trạng thái chọn; nhãn đọc bắt đầu bằng chữ nhìn thấy.
+- Ràng buộc: các chip xếp trong `Wrap`, xuống hàng, không cuộn ngang; vùng chạm `{spacing.mobile-tap-min}`. Chiều cao của mười chip ở 320dp và cỡ chữ 200%: đo khi dựng Figma, vì Tất cả Nhiệm vụ không có mock (MB23).
+
+#### `mobile-detail-section`
+
+- Hành vi:
+  - `mobile-hazard-band` (khi có) nằm ngay dưới `top-bar`, ngoài vùng cuộn. Thứ tự khối trong vùng cuộn `[ASSUMPTION]` (Sổ giả định A20): đầu màn (Loại phản ánh của Phản ánh đại diện `{typography.h1}`, `status-chip` và nhãn suy ra, Hạn chót và Mức cuối theo `mobile.row.meta`; dòng `mobile.offline.stale` khi dữ liệu lấy từ bản đọc trên máy; dòng `mobile.detail.member` với thành viên) → `mobile-hazard-button` (ở Chờ nghiệm thu là dòng tĩnh `mobile.hazard.safety`) → `mobile-pending-evidence` (khi có; biến thể nguy hại đứng trước) → khối lý do → Hiện trường → Phản ánh → Vị trí → Đơn vị xử lý → Nhóm xử lý → Xác minh hiện trường. Tên khối: `mobile.detail.sections`.
+  - Khối lý do: mỗi lần bị trả lại một mục `mobile.detail.reason`, mới nhất đầu (Story 8.5); Nhiệm vụ đã thu hồi hoặc đã từ chối có lý do thu hồi, từ chối; kết quả xét không chấp nhận lý do từ chối có `mobile.detail.decline-kept` (MB16). Khối viền `{colors.warning}`, không đóng được.
+  - Nội dung sáu khối:
+    - Hiện trường: ảnh trước của mọi Phản ánh trong Nhóm, trừ ảnh bị loại (Story 7.2); chạm ảnh mở `image-viewer`.
+    - Phản ánh: mô tả và Loại phản ánh của từng Phản ánh, Phản ánh đại diện đầu.
+    - Vị trí: `map-pin` chỉ xem, một ghim mỗi Phản ánh, giới hạn khung phường (Story 7.3; AD-21); dưới bản đồ luôn ghi vị trí từng Phản ánh bằng chữ (địa chỉ, không có thì tọa độ); nút phóng to, thu nhỏ và "Xem cả khu" là nút điều khiển của `map-pin`, vùng chạm 48dp, không phải chụm hai ngón.
+    - Đơn vị xử lý: Đơn vị mình và vai trò chủ trì hoặc phối hợp; tên các Đơn vị khác đang có Nhiệm vụ mở, không nội dung (Story 7.2).
+    - Nhóm xử lý: danh sách thành viên, người Trưởng nhóm có chữ "Trưởng nhóm" (Story 7.8).
+    - Xác minh hiện trường: ghi chú và ảnh của Cán bộ phường, khi có (FR-20; Story 5.4).
+  - Người nhận mở Mobile-6 thì app gọi `POST /assignee/tasks/:id/read` một lần để ghi Mốc đã đọc; thành viên mở thì không gọi (FR-62; Story 7.4, 7.8). Mở lúc mất mạng: bản đọc trên máy (State Patterns, Quy tắc chung); Mốc đã đọc: MB14.
+  - Không có: lịch sử (Story 9.9), kết quả Kiểm tra hiện trường của Cán bộ phường (Story 8.7; MB17), chỉ đường hay nút mở Google Maps (MB18), tên và số điện thoại Người gửi.
+- Trạng thái: đang tải lần đầu là `skeleton` theo bố cục; tải lỗi là `inline-message` `mobile.err.detail` + Thử lại, hoặc bản đọc trên máy kèm `mobile.offline.stale` khi có. Một ảnh lỗi: ô đó `err.detail-photo`, chạm để thử lại; thử lại xin URL ảnh mới, vì URL `/files/:id` ký có hạn ngắn (AD-14 quy tắc 5) `[ASSUMPTION]` (Sổ giả định A43). Ảnh không nằm trong bản đọc trên máy: lúc mất mạng ô ảnh hiện `err.detail-photo`. Bản đồ lỗi: `err.map` thay bản đồ, tọa độ và địa chỉ hiện bằng chữ (Story 7.3). Nhiệm vụ đã đóng: thân rút gọn, đầu màn, khối lý do, Đơn vị xử lý và câu `mobile.detail.closed` (Story 7.2). Từng trạng thái Nhiệm vụ: State Patterns, Vòng đời Nhiệm vụ trên app.
+- Đọc: tên mỗi khối là tiêu đề cho TalkBack (`Semantics(header: true)`), đi bằng cử chỉ tiêu đề được. Thứ tự đọc theo thứ tự nhìn. Ảnh có nhãn đọc `mobile.sr.photo`, kèm thời điểm chụp nếu có. Khung bản đồ ẩn với TalkBack, thay bằng nhãn đọc `mobile.sr.map`; vị trí bằng chữ ở dưới là nguồn chính.
+- Ràng buộc: bản đồ bằng `google_maps_flutter`, khóa Maps giới hạn theo tên gói và chữ ký APK (AD-21 quy tắc 2); bản đồ không cuộn theo cử chỉ một ngón trong thân cuộn, để vuốt màn không kéo bản đồ `[ASSUMPTION]` (Sổ giả định A43).
+
+#### `mobile-action-bar`
+
+- Hành vi: thanh cố định ở đáy Mobile-6 (cộng vùng an toàn), chỉ cho Người nhận. Nút theo trạng thái:
+
+  | Trạng thái | Nút | Nguồn |
+  | --- | --- | --- |
+  | Chờ nhận | "Từ chối…" (`mobile.btn.decline`, nút phụ, trái) và "Nhận Nhiệm vụ" (`mobile.btn.accept`, nút chính, phải) `[ASSUMPTION]` (Sổ giả định A22) | FR-26, FR-27; Story 7.5, 7.6 |
+  | Đang xử lý, Bị trả lại | "Nộp Minh chứng…" (`mobile.btn.evidence`, nút chính) | FR-29; Story 8.1, 8.5 |
+  | Có bản nháp chờ gửi (Minh chứng hoặc báo nguy hại) | Không thanh; `mobile-pending-evidence` mang nút Thử lại | Story 8.2; memlog 23/11 |
+  | Chờ xét từ chối, Chờ nghiệm thu, Tạm dừng, Nhiệm vụ đã đóng | Không thanh | Story 7.2, 12.10 |
+  | Thành viên, mọi trạng thái | Không thanh; dòng `mobile.detail.member` | Story 7.8 |
+
+  Nhận Nhiệm vụ: một chạm, không hỏi lại `[ASSUMPTION]` (Sổ giả định A22); dòng hệ quả `mobile.accept.consequence` ngay trên thanh, gắn vào nút "Nhận Nhiệm vụ" làm phần mô tả (`Semantics(hint)`). Backend trả xong thì Mobile-6 tải lại, chip lấy từ server, thanh đổi sang "Nộp Minh chứng…", `snackbar` `mobile.msg.accepted`, tiêu điểm vào chip. Nhận cũng ghi Mốc đã đọc nếu còn trống (AD-20 quy tắc 1). Ở Mobile-9 và Mobile-10 thanh chứa nút gửi của `mobile-evidence-review` (`mobile.btn.evidence-submit`, `mobile.btn.hazard-submit`), là `button-primary`.
+- Trạng thái: đang gửi thì nút vừa chạm `btn.sending`, nút còn lại khóa, nút quay lại khóa; quá thời hạn chờ phản hồi (Sổ giả định A37) thì coi như mất mạng. Không cập nhật trước: chip và nút đổi theo trạng thái server tải lại sau khi lệnh thành công `[ASSUMPTION]` (Sổ giả định A43). Mất mạng khi Nhận: `inline-message` `mobile.err.offline-action` ngay trên thanh; lỗi cũ xóa khi lệnh bắt đầu, nên bấm lại mà vẫn lỗi thì câu được đọc lại; không xếp hàng (C-5). 409: `mobile.err.invalid-state`, Mobile-6 tải lại trạng thái mới (Story 7.5); tải lại ra Tạm dừng thì hiện dải đỏ thay câu 409.
+- Đọc: kết quả lệnh: tiêu điểm vào chip trạng thái, `snackbar` đọc câu thành công (Accessibility Floor, Thông báo động); nút khóa theo Accessibility Floor, Nút khóa.
+- Ràng buộc: hai nút trong `OverflowBar`: đủ chỗ thì một hàng, không đủ (khung hẹp, chữ lớn) thì xếp dọc, nút chính dưới cùng `[ASSUMPTION]` (Sổ giả định A22). Thanh cao hơn `{components.wizard-footer.maxHeightRatio}` chiều cao khung nhìn (cỡ chữ lớn, bàn phím mở) thì thôi dính, nằm cuối nội dung, như `wizard-footer`; vùng cuộn chừa chỗ bằng chiều cao thanh để nội dung cuối không bị che.
+
+#### `mobile-hazard-button`
+
+- Hành vi: nút `mobile.btn.hazard` trên Mobile-6, ngay dưới đầu màn, trước khối lý do, để thấy được không cần cuộn ở 320dp và cỡ chữ 200%; **tách khỏi thanh đáy** (memlog 23/11), để không bấm nhầm khi định Nộp Minh chứng `[ASSUMPTION]` (Sổ giả định A20). Chạm → app tải lại trạng thái nếu có mạng → (chưa có quyền máy ảnh) Mobile-14 → Mobile-8 chế độ báo nguy hại → Mobile-10. Luồng: Interaction Primitives, Báo chất thải nguy hại.
+- Trạng thái: hiện ở Chờ nhận, Đang xử lý, Bị trả lại, cho Người nhận và mọi thành viên (FR-51; Story 12.9); với thành viên đây là nút duy nhất. **Ẩn**, không khóa xám, ở Chờ xét từ chối, Chờ nghiệm thu, Tạm dừng, Nhiệm vụ đã đóng (Story 12.9, 12.10) và khi Nhiệm vụ có báo cáo nguy hại chờ gửi (không báo trùng; memlog 23/11). Ở Chờ nghiệm thu, chỗ của nút là dòng tĩnh `mobile.hazard.safety` (memlog 23/11; MB26). Mở từ bản đọc trên máy: theo trạng thái trong bản đọc.
+- Đọc: nhãn đọc giống chữ nhìn thấy; icon `triangle-alert` trang trí.
+- Ràng buộc: nút phụ rộng hết vùng nội dung, viền, chữ và icon `{colors.status-rejected}` `[ASSUMPTION]` (Sổ giả định A20); không bao giờ là nút chính, không bao giờ nằm trong `mobile-action-bar`. Quy tắc này chỉ áp cho `mobile-hazard-button` ở Mobile-6; nút gửi ở Mobile-10 (`mobile.btn.hazard-submit`) là `button-primary` trong `mobile-action-bar`.
+
+#### `mobile-hazard-band`
+
+- Hành vi: dải đỏ nền đặc ngay dưới `top-bar` của Mobile-6, **ngoài vùng cuộn** (khung màn: `top-bar`, dải, rồi vùng cuộn), nên luôn thấy `[ASSUMPTION]` (Sổ giả định A21); không nút đóng, không tắt bằng "đã đọc", không tự ẩn. Dải theo trạng thái server sau khi tải lại, hoặc theo báo cáo nguy hại chờ gửi trên máy; không theo loại thông báo đẩy (Interaction Primitives, Thông báo đẩy; Sổ giả định A44).
+- Trạng thái:
+  - Báo cáo nguy hại chờ gửi (vừa bấm gửi ở Mobile-10, chưa tới backend, có sóng hay không): dải hiện ngay trên máy với dòng 1 `web.hazard.onhold`, dòng 2 `mobile.hazard.onhold-leave`, dòng 3 `mobile.label.pending-hazard`; mọi nút thao tác biến mất như Tạm dừng (memlog 23/11; Sổ giả định A35). Báo cáo tới backend thì dòng 3 mất.
+  - Tạm dừng: dòng 1 `web.hazard.onhold` (FR-42; Story 12.10), dòng 2 `mobile.hazard.onhold-leave` `[ASSUMPTION]` (Sổ giả định A21). Mọi nút thao tác biến mất, kể cả `mobile-hazard-button`; Hạn chót vẫn hiện nhưng không có nhãn quá hạn hay sắp quá hạn (FR-53).
+  - Đã thu hồi với lý do `web.hazard.cancel-reason` (Cờ được xác nhận): dải giữ, chữ đổi thành `mobile.hazard.leave` `[ASSUMPTION]` (Sổ giả định A21; Story 12.15). Tới khi backend trả mã nguyên nhân thu hồi (MB25), app nhận ra lý do này bằng cách so chuỗi lý do.
+  - Trở lại sau khi Cờ bị gỡ (`TASK_RESUMED`): dải mất, nút về theo trạng thái trước, Hạn chót mới nếu Hạn chót cũ đã qua (FR-52; Story 12.17).
+- Đọc: dải là `Semantics(container: true, header: true, liveRegion: true)` có nhãn vùng `sr.hazard`; nội dung đọc bằng câu nhìn thấy: `mobile.sr.onhold` khi Tạm dừng hoặc có báo cáo chờ gửi, `mobile.sr.cancelled-hazard` khi đã thu hồi vì nguy hại. Gửi báo nguy hại xong thì tiêu điểm TalkBack vào dải; `liveRegion` chỉ là dự phòng. Dải chỉ được đọc khi Nhiệm vụ vừa chuyển sang Tạm dừng hoặc Đã thu hồi vì nguy hại (app nhớ id Nhiệm vụ trong phiên); tải lại không đọc lại (Accessibility Floor, Thông báo động). Mở Mobile-6 đã Tạm dừng thì dải là khối đọc đầu tiên sau `top-bar`.
+- Ràng buộc: không nhấp nháy, không chuyển động; chữ xuống dòng ở cỡ chữ 200%, dải cao lên theo chữ; hình ở `DESIGN.md` (`mobile-hazard-band`).
+
+#### `mobile-camera`
+
+- Hành vi:
+  - Máy ảnh trong app (`camera`), không có lựa chọn thư viện ảnh (FR-29; Story 8.1; `ARCHITECTURE-SPINE.md` A4). Vị trí bằng `geolocator` chỉ bật khi màn mở và tắt khi rời màn; không định vị nền (C-6).
+  - Trước khi mở, app tải lại trạng thái Nhiệm vụ nếu có mạng; Nhiệm vụ đã sang Tạm dừng thì không mở, Mobile-6 hiện dải đỏ (memlog 23/11). Dung lượng trống dưới ngưỡng thì báo `mobile.err.storage` trước khi mở `[ASSUMPTION]` (Sổ giả định A38).
+  - Bố cục từ trên xuống (hình và token ở `DESIGN.md`): dải vị trí đặc; khung ngắm; dải đáy đặc chứa hàng ảnh vừa chụp kèm `mobile.counter`, dòng lý do khi nút chụp khóa, rồi hàng nút: quay lại (trái), nút chụp (giữa), "Xong" `mobile.btn.done` (phải). Lỗi máy ảnh và câu định vị tắt hiện ở chỗ khung ngắm. Không in chữ đè lên khung ngắm hay lên ảnh.
+  - Dải vị trí: `b3.locating` rồi `mobile.gps.ok`. Chế độ báo nguy hại thêm dòng `mobile.hazard.distance`. Minh chứng chưa có vị trí: dải giữ `b3.locating` trong lúc app còn lấy, câu `mobile.gps.none-evidence` nằm ở dòng lý do trên nút chụp `[ASSUMPTION]` (Sổ giả định A47).
+  - Vị trí: chỉ nhận vị trí lấy sau khi màn mở, sai số dưới ngưỡng đặt trong setting, lấy cho từng ảnh `[ASSUMPTION]` (Sổ giả định A39); vị trí biết lần cuối hay sai số lớn coi như chưa có. Chú thích ảnh ghi sai số.
+  - Nút chụp lớn ở giữa dải đáy `[ASSUMPTION]` (Sổ giả định A26), là nút thật (`IconButton` hoặc `InkWell` có vai trò nút). Mỗi lần chụp: máy rung nhẹ; ảnh gắn tọa độ và thời điểm lúc chụp, nén trên máy về tối đa 2 MB (NFR-10; AD-14 quy tắc 7), ghi ngay xuống thư mục app thành phiên chụp (Interaction Primitives, Hàng đợi Minh chứng chờ gửi), vào hàng ảnh nhỏ, `mobile.counter` đổi. Bộ đếm hiện từ lúc mở màn, cả khi chưa chụp ("0 ảnh") `[ASSUMPTION]` (Sổ giả định A47). "Xong" sang Mobile-9 (Minh chứng) hoặc Mobile-10 (báo nguy hại), mang theo mọi ảnh vừa chụp.
+  - Thu phóng: chụm hai ngón, và nút 1×/2× (`mobile.sr.zoom`) cho người không chụm được, để chụp chất thải từ xa `[ASSUMPTION]` (Sổ giả định A26). Nút ghi mức đang dùng; chạm thì đổi giữa 1× và 2× `[ASSUMPTION]` (Sổ giả định A47).
+  - Quay lại khi chưa chụp ảnh nào: về màn trước, không hỏi. Quay lại khi đã có ảnh: hỏi bằng `mobile.modal.discard-draft` `[ASSUMPTION]` (Sổ giả định A43).
+- Trạng thái:
+  - Minh chứng, chưa có vị trí: nút chụp khóa (vòng rỗng), dòng `mobile.gps.none-evidence` ngay trên nút chụp, nhãn đọc `mobile.sr.shutter` biến thể khóa (Story 8.1). Sau khoảng 15 giây chưa có vị trí `[ASSUMPTION]` (Sổ giả định A43), dòng vẫn ở đó và app tiếp tục lấy vị trí; có vị trí thì nút mở, dải đổi `mobile.gps.ok`.
+  - Báo nguy hại, chưa có vị trí: vẫn chụp được; ảnh ghi `mobile.hazard.no-location`; dòng `mobile.gps.none-hazard` (memlog 23/11; MB3).
+  - Vị trí gần đúng (Android 12 trở lên cho chọn): `mobile.gps.approximate` + `mobile.btn.open-settings`; Minh chứng coi như chưa có vị trí, báo nguy hại ghi `mobile.hazard.no-location` (Sổ giả định A39).
+  - Định vị của điện thoại đang tắt: `mobile.err.location-off` + `mobile.btn.open-settings` (mở cài đặt vị trí). Quyền máy ảnh hay vị trí bị từ chối: Mobile-14.
+  - Máy ảnh không mở được: `mobile.err.camera` + Thử lại.
+  - Nhiệm vụ sang Tạm dừng khi màn đang mở: Interaction Primitives, Báo chất thải nguy hại.
+- Đọc: nút chụp có nhãn đọc `mobile.sr.shutter`; dải vị trí là vùng live, đọc khi đổi (đang lấy, đã có, chưa có, gần đúng); mỗi lần chụp đọc dạng đọc của `mobile.counter`; chạm nút chụp khi khóa thì tiêu điểm tới dòng lý do; nút quay lại `sr.back`.
+- Ràng buộc: khung ngắm theo hướng máy; xoay ngang thì hàng nút nằm ở cạnh ngắn (Responsive & Platform); nền `{colors.ink}`; không nút đèn flash `[ASSUMPTION]` (Sổ giả định A43). Số ảnh tối đa chưa có (MB13); tới khi có, app không chặn số ảnh.
+
+#### `mobile-evidence-review`
+
+- Hành vi:
+  - Mobile-9 (Minh chứng): lưới `photo-tile` các ảnh vừa chụp, ô cuối `mobile.btn.capture-more` mở lại Mobile-8; mỗi ảnh có chú thích giờ chụp, vị trí và sai số (dạng ở `DESIGN.md`, `mobile-evidence-review` `[ASSUMPTION]` (Sổ giả định A49)); ô Ghi chú tùy chọn; nút chính `mobile.btn.evidence-submit` ở `mobile-action-bar` (FR-29; Story 8.1).
+  - Mobile-10 (báo nguy hại): cùng lưới, ảnh thiếu vị trí ghi `mobile.hazard.no-location`; ô Ghi chú (bắt buộc); dòng hệ quả `mobile.hazard.consequence` ngay trên nút chính `mobile.btn.hazard-submit` ở `mobile-action-bar` (FR-51; Story 12.9). Không hộp xác nhận: dòng hệ quả và nhãn nút thay cho hộp, như Kết thúc xử lý nguy hại ở phần Web `[ASSUMPTION]` (Sổ giả định A43).
+  - Mỗi ảnh tải lên riêng ngay khi có mạng (`POST /uploads`, nguồn `CAMERA`, một file mỗi request; Story 0.14, 8.1); lỗi một ảnh không chặn ảnh khác. Bỏ ảnh như `photo-tile` của Mini App: ảnh rời ngay, `snackbar` `b2.removed` có Hoàn tác.
+  - Gửi một chạm. `Idempotency-Key` tạo ở lần gửi đầu và dùng lại cho mọi lần gửi lại của cùng Minh chứng hoặc cùng báo cáo (AD-19 quy tắc 1; Story 8.1, 12.9). Sau lần gửi đầu, ảnh và ghi chú không sửa được nữa, để cùng `Idempotency-Key` luôn đi với cùng nội dung; muốn đổi thì bỏ nháp rồi làm lại (Sổ giả định A37). Ảnh chưa tải lên thì app tải trước rồi gửi lệnh (AD-19 quy tắc 4).
+  - Gửi Minh chứng xong: về Mobile-6; Mobile-6 và danh sách tải lại, chip lấy từ server (thường là Chờ nghiệm thu; Tạm dừng hay Bị trả lại thì hiện đúng trạng thái đó), thanh đáy ẩn, `snackbar` `mobile.msg.evidence-sent` hiện sau khung hình đầu của Mobile-6, tiêu điểm vào chip; Nhiệm vụ rời Cần xử lý.
+  - Bấm gửi báo nguy hại: Interaction Primitives, Báo chất thải nguy hại.
+  - Quay lại khi đã có ảnh hoặc ghi chú: hỏi bằng `mobile.modal.discard-draft` `[ASSUMPTION]` (Sổ giả định A43).
+- Trạng thái:
+  - Chưa có ảnh: nút gửi khóa, lý do `web.err.need-photo`.
+  - Mobile-10 thiếu ghi chú: bấm gửi thì không gọi lệnh, ô hiện `mobile.err.required-note`, tiêu điểm về ô (Accessibility Floor, Lỗi biểu mẫu).
+  - Một ảnh tải lỗi: như `photo-tile` (`err.photo-upload`, Thử lại, Bỏ ảnh).
+  - Đang gửi Minh chứng: nút gửi ghi `mobile.sending.progress`, đọc mỗi khi xong một ảnh. Back và nút quay lại vẫn dùng được: rời màn thì lệnh thành bản nháp chờ gửi. Quá thời hạn chờ phản hồi phía app thì coi như mất mạng (Sổ giả định A37).
+  - Mất mạng hoặc không nhận được phản hồi: Minh chứng thành bản nháp chờ gửi, về Mobile-6 với `mobile-pending-evidence` (C-5; Story 8.2); `snackbar` `mobile.msg.queued` chỉ hiện sau khi ghi tệp xong. Ghi tệp lỗi vì bộ nhớ đầy: lỗi chặn `mobile.err.storage`, ở lại màn, ảnh giữ. Báo nguy hại: giữ nháp trên máy và tự gửi khi có mạng, `mobile.msg.queued` biến thể nguy hại `[ASSUMPTION]` (C-5; MB2; Sổ giả định A35).
+  - 409 (Nhiệm vụ vừa đổi): tải lại; ra Tạm dừng thì hiện dải đỏ thay `mobile.err.invalid-state`; trạng thái khác thì `mobile.err.invalid-state`. Ảnh và ghi chú giữ thành nháp kẹt (Story 8.2, 12.10). Báo nguy hại gặp 409 vì Nhiệm vụ đã Tạm dừng: khối nháp ghi `mobile.pending.stuck` biến thể nguy hại (MB28); vì đã Chờ nghiệm thu: Mobile-6 hiện `mobile.hazard.safety` (MB26). 400, 413, 429: theo bảng kết quả gửi (Interaction Primitives, Hàng đợi Minh chứng chờ gửi); ảnh giữ.
+- Đọc: nhãn ô bắt buộc có chữ "(bắt buộc)"; dòng hệ quả gắn với nút gửi làm phần mô tả (`Semantics(hint)`); ô ảnh, nút bỏ ảnh và ô cuối có nhãn đọc `mobile.sr.photo`.
+- Ràng buộc: bàn phím mở thì nút gửi vẫn tới được bằng cuộn, như `wizard-footer`. Độ dài tối đa của ghi chú chưa có (MB13).
+
+#### `mobile-pending-evidence`
+
+- Hành vi: khối "chờ gửi" trên Mobile-6, ngay dưới `mobile-hazard-button` (hoặc dưới đầu màn khi nút ẩn), khi Nhiệm vụ có nháp; khi khối hiện thì `mobile-action-bar` ẩn. Hai biến thể, cùng hình:
+  - Minh chứng: tiêu đề `mobile.label.pending`.
+  - Báo nguy hại: tiêu đề `mobile.label.pending-hazard`, thân `mobile.hazard.queued`; đứng trên khối Minh chứng khi có cả hai (memlog 23/11).
+
+  Thân theo kết quả gửi gần nhất (Interaction Primitives, Hàng đợi Minh chứng chờ gửi, bảng Kết quả gửi): `mobile.pending.body`, `mobile.pending.login`, `mobile.pending.update`, `mobile.pending.quota`, `mobile.pending.stuck`, `mobile.pending.resumed`. Minh chứng còn chờ mà Hạn chót dưới 24 giờ hoặc đã qua: thêm dòng `mobile.pending.deadline` chữ `{colors.ink}`. Liên kết Thử lại (`btn.retry`) gửi ngay. Quy tắc hàng đợi: Interaction Primitives, Hàng đợi Minh chứng chờ gửi.
+- Trạng thái:
+  - Chờ mạng: như trên. Đang gửi: Thử lại thành `btn.sending`.
+  - Xong: khối mất, Mobile-6 tải lại, chip lấy từ server; Minh chứng thì `snackbar` `mobile.msg.evidence-sent`. Khối đang có tiêu điểm thì tiêu điểm về chip.
+  - Kẹt (lớp Vĩnh viễn, ví dụ 409 vì Nhiệm vụ đã Tạm dừng hoặc đã thu hồi; C-13; Story 8.2, 12.10): viền `{colors.status-rejected}`, thân `mobile.pending.stuck`; không tự gửi lại, Thử lại ẩn; nút `mobile.btn.discard-draft` mở `modal` `mobile.modal.discard-draft`.
+  - Nhiệm vụ Tạm dừng trở lại sau khi Cờ bị gỡ: thân `mobile.pending.resumed`, Thử lại và `mobile.btn.discard-draft`; app không tự gửi, để Người nhận xem lại ảnh chụp trước khi Tạm dừng `[ASSUMPTION]` (Sổ giả định A43).
+- Đọc: khối là vùng live; TalkBack chỉ đọc trạng thái cuối (xong, kẹt), không đọc mỗi lần khối đổi qua lại khi sóng chập chờn.
+- Ràng buộc: hình ở `DESIGN.md` (`mobile-pending-evidence`).
+
+#### `mobile-decline-sheet`
+
+- Hành vi: Mobile-7, sheet từ đáy (`showModalBottomSheet`, cuộn được, trong vùng an toàn). Đầu sheet: tiêu đề theo `mobile.page.titles` và nút đóng `x` vùng chạm 48dp, nhãn đọc `mobile.sr.close`. Ô Lý do nhiều dòng (bắt buộc), Cán bộ phụ trách đọc nguyên văn; nút chính `mobile.btn.decline-submit`. Không có danh sách lý do mẫu (`.working/source-digest-flutter.md` 3.2). Gửi xong: sheet đóng, Mobile-6 tải lại, chip Chờ xét từ chối, thanh đáy ẩn, `snackbar` `mobile.msg.declined`, tiêu điểm vào chip; Nhiệm vụ rời Cần xử lý (FR-27; Story 7.6).
+- Trạng thái:
+  - Ô trống hoặc chỉ có khoảng trắng: nút gửi khóa, dòng lý do `web.err.required-reason` (Cán bộ phụ trách là người đọc lý do; Story 7.6).
+  - Đóng sheet: mọi đường (nút đóng, kéo xuống, chạm lớp phủ, Back) đều đóng sheet và giữ chữ cho lần mở lại trong phiên `[ASSUMPTION]` (Sổ giả định A27).
+  - Mất mạng: `mobile.err.offline-action` trong sheet; sheet không đóng, chữ giữ; không xếp hàng (C-5).
+  - 409 (Nhiệm vụ vừa bị thu hồi hay đổi trạng thái): sheet đóng, Mobile-6 tải lại, `mobile.err.invalid-state` ở đầu thân `[ASSUMPTION]` (Sổ giả định A43); ra Tạm dừng thì dải đỏ thay câu này.
+  - Nhiệm vụ sang Tạm dừng khi sheet đang mở: sheet đóng, chữ giữ, Mobile-6 hiện dải đỏ (Interaction Primitives, Báo chất thải nguy hại).
+- Đọc: sheet là một lớp chặn; tiêu đề sheet có `Semantics(namesRoute: true, header: true)` và nhận tiêu điểm khi mở. Đóng không gửi thì tiêu điểm về nút "Từ chối…"; gửi xong thì về chip trạng thái.
+- Ràng buộc: bàn phím mở thì sheet nâng lên trên bàn phím, nút gửi luôn thấy. Độ dài tối đa của lý do chưa có (MB13).
+
+#### `mobile-permission-explainer`
+
+- Hành vi: màn giải thích luôn đứng trước hộp hỏi quyền của Android; app chỉ mở hộp đó khi người dùng chạm `btn.continue` (C-7). Không xin quyền lúc vừa mở app.
+  - Mobile-3 (thông báo): sau lần đăng nhập đầu (sau Mobile-2 nếu có), chỉ trên Android 13 trở lên và khi app chưa hỏi quyền này. Thân `mobile.perm.notif`; liên kết `mobile.btn.later` vào Cần xử lý `[ASSUMPTION]` (Sổ giả định A28). Dưới Android 13 không có màn này.
+  - Mobile-14 (máy ảnh và vị trí): khi bấm "Nộp Minh chứng…" hay "Báo chất thải nguy hại…" mà chưa có quyền máy ảnh hoặc vị trí; hiện lần đầu và sau mỗi lần bị từ chối `[ASSUMPTION]` (Sổ giả định A28). Thân `mobile.perm.camera`. Chạm Tiếp tục mở hộp hỏi máy ảnh rồi vị trí chính xác; đủ quyền thì sang Mobile-8.
+  - **Biến thể khối** (dải nhắc ở đầu Cần xử lý, khối mời ở đầu Mobile-11): `inline-message` cảnh báo đứng trên dòng đầu của danh sách, không nút đóng, không chặn thao tác; kiểm lại mỗi lần app về tiền cảnh, hiện tới khi quyền thông báo và kênh An toàn đều bật `[ASSUMPTION]` (Sổ giả định A40). Ở Cần xử lý: thân `mobile.notif.off`. Ở Mobile-11: thân `mobile.perm.notif`. Chưa từng hỏi quyền thì kèm `text-link` `btn.continue` (mở hộp hỏi); bị từ chối vĩnh viễn, kênh An toàn tắt hay bị hạ mức thì kèm `text-link` `mobile.btn.open-settings` (trang thông báo của app).
+- Trạng thái:
+  - Bị từ chối một lần: ở lại màn, `inline-message` lỗi `mobile.perm.denied-once` (đọc ngay), Tiếp tục hỏi lại.
+  - Bị từ chối vĩnh viễn (Android không hiện hộp nữa): `mobile.perm.denied` với tên quyền, nút `mobile.btn.open-settings` mở trang cài đặt của app. App trở lại tiền cảnh thì kiểm lại quyền; đủ thì đi tiếp `[ASSUMPTION]` (Sổ giả định A44).
+  - Báo nguy hại thiếu quyền vị trí: vẫn sang Mobile-8, ảnh ghi `mobile.hazard.no-location` (memlog 23/11). Thiếu quyền máy ảnh thì không báo được, vì báo nguy hại cần ảnh chụp trực tiếp (Story 12.9).
+  - Chỉ cho vị trí gần đúng: `mobile.gps.approximate` + `mobile.btn.open-settings`; Minh chứng coi như chưa có vị trí `[ASSUMPTION]` (Sổ giả định A39).
+  - Quyền thông báo bị từ chối: app vẫn dùng được; Cần xử lý có dải nhắc và Mobile-11 có khối mời (biến thể khối ở trên).
+- Đọc: tiêu đề màn là tiêu đề cho TalkBack và nhận tiêu điểm khi màn mở. Biến thể khối đọc theo thứ tự nhìn, không phải vùng live.
+- Ràng buộc: không xin vị trí nền; không xin quyền ảnh của thư viện.
+
+#### `mobile-update-blocker`
+
+- Hành vi: Mobile-13. Khi một request bất kỳ nhận 426 `APP_VERSION_TOO_OLD` (mọi route trừ `/files`, `/health`), app hiện màn chặn này, phủ toàn app, không thanh tab (Story 0.9, 0.14; C-12). Màn vẫn chặn cả báo chất thải nguy hại (memlog 23/11; miễn 426 cho route báo nguy hại: MB27). Nội dung: `mobile.update.title`, `message` của backend, câu an toàn `mobile.hazard.safety`, `mobile.update.body`, `mobile.update.drafts` khi còn nháp, dòng phiên bản đang cài, `mobile.help.admin`. Nút Thử lại (`btn.retry`) gửi lại request để kiểm phiên bản sau khi cài. Không có nút tải APK (MB8); không có Đăng xuất, vì lệnh đăng xuất cũng nhận 426. Back đưa app về nền (`SystemNavigator.pop()`), không rời màn.
+- Trạng thái: một trạng thái; Thử lại khi đang gửi thành `btn.sending`. Bản nháp và phiên chụp trên máy giữ nguyên, hàng đợi dừng tới khi app được cập nhật `[ASSUMPTION]` (Sổ giả định A27).
+- Đọc: tiêu đề nhận tiêu điểm khi màn hiện.
+
+#### `mobile-login`
+
+- Hành vi:
+  - Mobile-1: không khung thẻ `[ASSUMPTION]` (Sổ giả định A27); `web.login.title`, ô tên đăng nhập, ô mật khẩu, nút `web.btn.login`, dòng `mobile.help.admin` cuối màn. Nút hiện mật khẩu là nút thật, nhãn đọc `mobile.sr.password-toggle`. Hai ô khai báo gợi ý tự điền tên đăng nhập và mật khẩu; không chặn dán, để trình quản lý mật khẩu điền được. Phím "Xong" của bàn phím ở ô mật khẩu gửi.
+  - Đăng nhập xong: lưu token, gửi token FCM (`POST /assignee/device-token`; Story 1.6); cờ phải đổi mật khẩu → Mobile-2; lần đầu trên Android 13+ → Mobile-3; rồi Cần xử lý, hoặc Nhiệm vụ đang chờ mở từ thông báo, hoặc màn đang dở trước 401 của cùng tài khoản.
+  - Mobile-2: ô mật khẩu hiện tại, mật khẩu mới, nhập lại trong một `AutofillGroup` (gợi ý tự điền mật khẩu và mật khẩu mới), không chặn dán, mỗi ô có nút hiện mật khẩu; quy tắc mật khẩu hiện sẵn dưới ô mới; nút chính `web.btn.password`. Xong: tới từ đăng nhập thì `snackbar` `mobile.msg.password` và đi tiếp như trên; tới từ Hồ sơ thì về Hồ sơ, Hồ sơ hiện `inline-message` thông tin cùng câu (thay đổi nhìn thấy).
+- Trạng thái:
+  - Sai tên đăng nhập hoặc mật khẩu: `web.err.login`, một câu cho cả hai trường hợp; giữ tên đăng nhập, xóa ô mật khẩu.
+  - Sai 5 lần: `web.err.login-locked`. Bị Admin khóa: `web.err.account-locked`. Tài khoản vai trò web: `mobile.err.wrong-platform`. Mất mạng: `mobile.err.offline-action`. Đang gửi: `btn.sending`.
+  - Mobile-2: mật khẩu hiện tại sai là `message` của backend; ngay sau một lần đổi không nhận được phản hồi thì thêm `mobile.err.password-retry`. Mật khẩu mới chưa đạt `web.err.password-rule`; nhập lại không khớp `web.err.password-mismatch`.
+  - Bàn phím mở: nội dung cuộn, nút gửi tới được.
+- Đọc: lỗi hiện dưới ô (chữ lỗi của ô nhập) và được TalkBack đọc; tiêu điểm về ô mật khẩu đã xóa, hoặc ô lỗi đầu tiên ở Mobile-2, kể cả khi có hai lỗi cùng lúc.
+- Ràng buộc: Mobile-2 bắt buộc (cờ phải đổi mật khẩu) không có nút quay lại; Back không rời màn mà hiện `inline-message` `mobile.err.password-required` kèm `text-link` `web.btn.logout` (Story 1.6).
+
 ## State Patterns
 
 Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái chưa có hình ở § Tham chiếu hình (WF-Luồng).
@@ -786,6 +1170,90 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | Ngoài hệ thống, Đã giao | Ghi đã báo…, Đổi Hạn chót…, Thu hồi… | FR-59; Story 12.4 |
 | Ngoài hệ thống, Đã nhận | Ghi kết quả…, Đổi Hạn chót…, Thu hồi… | FR-59; Story 12.4 |
 
+### Mobile
+
+**Quy tắc chung cho mọi màn Mobile** (nơi duy nhất ghi rỗng, lỗi tải, mất mạng, tải lại).
+
+- **Đang tải** lần đầu: `skeleton` theo bố cục thật, không hiệu ứng (danh sách ba dòng `mobile-task-row`, Chi tiết theo khối), vùng chờ đọc `sr.loading`. Đã có dữ liệu thì tải lại không hiện `skeleton`, giữ nguyên các khối đang hiện, nên TalkBack không đọc lại dải đỏ hay khối chờ gửi.
+- **Lỗi tải hoặc mất mạng**: `inline-message` + Thử lại (`err.list` ở danh sách, `mobile.err.detail` ở Mobile-6) đúng chỗ lỗi; phần đã tải trong phiên vẫn hiện. Tải thêm trang lỗi: dòng `err.list-more` + Thử lại ở cuối. Lỗi không tự biến mất: không dùng `snackbar` cho lỗi chặn.
+- **Tải lại.** Kéo xuống, hoặc chạm `mobile.btn.reload` ở dòng `mobile.list.updated` đầu Cần xử lý, Tất cả Nhiệm vụ, Thông báo; tải xong đọc `mobile.sr.list-result`. Danh sách tải lại khi quay về màn. **Mỗi lần app về tiền cảnh**, app tải lại danh sách và Mobile-6 đang mở, rồi kiểm quyền thông báo và kênh An toàn; **trước khi mở Mobile-8**, app tải lại trạng thái Nhiệm vụ nếu có mạng (memlog 23/11, bù cho thông báo đẩy bị tắt). Không tải lại được thì đầu màn có dòng `mobile.offline.stale` chữ `{colors.ink}`.
+- **Sau mọi lệnh thành công**, kể cả kết quả gửi lại của hàng đợi: Mobile-6 và danh sách tải lại, chip lấy từ server, không tự đặt. Thành công có `snackbar` và luôn kèm thay đổi nhìn thấy trong màn (chip đổi, dòng rời danh sách, khối mất).
+- **Bản đọc trên máy** (memlog 23/11; vượt `ARCHITECTURE-SPINE.md` A5 "không offline đầy đủ", nên chờ MB24). App lưu Cần xử lý và Chi tiết các Nhiệm vụ đang mở: mọi trường chữ, trạng thái, vai trò, Hạn chót, lý do, tọa độ, địa chỉ; không lưu ảnh gốc `[ASSUMPTION]` (Sổ giả định A34). Bản đọc gắn id tài khoản. Mất sóng, kể cả khi mở app lúc không có sóng: Cần xử lý và Mobile-6 hiện bản đọc kèm `mobile.offline.stale`; Mobile-6 vẫn có `mobile-hazard-button` và "Nộp Minh chứng…" theo trạng thái trong bản đọc, lệnh đi vào hàng đợi; Nhận và Từ chối báo `mobile.err.offline-action`. Bản đọc ghi Tạm dừng thì vẫn hiện dải đỏ. Xóa khi đăng xuất, khi tài khoản khác đăng nhập trên máy, và khi server báo Nhiệm vụ đã đóng hoặc ngoài phạm vi.
+- Phạm vi dữ liệu: Foundation. Bảng dưới chỉ ghi trạng thái riêng.
+
+**Vòng đời Nhiệm vụ trên app.** Nơi duy nhất ghi Mobile-6 hiện gì theo trạng thái. Cột Thanh đáy và nút nguy hại theo `mobile-action-bar`, `mobile-hazard-button`; thành viên Nhóm xử lý thấy cùng hàng nhưng không bao giờ có thanh đáy, thay bằng dòng `mobile.detail.member` dưới đầu màn `[ASSUMPTION]` (Sổ giả định A42).
+
+| Trạng thái (nhãn app) | Ở tab | Thanh đáy (Người nhận) | Nút báo nguy hại | Mobile-6 hiện thêm | Thông báo tới app | Nguồn |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chờ nhận (Assigned) | Cần xử lý | Từ chối… · Nhận Nhiệm vụ | Hiện | Chấm chưa đọc trên dòng tới khi Người nhận mở Chi tiết; dòng `mobile.accept.consequence` trên thanh | `TASK_ASSIGNED`; `TASK_UNREAD_REMINDER` sau Hạn đọc 4 giờ, chỉ Người nhận | FR-26, FR-27, FR-63; Story 7.4–7.6, 11.3 |
+| Đang xử lý (Accepted) | Cần xử lý | Nộp Minh chứng… | Hiện | Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) khung A, A' | `TASK_DUE_SOON` 24 giờ trước Hạn chót | FR-29, FR-39; Story 8.1, 11.1 |
+| Chờ xét từ chối (Declined, chưa xét) | Tất cả Nhiệm vụ | Không | Ẩn | — | `TASK_DECLINE_REVIEWED` khi được xét | FR-27, FR-28; Story 7.6, 7.7 |
+| Đã từ chối (Declined, đã đóng) | Tất cả Nhiệm vụ | Không | Ẩn | Thân rút gọn, lý do từ chối | — | FR-28; Story 7.2, 7.7 |
+| Chờ nghiệm thu (Submitted) | Tất cả Nhiệm vụ | Không | Ẩn; chỗ của nút là dòng tĩnh `mobile.hazard.safety` | Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung C | Không (Cán bộ phụ trách nhận `EVIDENCE_SUBMITTED`) | FR-29; Story 8.1; memlog 23/11; MB26 |
+| Bị trả lại (Returned) | Cần xử lý | Nộp Minh chứng… | Hiện | Khối lý do, mới nhất đầu; Hạn chót đã qua thì quá hạn ngay | `TASK_RETURNED` | FR-30, FR-40; Story 8.5 |
+| Đã duyệt (Approved) | Tất cả Nhiệm vụ | Không | Ẩn | Thân rút gọn | Không có (mâu thuẫn F-4 của source-digest-flutter; MB11) | FR-30 |
+| Đã thu hồi (Cancelled) | Tất cả Nhiệm vụ; Cần xử lý khi còn nháp kẹt | Không | Ẩn | Thân rút gọn, lý do thu hồi; thu hồi vì chất thải nguy hại thì `mobile-hazard-band` `mobile.hazard.leave` | `TASK_CANCELLED`: kênh Nhiệm vụ; thu hồi vì chất thải nguy hại thì kênh An toàn (MB25) | FR-43; Story 6.3, 12.15; memlog 23/11 |
+| Tạm dừng (On Hold) | Cần xử lý, đứng đầu | Không | Ẩn | `mobile-hazard-band` `web.hazard.onhold` và `mobile.hazard.onhold-leave`; không nhãn quá hạn, sắp quá hạn. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html) khung B | `TASK_ON_HOLD`, kênh An toàn | FR-51, FR-53; Story 12.9, 12.10 |
+| Báo cáo nguy hại chờ gửi (trên máy; server chưa đổi trạng thái) | Cần xử lý, đứng đầu cùng nhóm Tạm dừng | Không | Ẩn | `mobile-hazard-band` hiện ngay, thêm dòng `mobile.label.pending-hazard`; khối chờ gửi biến thể nguy hại; "Nộp Minh chứng…" ẩn | — | memlog 23/11; MB2 |
+| Trở lại sau khi Cờ bị gỡ | Như trạng thái trước | Như trạng thái trước | Như trạng thái trước | Dải mất; Hạn chót mới khi Hạn chót cũ đã qua | `TASK_RESUMED` (kênh: MB6) | FR-52; Story 12.17 |
+| Hạn chót đổi (trạng thái giữ nguyên) | Như cũ | Như cũ | Như cũ | Hạn chót mới; thôi quá hạn khi Hạn chót mới ở tương lai | `TASK_DEADLINE_CHANGED` | FR-22; Story 5.5 |
+
+**Nhãn suy ra** (chữ ở Voice and Tone, Mobile).
+
+- **quá hạn**: Chờ nhận, Đang xử lý, Bị trả lại đã qua Hạn chót; backend suy lúc đọc (FR-40; Story 7.1, 11.2). Chờ nghiệm thu và Tạm dừng không tính. Thông báo quá hạn chỉ tới Cán bộ phụ trách; Người nhận chỉ thấy nhãn (Story 11.2).
+- **sắp quá hạn**: Chờ nhận, Đang xử lý, Bị trả lại còn dưới 24 giờ tới Hạn chót; app tính từ Hạn chót, chỉ để nhìn, không có chip lọc (memlog 23/11).
+- **chưa đọc**: Chờ nhận chưa có Mốc đã đọc; chỉ trên dòng của Người nhận (`mobile-task-row`).
+- **Minh chứng chờ gửi**: Nhiệm vụ có bản nháp Minh chứng trên máy (Story 8.2). Nhãn thời hạn vẫn hiện cạnh nhãn này.
+- **Báo cáo nguy hại chờ gửi**: Nhiệm vụ có bản nháp báo nguy hại trên máy (memlog 23/11).
+
+| Màn | Trạng thái | Cách hiển thị |
+| --- | --- | --- |
+| Mọi màn | Hết phiên hoặc tài khoản bị khóa (401) | Về Mobile-1 với `mobile.err.session`; bản nháp, phiên chụp và hàng đợi giữ trên máy, gắn với tài khoản. Đăng nhập lại đúng tài khoản thì mở lại đúng màn đang dở (Nhiệm vụ đang xem, phiên chụp, chữ đang gõ) `[ASSUMPTION]` (Sổ giả định A38); tài khoản khác thì không thấy, không gửi nháp của tài khoản trước. Lệnh vừa nhận 401 không tự gửi lại, trừ hàng đợi (Story 1.6) |
+| Mọi màn | App cũ (426 `APP_VERSION_TOO_OLD`) | Mobile-13 (`mobile-update-blocker`); phiên chụp đang dở giữ trên máy |
+| Mọi màn | Mất mạng khi thao tác | Nhận, Từ chối, đổi mật khẩu, lưu họ tên, đăng xuất: `mobile.err.offline-action` ngay chỗ vừa bấm, chữ đã gõ giữ, không xếp hàng (C-5). Nộp Minh chứng: hàng đợi (Interaction Primitives, Hàng đợi Minh chứng chờ gửi). Báo nguy hại: dải đỏ hiện ngay, giữ nháp (MB2; Interaction Primitives, Báo chất thải nguy hại) |
+| Mọi màn | Mở app lúc không có sóng | Bản đọc trên máy (Quy tắc chung) |
+| Mọi màn | 409 `INVALID_STATE`: Cán bộ phường hay hệ thống vừa đổi Nhiệm vụ | `mobile.err.invalid-state` ở chỗ vừa bấm; Mobile-6 tải lại trạng thái mới; chữ và ảnh đã có giữ (Story 7.5, 8.1, 12.9). Tải lại ra Tạm dừng thì hiện dải đỏ thay câu này |
+| Mọi màn | Nhiệm vụ của màn đang mở (Mobile-7 đến Mobile-10) sang Tạm dừng | Interaction Primitives, Báo chất thải nguy hại |
+| Mọi màn | 404: Nhiệm vụ ngoài phạm vi (giao lại cho người khác, phối hợp ngoài hệ thống) | `mobile.err.not-found` thay thân màn, nút quay lại về danh sách; câu không cho biết Nhiệm vụ có tồn tại hay không |
+| Mọi màn | 413, 429 (ảnh quá lớn, vượt hạn mức ảnh hoặc tần suất; AD-14 quy tắc 3) | Lệnh qua hàng đợi: bảng Kết quả gửi (Interaction Primitives, Hàng đợi Minh chứng chờ gửi). Lệnh khác: `message` của backend ngay chỗ vừa bấm; ảnh giữ |
+| Mọi màn | Bộ nhớ máy đầy khi chụp hay lưu nháp | Lỗi chặn `mobile.err.storage`, ở lại màn, ảnh đã có giữ; `mobile.msg.queued` chỉ hiện sau khi ghi tệp xong |
+| Mobile-1 | Sai mật khẩu, bị khóa, sai nền tảng, đang gửi | Theo `mobile-login` |
+| Mobile-2 | Bắt buộc (cờ phải đổi mật khẩu) | Không có nút quay lại, không thanh tab; Back không rời màn, hiện `mobile.err.password-required` (Story 1.6) |
+| Mobile-2 | App tắt giữa chừng khi bắt buộc đổi | Mở lại thì đọc cờ từ `GET /me`, về Mobile-2 |
+| Mobile-2 | Lỗi theo trường; xong | Theo `mobile-login` |
+| Mobile-3 | Android dưới 13; quyền đã có | Không hiện; đi thẳng Cần xử lý |
+| Mobile-3 | Cho phép; từ chối; Để sau | Vào Cần xử lý; từ chối hoặc Để sau thì Cần xử lý có dải nhắc `mobile.notif.off` và Thông báo có khối mời |
+| Cần xử lý | Rỗng (gồm lần đầu dùng) | `web.empty.tasks`; không hình minh họa |
+| Cần xử lý | Có Nhiệm vụ Tạm dừng hoặc báo cáo nguy hại chờ gửi | Dòng đứng đầu, bất kể vai trò, có `web.hazard.onhold`. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) khung A |
+| Cần xử lý | Có nháp kẹt | Dòng ở lại, nhãn `mobile.label.pending` cùng chip Đã thu hồi hoặc Tạm dừng, tới khi nháp được bỏ |
+| Cần xử lý | Quyền thông báo hoặc kênh An toàn tắt, bị hạ mức | Dải nhắc `mobile.notif.off` trên dòng đầu (`mobile-permission-explainer`, biến thể khối); không chặn thao tác. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) khung B |
+| Cần xử lý | Mất sóng | Bản đọc trên máy, dòng `mobile.offline.stale` thay `mobile.list.updated`. Hình: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html) khung B |
+| Cần xử lý | Vừa gửi Minh chứng, vừa từ chối | Dòng rời tab ở lần tải kế tiếp (khi quay về từ Mobile-6) |
+| Tất cả Nhiệm vụ | Rỗng | `web.empty.tasks` |
+| Tất cả Nhiệm vụ | Lọc rỗng | `mobile.empty.filter`; chip vẫn bấm được để tắt |
+| Chi tiết Nhiệm vụ | Theo trạng thái Nhiệm vụ | Bảng Vòng đời Nhiệm vụ trên app |
+| Chi tiết Nhiệm vụ | Thành viên Nhóm xử lý | `mobile.detail.member` dưới đầu màn; chỉ có `mobile-hazard-button` (Story 7.8, 12.9) |
+| Chi tiết Nhiệm vụ | Không chấp nhận lý do từ chối | Đang xử lý, cùng Hạn chót; `mobile.detail.decline-kept` ở khối lý do `[ASSUMPTION]` (Sổ giả định A33; MB16) |
+| Chi tiết Nhiệm vụ | Một ảnh lỗi; bản đồ lỗi | Theo `mobile-detail-section` |
+| Chi tiết Nhiệm vụ | Mở khi mất mạng | Bản đọc trên máy kèm `mobile.offline.stale`; không có bản đọc thì `mobile.err.detail` + Thử lại; Mốc đã đọc có được ghi bù khi có mạng hay không: MB14. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung B |
+| Chi tiết Nhiệm vụ | Có bản nháp chờ gửi (Minh chứng, báo nguy hại); kẹt | `mobile-pending-evidence`. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung B |
+| Từ chối | Trống, có chữ, mất mạng, 409 | Theo `mobile-decline-sheet` |
+| Chụp ảnh | Đang lấy vị trí, đã có, chưa có, gần đúng, định vị tắt, máy ảnh lỗi | Theo `mobile-camera`. Hình: [`mobile-camera.html`](mockups/mobile-camera.html) |
+| Nộp Minh chứng | Chưa có ảnh, ảnh lỗi, đang gửi, mất mạng, 409 | Theo `mobile-evidence-review`. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html) khung A |
+| Báo chất thải nguy hại | Thiếu ghi chú, không có vị trí, mất mạng, 409 | Theo `mobile-evidence-review`. Nhiệm vụ đã ở Chờ nghiệm thu, Tạm dừng hay đã đóng thì backend trả 409 (Story 12.9): Chờ nghiệm thu thì `mobile.hazard.safety` (MB26), Tạm dừng thì dải đỏ và nháp kẹt (MB28) |
+| Thông báo | Rỗng | `notif.empty` |
+| Thông báo | Quyền thông báo đang tắt | Khối mời đầu danh sách (`mobile-permission-explainer`, biến thể khối): chưa từng hỏi thì `mobile.perm.notif` + `btn.continue`; bị từ chối vĩnh viễn thì `mobile.perm.denied` + `mobile.btn.open-settings` `[ASSUMPTION]` (Sổ giả định A40) |
+| Thông báo | Loại app chưa biết | Hiện tiêu đề và nội dung backend dựng; chạm mở Nhiệm vụ liên quan (Story 9.6) |
+| Thông báo | Thông báo của Nhiệm vụ đã ngoài phạm vi | Chạm mở Mobile-6 với `mobile.err.not-found` |
+| Hồ sơ | Bình thường | `mobile.profile.fields`, các trường chỉ đọc trừ họ tên (Story 1.7; số điện thoại: MB19); dòng `mobile.help.admin` cuối màn |
+| Hồ sơ | Sửa họ tên (`PATCH /me`) | Chạm dòng Họ tên: dòng thành `text-input` (gợi ý tự điền họ tên) kèm nút chính `mobile.btn.save-name` và nút phụ `web.btn.cancel` ngay dưới; tiêu điểm vào ô. Lưu xong: dòng về chữ thường với tên mới (thay đổi nhìn thấy, không `snackbar`). Hủy hay Back: bỏ chữ vừa gõ |
+| Hồ sơ | Lưu họ tên lỗi | Lỗi theo trường dưới ô (câu của backend) hoặc `inline-message` + Thử lại; ô giữ chữ |
+| Hồ sơ | Vừa đổi mật khẩu | `inline-message` thông tin `mobile.msg.password` ở đầu màn |
+| Hồ sơ | Đăng xuất khi còn bản nháp (Minh chứng, báo nguy hại) hoặc phiên chụp | `modal` `mobile.modal.logout-draft`, đếm nháp theo loại; Ở lại là nút chính `[ASSUMPTION]` (Sổ giả định A29) |
+| Hồ sơ | Đăng xuất khi mất mạng | `mobile.err.offline-action`, ở lại; vì backend phải xóa token thông báo thì máy cũ mới thôi nhận thông báo đẩy `[ASSUMPTION]` (Sổ giả định A44) |
+| Cần cập nhật app | Một trạng thái | Theo `mobile-update-blocker` |
+| Máy ảnh và vị trí | Lần đầu, bị từ chối một lần, bị từ chối vĩnh viễn, vị trí gần đúng | Theo `mobile-permission-explainer` |
+
 ## Interaction Primitives
 
 **Wizard gửi 4 bước: B1 Loại phản ánh → B2 Ảnh và mô tả → B3 Vị trí → B4 Xem lại và gửi.**
@@ -901,6 +1369,102 @@ Không đè phím tắt của trình duyệt và hệ điều hành; không có 
 - Gỡ Cờ (khi bắt buộc ảnh mới) và Kết thúc xử lý nguy hại cần ảnh có vị trí; Kiểm tra hiện trường lưu vị trí khi trình duyệt cho và không chặn khi thiếu (Story 8.7).
 - Trên máy tính, `capture` bị bỏ qua và trình duyệt mở hộp chọn file. Chưa chốt (W10): web gắn nguồn nào cho ảnh đó, và hai bước đòi ảnh chụp trực tiếp có nhận ảnh đó không. Mức chống ảnh cũ của web thấp hơn app mobile (NFR-7; `.working/source-digest.md` M-10).
 
+### Mobile
+
+Mục này giữ luồng qua nhiều màn của app và hệ quả của thao tác (trạng thái mới, ai được báo).
+
+**Thông báo đẩy** (FR-33; AD-10; Story 9.6, 9.7; nơi duy nhất ghi quy tắc này).
+
+| Loại | Khi nào | Tới | Kênh Android |
+| --- | --- | --- | --- |
+| `TASK_ASSIGNED` | Được giao hoặc giao lại | Người nhận và thành viên | Nhiệm vụ |
+| `TASK_UNREAD_REMINDER` | Chờ nhận, chưa có Mốc đã đọc quá Hạn đọc 4 giờ theo đồng hồ (W6) | Chỉ Người nhận, một lần | Nhiệm vụ |
+| `TASK_DUE_SOON` | 24 giờ trước Hạn chót (setting), ở Chờ nhận, Đang xử lý, Bị trả lại | Người nhận và thành viên, một lần mỗi Hạn chót | Nhiệm vụ |
+| `TASK_DECLINE_REVIEWED` | Lý do từ chối được xét | Người nhận và thành viên | Nhiệm vụ |
+| `TASK_RETURNED` | Minh chứng bị trả lại | Người nhận và thành viên | Nhiệm vụ |
+| `TASK_DEADLINE_CHANGED` | Hạn chót đổi | Người nhận và thành viên | Nhiệm vụ |
+| `TASK_CANCELLED` | Thu hồi vì lý do ngoài chất thải nguy hại | Người nhận và thành viên | Nhiệm vụ |
+| `TASK_CANCELLED` | Thu hồi vì chất thải nguy hại (Cờ được xác nhận) | Người nhận và thành viên | An toàn — chất thải nguy hại (mức cao); backend phân kênh theo lý do (memlog 23/11; MB25) |
+| `TASK_ON_HOLD` | Nhóm có Cờ nguy hại Chờ xác nhận | Mọi Người nhận và thành viên bị tạm dừng, kể cả người vừa báo | An toàn — chất thải nguy hại (mức cao) |
+| `TASK_RESUMED` | Cờ bị gỡ, Nhiệm vụ trở lại | Người nhận và thành viên | MB6 |
+
+- Tiêu đề cố định theo loại do backend đặt; tiêu đề của `TASK_ON_HOLD` là `mobile.hazard.leave` (Story 9.7), tiêu đề của `TASK_CANCELLED` vì chất thải nguy hại có "rời hiện trường" (memlog 23/11; MB25). Hai kênh: Foundation, Thông báo.
+- Bấm thông báo khi app đã tắt, đang chạy nền hay đang mở: app mở Mobile-6 của Nhiệm vụ đó, chồng lên ngăn xếp đang mở; app vừa mở từ thông báo thì chồng lên Cần xử lý; quay lại về màn bên dưới `[ASSUMPTION]` (Sổ giả định A29). Chưa có phiên: Mobile-1, đăng nhập xong mở đúng Nhiệm vụ (Story 9.7). Thông báo đó được đánh dấu đã đọc `[ASSUMPTION]` (Sổ giả định A44); Mốc đã đọc chỉ được ghi khi Mobile-6 mở, không phải khi thông báo tới máy (Story 7.4).
+- App đang mở khi thông báo tới: FCM không tự hiện, app tự hiện thông báo hệ thống trên đúng kênh (MB4), cập nhật huy hiệu và tải lại trạng thái. Dải đỏ theo trạng thái server sau khi tải lại, không theo loại thông báo, vì FCM không bảo đảm thứ tự (`TASK_RESUMED` có thể tới trước `TASK_ON_HOLD`) `[ASSUMPTION]` (Sổ giả định A44).
+  - Mobile-6 của đúng Nhiệm vụ đang mở và dải đỏ đã hiện (ví dụ người vừa báo nhận chính `TASK_ON_HOLD` của mình): không hiện thông báo hệ thống; thông báo chỉ vào danh sách Thông báo `[ASSUMPTION]` (Sổ giả định A40).
+  - Mobile-7 đến Mobile-10 của đúng Nhiệm vụ đang mở: Báo chất thải nguy hại, bên dưới.
+  - Nhiệm vụ khác sang Tạm dừng: thông báo hệ thống kênh An toàn, và `snackbar` `mobile.msg.onhold-other` có nút `web.link.view` mở Mobile-6 của Nhiệm vụ đó.
+- Mỗi Nhiệm vụ một thông báo trên khay, gắn id Nhiệm vụ, thông báo mới thay cũ, để "Nhiệm vụ sắp quá hạn" không còn nằm trên khay sau khi Tạm dừng. Kênh An toàn rung theo mẫu riêng ngoài âm, cho người nghe kém hay đứng ở bãi ồn; tên và mô tả kênh bằng tiếng Việt `[ASSUMPTION]` (Sổ giả định A40; MB4).
+- Bỏ trùng theo id thông báo (AD-10 quy tắc 4; Story 9.7). FCM lỗi thì thông báo vẫn có trong danh sách Thông báo.
+- Giờ im lặng: không có ở v1; nhắc chưa đọc có thể tới buổi tối (Story 11.3; MB21).
+
+**Nhận và từ chối** (FR-26–FR-28; Story 7.5–7.7). Chỉ ở Chờ nhận, chỉ Người nhận.
+
+- Nhận Nhiệm vụ: một chạm ở `mobile-action-bar`, dòng hệ quả `mobile.accept.consequence` ngay trên thanh. Nhiệm vụ sang Đang xử lý; Nhóm sang In Progress và mọi Người gửi được báo phản ánh đang được xử lý (Story 7.5); từ đây không từ chối được nữa (FR-27). Phần Web thấy chip Đã nhận.
+- Từ chối…: Mobile-7 (`mobile-decline-sheet`). Nhiệm vụ sang Declined, vẫn là Nhiệm vụ đang mở tới khi được xét; Cán bộ phụ trách nhận `TASK_DECLINED` và xét ở phần Web, nhánh UJ-4 (Story 7.6, 7.7).
+- Kết quả xét (`TASK_DECLINE_REVIEWED`): chấp nhận lý do → Đã từ chối, Nhiệm vụ đóng; không chấp nhận → Đang xử lý, cùng Người nhận và Hạn chót, khối lý do có `mobile.detail.decline-kept` `[ASSUMPTION]` (Sổ giả định A33; MB16).
+- Không có hàng đợi cho hai lệnh này: mất mạng thì báo lỗi, giữ chữ, Người nhận bấm lại (C-5). Nhận đúng lúc Cán bộ phụ trách thu hồi: 409 (nhánh của chị Thu ở Key Flows).
+
+**Chụp và nộp Minh chứng** (FR-29; NFR-10; Story 8.1, 8.2; `ARCHITECTURE-SPINE.md` A4).
+
+- Mobile-6 "Nộp Minh chứng…" (Đang xử lý, Bị trả lại) → app tải lại trạng thái nếu có mạng → Mobile-14 khi thiếu quyền → Mobile-8 → "Xong" → Mobile-9 → "Nộp Minh chứng".
+- Ảnh chỉ chụp trong app; mỗi ảnh mang tọa độ và thời điểm lúc chụp; chưa có vị trí thì không chụp được (Story 8.1); vị trí cũ, sai số lớn hay gần đúng coi như chưa có (Sổ giả định A39). Ít nhất một ảnh; ghi chú tùy chọn.
+- Gửi: Nhiệm vụ sang Chờ nghiệm thu; Nhóm giữ In Progress; Người gửi không được báo; Cán bộ phụ trách nhận `EVIDENCE_SUBMITTED` và nghiệm thu ở phần Web, UJ-5. Bị trả lại thì lần nộp sau là một Minh chứng mới (Story 8.5).
+
+**Hàng đợi Minh chứng chờ gửi** (áp cho cả báo cáo nguy hại chờ gửi; nơi duy nhất ghi quy tắc này; NFR-10; Story 8.2, 12.10; AD-19; C-5, C-13).
+
+- **Phiên chụp:** ảnh vừa chụp ở Mobile-8 và chữ đang soạn (ghi chú, lý do từ chối) ghi ngay xuống thư mục app, theo Nhiệm vụ và tài khoản `[ASSUMPTION]` (Sổ giả định A38). App chết, máy diệt app, 401 hay 426 giữa chừng: khi người dùng mở lại Nhiệm vụ (Mobile-6), đăng nhập lại đúng tài khoản hay cập nhật xong, app mở lại đúng màn với ảnh và chữ cũ. Chỉ bỏ bằng `mobile.modal.discard-draft`. Phiên chụp bắt buộc với báo nguy hại và cũng áp cho Minh chứng.
+- **Khi nào tạo nháp:** lệnh nộp Minh chứng thất bại vì mất mạng, vì không nhận được phản hồi trong thời hạn phía app, hoặc vì người dùng rời màn khi đang gửi `[ASSUMPTION]` (Sổ giả định A37). Báo nguy hại thì nháp tạo ngay khi bấm gửi, trước lệnh gửi, để dải đỏ hiện trên máy (memlog 23/11). Thoát Mobile-8 hay Mobile-9 giữa chừng không tạo nháp; app hỏi bỏ ảnh (`mobile-evidence-review`) `[ASSUMPTION]` (Sổ giả định A43). App chỉ báo "đã lưu trên máy" sau khi ghi tệp xong; bộ nhớ đầy thì `mobile.err.storage`.
+- **Giữ gì:** ảnh (tệp trong thư mục của app), tọa độ, sai số và thời điểm từng ảnh, ghi chú, `uploadId` của ảnh đã tải, `Idempotency-Key`. Mỗi Nhiệm vụ tối đa một nháp Minh chứng và một nháp báo nguy hại; nháp gắn id tài khoản và còn sau khi tắt hẳn app (Story 8.2; C-13).
+- **Thứ tự gửi:** nháp báo nguy hại luôn gửi trước nháp Minh chứng của cùng Nhiệm vụ; còn nháp báo nguy hại thì nháp Minh chứng không tự gửi. Báo nguy hại tới backend thì Nhiệm vụ sang Tạm dừng, nên nháp Minh chứng chuyển thẳng sang kẹt, không gửi (memlog 23/11).
+- **Tự gửi:** khi máy có mạng trở lại, lúc app đang mở hoặc đang chạy nền, app tự gửi; app đã bị tắt hẳn thì gửi ở lần mở kế tiếp `[ASSUMPTION]` (Sổ giả định A43; C-5; MB1). Cơ chế chạy nền do kiến trúc chọn (MB1). Hàng đợi chỉ gửi bằng phiên của đúng tài khoản tạo nháp. Nhận `TASK_DUE_SOON` cho Nhiệm vụ còn nháp thì thử gửi ngay. Không đồng bộ nền việc nào khác (C-6).
+- **Thử lại:** Thử lại ở `mobile-pending-evidence` gửi ngay, không chờ. Gửi lại thì tải ảnh chưa lên trước, rồi gửi lệnh với cùng `Idempotency-Key` và cùng nội dung (AD-19 quy tắc 4).
+- **Kết quả gửi** (mỗi lớp một chữ riêng ở khối chờ gửi; áp chung cho nháp Minh chứng và nháp báo nguy hại) `[ASSUMPTION]` (Sổ giả định A37):
+
+  | Kết quả | Lớp | Thân khối chờ gửi | Tự gửi lại |
+  | --- | --- | --- | --- |
+  | Mất mạng, quá thời hạn chờ phản hồi, 5xx, 429 vượt tần suất | Tạm thời | `mobile.pending.body` | Có, khi có mạng |
+  | 401 | Phiên | `mobile.pending.login` | Sau khi đăng nhập lại đúng tài khoản |
+  | 426 | App cũ | `mobile.pending.update` | Sau khi cập nhật |
+  | 429 vượt hạn mức ảnh trong ngày | Hạn mức | `mobile.pending.quota` | Sau giờ ghi trong khối |
+  | `IDEMPOTENCY_KEY_REUSED` | Đã gửi trước đó | — (Mobile-6 tải lại; lệnh đã có trên server thì coi như xong, xóa nháp) | — |
+  | 400, 403, 404, 409, 413 | Vĩnh viễn (kẹt) | `mobile.pending.stuck` | Không; Bỏ bản nháp |
+  | Nhiệm vụ trở lại sau khi Cờ bị gỡ | Chờ xem lại | `mobile.pending.resumed` | Không; Thử lại hoặc Bỏ bản nháp |
+
+- **Xong:** xóa nháp; Mobile-6 và danh sách tải lại, chip lấy từ server. App đang ở tiền cảnh thì `snackbar` `mobile.msg.evidence-sent`; không ở tiền cảnh thì đăng thông báo hệ thống kênh Nhiệm vụ cùng câu (MB4) và `snackbar` ở lần app về tiền cảnh kế tiếp `[ASSUMPTION]` (Sổ giả định A43).
+- **Kẹt:** lớp Vĩnh viễn ở bảng trên, ví dụ Nhiệm vụ đã Tạm dừng hay đã thu hồi (409): app không tự gửi lại, báo lý do, giữ nháp, không tự xóa (Story 8.2, 12.10; AD-19 quy tắc 5). Người nhận bỏ nháp bằng `mobile.btn.discard-draft` và `mobile.modal.discard-draft` (C-13).
+- **`UPLOAD_EXPIRED`:** ảnh đã tải bị backend dọn sau thời hạn setting; app tải lại ảnh từ tệp trên máy rồi gửi tiếp, không bắt chụp lại `[ASSUMPTION]` (Sổ giả định A43). Thời hạn giữ nháp so với thời hạn ảnh chưa gắn: MB15.
+- **Đăng xuất khi còn nháp hay phiên chụp:** hỏi bằng `mobile.modal.logout-draft` (đếm nháp theo loại; Ở lại là nút chính); đăng xuất thì nháp, phiên chụp và bản đọc trên máy bị xóa `[ASSUMPTION]` (Sổ giả định A29).
+- Nhận, Từ chối, đổi mật khẩu, lưu họ tên không dùng hàng đợi.
+
+**Báo chất thải nguy hại** (nơi duy nhất ghi luồng này trên app; FR-51, FR-53; Story 12.9, 12.10).
+
+- Ai: Người nhận và mọi thành viên Nhóm xử lý, trên Nhiệm vụ ở Chờ nhận, Đang xử lý, Bị trả lại (Story 12.9). Ở Chờ nghiệm thu không báo được (FR-42; Story 12.9): Mobile-6 hiện câu an toàn `mobile.hazard.safety` (memlog 23/11; mở nút ở trạng thái này: MB26).
+- Mobile-6 "Báo chất thải nguy hại…" → app tải lại trạng thái nếu có mạng → Mobile-14 khi thiếu quyền máy ảnh → Mobile-8 (chế độ báo nguy hại: dòng `mobile.hazard.distance`; chưa có vị trí vẫn chụp, ảnh ghi `mobile.hazard.no-location`) → "Xong" → Mobile-10 → ghi chú (bắt buộc) → `mobile.btn.hazard-submit`. Ít nhất một ảnh nguồn `CAMERA` (Story 12.9). Ảnh thiếu tọa độ có được backend nhận hay không: MB3.
+- Hệ quả (dòng `mobile.hazard.consequence` trên nút): Nhóm có Cờ nguy hại Chờ xác nhận; mọi Nhiệm vụ trong hệ thống của Nhóm ở Chờ nhận, Đang xử lý, Chờ nghiệm thu, Bị trả lại sang Tạm dừng, Hạn chót ngừng tính (không nhắc, không quá hạn); mọi Người nhận và thành viên bị tạm dừng nhận `TASK_ON_HOLD`; Người gửi không được báo; Cán bộ phụ trách thấy dải Cảnh báo đỏ ở phần Web ở lần truy vấn kế tiếp (Story 12.9, 12.11).
+- **Bấm gửi** (có sóng hay không): app tạo nháp báo nguy hại trên máy, về Mobile-6. Dải đỏ hiện ngay với dòng `mobile.label.pending-hazard`, mọi nút biến mất, kể cả "Nộp Minh chứng…" và nút báo nguy hại; tiêu điểm TalkBack vào dải (memlog 23/11; ĐỈNH của UJ-9 nhánh 1). Dòng ở Cần xử lý đứng đầu cùng nhóm Tạm dừng. Mất sóng thì `snackbar` `mobile.msg.queued` biến thể nguy hại. Báo cáo tới backend thì dòng chờ gửi mất; trạng thái server là Tạm dừng.
+- Sau đó, trên Web: Cờ được xác nhận → Đã thu hồi với lý do `web.hazard.cancel-reason`, `TASK_CANCELLED` trên kênh An toàn (MB25), dải đổi sang `mobile.hazard.leave` (Story 12.15). Cờ bị gỡ → trở lại trạng thái trước, `TASK_RESUMED` (Story 12.17). Sau Kết thúc xử lý "còn chất thải thông thường", Cán bộ phụ trách có thể giao Nhiệm vụ mới (Story 12.19).
+- Mất mạng khi gửi: giữ ảnh, ghi chú và `Idempotency-Key` trên máy, tự gửi khi có mạng như Minh chứng `[ASSUMPTION]` (Sổ giả định A35; C-5; MB2, vì A5 và AD-19 quy tắc 6 chỉ cho Minh chứng có hàng đợi). Nếu kiến trúc không nhận cách này (MB2), app về hành vi của Story 12.9: báo lỗi, giữ ảnh và ghi chú trong phiên, Người nhận bấm gửi lại với cùng `Idempotency-Key`; nhánh dự phòng này vẫn hiện dải đỏ và `mobile.label.pending-hazard` trên máy tới khi gửi được.
+- **Nhiệm vụ sang Tạm dừng khi đang ở Mobile-7 đến Mobile-10 của chính nó** (thành viên khác vừa báo; app biết qua thông báo tới, tải lại khi về tiền cảnh hay trước khi gửi): lớp đang mở đóng, ảnh và chữ giữ thành nháp kẹt (`mobile.pending.stuck`), app về Mobile-6 với dải đỏ, tiêu điểm vào dải. Lệnh gửi gặp 409 mà tải lại ra Tạm dừng: như trên, không hiện `mobile.err.invalid-state`.
+- Người thứ hai báo khi Nhiệm vụ đã Tạm dừng: Story 12.9 trả 409, FR-51 lại ghi nguồn mới vào Cờ (MB28). Trên app tới khi có câu trả lời: nháp thành kẹt, khối chờ gửi ghi `mobile.pending.stuck` biến thể nguy hại, có Bỏ bản nháp.
+
+**Xin quyền Android** (C-7; nơi duy nhất ghi thời điểm xin quyền).
+
+| Quyền | Hỏi khi | Lời giải thích | Nếu từ chối | Từ chối vĩnh viễn |
+| --- | --- | --- | --- | --- |
+| Thông báo (`POST_NOTIFICATIONS`, Android 13+) | Sau lần đăng nhập đầu, ở Mobile-3 | `mobile.perm.notif` | App dùng được; không có thông báo đẩy; Cần xử lý có dải nhắc `mobile.notif.off`, Thông báo có khối mời | `mobile.perm.denied` + `mobile.btn.open-settings` ở khối mời |
+| Máy ảnh | Bấm "Nộp Minh chứng…" hoặc "Báo chất thải nguy hại…", ở Mobile-14 | `mobile.perm.camera` | Ở lại Mobile-14 với `mobile.perm.denied-once`; không chụp được | `mobile.perm.denied` + `mobile.btn.open-settings` |
+| Vị trí chính xác, chỉ khi dùng app | Cùng lúc với máy ảnh, ở Mobile-14 | `mobile.perm.camera` | Minh chứng: không chụp được (Story 8.1). Báo nguy hại: vẫn chụp, ảnh ghi `mobile.hazard.no-location`. Chỉ cho vị trí gần đúng: `mobile.gps.approximate` | Như trên |
+
+Không xin quyền lúc mở app, không xin vị trí nền, không xin quyền thư viện ảnh.
+
+**Khác.**
+
+- Chạm để làm. Không nhấn giữ, không vuốt để thao tác; xem ảnh có nút mũi tên như `image-viewer`; thu phóng máy ảnh và bản đồ có nút, không chỉ bằng hai ngón.
+- Nút Back của Android là nút quay lại (Information Architecture, Quy tắc ngăn xếp); không có nút quay lại thứ hai ở chân màn.
+- Hộp `modal` chỉ dùng cho việc mất dữ liệu trên máy: bỏ ảnh đang chụp, bỏ nháp kẹt, đăng xuất khi còn nháp. Nhận Nhiệm vụ, gửi lý do từ chối, nộp Minh chứng và báo nguy hại không hỏi lại `[ASSUMPTION]` (Sổ giả định A43); Nhận và báo nguy hại có dòng hệ quả trên nút.
+- Không có ở v1: tìm kiếm, sắp theo tiêu chí khác Hạn chót, chỉ đường hay mở Google Maps (MB18), gọi điện, nhắn với Cán bộ phường, ghi chú tạm, đồng bộ nền ngoài hàng đợi, định vị nền, chuyển động trang trí.
+
 ## Accessibility Floor
 
 Hành vi. Tương phản màu ở `DESIGN.md` § Colors. Hành vi đọc của từng component ở § Component Patterns; nhãn đọc ở § Copy Deck.
@@ -962,6 +1526,40 @@ Hành vi. Tương phản màu ở `DESIGN.md` § Colors. Hành vi đọc của t
 - **Chuyển động.** Tôn trọng thiết lập giảm chuyển động của hệ thống: tắt chuyển động của Ant Design (`motion`) khi được yêu cầu; `skeleton` không hiệu ứng; dải đỏ không nhấp nháy. Âm báo dưới 3 giây, không lặp, tắt được ở Hồ sơ.
 - **Ngôn ngữ trang** khai báo `vi`; chuỗi mặc định của Ant Design và dayjs theo `locale` tiếng Việt (Foundation).
 - Chưa kiểm Web bằng trình đọc màn hình trên máy tính (NVDA, VoiceOver) và trên trình duyệt điện thoại (TalkBack, VoiceOver); vai trò thật của `Menu`, `message`, `Table`, `Tag.CheckableTag`, nút hiện mật khẩu của Ant Design và độ rộng bảng chọn `DatePicker` có giờ phải kiểm trong lượt đó.
+
+### Mobile
+
+**Mức chuẩn.** Như Mini App và Web, nguồn không nêu chuẩn; đội dự án đặt **WCAG 2.2 AA** làm sàn cho app, cộng bốn điều cho Android: TalkBack đọc được mọi nút, vùng chạm 48dp, cỡ chữ hệ thống tới 200%, không truyền tin chỉ bằng màu (memlog 23/11). Mục này giữ quy tắc áp cho mọi màn; quy tắc đọc riêng của một component ở mục Đọc của component đó. Hành vi mặc định của Flutter và Material 3 mà mục này dựa vào được nêu theo hiểu biết lúc viết; kiểm lại trên Flutter 3.50 khi dựng.
+
+- **Ngoại lệ duy nhất: nhãn `mobile-tab-bar`.** `NavigationBar` của Material 3 kẹp cỡ chữ của nhãn ở 130%; spine giữ giới hạn này `(override)` (memlog 23/11; MB9 đã giải quyết). Bù lại: icon vẫn rõ, TalkBack đọc đủ tên mục, nhấn giữ hiện tooltip chữ lớn trong 5 giây. Mọi chữ khác co giãn tới 200%, kể cả số trên huy hiệu. Đây là chỗ lệch WCAG 1.4.4 có chủ đích, chỉ ở nhãn tab.
+- **Cỡ chữ hệ thống** (NFR-7; C-10). Chữ theo `MediaQuery.textScalerOf`; không khung nào có chiều cao cố định chứa chữ. Ở 200%: dòng `mobile-task-row`, chip, nút, huy hiệu và dải đỏ cao lên theo chữ; Hạn chót và lý do không bị cắt; tiêu đề `top-bar` tối đa hai dòng; `mobile-action-bar` xếp dọc khi không đủ chỗ. Kiểm ở 360dp và 320dp, ở hai hướng màn.
+- **Hướng màn** (WCAG 1.3.4; C-1 đổi 23/11). App không khóa hướng màn; xoay ngang dùng cùng bố cục một cột (Responsive & Platform).
+- **Vùng chạm** từ `{spacing.mobile-tap-min}` cho mọi điều khiển, gồm nút quay lại, nút đóng sheet, nút hiện mật khẩu, nút bỏ ảnh, chip lọc, ghim và nút điều khiển bản đồ, nút thu phóng, liên kết; giữ `materialTapTargetSize: padded` (C-4). Điều khiển tự dựng bằng `InkWell` (nút bỏ ảnh, ghim) tự đặt kích thước 48dp, vì `materialTapTargetSize` không nới chúng. Nút chụp lớn hơn (`mobile-camera`).
+- **Nhãn đọc.** Mọi nút chỉ có icon có nhãn đọc (Copy Deck, Nhãn đọc). Dòng Nhiệm vụ là một nút gộp nghĩa (`mobile.sr.task-row`). Ảnh hiện trường có nhãn đọc `mobile.sr.photo`, kèm thời điểm chụp. Icon trang trí (icon trong nút có chữ, chấm chưa đọc, mũi tên) ẩn với TalkBack.
+- **Ngày giờ.** Một hàm định dạng trả cặp chữ nhìn ("25/11/2026 · 17:00") và chữ đọc ("25 tháng 11 năm 2026, 17 giờ"), gắn bằng `Semantics(label:)` ở mọi chỗ có ngày giờ (`mobile.row.meta`, `mobile.detail.reason`, `mobile.pending.body`, `mobile.offline.stale`), để TalkBack không đọc "25 trên 11".
+- **Nút khóa.** Như `aria-disabled` của Mini App: nút giữ `onPressed` và được bọc `Semantics(enabled: false, hint: <dòng lý do>)`, nên TalkBack đọc "đã tắt" kèm lý do (TalkBack thường không gửi lệnh chạm tới nút đã tắt, nên lý do phải nằm trong `hint`). Chạm khi khóa thì không gọi lệnh, tiêu điểm tới phần còn thiếu khi có (ví dụ dòng lý do của nút chụp khi chưa có vị trí). Dòng lý do đứng ngay trên nút, như `wizard-footer`. Widget test: `hint` bằng chuỗi đang hiện.
+- **Không chỉ bằng màu.** Trạng thái có chữ và icon riêng; "quá hạn", "sắp quá hạn" là chữ kèm icon; dòng Nhiệm vụ chưa đọc có chấm và nhãn đọc `sr.unread`, dòng thông báo chưa đọc có thêm chữ đậm; dải đỏ có icon và chữ; nút báo nguy hại có icon tam giác và chữ; nút chụp khóa là vòng rỗng kèm dòng lý do; chip lọc đang chọn có dấu tích; tab đang chọn có chữ đậm ngoài màu, như Mini App.
+- **Vòng tiêu điểm bàn phím** (bàn phím Bluetooth, Switch Access): bảng theo widget và trạng thái ở `DESIGN.md` § Components, Mobile — Material 3 theme, vì lớp phủ tiêu điểm mặc định của M3 gần như không thấy.
+- **Thứ tự đọc** theo thứ tự nhìn: `top-bar` → `mobile-hazard-band` → nội dung → `mobile-action-bar` → `mobile-tab-bar`. Ở Mobile-6: dải đỏ (khi có, ngoài vùng cuộn), rồi theo thứ tự khối ở `mobile-detail-section`.
+- **Tiêu điểm.** Mở màn mới thì TalkBack đọc tiêu đề màn (`top-bar`). Mở sheet thì tiêu điểm vào tiêu đề sheet (`Semantics(namesRoute: true, header: true)`); đóng sheet hay `modal` mà không gửi thì về điều khiển đã mở nó. Lệnh đổi trạng thái thành công (Nhận, gửi lý do từ chối, nộp Minh chứng) thì tiêu điểm vào chip trạng thái ở đầu Mobile-6, vì nút vừa chạm đã ẩn; gửi báo nguy hại thì vào dải đỏ. Khối chờ gửi biến mất khi đang có tiêu điểm thì tiêu điểm về chip. Gửi biểu mẫu có lỗi thì tiêu điểm tới ô lỗi đầu tiên, kể cả khi có hai lỗi cùng lúc.
+- **Lỗi biểu mẫu.** Nhãn ô bắt buộc có chữ "(bắt buộc)". Bấm gửi khi có lỗi: không gọi lệnh; câu lỗi của Copy Deck hiện ngay dưới ô (chữ lỗi của ô nhập Material) và được đọc; không dùng câu lỗi mặc định tiếng Anh.
+- **Thông báo động.** `Semantics(liveRegion: true)` chỉ là dự phòng: TalkBack đọc nó ở mức lịch sự và có thể bỏ khi đổi màn. Không dùng `SemanticsService.announce` (đã ngừng hỗ trợ, Android bỏ sự kiện announcement; `.working/flutter-m3-notes.md`). Mỗi thao tác đọc một câu. Bảng dưới là nơi duy nhất ghi cơ chế; kiểm bằng widget test và TalkBack trên máy thật.
+
+  | Sự kiện | Cơ chế | Đọc lại khi |
+  | --- | --- | --- |
+  | Gửi báo nguy hại; `TASK_ON_HOLD` tới khi Mobile-6 đang mở | Tiêu điểm vào dải đỏ (`mobile.sr.onhold`); `liveRegion` dự phòng | Chỉ khi Nhiệm vụ vừa chuyển sang Tạm dừng hoặc Đã thu hồi vì nguy hại (`mobile.sr.cancelled-hazard`); nhớ id Nhiệm vụ trong phiên, tải lại không đọc lại |
+  | Lệnh đổi trạng thái thành công (Nhận, gửi lý do từ chối, nộp Minh chứng) | Tiêu điểm vào chip trạng thái; `snackbar` hiện sau khung hình đầu của màn đích | Mỗi lệnh một lần |
+  | Lỗi chặn của lệnh (mất mạng, 409) | Lỗi cũ xóa khi lệnh bắt đầu; lỗi mới là node mới có `liveRegion` | Mỗi lần bấm, kể cả khi câu giống lần trước |
+  | Chạm nút khóa | Tiêu điểm tới phần còn thiếu hoặc dòng lý do | Mỗi lần chạm |
+  | Dải vị trí ở Mobile-8 đổi | `liveRegion` trên dải | Khi đổi giữa đang lấy, đã có, chưa có, gần đúng |
+  | Khối chờ gửi đổi | `liveRegion` | Chỉ trạng thái cuối (xong, kẹt) |
+  | Chụp một ảnh; một ảnh tải xong, tải lỗi; gửi xong một ảnh | `liveRegion` của `mobile.counter`, ô ảnh, `mobile.sending.progress` | Mỗi lần |
+  | Tải lại danh sách bằng một chạm | `mobile.sr.list-result` | Mỗi lần |
+
+  `snackbar`: `clearSnackBars()` khi đổi màn và trước `snackbar` mới, để câu Hoàn tác của màn đã đóng không chặn câu sau; thời gian hiện là giá trị lớn hơn giữa 5 giây và thời gian Android đề xuất theo thiết lập "Thời gian thực hiện hành động"; khi TalkBack bật, `snackbar` có Hoàn tác giữ tới khi bấm hoặc đổi màn; khi TalkBack tắt, giữ 10 giây `[ASSUMPTION]` (Sổ giả định A30). Huy hiệu số trên tab Thông báo đổi theo lần tải, không được đọc tự động.
+- **Chuyển động.** Khi "Xóa hiệu ứng động" của Android bật (`MediaQuery.disableAnimationsOf`), app tự tắt vì Flutter không tự tắt: không chuyển trang, không hiệu ứng gợn, sheet và hộp thoại hiện ngay, chạm tab cuộn lên bằng nhảy thẳng, bản đồ đổi khung không bay; giữ `ProgressIndicator`. `skeleton` không hiệu ứng; dải đỏ không nhấp nháy.
+- **Ngôn ngữ** `Locale('vi')` cho app và chuỗi mặc định của Material, để TalkBack đọc tiếng Việt; kiểm cả máy đặt ngôn ngữ hệ thống tiếng Anh.
+- **Kiểm.** Widget test dùng `meetsGuideline` (vùng chạm Android, nhãn cho vùng chạm, tương phản chữ) cho mọi màn; golden test 320dp × 200% cho `top-bar`, `mobile-action-bar`, `mobile-hazard-band`, `mobile-task-row`; TalkBack và cỡ chữ 200% trên máy Android thật; khung 320dp; hai hướng màn ở 100% và 200%; bàn phím Bluetooth và Switch Access đi hết UJ-3 và UJ-9 nhánh 1; `mobile-hazard-button` thấy được không cần cuộn ở 320dp × 200%. Chưa kiểm: chưa có code, chưa chốt máy thử (MB20).
 
 ## Key Flows
 
@@ -1122,9 +1720,9 @@ Phía Mini App của cô Hoa: § Key Flows, UJ-9.
 
 **Nhánh lỗi 1 (edge 1: AI đang lỗi, anh Tuấn báo từ hiện trường).**
 
-1. Anh Tuấn được giao dọn một đống xà bần, tới nơi thấy một túi kim tiêm. Anh bấm "Báo chất thải nguy hại" kèm ảnh trong app mobile (Flutter, chưa thiết kế). Nhiệm vụ sang Tạm dừng, Hạn chót ngừng tính.
+1. Anh Tuấn được giao dọn một đống xà bần, tới nơi thấy một túi kim tiêm. Anh bấm "Báo chất thải nguy hại" kèm ảnh trong app mobile (phía app: Key Flows, Mobile — UJ-9 nhánh 1). Nhiệm vụ sang Tạm dừng, Hạn chót ngừng tính.
 2. Trên web của anh Minh, `web-alert-band` bật. Chi tiết Nhóm: dòng Nhiệm vụ của anh Tuấn mang chip Tạm dừng và câu `web.hazard.onhold`; bước 1 Cờ nguy hại có Xác nhận Cờ… và Gỡ Cờ… (gỡ phải có ảnh mới chụp, vì nguồn là Cán bộ phòng ban).
-3. Anh Minh xác nhận Cờ trong `web.modal.confirm-hazard`. Nhiệm vụ của anh Tuấn sang Đã thu hồi với lý do "Phát hiện chất thải nguy hại"; anh Tuấn nhận thông báo phải rời hiện trường.
+3. Anh Minh xác nhận Cờ trong `web.modal.confirm-hazard`. Nhiệm vụ của anh Tuấn sang Đã thu hồi với lý do "Phát hiện chất thải nguy hại"; anh Tuấn nhận thông báo trên kênh An toàn của app, tiêu đề có "rời hiện trường" (Mobile — UJ-9 nhánh 1 #5; MB25).
 4. Sau khi phần nguy hại được thu gom, anh Minh ghi Kết thúc xử lý nguy hại với kết luận "còn chất thải thông thường". Cờ sang Đã xử lý; bước Phân luồng và giao mở lại; Nhóm vẫn Đang xử lý; `message` `web.msg.hazard-closed`.
 5. Trên dòng Nhiệm vụ Đã thu hồi, anh bấm Giao lại… (`web.modal.reassign`), chọn anh Tuấn, giữ Hạn chót điền sẵn, bấm Giao lại. Anh Tuấn dọn phần xà bần còn lại theo luồng thường.
 
@@ -1235,6 +1833,126 @@ Các việc còn lại chưa có nhánh riêng (chuyển lại quyền phụ tr�
 - **Chị Hà, số liệu đo (FR-38).** Chị xem Tổng quan toàn phường, rồi mở Quản trị · Xuất số liệu (Web-21), chọn bộ số liệu SM-1 và khoảng thời gian, bấm Xuất CSV; trình duyệt tải file về.
 - **Anh Minh, sắp tuyến đi kiểm tra.** Anh mở Bản đồ (Web-14): chỉ có điểm của các Nhóm mình phụ trách. Anh lọc trạng thái Đang xử lý, nhìn các điểm gần nhau để sắp tuyến đi kiểm tra hiện trường; bấm một điểm mở Chi tiết Nhóm. Ở Tổng quan anh xem số liệu của các Nhóm mình.
 
+### Mobile — Quy ước
+
+- *Nhân vật*: lấy nguyên từ `prd.md` §3.3 (hư cấu, giả định): anh Tuấn, chị Thu (Cán bộ phòng ban), anh Minh (Cán bộ phụ trách), chị Lan (Người gửi).
+- *Trạng thái duyệt*: Đỉnh của UJ-3 và UJ-9 nhánh 1 đã được chủ dự án duyệt ngày 23/11 (`.working/journeys-flutter.md`). UJ-4 đã được duyệt; nhánh không chấp nhận lý do là Edge case nguyên văn PRD, chỉ phần chi tiết là `[ASSUMPTION]` (Sổ giả định A33). Danh sách nhánh của chị Thu và bảy nhánh phụ đã được chủ dự án duyệt (memlog 23/11); chi tiết từng bước vẫn là `[ASSUMPTION]` (Sổ giả định A33); nơi chúng có khoảnh khắc cần làm tốt thì ghi **ĐỈNH đề xuất** `[ASSUMPTION]` (Sổ giả định A33), như phần Web.
+- *Cách đọc bước*: mỗi bước ghi màn (Mobile-n) và component; bước của anh Minh nằm trên Web (phần Web của Key Flows). Bối cảnh (Foundation, Hai bối cảnh dùng) ghi ở đầu mỗi hành trình. Tiêu đề thông báo trong ngoặc kép là ví dụ, do backend đặt (Story 9.7). Cách hiển thị lỗi và trạng thái: State Patterns.
+
+### Mobile — UJ-3. Anh Tuấn dọn xong và bị trả lại một lần
+
+Văn phòng rồi hiện trường. Phía Web: phần Web của Key Flows, UJ-2 #10 (anh Minh giao) và UJ-5 (anh Minh nghiệm thu, nhánh UJ-3).
+
+1. 8:10 sáng, anh Tuấn ngồi ở văn phòng Đơn vị của mình. Điện thoại báo "Nhiệm vụ mới" trên kênh Nhiệm vụ; màn khóa chỉ có tiêu đề.
+2. Anh bấm thông báo; app mở thẳng Mobile-6 chồng lên Cần xử lý, Mốc đã đọc được ghi (hình Mobile-6: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html)). `mobile-detail-section`: ảnh trước của chị Lan, ghim trên bản đồ, Hạn chót sau hai ngày; khối Nhóm xử lý có hai người, anh là Trưởng nhóm.
+3. Anh bấm "Nhận Nhiệm vụ" ở `mobile-action-bar`. Chip sang Đang xử lý, `snackbar` `mobile.msg.accepted`, thanh đổi sang "Nộp Minh chứng…". Chị Lan được báo phản ánh đang được xử lý.
+4. Chiều hôm sau, 24 giờ trước Hạn chót, có thông báo "Nhiệm vụ sắp quá hạn" (`TASK_DUE_SOON`). Ở Cần xử lý (Mobile-4), dòng của Nhiệm vụ đứng đầu với nhãn "sắp quá hạn". Hình Cần xử lý: [`mobile-can-xu-ly.html`](mockups/mobile-can-xu-ly.html).
+5. Ở hiện trường, anh ra bãi cùng người dọn. Dọn xong, anh bấm "Nộp Minh chứng…". Lần đầu, Mobile-14 giải thích vì sao cần máy ảnh và vị trí (`mobile.perm.camera`); anh bấm Tiếp tục và cho phép. Mobile-8 (`mobile-camera`) hiện `mobile.gps.ok`; anh chụp ba ảnh rồi bấm Xong. Hình: [`mobile-camera.html`](mockups/mobile-camera.html).
+6. Mobile-9 (`mobile-evidence-review`): anh ghi chú ngắn, bấm "Nộp Minh chứng". Sóng yếu, lệnh không tới: `snackbar` `mobile.msg.queued`; Mobile-6 hiện khối `mobile-pending-evidence` "Minh chứng chờ gửi", dòng ở Cần xử lý có cùng nhãn. Anh cất máy. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html), khung A và B.
+7. **ĐỈNH.** Mười lăm phút sau, lên xe có sóng, app tự gửi Minh chứng đang chờ (MB1). Khi anh mở máy, Mobile-6 báo `mobile.msg.evidence-sent`, khối chờ gửi không còn, chip đổi sang Chờ nghiệm thu. Anh biết Minh chứng đã tới mà không phải nộp lại hay gọi ai. Hình: [`mobile-minh-chung-cho-gui.html`](mockups/mobile-minh-chung-cho-gui.html), khung C.
+   - Nếu MB1 trả lời "chỉ gửi khi app ở tiền cảnh": ĐỈNH xảy ra lúc anh mở app trên xe; khối chờ gửi sang đang gửi rồi biến mất, `mobile.msg.evidence-sent`, chip đổi.
+   - Nếu MB1 trả lời "chỉ gửi khi bấm": ĐỈNH là anh bấm Thử lại ở `mobile-pending-evidence` trên xe và thấy cùng kết quả.
+8. Hôm sau có thông báo "Nhiệm vụ bị trả lại" (`TASK_RETURNED`). Anh mở Mobile-6: khối lý do đứng đầu với `mobile.detail.reason`, lý do nguyên văn của anh Minh là còn sót nệm cũ ở góc bãi. Chip Bị trả lại; nút "Nộp Minh chứng…" hiện lại.
+9. Anh quay lại dọn nốt, chụp ở Mobile-8, nộp ở Mobile-9 (lần này có sóng, gửi ngay). Chip sang Chờ nghiệm thu, Nhiệm vụ rời Cần xử lý.
+10. Thành viên còn lại của Nhóm xử lý thấy cùng Nhiệm vụ và nhận cùng thông báo. Mobile-6 của người đó có dòng `mobile.detail.member`, không có thanh đáy; nút duy nhất là `mobile-hazard-button`.
+11. Sau khi anh Minh duyệt trên Web (UJ-5), Nhiệm vụ hiện Đã duyệt ở Tất cả Nhiệm vụ (Mobile-5). Không có thông báo cho bước này (mâu thuẫn F-4 của source-digest-flutter; MB11).
+
+**Nhánh lỗi (edge của UJ-3).**
+
+- Sóng mất tới cuối ngày và anh tắt hẳn app: nháp còn trên máy (Story 8.2); sáng hôm sau mở app, app tự gửi, hoặc anh bấm Thử lại ở `mobile-pending-evidence`.
+- Ở bãi, định vị của điện thoại tắt: Mobile-8 khóa nút chụp với `mobile.err.location-off` và `mobile.gps.none-evidence`; anh bật định vị ở cài đặt rồi chụp.
+- Nháp đang chờ mà Nhiệm vụ sang Tạm dừng vì thành viên khác báo chất thải nguy hại: lệnh gửi gặp 409, khối thành kẹt (`mobile.pending.stuck`), app không tự gửi lại (nhánh Nháp kẹt).
+- App đã bị tắt; tới bãi không có sóng, anh mở app: Cần xử lý và Mobile-6 hiện bản đọc trên máy với `mobile.offline.stale`; anh vẫn chụp và nộp, Minh chứng vào hàng đợi (State Patterns, Quy tắc chung; MB24).
+
+### Mobile — UJ-4. Anh Tuấn từ chối một nhiệm vụ không đúng chuyên môn
+
+Văn phòng. Phía Web: phần Web của Key Flows, nhánh UJ-4.
+
+1. Ở văn phòng, anh Tuấn nhận "Nhiệm vụ mới": thông một đoạn cống tắc.
+2. Anh đọc Mobile-6: Đơn vị của anh không có xe hút bùn hay thiết bị thông cống.
+3. Anh bấm "Từ chối…"; Mobile-7 (`mobile-decline-sheet`) mở, nút "Gửi lý do từ chối" khóa với `web.err.required-reason` khi ô trống. Anh gõ lý do, bấm gửi. Sheet đóng, chip sang Chờ xét từ chối, `snackbar` `mobile.msg.declined`; Nhiệm vụ rời Cần xử lý.
+4. **ĐỈNH đề xuất** `[ASSUMPTION]` (Sổ giả định A33). Anh Minh xét trên Web và chấp nhận lý do. Anh Tuấn nhận thông báo kết quả xét (`TASK_DECLINE_REVIEWED`); ở Tất cả Nhiệm vụ (Mobile-5), Nhiệm vụ hiện Đã từ chối, Mobile-6 rút gọn còn lý do. Anh không phải nhận việc ngoài chuyên môn.
+5. Nhánh không chấp nhận lý do (Edge case của PRD): anh Minh không chấp nhận. Nhiệm vụ về Đang xử lý và trở lại Cần xử lý. Chi tiết `[ASSUMPTION]` (Sổ giả định A33): cùng Hạn chót, khối lý do ở Mobile-6 có `mobile.detail.decline-kept` (MB16). Anh làm tiếp như UJ-3 từ #5.
+
+Nhánh lỗi: mất mạng lúc gửi lý do → `mobile.err.offline-action` trong sheet, chữ giữ, anh gửi lại khi có sóng. Anh Minh thu hồi đúng lúc anh Tuấn gửi → 409, Mobile-6 tải lại với `mobile.err.invalid-state`.
+
+### Mobile — UJ-9 nhánh 1. Anh Tuấn gặp kim tiêm ở bãi xà bần
+
+Hiện trường. Phía Web: phần Web của Key Flows, UJ-9, nhánh lỗi 1.
+
+1. Anh Tuấn được giao dọn một đống xà bần. Tới nơi, anh thấy một túi kim tiêm lẫn trong đống.
+2. Trên Mobile-6, anh bấm "Báo chất thải nguy hại…" (`mobile-hazard-button`), nút đứng ngay dưới đầu màn, trước khối lý do, tách khỏi thanh đáy (hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html), khung A).
+3. Mobile-8 mở ở chế độ báo nguy hại, dải trên cùng nhắc `mobile.hazard.distance`; anh đứng xa, bấm 2× và chụp một ảnh. Máy chưa có vị trí nhưng vẫn chụp được, ảnh ghi `mobile.hazard.no-location` (MB3). Ở Mobile-10, anh gõ ghi chú (bắt buộc), đọc dòng `mobile.hazard.consequence`, bấm "Báo chất thải nguy hại" (`mobile.btn.hazard-submit`).
+4. **ĐỈNH.** Ngay khi anh bấm gửi, kể cả lúc chưa có sóng, Mobile-6 hiện dải đỏ `mobile-hazard-band` "Dừng xử lý, không tiếp xúc chất thải" ngay dưới thanh đầu trang, dòng sau "Rời hiện trường."; mọi nút thao tác biến mất, kể cả nút báo nguy hại và "Nộp Minh chứng…" (memlog 23/11). Tiêu điểm TalkBack vào dải, đọc `mobile.sr.onhold`. Anh biết phải dừng mà không cần đọc thêm. Hình: [`mobile-chi-tiet.html`](mockups/mobile-chi-tiet.html), khung B. Bãi mất sóng thì dải có thêm dòng `mobile.label.pending-hazard` và khối chờ gửi ghi `mobile.hazard.queued`; app tự gửi khi có mạng, báo nguy hại đi trước Minh chứng nếu có (MB2). Báo cáo tới backend thì Hạn chót ngừng tính.
+5. Anh Minh xác nhận Cờ trên Web. Nhiệm vụ sang Đã thu hồi với lý do `web.hazard.cancel-reason`; điện thoại của anh Tuấn kêu trên kênh An toàn — chất thải nguy hại (`TASK_CANCELLED`, tiêu đề có "rời hiện trường"; memlog 23/11; MB25). Dải giữ, chữ đổi thành `mobile.hazard.leave`; TalkBack đọc `mobile.sr.cancelled-hazard`.
+6. Sau khi phần nguy hại được thu gom, anh Minh ghi Kết thúc "còn chất thải thông thường" và giao lại. Anh Tuấn nhận "Nhiệm vụ mới" cho phần xà bần còn lại và làm theo UJ-3.
+
+**Nhánh lỗi (edge của UJ-9 nhánh 1).**
+
+- Thành viên kia của Nhóm xử lý thấy kim tiêm trước: người đó báo từ Mobile-6 của mình; Nhiệm vụ của anh Tuấn cũng sang Tạm dừng và anh nhận `TASK_ON_HOLD`.
+- Anh Minh ra hiện trường, thấy không phải chất thải nguy hại và gỡ Cờ (phần Web, nhánh "Anh Minh gỡ Cờ tại hiện trường"): anh Tuấn nhận `TASK_RESUMED`; dải mất; Nhiệm vụ về Đang xử lý với Hạn chót mới.
+- Anh đang chụp Minh chứng ở Mobile-8 thì thành viên kia báo kim tiêm: Mobile-8 đóng, ảnh giữ thành nháp kẹt, app về Mobile-6 với dải đỏ (Interaction Primitives, Báo chất thải nguy hại).
+- App bị tắt, mở lại ở bãi không có sóng: Mobile-6 mở từ bản đọc trên máy, nút báo nguy hại vẫn có; bấm gửi thì dải đỏ hiện ngay (MB24).
+- Minh chứng đã nộp, Nhiệm vụ ở Chờ nghiệm thu; thành viên còn ở bãi thấy kim tiêm: không có nút báo, Mobile-6 hiện `mobile.hazard.safety` (MB26).
+
+### Mobile — Nhánh văn phòng (phía app của UJ-7). Chị Thu bỏ lỡ một Nhiệm vụ `[ASSUMPTION]`
+
+Văn phòng. Phía Web: phần Web của Key Flows, UJ-7.
+
+1. Chiều thứ Sáu, chị Thu đang họp ở văn phòng. Điện thoại báo "Nhiệm vụ mới": cống nghẹt. Chị chưa mở.
+2. Ở Cần xử lý, dòng của Nhiệm vụ có chấm chưa đọc và chip Chờ nhận.
+3. Bốn giờ sau, có nhắc "Nhiệm vụ chưa đọc" (`TASK_UNREAD_REMINDER`; FR-63). Chị vẫn chưa mở.
+4. Quá Hạn chót: dòng có nhãn "quá hạn" và đứng đầu Cần xử lý (sau Nhiệm vụ Tạm dừng nếu có).
+5. **ĐỈNH đề xuất** `[ASSUMPTION]` (Sổ giả định A33). Anh Minh thu hồi trên Web. Chị Thu nhận "Nhiệm vụ bị thu hồi" (`TASK_CANCELLED`, kênh Nhiệm vụ); Mobile-6 rút gọn, khối lý do `mobile.detail.reason` ghi "Đã thu hồi" và lý do của anh Minh, câu `mobile.detail.closed`. Nhiệm vụ rời Cần xử lý. Chị biết việc đã chuyển cho người khác và vì sao.
+
+Nhánh lỗi: chị bấm "Nhận Nhiệm vụ" đúng lúc anh Minh thu hồi. Lệnh gặp 409; app hiện `mobile.err.invalid-state` (hoặc `message` của backend) và tải lại Mobile-6 ở Đã thu hồi.
+
+### Mobile — Nhánh phụ `[ASSUMPTION]`
+
+Các nhánh dưới phủ các màn chưa có trong bốn hành trình trên. Danh sách nhánh đã được chủ dự án duyệt (memlog 23/11); chi tiết bước là giả định (Sổ giả định A33).
+
+**Lần đầu đăng nhập (UJ-6 phía app).** Cán bộ phòng ban mới, ở văn phòng.
+
+1. Đăng nhập ở Mobile-1 bằng thông tin Admin giao ngoài hệ thống.
+2. Tài khoản có cờ phải đổi mật khẩu: Mobile-2 không có nút quay lại; đổi xong, `mobile.msg.password`.
+3. Mobile-3 (`mobile.perm.notif`): bấm Tiếp tục, Android hỏi quyền thông báo, cho phép.
+4. Cần xử lý trống: `web.empty.tasks`.
+
+**Đăng nhập nhầm.** Một cán bộ có tài khoản web đăng nhập app.
+
+1. Mobile-1, bấm Đăng nhập.
+2. Backend trả `WRONG_PLATFORM`; app hiện `message` của backend, hoặc `mobile.err.wrong-platform`; ở lại Mobile-1.
+
+**App cũ.**
+
+1. Đội dự án nâng phiên bản app tối thiểu (ví dụ khi thêm một loại thông báo; Story 9.1).
+2. Anh Tuấn mở app; request đầu tiên nhận 426; Mobile-13 chặn mọi thao tác, kể cả báo chất thải nguy hại, với `mobile.update.title`, `message` của backend, câu an toàn `mobile.hazard.safety`, `mobile.update.body` và `mobile.update.drafts`. Nháp của anh vẫn trên máy.
+3. Anh liên hệ Admin của phường để nhận APK mới (MB8), cài đè (không gỡ app), bấm Thử lại; hàng đợi gửi tiếp.
+
+**Nháp kẹt.**
+
+1. Anh Tuấn có Minh chứng chờ gửi; trong lúc đó anh Minh thu hồi Nhiệm vụ.
+2. Khi có mạng, lệnh gửi gặp 409. `mobile-pending-evidence` thành kẹt: `mobile.pending.stuck`, không tự gửi lại; dòng ở Cần xử lý giữ nhãn `mobile.label.pending` với chip Đã thu hồi.
+3. Anh bấm `mobile.btn.discard-draft`; `modal` `mobile.modal.discard-draft`; anh bấm Bỏ. Nháp bị xóa, dòng rời Cần xử lý (C-13).
+
+**Hết phiên hoặc bị khóa.**
+
+1. Phiên của chị Thu đã hết; điện thoại báo "Nhiệm vụ mới".
+2. Chị bấm thông báo; app mở Mobile-1 với `mobile.err.session`.
+3. Đăng nhập xong, app mở thẳng Mobile-6 của Nhiệm vụ đó (Story 9.7). Tài khoản bị Admin khóa thì Mobile-1 hiện `web.err.account-locked`.
+
+**Đọc lại thông báo.** Anh Tuấn về văn phòng.
+
+1. Tab Thông báo có huy hiệu 3 (`sr.tab-notif`).
+2. Mobile-11: "Nhiệm vụ bị trả lại" và hai thông báo chưa đọc khác, mỗi dòng có chấm và chữ đậm.
+3. Anh bấm một dòng; thông báo được đánh dấu đã đọc, Mobile-6 mở. Lý do trả lại chỉ có ở Mobile-6, không có trong thông báo (mâu thuẫn F-12 của source-digest-flutter).
+
+**Đổi máy.** Chị Thu sắp đổi điện thoại.
+
+1. Hồ sơ (Mobile-12) → "Đổi mật khẩu…" → Mobile-2: mật khẩu cũ, mật khẩu mới, nhập lại → `mobile.msg.password`, về Hồ sơ.
+2. Chị bấm Đăng xuất. Không còn nháp nên không có hỏi lại; app xóa phiên, token thông báo và bản đọc trên máy, về Mobile-1. Máy cũ không nhận thông báo nữa.
+3. Trên máy mới chị cài APK, đăng nhập ở Mobile-1, qua Mobile-3, vào Cần xử lý.
+
 ## Inspiration & Anti-patterns
 
 - **Cổng Dịch vụ công quốc gia** (https://vpcp.dichvucong.gov.vn/p/home/dvc-trang-chu.html). **Lấy:** tông ấm (đỏ gạch, nâu cam, nền kem); cách chia danh mục có icon nét mảnh, áp cho chọn Lĩnh vực/Loại phản ánh. **Không lấy:** Quốc huy, logo, hoa văn nguyên bản; dải đỏ phủ mảng đầu trang (hướng A, không chọn).
@@ -1258,6 +1976,27 @@ Các việc còn lại chưa có nhánh riêng (chuyển lại quyền phụ tr�
   - Cuộn vô hạn ở bảng; Web phân trang bằng `page`, `pageSize`.
   - Kéo vạch chia, kéo mép cột `(override)`; phím Enter cấp màn cho lệnh không hoàn tác được.
   - Chọn sẵn hay gợi ý Cán bộ phường khi tiếp nhận (FR-16).
+
+### Mobile
+
+- **Material 3 trên Android** (`.working/flutter-m3-notes.md`). **Lấy:** `NavigationBar`, `FilterChip` trong `Wrap`, sheet từ đáy, `SnackBar` nổi, nút Back của hệ thống, `Semantics` cho TalkBack, vùng chạm 48dp (`MaterialTapTargetSize.padded`). **Không lấy** (ghi đè ở `DESIGN.md` § Components, Mobile): nút viên thuốc, bo 28 của sheet và hộp, bóng của `Card`, viên chỉ báo của tab, huy hiệu đỏ, bảng màu sinh từ `fromSeed`, Material Icons.
+- **Mini App của chính dự án** (memlog 23/11: app đồng bộ với Mini App, không theo Web). **Lấy:** hướng B "Giấy kem", thanh tab bốn mục, `photo-tile`, `inline-message`, `snackbar`, `modal` chỉ cho việc mất dữ liệu, nút khóa luôn có dòng lý do, lời giải thích trước hộp hỏi quyền.
+- **Web của chính dự án.** **Lấy:** icon và màu trạng thái Nhiệm vụ (chữ nhãn viết lại theo góc Người nhận), dải đỏ nền đặc là mảng màu đặc duy nhất, câu nguyên văn của Tạm dừng, dòng hệ quả trên nút thay cho hộp xác nhận.
+- **Hướng dẫn thông báo của Android** (developer.android.com, mục quyền thông báo và kênh thông báo; `.working/flutter-m3-notes.md`). **Lấy:** hỏi quyền thông báo theo ngữ cảnh, sau lời giải thích; tách kênh theo mức quan trọng để người dùng tắt tiếng một loại mà không mất cảnh báo an toàn.
+- **Bị loại:**
+  - Cupertino và hình thức iOS trên Android; dựng lại zmp-ui trên Flutter.
+  - Dark mode; chữ `{colors.ink-secondary}` cho Hạn chót hay cảnh báo (C-3).
+  - Chọn ảnh từ thư viện (A4); chữ đè lên khung ngắm hay lên ảnh.
+  - Định vị nền; đồng bộ nền ngoài hàng đợi Minh chứng (C-6).
+  - Xin quyền ngay khi mở app; xin quyền không giải thích (C-7).
+  - Nút khóa xám "không có quyền" cho thành viên Nhóm xử lý; nút ẩn hẳn.
+  - Mô tả, địa chỉ, lý do hay tên người trong thông báo đẩy (Story 9.7; C-9).
+  - `mobile-hazard-button` nằm trong thanh đáy cạnh nút Nộp Minh chứng.
+  - Khóa hướng màn (WCAG 1.3.4; C-1 đổi 23/11).
+  - Chỉ dựa vào thông báo đẩy để báo phải dừng xử lý; tín hiệu dừng chỉ hiện sau khi backend trả thành công.
+  - Tự xóa nháp kẹt (Story 8.2); tự gửi lại nháp đã gặp 409.
+  - Huy hiệu số ở Cần xử lý; cuộn ngang chip lọc.
+  - Gọi đối tượng công việc là "khiếu nại".
 
 ## Responsive & Platform
 
@@ -1290,6 +2029,28 @@ Khung thiết kế 1366 × 768 (W-Mật độ). Ant Design 6 bật CSS variables
 | Cảnh báo đỏ chỉ đến qua truy vấn định kỳ; không SSE hay WebSocket; không SMS, Zalo, email | Dải có thể trễ một chu kỳ; người không mở web không thấy | AD-10 quy tắc 8; `ARCHITECTURE-SPINE.md` Deferred; PRD §14 câu 26; W2 |
 | Thông báo trình duyệt cần quyền của trình duyệt và một tab WRMS đang mở | Chỉ là kênh phụ; dải mới là nguồn chính | Story 12.22 |
 | Ảnh tải qua URL ký có hạn ngắn; không có ảnh thu nhỏ ở v1 | Trang mở lâu có thể có ảnh hết hạn: Thử lại ở ô ảnh xin URL mới `[ASSUMPTION]`; Hàng chờ tải ảnh gốc của ảnh đầu tiên mỗi dòng (Story 4.1) | NFR-5; AD-14; `.working/source-digest.md` 6.5 |
+
+### Mobile
+
+Một bề mặt: điện thoại Android. Thiết kế cho chiều dọc, không khóa hướng màn (memlog 23/11 `(override)`: C-1 đổi theo WCAG 1.3.4). Xoay ngang dùng cùng bố cục một cột có cuộn, rộng tối đa 600dp, căn giữa; khung nhìn thấp dưới 480dp thì chỉ `top-bar` và `mobile-hazard-band` cố định, `mobile-action-bar` về cuối nội dung; máy ảnh giữ khung ngắm theo hướng máy, hàng nút ở cạnh ngắn `[ASSUMPTION]` (Sổ giả định A36). Kiểm hướng ngang khi dựng. Khung thiết kế 360dp; kiểm reflow ở 320dp; không bố cục máy tính bảng (C-1). Chữ co theo cỡ chữ hệ thống (Accessibility Floor). Bốn mock chỉ vẽ khung dọc 360dp (§ Tham chiếu hình); kiểm 320dp, cỡ chữ 200% và màn ngang khi dựng Figma (MB23).
+
+| Ràng buộc | Ảnh hưởng UX | Nguồn |
+| --- | --- | --- |
+| Chỉ Android, tối thiểu 7.0 (API 24) `[ASSUMPTION]` (Sổ giả định A41); APK cài tay, không qua store; iOS ngoài v1 | Không có cập nhật tự động: app cũ gặp 426 và bị chặn ở Mobile-13; cách nhận APK mới chưa có | NFR-7; `ARCHITECTURE-SPINE.md` A2, A7; Story 0.14; MB8, MB20, MB22 |
+| Hiện trường sóng yếu | Minh chứng và báo nguy hại có hàng đợi trên máy; bản đọc Cần xử lý và Chi tiết để mở lúc mất sóng; Nhận, Từ chối không xếp hàng | `ARCHITECTURE-SPINE.md` A5; AD-19 quy tắc 6; C-5; memlog 23/11; MB1, MB2, MB24 |
+| Thông báo đẩy có thể tắt im lặng (từ chối quyền, tắt kênh, máy diệt app chạy nền, nhất là APK cài tay trên máy có tối ưu pin mạnh) | Tải lại khi về tiền cảnh và trước khi mở máy ảnh; dải nhắc ở Cần xử lý | memlog 23/11; MB4 |
+| Ngoài nắng | Chỉ light mode; Hạn chót, cảnh báo, lý do không dùng chữ `{colors.ink-secondary}` | C-3 |
+| Một tay cầm máy | Nút chính ở `mobile-action-bar` cố định đáy; nút báo nguy hại trong thân, tách khỏi thanh; không thao tác chính ở góc trên | C-4 |
+| Pin | Vị trí chỉ bật khi Mobile-8 mở; không định vị nền | C-6 |
+| Quyền thông báo từ Android 13 | Mobile-3 sau lần đăng nhập đầu; không hỏi lúc mở app | C-7 |
+| Máy có thể dùng chung, màn khóa | Thông báo đẩy chỉ có tiêu đề cố định | Story 9.7; NFR-8; C-9 |
+| Máy cũ, bộ nhớ ít | Ảnh nén tối đa 2 MB trên máy; nháp trong thư mục app; có "Bỏ bản nháp"; bộ nhớ đầy thì `mobile.err.storage`, không báo "đã lưu" | NFR-10; AD-14 quy tắc 7; C-13 |
+| Thông báo khi app đang mở không tự hiện (FCM) | App tự hiện thông báo trên đúng kênh | `.working/flutter-m3-notes.md`; MB4 |
+| Vùng an toàn, thanh cử chỉ của Android | `mobile-action-bar`, `mobile-tab-bar`, `mobile-camera`, sheet cộng thêm vùng an toàn | — |
+| Khóa Maps giới hạn theo tên gói và chữ ký APK | Bản đồ có thể lỗi trên bản cài sai chữ ký: tọa độ và địa chỉ hiện bằng chữ | AD-21 quy tắc 2; Story 7.3 |
+| Thêm loại enum mà app nhận thì phiên bản app tối thiểu tăng | 426 xảy ra ở mỗi lần phát hành có enum mới và chặn cả báo nguy hại (MB27); nháp phải sống qua lần cài đè, nên cài đè, không gỡ app (`mobile.update.body`) | Story 9.1, 0.9 |
+
+Ràng buộc kiến trúc khác nằm ở mục dùng: phiên mobile (Foundation, Phiên), máy ảnh và vị trí (`mobile-camera`), hàng đợi (Interaction Primitives, Hàng đợi Minh chứng chờ gửi), hai kênh thông báo (Foundation, Thông báo).
 
 ## Copy Deck
 
@@ -1645,6 +2406,141 @@ Cùng quy ước Loại nguồn với phần Mini App. Id Web có tiền tố `w
 | `web.sr.chart` | Bảng số liệu thay thế của `web-chart` | Ví dụ "Tỷ lệ đúng hạn theo Đơn vị xử lý: Phòng Kinh tế, Hạ tầng và Đô thị 82%; Phòng Văn hóa - Xã hội 90%" |
 | `web.sr.map` | `web-map` | "Bản đồ điểm nóng, 24 điểm. Danh sách điểm ở dưới bản đồ." |
 
+### Mobile
+
+Cùng quy ước Loại nguồn với phần Mini App. Id Mobile có tiền tố `mobile.`; nhãn đọc `mobile.sr.*`. Quy tắc chung: không xưng hô, không "!", không emoji; nút bắt đầu bằng động từ, có "…" khi chỉ mở sheet hay màn; có `message` của backend thì hiện nguyên văn. `{họ tên}` là họ tên tài khoản do Admin nhập. Mỗi nút một id (lượt áp review 23/11 tách các id cũ dùng cho nhiều nút). Ngày giờ trong chuỗi có thêm dạng đọc (Accessibility Floor, Ngày giờ).
+
+App dùng lại nguyên id của Mini App và Web khi câu giống hệt: `web.login.title`, `web.btn.login`, `web.btn.logout`, `web.btn.password`, `web.btn.cancel`, `web.link.view`, `web.err.login`, `web.err.login-locked`, `web.err.account-locked`, `web.err.password-rule`, `web.err.password-mismatch`, `web.err.need-photo`, `web.err.required-reason` (người đọc là "Cán bộ phụ trách"), `web.hazard.onhold`, `web.hazard.cancel-reason`, `web.label.task`, `web.empty.tasks`, `btn.retry`, `btn.sending`, `btn.continue`, `btn.modal`, `notif.empty`, `err.list`, `err.list-more`, `err.detail-photo`, `err.map`, `err.photo-upload`, `b2.removed`, `b3.locating`, `sr.back`, `sr.loading`, `sr.unread`, `sr.tab-notif`, `sr.hazard`.
+
+`[ASSUMPTION]` **Câu chờ duyệt.** Mọi chuỗi Mobile có Loại nguồn "chờ duyệt" chờ chủ dự án duyệt (Sổ giả định A31). Tiêu đề thông báo đẩy của các loại ngoài `TASK_ON_HOLD` do backend đặt (Story 9.7), không nằm ở đây.
+
+**Tab, tiêu đề, nhãn.**
+
+| id | Chỗ | Chuỗi | Loại nguồn | Nguồn |
+| --- | --- | --- | --- | --- |
+| `mobile.tab.labels` | `mobile-tab-bar`, bốn nhãn | "Cần xử lý" / "Nhiệm vụ" / "Thông báo" / "Hồ sơ"; tiêu đề màn của tab thứ hai "Tất cả Nhiệm vụ" | chốt | memlog 23/11 |
+| `mobile.page.titles` | `top-bar`, tiêu đề màn xếp chồng và sheet | Mobile-6 "Chi tiết Nhiệm vụ"; Mobile-7 "Từ chối Nhiệm vụ"; Mobile-8 "Chụp ảnh"; Mobile-9 "Nộp Minh chứng"; Mobile-10 "Báo chất thải nguy hại"; Mobile-2 "Đổi mật khẩu"; Mobile-3 "Bật thông báo"; Mobile-14 "Máy ảnh và vị trí". Bốn màn tab: như `mobile.tab.labels` | chờ duyệt `[ASSUMPTION]` | — |
+| `mobile.status.task` | `status-chip` trên app | Bảng nhãn ở Voice and Tone, Mobile | chốt | memlog 23/11 |
+| `mobile.label.pending` | Dòng Nhiệm vụ; tiêu đề `mobile-pending-evidence` | "Minh chứng chờ gửi" | nguyên văn Story 8.2 | Story 8.2 |
+| `mobile.label.pending-hazard` | Dòng Nhiệm vụ; dòng 3 của `mobile-hazard-band`; tiêu đề `mobile-pending-evidence` biến thể nguy hại | "Báo cáo nguy hại chờ gửi" | chốt | memlog 23/11 |
+| `mobile.row.meta` | Dòng 3 của `mobile-task-row` | Dạng "Hạn chót {ngày} · {giờ} · Mức cuối: {mức}": "Hạn chót 25/11/2026 · 17:00 · Mức cuối: Cao" | chờ duyệt `[ASSUMPTION]`; tên mức nguyên văn PRD | Story 7.1 |
+| `mobile.row.member` | Dòng 4 của `mobile-task-row`, Nhiệm vụ mình là thành viên | "Thành viên" | chờ duyệt `[ASSUMPTION]` | Story 7.8 |
+| `mobile.list.updated` | Đầu Cần xử lý, Tất cả Nhiệm vụ, Thông báo, kèm `mobile.btn.reload` | Dạng "Cập nhật lúc {giờ}": "Cập nhật lúc 10:42" | chờ duyệt `[ASSUMPTION]` | — |
+| `mobile.detail.sections` | Tên khối của `mobile-detail-section` | "Hiện trường" / "Phản ánh" / "Vị trí" / "Đơn vị xử lý" / "Nhóm xử lý" / "Xác minh hiện trường"; chữ "Trưởng nhóm" cạnh tên Trưởng nhóm | chờ duyệt `[ASSUMPTION]`; "Trưởng nhóm", "Xác minh hiện trường" nguyên văn PRD | Story 7.2, 7.8 |
+| `mobile.profile.fields` | Hồ sơ | "Họ tên" / "Tên đăng nhập" / "Vai trò" / "Đơn vị xử lý" | spine | Story 1.7 |
+| `mobile.channel.names` | Tên kênh thông báo trong cài đặt Android | "Nhiệm vụ" / "An toàn — chất thải nguy hại" | chốt | C-8 |
+| `mobile.update.title` | Mobile-13, tiêu đề | "Cần cập nhật app" | chốt | C-12 |
+| `mobile.counter` | Bộ đếm ảnh ở `mobile-camera` và `mobile-evidence-review` | Hiện "{N} ảnh": "2 ảnh"; dạng đọc khi chụp "Đã chụp {N} ảnh". Không có số tối đa tới khi MB13 trả lời | spine | MB13 |
+
+**Dải đỏ, khối và câu trạng thái.**
+
+| id | Chỗ | Chuỗi | Loại nguồn | Nguồn |
+| --- | --- | --- | --- | --- |
+| `mobile.hazard.leave` | Tiêu đề thông báo đẩy `TASK_ON_HOLD`; `mobile-hazard-band` khi Nhiệm vụ đã thu hồi vì chất thải nguy hại | "Dừng xử lý, không tiếp xúc chất thải, rời hiện trường" | nguyên văn Story 9.7 | Story 9.7; FR-33 |
+| `mobile.hazard.onhold-leave` | Dòng 2 của `mobile-hazard-band` khi Tạm dừng hoặc có báo cáo nguy hại chờ gửi | "Rời hiện trường." | chờ duyệt `[ASSUMPTION]` (chạm ĐỈNH UJ-9 nhánh 1) | Story 9.7, 12.9; FR-33 |
+| `mobile.hazard.queued` | Thân `mobile-pending-evidence` biến thể nguy hại | "Báo cáo chưa tới Cán bộ phụ trách; app tự gửi khi có mạng. Báo trực tiếp Cán bộ phụ trách nếu có thể." | chờ duyệt `[ASSUMPTION]` | memlog 23/11 |
+| `mobile.hazard.safety` | Mobile-6 ở Chờ nghiệm thu (chỗ của nút báo nguy hại); Mobile-13 | "Thấy dấu hiệu chất thải nguy hại: dừng xử lý, rời hiện trường, báo trực tiếp Cán bộ phụ trách." | chờ duyệt `[ASSUMPTION]` | memlog 23/11 |
+| `mobile.hazard.distance` | Dải vị trí của `mobile-camera`, chế độ báo nguy hại | "Chụp từ xa, không chạm vào chất thải." | chờ duyệt `[ASSUMPTION]` | — |
+| `mobile.hazard.no-location` | Chú thích ảnh báo nguy hại chụp khi chưa có vị trí | "chưa có vị trí" | chốt | memlog 23/11 |
+| `mobile.hazard.consequence` | Mobile-10, dòng hệ quả trên nút gửi | "Sau khi gửi, mọi Nhiệm vụ của Phản ánh này tạm dừng và Cán bộ phụ trách thấy cảnh báo trên web." | chờ duyệt `[ASSUMPTION]` | FR-51; Story 12.9, 12.11 |
+| `mobile.accept.consequence` | Trên `mobile-action-bar` ở Chờ nhận; mô tả của nút "Nhận Nhiệm vụ" | "Nhận xong thì không từ chối được nữa; Người gửi được báo đang xử lý." | chờ duyệt `[ASSUMPTION]` | FR-27; Story 7.5 |
+| `mobile.offline.stale` | Đầu danh sách, dưới đầu Mobile-6, khi dữ liệu lấy từ bản đọc trên máy hoặc chưa tải lại được | Dạng "Dữ liệu lúc {giờ}, chưa có mạng.": "Dữ liệu lúc 10:42, chưa có mạng." | chốt | memlog 23/11 |
+| `mobile.notif.off` | Dải nhắc đầu Cần xử lý (`mobile-permission-explainer`, biến thể khối) | "Thông báo An toàn đang tắt. App không báo được khi phải dừng xử lý." | chờ duyệt `[ASSUMPTION]` | memlog 23/11 |
+| `mobile.gps.ok` | Dải vị trí của `mobile-camera` | "Đã có vị trí" | chốt | C-6 |
+| `mobile.gps.none-evidence` | `mobile-camera`, Minh chứng, chưa có vị trí | "Chưa có vị trí. Minh chứng cần vị trí lúc chụp; bật định vị hoặc ra chỗ thoáng." | chờ duyệt `[ASSUMPTION]` | Story 8.1 |
+| `mobile.gps.none-hazard` | `mobile-camera`, báo nguy hại, chưa có vị trí | "Chưa có vị trí. Vẫn chụp được; ảnh ghi chưa có vị trí." | chờ duyệt `[ASSUMPTION]` | memlog 23/11; MB3 |
+| `mobile.gps.approximate` | `mobile-camera`, Mobile-14, khi chỉ có vị trí gần đúng | "Vị trí đang ở chế độ gần đúng. Minh chứng cần vị trí chính xác." | chờ duyệt `[ASSUMPTION]` | Story 8.1 |
+| `mobile.pending.body` | Thân `mobile-pending-evidence`, lớp Tạm thời | Dạng "Sẽ tự gửi khi có mạng. {N} ảnh · lưu lúc {giờ}.": "Sẽ tự gửi khi có mạng. 3 ảnh · lưu lúc 10:42." | chờ duyệt `[ASSUMPTION]` | Story 8.2; C-5 |
+| `mobile.pending.login` | Thân `mobile-pending-evidence`, lớp Phiên (401) | "Đăng nhập lại để gửi." | chờ duyệt `[ASSUMPTION]` | Story 1.6 |
+| `mobile.pending.update` | Thân `mobile-pending-evidence`, lớp App cũ (426) | "Cập nhật app để gửi." | chờ duyệt `[ASSUMPTION]` | Story 0.14 |
+| `mobile.pending.quota` | Thân `mobile-pending-evidence`, lớp Hạn mức (429 trong ngày) | Dạng "Gửi lại được sau {giờ}.": "Gửi lại được sau 00:00." | chờ duyệt `[ASSUMPTION]` | AD-14 quy tắc 3 |
+| `mobile.pending.stuck` | `mobile-pending-evidence`, lớp Vĩnh viễn | `message` của backend, rồi "Minh chứng chưa gửi được và vẫn giữ trên máy."; biến thể nguy hại: "Ảnh và ghi chú này chưa gửi, vẫn giữ trên máy." | chờ duyệt `[ASSUMPTION]` | Story 8.2, 12.9, 12.10 |
+| `mobile.pending.resumed` | `mobile-pending-evidence`, Nhiệm vụ trở lại sau khi Cờ bị gỡ | "Nhiệm vụ đã tiếp tục. Xem lại ảnh rồi bấm Thử lại." | chờ duyệt `[ASSUMPTION]` | Story 12.17 |
+| `mobile.pending.deadline` | `mobile-pending-evidence`, Minh chứng còn chờ khi Hạn chót dưới 24 giờ hoặc đã qua | Dạng "Minh chứng chưa tới Cán bộ phụ trách. Hạn chót {ngày} · {giờ}." | chờ duyệt `[ASSUMPTION]` | FR-39, FR-40 |
+| `mobile.sending.progress` | Nút gửi ở Mobile-9, Mobile-10 khi đang gửi | Dạng "Đang gửi ảnh {i}/{N}": "Đang gửi ảnh 2/3" | chờ duyệt `[ASSUMPTION]` | — |
+| `mobile.detail.reason` | Mỗi mục của khối lý do ở Mobile-6 | Dạng "{loại} · {ngày} · {giờ}": "Bị trả lại · 24/11/2026 · 09:30" (hoặc "Đã thu hồi · …", "Đã từ chối · …"), rồi lý do nguyên văn ở dòng dưới | chờ duyệt `[ASSUMPTION]` | Story 7.2, 8.5 |
+| `mobile.detail.decline-kept` | Khối lý do, khi lý do từ chối không được chấp nhận | "Lý do từ chối không được chấp nhận. Nhiệm vụ tiếp tục với Hạn chót cũ." | chờ duyệt `[ASSUMPTION]` | FR-28; Story 7.7 |
+| `mobile.detail.closed` | Mobile-6 rút gọn của Nhiệm vụ đã đóng | "Nhiệm vụ đã đóng; ảnh, mô tả và vị trí không còn hiển thị." | chờ duyệt `[ASSUMPTION]` | Story 7.2 |
+| `mobile.detail.member` | Mobile-6 của thành viên không phải Trưởng nhóm | Dạng "Trưởng nhóm {họ tên} nhận và nộp Minh chứng cho Nhóm xử lý." | chờ duyệt `[ASSUMPTION]` | FR-24; Story 7.8 |
+| `mobile.perm.notif` | Mobile-3; khối mời ở Thông báo | Tiêu đề "Bật thông báo Nhiệm vụ"; thân "Điện thoại báo khi có Nhiệm vụ mới, bị trả lại, sắp quá hạn, và khi phải dừng xử lý vì chất thải nguy hại. Màn khóa chỉ hiện tiêu đề." | chờ duyệt `[ASSUMPTION]` | FR-33; C-7, C-9 |
+| `mobile.perm.camera` | Mobile-14 | "Minh chứng và báo chất thải nguy hại cần ảnh chụp tại chỗ, kèm vị trí và thời điểm. App chỉ lấy vị trí khi máy ảnh đang mở." | chờ duyệt `[ASSUMPTION]` | FR-29; Story 8.1; C-6, C-7 |
+| `mobile.perm.denied-once` | Mobile-14, Mobile-3 sau một lần bị từ chối | Dạng "Chưa cho phép {tên quyền}. Bấm Tiếp tục để cho phép." | chờ duyệt `[ASSUMPTION]` | C-7 |
+| `mobile.perm.denied` | Mobile-14; khối mời ở Thông báo; quyền bị từ chối vĩnh viễn | Dạng "Quyền {tên quyền} đang tắt. Mở Cài đặt của điện thoại để bật.", tên quyền là "máy ảnh", "vị trí" hoặc "thông báo" | chờ duyệt `[ASSUMPTION]` | C-7 |
+| `mobile.update.body` | Mobile-13, thân | "Liên hệ Admin của phường để nhận bản cài đặt mới. Cài đè bản mới, không gỡ app, để bản nháp trên máy được giữ." | chờ duyệt `[ASSUMPTION]` | Story 0.14; C-12; MB8 |
+| `mobile.update.drafts` | Mobile-13, khi còn nháp | Dạng "Trên máy còn {N} bản nháp chưa gửi; app gửi sau khi cập nhật." | chờ duyệt `[ASSUMPTION]` | memlog 23/11 |
+| `mobile.help.admin` | Cuối Mobile-1, Hồ sơ, Mobile-13 | "Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường." | chờ duyệt `[ASSUMPTION]` | Story 1.5 |
+| `mobile.empty.filter` | Tất cả Nhiệm vụ, lọc rỗng | "Không có Nhiệm vụ nào khớp bộ lọc." | chờ duyệt `[ASSUMPTION]` | Story 7.1 |
+
+**Thành công (`snackbar`).**
+
+| id | Khi | Chuỗi | Loại nguồn |
+| --- | --- | --- | --- |
+| `mobile.msg.accepted` | Nhận Nhiệm vụ xong | "Đã nhận Nhiệm vụ." | chờ duyệt `[ASSUMPTION]` |
+| `mobile.msg.declined` | Gửi lý do từ chối xong | "Đã gửi lý do từ chối. Chờ Cán bộ phụ trách xét." | chờ duyệt `[ASSUMPTION]` |
+| `mobile.msg.evidence-sent` | Minh chứng tới backend, kể cả khi hàng đợi tự gửi; khi app không ở tiền cảnh cũng là câu của thông báo hệ thống | "Đã gửi Minh chứng" | chốt (memlog 23/11, đỉnh UJ-3) |
+| `mobile.msg.queued` | Mất mạng khi nộp Minh chứng hoặc báo nguy hại; chỉ sau khi ghi tệp xong | "Chưa có mạng. Minh chứng đã lưu trên máy và sẽ tự gửi khi có mạng."; báo nguy hại: "Dừng xử lý, không tiếp xúc chất thải. Chưa có mạng; báo cáo đã lưu trên máy và sẽ tự gửi khi có mạng." | chờ duyệt `[ASSUMPTION]` |
+| `mobile.msg.onhold-other` | Một Nhiệm vụ khác sang Tạm dừng khi app đang mở; nút `web.link.view` | "Một Nhiệm vụ khác vừa tạm dừng vì chất thải nguy hại." | chờ duyệt `[ASSUMPTION]` |
+| `mobile.msg.password` | Đổi mật khẩu xong (`snackbar` khi tới từ đăng nhập; `inline-message` ở Hồ sơ) | "Đã đổi mật khẩu." | chờ duyệt `[ASSUMPTION]` |
+
+**Câu lỗi** (Loại nguồn: chờ duyệt `[ASSUMPTION]`, trừ khi ghi khác).
+
+| id | Tình huống | Câu | Hành động | Loại nguồn |
+| --- | --- | --- | --- | --- |
+| `mobile.err.wrong-platform` | Tài khoản vai trò web đăng nhập app (`WRONG_PLATFORM`) | `message` của backend; khi không có: "Tài khoản này dùng WRMS trên web, không đăng nhập trên app." | — | diễn đạt lại (Story 1.6) |
+| `mobile.err.invalid-state` | 409 `INVALID_STATE` (tải lại ra Tạm dừng thì hiện dải đỏ thay câu này) | `message` của backend; khi không có: "Nhiệm vụ vừa được cập nhật." | Xem lại Mobile-6 | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.offline-action` | Mất mạng khi Nhận, Từ chối, đăng nhập, đổi mật khẩu, lưu họ tên, đăng xuất | "Không có kết nối mạng. Chưa gửi được; chữ đã nhập vẫn giữ." | Bấm lại khi có mạng | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.detail` | Mobile-6 tải lỗi, không có bản đọc trên máy | "Chưa tải được Nhiệm vụ." | Thử lại | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.storage` | Bộ nhớ máy đầy khi chụp, lưu nháp hay trước khi mở máy ảnh | "Bộ nhớ máy đầy; chưa lưu được. Giữ màn này mở và thử gửi lại." | Giải phóng bộ nhớ, thử lại | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.required-note` | Mobile-10, ô Ghi chú trống | "Nhập ghi chú về chất thải nguy hại đã thấy." | Nhập ghi chú | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.camera` | Máy ảnh không mở được | "Chưa mở được máy ảnh." | Thử lại | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.location-off` | Định vị của điện thoại đang tắt | "Định vị của điện thoại đang tắt." | Mở Cài đặt | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.not-found` | 404: Nhiệm vụ ngoài phạm vi hoặc không tồn tại | "Nhiệm vụ này không còn trong danh sách của tài khoản." | Quay lại | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.session` | 401: hết phiên hoặc bị khóa | `message` của backend; khi không có: "Cần đăng nhập lại." | Đăng nhập | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.password-required` | Back ở Mobile-2 bắt buộc | "Đổi mật khẩu để tiếp tục." kèm `text-link` `web.btn.logout` | Đổi mật khẩu hoặc đăng xuất | chờ duyệt `[ASSUMPTION]` |
+| `mobile.err.password-retry` | Mobile-2: mật khẩu hiện tại sai ngay sau một lần đổi không nhận được phản hồi | "Lần đổi trước có thể đã thành công. Thử nhập mật khẩu mới vào ô mật khẩu hiện tại." | Thử lại | chờ duyệt `[ASSUMPTION]` |
+
+**Nhãn nút và liên kết** (Loại nguồn: chờ duyệt `[ASSUMPTION]`, trừ khi ghi khác).
+
+| id | Nhãn | Dùng ở | Loại nguồn |
+| --- | --- | --- | --- |
+| `mobile.btn.accept` | "Nhận Nhiệm vụ" | `mobile-action-bar`, Chờ nhận | chờ duyệt `[ASSUMPTION]` (hành trình ghi "Nhận nhiệm vụ"; viết hoa thuật ngữ) |
+| `mobile.btn.decline` | "Từ chối…" | `mobile-action-bar`, Chờ nhận (mở Mobile-7) | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.decline-submit` | "Gửi lý do từ chối" | `mobile-decline-sheet`, nút chính | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.evidence` | "Nộp Minh chứng…" | `mobile-action-bar` ở Mobile-6 (mở máy ảnh) | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.evidence-submit` | "Nộp Minh chứng" | Mobile-9, nút chính ở `mobile-action-bar` | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.capture-more` | "Chụp thêm" | Ô cuối lưới ảnh ở Mobile-9, Mobile-10 | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.done` | "Xong" | `mobile-camera`, cả hai chế độ | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.hazard` | "Báo chất thải nguy hại…" | `mobile-hazard-button` ở Mobile-6 | nguyên văn FR-51 |
+| `mobile.btn.hazard-submit` | "Báo chất thải nguy hại" | Mobile-10, `button-primary` ở `mobile-action-bar` | nguyên văn FR-51 |
+| `mobile.btn.discard-draft` | "Bỏ bản nháp" | `mobile-pending-evidence`, kẹt hoặc sau gỡ Cờ | chốt (C-13) |
+| `mobile.btn.open-settings` | "Mở Cài đặt" | `mobile-permission-explainer` và biến thể khối; `mobile-camera` (định vị tắt, vị trí gần đúng) | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.later` | "Để sau" | Mobile-3 | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.password` | "Đổi mật khẩu…" | Hồ sơ | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.reload` | "Tải lại" | `text-link` cạnh `mobile.list.updated` | chờ duyệt `[ASSUMPTION]` |
+| `mobile.btn.save-name` | "Lưu" | Hồ sơ, khi sửa họ tên | chờ duyệt `[ASSUMPTION]` |
+
+**Hộp thoại (`modal`).** Hai nút: Ở lại (nút chính) và hành động (nút phụ chữ đỏ), theo `btn.modal`.
+
+| id | Mở từ | Tiêu đề và thân | Nút hành động | Loại nguồn |
+| --- | --- | --- | --- | --- |
+| `mobile.modal.discard-draft` | "Bỏ bản nháp" của nháp kẹt; quay lại từ Mobile-8, Mobile-9, Mobile-10 khi đã có ảnh hoặc ghi chú | Tiêu đề "Bỏ bản nháp Minh chứng?"; thân "Ảnh và ghi chú trên máy sẽ bị xóa. Không hoàn tác được." Ở Mobile-10 và nháp báo nguy hại: tiêu đề "Bỏ báo cáo chất thải nguy hại?" | "Bỏ" | chờ duyệt `[ASSUMPTION]` |
+| `mobile.modal.logout-draft` | Đăng xuất khi còn bản nháp hoặc phiên chụp | Tiêu đề "Đăng xuất khi còn bản nháp chưa gửi?"; thân dạng "{N} Minh chứng và {M} báo cáo chất thải nguy hại chưa gửi sẽ bị xóa khỏi máy." (bỏ phần bằng 0); còn báo cáo nguy hại thì thêm "Báo cáo chất thải nguy hại chưa tới Cán bộ phụ trách." | "Đăng xuất" | chờ duyệt `[ASSUMPTION]` |
+
+**Nhãn đọc Mobile** (Loại nguồn: spine).
+
+| id | Điều khiển hoặc vùng | Nhãn đọc |
+| --- | --- | --- |
+| `mobile.sr.task-row` | `mobile-task-row` (một nút gộp) | Theo thứ tự nhìn, dạng "{Loại phản ánh}, {Khu vực}, {Đơn vị}, Hạn chót {ngày giờ đọc}, Mức cuối {mức}, {trạng thái}[, quá hạn \| sắp quá hạn][, Thành viên][, Minh chứng chờ gửi \| Báo cáo nguy hại chờ gửi][, Dừng xử lý, không tiếp xúc chất thải][, chưa đọc]": "Đổ rác, xà bần trái phép, Hòa Xuân, Phòng Kinh tế, Hạ tầng và Đô thị, Hạn chót 25 tháng 11, 17 giờ, Mức cuối Cao, Chờ nhận, sắp quá hạn, chưa đọc" |
+| `mobile.sr.shutter` | Nút chụp của `mobile-camera` | "Chụp ảnh"; khi khóa: "Chụp ảnh, chưa dùng được vì chưa có vị trí" |
+| `mobile.sr.zoom` | Nút thu phóng của `mobile-camera` | "Phóng to 2 lần" / "Về cỡ thường" |
+| `mobile.sr.photo` | Ô ảnh, nút bỏ ảnh, ô cuối ở `mobile-evidence-review`; ảnh ở Mobile-6 | Ô "Ảnh 2 trên {N}" ({N} là số ảnh đang có, không phải số tối đa), nút bỏ "Bỏ ảnh 2", ô cuối "Chụp thêm" (khớp chữ nhìn thấy) |
+| `mobile.sr.map` | Khung bản đồ ở Mobile-6 (ẩn chi tiết bản đồ với TalkBack) | Dạng "Bản đồ vị trí, {N} ghim; vị trí ghi bên dưới" |
+| `mobile.sr.close` | Nút đóng `x` của `mobile-decline-sheet` | "Đóng" |
+| `mobile.sr.list-result` | Sau khi tải lại danh sách bằng một chạm | Dạng "Đã tải lại, {N} Nhiệm vụ" |
+| `mobile.sr.password-toggle` | Nút hiện mật khẩu | "Hiện mật khẩu" / "Ẩn mật khẩu" |
+| `mobile.sr.onhold` | `mobile-hazard-band`, Tạm dừng hoặc báo cáo nguy hại chờ gửi | "Nhiệm vụ đã tạm dừng. Dừng xử lý, không tiếp xúc chất thải. Rời hiện trường."; khi chờ gửi thêm "Báo cáo nguy hại chờ gửi." |
+| `mobile.sr.cancelled-hazard` | `mobile-hazard-band`, Nhiệm vụ đã thu hồi vì chất thải nguy hại | "Nhiệm vụ đã thu hồi. Dừng xử lý, không tiếp xúc chất thải, rời hiện trường." |
+
 ## Open Questions
 
 Không câu nào chặn việc dựng Figma (memlog 23/11). Cột # giữ số cũ để mọi tham chiếu "Open Questions N" vẫn đúng; câu gộp ghi đủ số cũ. Cột "Chặn mục nào": phần spine sẽ đổi khi có câu trả lời. Nguồn: danh sách **Nguồn** cuối mục.
@@ -1720,3 +2616,68 @@ Câu hỏi của phần Web, dùng chung số W với `DESIGN.md` (memlog 23/11)
 - W13: PRD §14 câu 30; FR-60.
 - W14: FR-61; PRD §14 câu 33; Story 12.11, 12.22.
 - W15: FR-53; Story 12.14 "Cần chốt" 1; `review-web-rubric.md` §7.
+
+### Mobile
+
+Câu hỏi của phần app Flutter, dùng chung số MB với `DESIGN.md` (memlog 23/11). Cột "Chặn build?" theo hợp đồng chung `.working/mobile-contract.md` §9; cột "Chặn mục nào" ghi các tiểu mục Mobile sẽ đổi khi có câu trả lời. Ngoài **Có** và Không, ba giá trị còn lại của cột "Chặn build?" không chặn dựng app, chỉ chặn đúng một phần: "Gán kênh" (kênh thông báo của loại đó), "Setting" (giá trị đặt trong setting), `mobile.update.body` (câu đó ở Copy Deck). Nguồn: danh sách **Nguồn** cuối mục. Đã giải quyết trước khi viết spine: UI kit, nhãn trạng thái, mức sàn truy cập, nhãn "sắp quá hạn", cách xin quyền, nháp kẹt (memlog 23/11). MB23 đến MB28 thêm ở lượt áp review 23/11 (`reconcile-mobile-reviews.md`).
+
+| # | Câu hỏi | Chủ | Chặn build? | Chặn mục nào |
+| --- | --- | --- | --- | --- |
+| MB1 | Hàng đợi Minh chứng tự gửi khi có mạng (kể cả lúc app chạy nền), hay chờ Người nhận bấm Thử lại (mâu thuẫn F-6 của source-digest-flutter)? Đỉnh UJ-3 cần tự gửi | Kiến trúc (AD-19) | **Có** | Interaction Primitives (Hàng đợi Minh chứng chờ gửi); `mobile-pending-evidence`; Key Flows UJ-3 #7 |
+| MB2 | Báo chất thải nguy hại có giữ nháp và gửi lại sau khi tắt app không (mâu thuẫn F-5; vượt `ARCHITECTURE-SPINE.md` A5 và AD-19 quy tắc 6)? | Kiến trúc | **Có** | Interaction Primitives (Báo chất thải nguy hại); `mobile-evidence-review`; Copy Deck (`mobile.msg.queued`) |
+| MB3 | Backend có nhận ảnh `CAMERA` thiếu tọa độ khi báo chất thải nguy hại không (mâu thuẫn F-2)? Trả lời "có" thì ảnh báo nguy hại trên Web thêm chú thích `mobile.hazard.no-location`. Trả lời "không" thì báo cáo thiếu vị trí gặp 400, thành nháp kẹt; dải đỏ trên máy vẫn giữ, khối chờ gửi ghi `mobile.hazard.queued` để báo trực tiếp Cán bộ phụ trách, và app chỉ gửi lại khi chụp lại có vị trí | Kiến trúc, Epics (Story 12.9) | **Có** | `mobile-camera`; `mobile-permission-explainer`; Copy Deck (`mobile.gps.none-hazard`); Key Flows UJ-9 nhánh 1 #3 |
+| MB4 | Hai kênh thông báo (C-8, chủ dự án giữ hai kênh) và thông báo khi app đang mở: thêm `flutter_local_notifications` (chưa có trong `ARCHITECTURE-SPINE.md` Stack) hay viết bằng Kotlin? Backend có gắn `channel_id` không, để `TASK_ON_HOLD` tới lúc app đã tắt vẫn vào đúng kênh An toàn? Có dùng `VISIBILITY_PRIVATE` kèm bản công khai chỉ có tiêu đề cố định cho màn khóa không? | Kiến trúc (AD-10) | **Có** | Foundation (Thông báo); Interaction Primitives (Thông báo đẩy); Responsive & Platform |
+| MB5 | Dựng icon Lucide trên Flutter bằng gói nào (chủ dự án chọn Lucide, không dùng Material Icons; là phụ thuộc mới)? | Kiến trúc | **Có** | Foundation (Thư viện) |
+| MB6 | `TASK_RESUMED` ưu tiên cao hay thường (mâu thuẫn F-1)? | PRD (FR-33), kiến trúc (AD-10) | Gán kênh | Interaction Primitives (Thông báo đẩy); State Patterns (Vòng đời Nhiệm vụ trên app) |
+| MB7 | Phiên mobile có là 30 ngày không (C-11; mâu thuẫn F-7)? | Kiến trúc (AD-5) | Setting | Foundation (Phiên) |
+| MB8 | Sau 426, Cán bộ phòng ban lấy APK mới ở đâu? `applicationId` là gì? | Đội dự án | `mobile.update.body` | `mobile-update-blocker`; Key Flows (nhánh App cũ) |
+| MB9 | **Đã giải quyết 23/11:** nhãn `NavigationBar` bị kẹp cỡ chữ 130%; chấp nhận giới hạn này chỉ ở nhãn tab, ghi ngoại lệ ở Accessibility Floor. Giữ số để tham chiếu cũ còn đúng | Chủ dự án (đã trả lời) | Không | Không còn chặn. Đã áp: Accessibility Floor; `mobile-tab-bar` |
+| MB10 | **Đã giải quyết 23/11:** nhãn tab "Tất cả Nhiệm vụ" quá rộng; nhãn tab là "Nhiệm vụ", tiêu đề màn là "Tất cả Nhiệm vụ". Giữ số để tham chiếu cũ còn đúng | Chủ dự án (đã trả lời) | Không | Không còn chặn. Đã áp: Information Architecture; Copy Deck (`mobile.tab.labels`) |
+| MB11 | Người nhận có được báo khi Nhiệm vụ được duyệt không (mâu thuẫn F-4)? | PRD | Không | Interaction Primitives (Thông báo đẩy); Key Flows UJ-3 #11 |
+| MB12 | Nhiệm vụ đã đóng có còn hiện Minh chứng của chính mình không (mâu thuẫn F-3)? | Kiến trúc (AD-2) | Không | Foundation (phạm vi dữ liệu); `mobile-detail-section` |
+| MB13 | Số ảnh tối đa của Minh chứng và báo nguy hại, độ dài tối đa của ghi chú và lý do (mâu thuẫn F-15)? | PRD | Không | `mobile-camera`; `mobile-evidence-review`; `mobile-decline-sheet` |
+| MB14 | Mở Chi tiết lúc mất mạng thì Mốc đã đọc có được ghi bù không (mâu thuẫn F-13)? | Kiến trúc (AD-20) | Không | `mobile-detail-section`; State Patterns (Chi tiết Nhiệm vụ) |
+| MB15 | App giữ nháp bao lâu, so với thời hạn dọn ảnh chưa gắn (AD-14 quy tắc 2)? | Kiến trúc | Không | Interaction Primitives (Hàng đợi Minh chứng chờ gửi) |
+| MB16 | Khi không chấp nhận lý do từ chối, Cán bộ phụ trách có ghi lý do không (Story 7.7)? | Epics | Không | State Patterns (Chi tiết Nhiệm vụ); Copy Deck (`mobile.detail.decline-kept`); Key Flows UJ-4 #5 |
+| MB17 | Người nhận có thấy kết quả Kiểm tra hiện trường không (Story 8.7)? | Epics | Không | `mobile-detail-section` |
+| MB18 | Có cần chỉ đường, mở Google Maps ngoài app từ Chi tiết không? | PRD | Không | `mobile-detail-section`; Interaction Primitives (Khác) |
+| MB19 | Hồ sơ có số điện thoại không (Story 1.7)? | Epics | Không | State Patterns (Hồ sơ); Copy Deck (`mobile.profile.fields`) |
+| MB20 | Pilot có bao nhiêu Cán bộ phòng ban, ở Đơn vị nào, ai thật sự ra hiện trường (mâu thuẫn F-11); dùng máy nào; có máy nào dưới Android 7.0 (API 24) không? | PRD, đội dự án | Không | Foundation (Bề mặt, Hai bối cảnh dùng); Accessibility Floor (Kiểm); Responsive & Platform |
+| MB21 | Có giờ im lặng cho thông báo đẩy không? Hạn đọc 4 giờ tính theo đồng hồ hay giờ làm việc (W6)? | PRD | Không | Interaction Primitives (Thông báo đẩy) |
+| MB22 | iOS có trong v1 không? | Đội dự án | Không | Foundation (Bề mặt); Responsive & Platform |
+| MB23 | **Đã giải quyết 23/11:** key screen Mobile. Chủ dự án duyệt bốn mock HTML 360dp: Cần xử lý, Chi tiết Nhiệm vụ (thường và Tạm dừng), Máy ảnh khi nộp Minh chứng, Minh chứng chờ gửi (§ Tham chiếu hình, M-Cần xử lý, M-Chi tiết, M-Camera, M-Chờ gửi). Mười màn còn lại dựng từ bảng màn, không thêm hình, theo lựa chọn của chủ dự án. Giữ số để tham chiếu cũ còn đúng | Chủ dự án (đã trả lời) | Không | Không còn chặn. Còn làm khi dựng Figma: kiểm 320dp và cỡ chữ 200%, chiều cao chip lọc ở Tất cả Nhiệm vụ, chi tiết nhỏ ở Sổ giả định A45–A49 |
+| MB24 | App lưu bản đọc Cần xử lý và Chi tiết các Nhiệm vụ đang mở (không ảnh gốc) và phiên chụp trên máy, gắn tài khoản, xóa khi đăng xuất, để mở và báo nguy hại được khi khởi động lúc mất sóng. Điều này vượt `ARCHITECTURE-SPINE.md` A5 (không offline đầy đủ); kiến trúc có nhận không, lưu bằng gì, mã hóa ra sao? | Kiến trúc (A5, AD-2, AD-19) | **Có** | State Patterns (Quy tắc chung, Bản đọc trên máy); Interaction Primitives (Hàng đợi, Phiên chụp); Copy Deck (`mobile.offline.stale`) |
+| MB25 | Backend phân kênh `TASK_CANCELLED` theo lý do: thu hồi vì chất thải nguy hại đi kênh An toàn với tiêu đề có "rời hiện trường", lý do khác đi kênh Nhiệm vụ. Payload không mang lý do (AD-10 quy tắc 5), nên cần loại hoặc cờ riêng; DTO `/assignee` có trả mã nguyên nhân thu hồi (hoặc trạng thái Cờ) để dải đỏ không dựa vào chuỗi lý do không? | Kiến trúc (AD-10), Epics (Story 9.7, 12.10, 12.15) | Gán kênh | Interaction Primitives (Thông báo đẩy); `mobile-hazard-band`; Key Flows UJ-9 nhánh 1 #5; phần Web, UJ-9 nhánh lỗi 1 #3 |
+| MB26 | Cho báo chất thải nguy hại từ Chờ nghiệm thu (Submitted) không? FR-42 và Story 12.9 chỉ cho ở Chờ nhận, Đang xử lý, Bị trả lại, dù backend đã chuyển Submitted sang On Hold khi nguồn khác báo. Cùng câu: Cán bộ phòng ban thấy dấu hiệu nguy hại trong ảnh của Người gửi khi không ở hiện trường thì báo bằng đường nào? | PRD (FR-42, FR-51), Epics (Story 12.9) | Không | `mobile-hazard-button`; State Patterns (Vòng đời, Chờ nghiệm thu); Copy Deck (`mobile.hazard.safety`) |
+| MB27 | Miễn 426 cho route báo chất thải nguy hại (và đọc Chi tiết), hay chỉ tăng phiên bản tối thiểu khi phá vỡ tương thích? Chủ dự án giữ màn 426 chặn mọi thao tác tới khi có câu trả lời | Kiến trúc (AD-1 quy tắc 6) | Không | `mobile-update-blocker`; Responsive & Platform |
+| MB28 | Báo chất thải nguy hại thứ hai khi Nhiệm vụ đã Tạm dừng: Story 12.9 trả 409, còn FR-51 ghi nguồn mới vào Cờ đang Chờ xác nhận hay Đã xác nhận. Theo bên nào? | Epics (Story 12.9), PRD (FR-51), kiến trúc | Không | Interaction Primitives (Báo chất thải nguy hại); `mobile-evidence-review`; Copy Deck (`mobile.pending.stuck`) |
+
+**Nguồn.**
+
+- MB1: `.working/source-digest-flutter.md` F-6; Story 0.14, 8.2, 12.10; AD-19; C-5; memlog 23/11 (đỉnh UJ-3).
+- MB2: `.working/source-digest-flutter.md` F-5; NFR-10; Story 12.9; `ARCHITECTURE-SPINE.md` A5; AD-19 quy tắc 1, 6; C-5.
+- MB3: `.working/source-digest-flutter.md` F-2; FR-51; Story 8.1, 12.9; AD-14 quy tắc 4; memlog 23/11.
+- MB4: C-8; AD-10; `.working/flutter-m3-notes.md` (FCM khi app đang mở, kênh Android); memlog 23/11.
+- MB5: `.working/flutter-m3-notes.md` (giấy phép Material Icons); memlog 23/11.
+- MB6: `.working/source-digest-flutter.md` F-1; FR-33; Story 9.7, 12.17; AD-10 quy tắc 5.
+- MB7: `.working/source-digest-flutter.md` F-7; Story 1.6 "Cần chốt"; AD-5 quy tắc 4; C-11.
+- MB8: Story 0.14 "Cần chốt"; AD-1 quy tắc 6; C-12.
+- MB9, MB10: `.working/flutter-m3-notes.md` (nhãn tab kẹp 1.3); memlog 23/11 `(override)`.
+- MB11: `.working/source-digest-flutter.md` F-4; FR-33; Story 9.6, 9.13.
+- MB12: `.working/source-digest-flutter.md` F-3; AD-2 quy tắc 7; Story 7.2 "Cần chốt".
+- MB13: `.working/source-digest-flutter.md` F-15; FR-27, FR-29, FR-51.
+- MB14: `.working/source-digest-flutter.md` F-13; Story 7.4; AD-20 quy tắc 1.
+- MB15: AD-14 quy tắc 2; Story 8.2.
+- MB16: Story 7.7; FR-28.
+- MB17: Story 8.7 "Cần chốt" 2.
+- MB18: `.working/source-digest-flutter.md` §2.12, §5.5.
+- MB19: Story 1.7 "Cần chốt".
+- MB20: `.working/source-digest-flutter.md` F-11, §8 câu 1–3; PRD §14 câu 4, 24; `chot-2026-10-29.md` mục 3 câu 6, 11, 13; `.working/flutter-m3-notes.md` (minSdk 24).
+- MB21: Story 11.3; PRD §14 câu 33; W6.
+- MB22: NFR-7; `ARCHITECTURE-SPINE.md` A2, Deferred.
+- MB23: `review-mobile-rubric.md` (Visual reference coverage); memlog 23/11 (dựng mock HTML 360dp; duyệt bốn mock; mười màn chỉ dựng từ spine).
+- MB24: `review-mobile-safety.md` C2 (MB-a), M1, M3; memlog 23/11 (sửa C2); `ARCHITECTURE-SPINE.md` A5.
+- MB25: `review-mobile-safety.md` H5 (MB-d), M8 (MB-f); memlog 23/11 (thông báo thu hồi vì nguy hại); FR-33; AD-10 quy tắc 5.
+- MB26: `review-mobile-safety.md` H6 (MB-b), L6; memlog 23/11 (câu an toàn ở Chờ nghiệm thu); FR-42; Story 12.9.
+- MB27: `review-mobile-safety.md` H8 (MB-e); memlog 23/11 (giữ màn 426); AD-1 quy tắc 6; Story 9.1.
+- MB28: `review-mobile-safety.md` M12 (MB-c); FR-51; Story 12.9.
