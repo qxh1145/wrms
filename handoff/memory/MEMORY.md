@@ -1,0 +1,7 @@
+- [WRMS project overview](wrms-project-overview.md) — what WRMS is, surfaces, stack, doc map, sprint state 23/11
+- [WRMS git workflow](wrms-git-workflow.md) — main = code only, develop = code + BMad docs, PRs into develop
+- [WRMS doc conventions](wrms-doc-conventions.md) — Vietnamese, edit via BMad skills, append-only memlog, stable IDs
+- [WRMS open decisions](wrms-open-decisions.md) — M1–M6, M16, decision 42, Zalo permission review, UX MB blockers
+- [WRMS Zalo accounts](wrms-zalo-accounts.md) — Mini App/Zalo App ids, 300 deploys/month, zmp deploy -p on iPhone
+- [WRMS Jira project](wrms-jira-project.md) — Jira site, project key SCRUM, stories pushed as Task, 2-week sprints
+- [WRMS UX spines + Figma](wrms-ux-spines-figma.md) — spines cover Mini App + Web (Ant Design 6) + Flutter Mobile (Material 3); Figma file key (Mini App only)
