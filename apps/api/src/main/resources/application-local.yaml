@@ -1,0 +1,6 @@
+# Activated with SPRING_PROFILES_ACTIVE=local (Docker Compose local stack).
+# Datasource credentials come from environment variables — see deploy/.env.example.
+# Demo and pilot profiles will be added in later stories; keep them separate.
+
+server:
+  port: ${SERVER_PORT:8080}

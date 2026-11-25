@@ -1,0 +1,11 @@
+{
+  "id": "zalo-user-1001",
+  "name": "Nguyen Van A",
+  "picture": {
+    "data": {
+      "url": "https://example.invalid/avatar.png"
+    }
+  },
+  "undeclaredProviderField": "synthetic-extra-field-for-lenient-mapper-test",
+  "anotherUndeclaredMetric": 42
+}
