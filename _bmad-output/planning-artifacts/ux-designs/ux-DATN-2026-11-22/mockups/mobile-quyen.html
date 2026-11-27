@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobile-3, Mobile-14 · Quyền</title>
+<style>
+/*
+Màn: Mobile-3 Bật thông báo; Mobile-14 Máy ảnh và vị trí. Spine quản:
+- DESIGN.md: § Colors/Mobile; § Typography/Mobile; § Layout & Spacing/Mobile; § Elevation & Depth/Mobile;
+  § Components/Mobile — mobile-permission-explainer (giống consent-block; Mobile-3 thêm text-link Để sau;
+  biến thể khối trong danh sách; blockBorderLeft: {components.inline-message.borderLeftWarning}).
+- EXPERIENCE.md: Information Architecture/Mobile (Mobile-3, Mobile-14); Component Patterns/Mobile
+  (mobile-permission-explainer, trạng thái: lần đầu, bị từ chối một lần, bị từ chối vĩnh viễn,
+  chỉ cho vị trí gần đúng); State Patterns/Mobile (Mobile-3: Cho phép / từ chối / Để sau;
+  Mobile-14: Lần đầu / bị từ chối vĩnh viễn / vị trí gần đúng); Voice and Tone/Mobile;
+  Copy Deck/Mobile (mobile.perm.notif, mobile.perm.camera, mobile.perm.denied,
+  mobile.gps.approximate, btn.continue, mobile.btn.later, mobile.btn.open-settings,
+  mobile.page.titles Mobile-3 "Bật thông báo", Mobile-14 "Máy ảnh và vị trí").
+
+[ASSUMPTION] A-pq1: Content h1 của Mobile-14 (tiêu đề lớn trong nội dung màn, phân biệt với
+  tiêu đề top-bar) không có id riêng trong Copy Deck; dùng "Cần quyền máy ảnh và vị trí"
+  theo ngữ nghĩa mobile.perm.camera. Nguồn: EXPERIENCE.md mobile-permission-explainer —
+  tiêu đề {typography.h1} không ghi chuỗi cụ thể cho Mobile-14.
+[ASSUMPTION] A-pq2: Mobile-3 không có nút quay lại vì đây là màn bắt buộc sau đăng nhập
+  đầu tiên, không có màn trước để quay về (top-bar chỉ có tiêu đề và hai span rỗng cân bằng).
+  Nguồn: EXPERIENCE.md Information Architecture/Mobile — Mobile-3 không ghi Back trong đường đi.
+[ASSUMPTION] A-pq3: Thứ tự nút ở action bar Mobile-3: "Tiếp tục" (nút chính, trên) rồi
+  "Để sau" (liên kết, dưới giữa). Nguồn: thứ tự thông thường theo HIG và consent-block.
+[ASSUMPTION] A-pq4: Khung D "Vị trí gần đúng" vẽ ở Mobile-14 vì mobile.gps.approximate
+  được định nghĩa trong trạng thái của mobile-permission-explainer, không phải mobile-camera.
+  Nguồn: EXPERIENCE.md Component Patterns/Mobile, mobile-permission-explainer, Trạng thái:
+  "Chỉ cho vị trí gần đúng: mobile.gps.approximate + mobile.btn.open-settings".
+[ASSUMPTION] A-pq5: Minh hoạ trên màn là khung giữ chỗ trang trí (SVG icon);
+  spine không chỉ định ảnh cụ thể cho mobile-permission-explainer.
+  Nguồn: DESIGN.md consent-block không nhắc illustration.
+
+Chuỗi chưa có id:
+- h1 nội dung Mobile-14 (tất cả khung B/C/D): "Cần quyền máy ảnh và vị trí" [ASSUMPTION A-pq1]
+
+Mọi hex là token DESIGN.md.
+*/
+
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;--s-rej:#A33224;--warn:#8A3A1A;--warn-bg:#FFF7EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,-apple-system,"SF Pro Text","Segoe UI",sans-serif;background:var(--line2);color:var(--ink);line-height:1.45}
+.page{max-width:1600px;margin:0 auto;padding:24px 16px 48px}
+.page>h1{font-size:20px;font-weight:600}.page>p{font-size:14px;color:var(--ink2);max-width:780px;margin-top:4px}
+.cols{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px;align-items:flex-start}
+.col{width:360px;max-width:100%}
+.cap{font-size:14px;font-weight:600;margin-bottom:8px;min-height:62px}.cap span{display:block;font-weight:400;color:var(--ink2)}
+/* Khung Android 360 x 800dp: thanh trang thai 24dp, thanh cu chi 24dp */
+.ph{width:360px;height:800px;background:var(--base);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px var(--ink2)}
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600}
+.sb .si{display:flex;gap:6px;align-items:center}
+.gb{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--base)}.gb i{width:108px;height:4px;border-radius:2px;background:var(--ink)}
+/* top-bar (AppBar): giua, h2, nut quay lai 48dp */
+.tb{display:flex;align-items:center;min-height:56px;padding:4px;flex:none;background:var(--base)}
+.tb h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.3}
+.tb .bk,.tb .sp{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+.tb .bk{background:transparent;border:0;cursor:pointer;color:var(--ink)}
+/* scrollable area */
+.sc{flex:1;overflow:hidden;position:relative}
+.lnk{color:var(--accent);font-weight:600;font-size:16px;min-height:48px;min-width:48px;display:inline-flex;align-items:center}
+/* inline-message */
+.im{display:flex;gap:8px;border-left:3px solid var(--ink2);padding:4px 0 4px 14px}
+.im.warn{border-color:var(--warn)}.im.warn>svg{color:var(--warn)}.im.info>svg{color:var(--ink2)}
+.im>svg{flex:none;margin-top:2px}.im b{display:block;font-size:16px;font-weight:600}.im p{font-size:16px;color:var(--ink)}
+/* Nut */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600;line-height:1.2;font-family:inherit;cursor:pointer}
+.pri{background:var(--accent);color:var(--on-accent);border:0}
+/* mobile-action-bar */
+.ab{background:var(--base);padding:12px 16px 18px;position:relative;flex:none}
+.ab::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px;background:linear-gradient(rgba(255,252,245,0),var(--base))}
+/* permission-explainer noi dung (mobile-permission-explainer, giong consent-block) */
+.pxpad{height:100%;overflow-y:auto;display:flex;flex-direction:column}
+.pxbody{padding:24px 24px 0;display:flex;flex-direction:column;gap:20px;flex:1}
+/* minh hoa giu cho (ASSUMPTION A-pq5) */
+.illus{width:100%;height:148px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.illus.ac{background:var(--sel);color:var(--accent)}
+.illus.wn{background:var(--warn-bg);color:var(--warn)}
+.illus.pr{background:var(--warn-bg);color:var(--s-prog)}
+/* tieu de h1 (typography.h1: 26dp/600) va than bai */
+.pxbody h1{font-size:26px;font-weight:600;line-height:1.3}
+.ptxt{font-size:16px;line-height:1.5}
+/* de sau: lien ket can chinh giua duoi nut chinh (ASSUMPTION A-pq3) */
+.laterwrap{display:flex;justify-content:center;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Mobile-3, Mobile-14 · Quyền</h1>
+<p>App Flutter cho Cán bộ phòng ban, khung Android 360 × 800dp, light mode. Mobile-3 xin quyền thông báo lần đầu sau đăng nhập. Mobile-14 xin quyền máy ảnh và vị trí khi nộp Minh chứng hoặc báo chất thải nguy hại.</p>
+<div class="cols">
+
+<!-- A: Mobile-3 lan dau (Android 13+) -->
+<div class="col">
+<p class="cap">A · Mobile-3 Bật thông báo — Lần đầu (Android 13+)<span>Màn sau đăng nhập đầu, Android chưa hỏi quyền. Thân: mobile.perm.notif. Nút: btn.continue. Liên kết: mobile.btn.later. Không có nút quay lại (ASSUMPTION A-pq2).</span></p>
+<div class="ph">
+  <div class="sb"><span>07:30</span><span class="si">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true"><rect x="0" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="1" width="3" height="11" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+    <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden="true"><rect x="4" y="0" width="4" height="1.5" rx="0.75" fill="currentColor"/><rect x="0.75" y="1.5" width="10.5" height="13.75" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="8" height="8" rx="0.5" fill="currentColor"/></svg>
+  </span></div>
+  <!-- top-bar: khong co nut quay lai (ASSUMPTION A-pq2) -->
+  <div class="tb">
+    <span class="sp"></span>
+    <h2>Bật thông báo</h2>
+    <span class="sp"></span>
+  </div>
+  <div class="sc">
+    <div class="pxpad">
+      <div class="pxbody">
+        <!-- minh hoa giu cho chuong thong bao (ASSUMPTION A-pq5) -->
+        <div class="illus ac" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+        </div>
+        <!-- tieu de tu mobile.perm.notif -->
+        <h1 id="a3-title">Bật thông báo Nhiệm vụ</h1>
+        <!-- than bai tu mobile.perm.notif -->
+        <p class="ptxt" id="a3-body">Điện thoại báo khi có Nhiệm vụ mới, bị trả lại, sắp quá hạn, và khi phải dừng xử lý vì chất thải nguy hại. Màn khóa chỉ hiện tiêu đề.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ab">
+    <!-- btn.continue -->
+    <button class="btn pri" id="a3-btn-continue" type="button" aria-describedby="a3-title a3-body">Tiếp tục</button>
+    <!-- mobile.btn.later (ASSUMPTION A-pq3: duoi nut chinh, can giua) -->
+    <div class="laterwrap">
+      <a class="lnk" role="button" id="a3-btn-later" tabindex="0">Để sau</a>
+    </div>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- B: Mobile-14 lan dau xin quyen -->
+<div class="col">
+<p class="cap">B · Mobile-14 Máy ảnh và vị trí — Lần đầu xin quyền<span>Mở khi nhấn nộp Minh chứng hoặc báo chất thải nguy hại lần đầu. Thân: mobile.perm.camera. Nút: btn.continue.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:12</span><span class="si">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true"><rect x="0" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="1" width="3" height="11" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+    <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden="true"><rect x="4" y="0" width="4" height="1.5" rx="0.75" fill="currentColor"/><rect x="0.75" y="1.5" width="10.5" height="13.75" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="8" height="8" rx="0.5" fill="currentColor"/></svg>
+  </span></div>
+  <div class="tb">
+    <button class="bk" id="b14-back" type="button" aria-label="Quay lại">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2>Máy ảnh và vị trí</h2>
+    <span class="sp"></span>
+  </div>
+  <div class="sc">
+    <div class="pxpad">
+      <div class="pxbody">
+        <!-- minh hoa giu cho may anh (ASSUMPTION A-pq5) -->
+        <div class="illus ac" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </div>
+        <!-- ASSUMPTION A-pq1: chuoi khong co id rieng -->
+        <h1 id="b14-title">Cần quyền máy ảnh và vị trí</h1>
+        <!-- than bai tu mobile.perm.camera -->
+        <p class="ptxt" id="b14-body">Minh chứng và báo chất thải nguy hại cần ảnh chụp tại chỗ, kèm vị trí và thời điểm. App chỉ lấy vị trí khi máy ảnh đang mở.</p>
+      </div>
+    </div>
+  </div>
+  <div class="ab">
+    <!-- btn.continue -->
+    <button class="btn pri" id="b14-btn-continue" type="button" aria-describedby="b14-title b14-body">Tiếp tục</button>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- C: Mobile-14 quyen bi tu choi vinh vien -->
+<div class="col">
+<p class="cap">C · Mobile-14 Máy ảnh và vị trí — Quyền máy ảnh bị từ chối vĩnh viễn<span>Android không hiện hộp quyền nữa. Hiện mobile.perm.denied (tên quyền: "máy ảnh") + mobile.btn.open-settings.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:15</span><span class="si">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true"><rect x="0" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="1" width="3" height="11" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+    <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden="true"><rect x="4" y="0" width="4" height="1.5" rx="0.75" fill="currentColor"/><rect x="0.75" y="1.5" width="10.5" height="13.75" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="8" height="8" rx="0.5" fill="currentColor"/></svg>
+  </span></div>
+  <div class="tb">
+    <button class="bk" id="c14-back" type="button" aria-label="Quay lại">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2>Máy ảnh và vị trí</h2>
+    <span class="sp"></span>
+  </div>
+  <div class="sc">
+    <div class="pxpad">
+      <div class="pxbody">
+        <!-- minh hoa giu cho may anh bi chan (ASSUMPTION A-pq5) -->
+        <div class="illus wn" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+        </div>
+        <!-- ASSUMPTION A-pq1 -->
+        <h1 id="c14-title">Cần quyền máy ảnh và vị trí</h1>
+        <!-- mobile.perm.denied ten quyen: "may anh" -->
+        <div class="im warn" role="alert" id="c14-denied">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p>Quyền máy ảnh đang tắt. Mở Cài đặt của điện thoại để bật.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ab">
+    <!-- mobile.btn.open-settings -->
+    <button class="btn pri" id="c14-btn-settings" type="button" aria-describedby="c14-denied">Mở Cài đặt</button>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- D: Mobile-14 vi tri gan dung (Android 12+) -->
+<div class="col">
+<p class="cap">D · Mobile-14 Máy ảnh và vị trí — Vị trí gần đúng (Android 12+)<span>Chỉ cấp vị trí gần đúng. Hiện mobile.gps.approximate + mobile.btn.open-settings. Minh chứng coi như chưa có vị trí [ASSUMPTION A-pq4].</span></p>
+<div class="ph">
+  <div class="sb"><span>09:18</span><span class="si">
+    <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true"><rect x="0" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="1" width="3" height="11" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+    <svg width="12" height="16" viewBox="0 0 12 16" fill="none" aria-hidden="true"><rect x="4" y="0" width="4" height="1.5" rx="0.75" fill="currentColor"/><rect x="0.75" y="1.5" width="10.5" height="13.75" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2" y="6" width="8" height="8" rx="0.5" fill="currentColor"/></svg>
+  </span></div>
+  <div class="tb">
+    <button class="bk" id="d14-back" type="button" aria-label="Quay lại">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2>Máy ảnh và vị trí</h2>
+    <span class="sp"></span>
+  </div>
+  <div class="sc">
+    <div class="pxpad">
+      <div class="pxbody">
+        <!-- minh hoa giu cho vi tri gan dung (ASSUMPTION A-pq5) -->
+        <div class="illus pr" aria-hidden="true">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/><line x1="10" y1="10" x2="14" y2="14"/></svg>
+        </div>
+        <!-- ASSUMPTION A-pq1 -->
+        <h1 id="d14-title">Cần quyền máy ảnh và vị trí</h1>
+        <!-- mobile.gps.approximate -->
+        <div class="im warn" role="alert" id="d14-approx">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p>Vị trí đang ở chế độ gần đúng. Minh chứng cần vị trí chính xác.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ab">
+    <!-- mobile.btn.open-settings -->
+    <button class="btn pri" id="d14-btn-settings" type="button" aria-describedby="d14-approx">Mở Cài đặt</button>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

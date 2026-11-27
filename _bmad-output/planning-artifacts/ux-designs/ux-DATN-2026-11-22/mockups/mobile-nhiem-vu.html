@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mobile-5 · Tất cả Nhiệm vụ · Mobile-7 · Từ chối</title>
+<style>
+/*
+Màn: Mobile-5 Tất cả Nhiệm vụ · Mobile-7 Từ chối (sheet trên Mobile-6).
+Spine quản:
+  DESIGN.md § Colors/Mobile; § Typography/Mobile; § Layout & Spacing/Mobile;
+  § Components/Mobile — mobile-task-row, mobile-filter-chips, mobile-decline-sheet.
+  EXPERIENCE.md IA/Mobile (Mobile-5, Mobile-7);
+  Component Patterns/Mobile (mobile-filter-chips ~dòng 843;
+  mobile-decline-sheet ~dòng 959–966);
+  State Patterns/Mobile (lọc rỗng = mobile.empty.filter);
+  Copy Deck/Mobile.
+  Key Flows UJ-4 #3.
+
+[ASSUMPTION] A-nhv-1: Chip lọc dạng toggle-button (aria-pressed), không phải checkbox.
+[ASSUMPTION] A-nhv-2: Chip chưa bật: nền --card, viền --line2, chữ --ink2.
+[ASSUMPTION] A-nhv-3: Chip đang bật: nền --sel, viền --accent, chữ --ink, dấu tích (✓) trước icon và chữ.
+[ASSUMPTION] A-nhv-4: Mobile-7 background = Mobile-6 Chờ nhận, mờ overlay rgba(39,28,20,.4).
+[ASSUMPTION] A-nhv-5: Frame D nút vẫn khóa bằng aria-disabled (không dùng disabled gốc, theo Accessibility Floor Mobile); lỗi = "Nhập lý do. Cán bộ phụ trách sẽ đọc nguyên văn."
+  (web.err.required-reason, người đọc "Cán bộ phụ trách" — EXPERIENCE.md Copy Deck ~dòng 2498).
+[ASSUMPTION] A-nhv-6: icon Đã duyệt = circle-check, màu --s-comp (#2A6A38 từ DESIGN.md status-completed).
+  Token --s-comp thêm vào :root (không có trong khuôn mobile-can-xu-ly.html).
+[ASSUMPTION] A-nhv-7: icon Đã thu hồi = ban (vòng tròn gạch chéo), màu --s-sub
+  (status-closed = #6B5C4C = status-submitted — DESIGN.md).
+[ASSUMPTION] A-nhv-8: icon Chờ nghiệm thu = clipboard-check, màu --s-prog.
+[ASSUMPTION] A-nhv-9: icon Chờ xét từ chối & Đã từ chối = user-x, màu --warn (colors.warning).
+[ASSUMPTION] A-nhv-10: icon Quá hạn = clock-alert, màu --warn.
+[ASSUMPTION] A-nhv-11: Sheet (frames C&D) phủ trên .sc, không phủ gesture-bar.
+  Action bar của Mobile-6 bị ẩn bởi overlay + sheet.
+
+Chuỗi chưa có Copy Deck id:
+  - Nhãn ô lý do: "Lý do" (giữ ngắn, nhất quán với Voice and Tone ngắn gọn).
+  - Placeholder ô: "(bắt buộc)" — suy ra từ spine; chưa có id riêng.
+*/
+
+:root{
+  --accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;
+  --sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;--line:#EBE1CE;--line2:#E2D5BC;
+  --bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;
+  --s-rej:#A33224;--s-comp:#2A6A38;--warn:#8A3A1A;--warn-bg:#FFF7EE
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,-apple-system,"SF Pro Text","Segoe UI",sans-serif;
+  background:var(--line2);color:var(--ink);line-height:1.45;padding:24px 16px 48px}
+h1{font-size:20px;font-weight:600;max-width:1480px;margin:0 auto}
+.sub{font-size:14px;color:var(--ink2);max-width:1480px;margin:4px auto 20px}
+/* layout */
+.cols{display:flex;flex-wrap:wrap;gap:28px;max-width:1480px;margin:0 auto;align-items:flex-start}
+.col{width:360px;max-width:100%}
+.cap{font-size:13px;font-weight:600;margin-bottom:8px;line-height:1.5}
+.cap span{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+/* phone frame */
+.ph{width:360px;height:800px;background:var(--base);border-radius:28px;
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+  box-shadow:0 0 0 1.5px var(--bi),0 8px 32px rgba(39,28,20,.18)}
+/* status bar */
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;font-size:12px;font-weight:600;background:var(--base)}
+.si{display:flex;gap:5px;align-items:center}
+/* gesture bar */
+.gb{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--base)}
+.gb i{width:108px;height:4px;border-radius:2px;background:var(--ink2)}
+/* top bar */
+.tb{display:flex;align-items:center;min-height:56px;padding:4px;flex:none;background:var(--base)}
+.tb h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.3}
+.bk,.sp{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+.bk{background:none;border:0;cursor:pointer;color:var(--ink)}
+/* scroll area */
+.sc{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+/* list body padding */
+.lbd{padding:0 16px}
+/* update row */
+.upd{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-size:14px;color:var(--ink2);min-height:44px;padding:0 16px}
+/* reload link */
+.lnk{color:var(--accent);font-weight:600;font-size:14px;min-height:44px;
+  min-width:44px;display:inline-flex;align-items:center;background:none;border:0;
+  cursor:pointer;font-family:inherit}
+/* status chips (in task rows) */
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;line-height:1.2}
+.c-sub{color:var(--s-sub)}.c-rec{color:var(--s-rec)}.c-prog{color:var(--s-prog)}
+.c-rej{color:var(--s-rej)}.c-warn{color:var(--warn)}.c-ink{color:var(--ink)}.c-comp{color:var(--s-comp)}
+/* mobile-task-row */
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;min-height:72px;
+  border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;
+  border-right:0;border-top:0;text-align:left;cursor:pointer;font-family:inherit}
+.row .tx{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.row b{font-size:15px;font-weight:600;line-height:1.4;color:var(--ink)}
+.row .m2{font-size:13px;color:var(--ink2);line-height:1.4}
+.row .m3{font-size:13px;color:var(--ink);line-height:1.4}
+.row>.chv{color:var(--bi);flex:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--accent);margin-right:6px;vertical-align:2px}
+/* mobile-filter-chips (Wrap) */
+.fchips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 16px 6px}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;
+  border-radius:20px;border:1.5px solid var(--line2);background:var(--card);
+  font-size:13px;font-weight:500;color:var(--ink2);font-family:inherit;
+  cursor:pointer;min-height:34px;line-height:1.2;white-space:nowrap}
+.fchip[aria-pressed="true"]{
+  border-color:var(--accent);background:var(--sel);color:var(--ink);font-weight:600}
+/* empty state */
+.empty{padding:36px 16px;text-align:center;font-size:15px;color:var(--ink2);line-height:1.5}
+/* navigation bar (4-tab) */
+.nav{height:80px;flex:none;display:flex;border-top:1px solid var(--line);background:var(--base)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-size:12px;line-height:1.3;color:var(--ink2);text-decoration:none;
+  font-family:inherit}
+.nav a.on{color:var(--accent);font-weight:600}
+.ti{position:relative;display:flex}
+.badge{position:absolute;top:-7px;left:14px;min-width:19px;height:19px;border-radius:10px;
+  background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;padding:0 5px}
+/* action buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+  border-radius:14px;font-size:16px;font-weight:600;line-height:1.2;font-family:inherit;cursor:pointer}
+.btn.full{width:100%}
+.pri{background:var(--accent);color:var(--on-accent);border:0}
+.sec{background:var(--card);border:1.5px solid var(--bi);color:var(--ink)}
+.btn[aria-disabled="true"],.btn.pri[aria-disabled="true"]{background:var(--line);color:var(--ink2);border-color:var(--line);cursor:default} /* DESIGN.md: nút khóa nền line, chữ ink-secondary (4.97:1) */
+/* action bar (Mobile-6 behind sheet) */
+.ab-bg{padding:10px 16px 14px;background:var(--base);flex:none}
+.ab2{display:flex;gap:8px}
+/* sheet overlay */
+.sov{position:absolute;inset:0;background:rgba(39,28,20,.42);z-index:5}
+/* mobile-decline-sheet */
+.sht{position:absolute;left:0;right:0;bottom:0;background:var(--base);
+  border-radius:20px 20px 0 0;box-shadow:0 -4px 28px rgba(39,28,20,.14);
+  z-index:6;display:flex;flex-direction:column}
+.shdl{width:36px;height:4px;border-radius:2px;background:var(--line2);margin:10px auto 0;flex:none}
+.shhd{display:flex;align-items:center;justify-content:space-between;
+  padding:4px 6px 4px 16px;min-height:52px;flex:none}
+.shhd h3{font-size:17px;font-weight:600;flex:1}
+.shcl{width:48px;height:48px;display:flex;align-items:center;justify-content:center;
+  color:var(--ink2);background:none;border:0;cursor:pointer;border-radius:12px}
+.shbd{flex:1;padding:8px 16px 0;overflow:hidden}
+.shab{padding:10px 16px 16px;flex:none}
+/* form field */
+.fl{display:flex;flex-direction:column;gap:7px}
+.fl label{font-size:15px;font-weight:600;color:var(--ink)}
+.ta{background:var(--card);border:1.5px solid var(--bi);border-radius:10px;
+  min-height:108px;padding:12px;font-size:15px;color:var(--ink);
+  font-family:inherit;width:100%;resize:none;line-height:1.5}
+.ta.err{border-color:var(--s-rej)}
+.ferr{font-size:13px;color:var(--s-rej);margin-top:5px;line-height:1.4}
+/* Mobile-6 simplified content */
+.det-cat{font-size:13px;color:var(--ink2);padding:14px 16px 2px}
+.det-ttl{font-size:22px;font-weight:700;line-height:1.3;padding:0 16px 10px;color:var(--ink)}
+.det-row{display:flex;align-items:center;gap:8px;padding:4px 16px;font-size:14px;color:var(--ink2)}
+</style></head>
+<body>
+<h1>Mobile-5 · Tất cả Nhiệm vụ · Mobile-7 · Từ chối</h1>
+<p class="sub">App Flutter cho Cán bộ phòng ban, khung Android 360 × 800dp, light mode.
+Nhân vật: Anh Tuấn, Phòng Kinh tế, Hạ tầng và Đô thị.</p>
+
+<div class="cols">
+
+<!-- ═══ FRAME A: Mobile-5 có dữ liệu ═══ -->
+<div class="col">
+<p class="cap" id="cap-a">A · Mobile-5 · Tất cả Nhiệm vụ — có dữ liệu
+<span>Chip lọc 10 trạng thái (Wrap), không có chip nào bật. Danh sách đa trạng thái gồm 1 Nhiệm vụ đã đóng (Đã duyệt).</span></p>
+<div class="ph" aria-labelledby="cap-a">
+  <div class="sb"><span>09:15</span><span class="si">
+    <svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M0 10.5 L7.5 0 L15 10.5Z" fill="currentColor" opacity=".3"/><path d="M2.5 10.5 L7.5 3 L12.5 10.5Z" fill="currentColor" opacity=".6"/><path d="M5 10.5 L7.5 6 L10 10.5Z" fill="currentColor"/></svg>
+    <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="1" y="4" width="8" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="1" width="4" height="3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="6" width="6" height="6" fill="currentColor" opacity=".7"/></svg>
+  </span></div>
+  <div class="tb"><span class="sp"></span><h2 id="a-pg-ttl">Tất cả Nhiệm vụ</h2><span class="sp"></span></div>
+  <div class="sc">
+    <div class="upd"><span>Cập nhật lúc 09:15</span>
+      <button class="lnk" type="button">Tải lại</button></div>
+    <!-- mobile-filter-chips -->
+    <div class="fchips" role="group" aria-label="Lọc theo trạng thái">
+      <!-- 1 Chờ nhận -->
+      <button class="fchip c-sub" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+        Chờ nhận
+      </button>
+      <!-- 2 Đang xử lý -->
+      <button class="fchip c-rec" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Đang xử lý
+      </button>
+      <!-- 3 Chờ xét từ chối -->
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-3-3.87"/><path d="M7.1 21C5.3 20.4 4 18.8 4 17c0-2.2 1.8-4 4-4"/><circle cx="10" cy="8" r="4"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg>
+        Chờ xét từ chối
+      </button>
+      <!-- 4 Đã từ chối -->
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-3-3.87"/><path d="M7.1 21C5.3 20.4 4 18.8 4 17c0-2.2 1.8-4 4-4"/><circle cx="10" cy="8" r="4"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg>
+        Đã từ chối
+      </button>
+      <!-- 5 Chờ nghiệm thu -->
+      <button class="fchip c-prog" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+        Chờ nghiệm thu
+      </button>
+      <!-- 6 Đã duyệt -->
+      <button class="fchip c-comp" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        Đã duyệt
+      </button>
+      <!-- 7 Bị trả lại -->
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        Bị trả lại
+      </button>
+      <!-- 8 Đã thu hồi -->
+      <button class="fchip c-sub" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+        Đã thu hồi
+      </button>
+      <!-- 9 Tạm dừng -->
+      <button class="fchip c-rej" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V9"/><path d="M14 15V9"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/></svg>
+        Tạm dừng
+      </button>
+      <!-- 10 Quá hạn -->
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+        Quá hạn
+      </button>
+    </div>
+    <!-- task rows -->
+    <div class="lbd" style="padding-top:4px">
+      <!-- row 1: Tạm dừng + quá hạn, chưa đọc -->
+      <button class="row" type="button" aria-label="Đổ rác xà bần trái phép, Hòa Phước, Phòng Kinh tế Hạ tầng và Đô thị, hạn chót 26 tháng 11, Mức cuối Cao, Tạm dừng, quá hạn, chưa đọc">
+        <div class="tx">
+          <b><span class="dot" aria-hidden="true"></span>Đổ rác, xà bần trái phép</b>
+          <span class="m2">Hòa Phước · Phòng Kinh tế, Hạ tầng và Đô thị</span>
+          <span class="m3">Hạn chót 26/11/2026 · 08:52 · Mức cuối: Cao</span>
+          <span class="chips">
+            <span class="chip c-rej"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V9"/><path d="M14 15V9"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/></svg>Tạm dừng</span>
+            <span class="chip c-warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>quá hạn</span>
+          </span>
+        </div>
+        <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <!-- row 2: Chờ nhận + quá hạn, chưa đọc -->
+      <button class="row" type="button" aria-label="Cống mương tắc, Hòa Châu, Phòng Kinh tế Hạ tầng và Đô thị, hạn chót 24 tháng 11, Mức cuối Trung bình, Chờ nhận, quá hạn, chưa đọc">
+        <div class="tx">
+          <b><span class="dot" aria-hidden="true"></span>Cống, mương tắc</b>
+          <span class="m2">Hòa Châu · Phòng Kinh tế, Hạ tầng và Đô thị</span>
+          <span class="m3">Hạn chót 24/11/2026 · 12:00 · Mức cuối: Trung bình</span>
+          <span class="chips">
+            <span class="chip c-sub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Chờ nhận</span>
+            <span class="chip c-warn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>quá hạn</span>
+          </span>
+        </div>
+        <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <!-- row 3: Đang xử lý -->
+      <button class="row" type="button" aria-label="Đổ rác xà bần trái phép, Hòa Xuân, Phòng Kinh tế Hạ tầng và Đô thị, hạn chót 25 tháng 11, Mức cuối Cao, Đang xử lý">
+        <div class="tx">
+          <b>Đổ rác, xà bần trái phép</b>
+          <span class="m2">Hòa Xuân · Phòng Kinh tế, Hạ tầng và Đô thị</span>
+          <span class="m3">Hạn chót 25/11/2026 · 14:00 · Mức cuối: Cao</span>
+          <span class="chips">
+            <span class="chip c-rec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Đang xử lý</span>
+          </span>
+        </div>
+        <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <!-- row 4: Chờ nghiệm thu -->
+      <button class="row" type="button" aria-label="Điểm tập kết rác quá tải, Hòa Xuân, Phòng Kinh tế Hạ tầng và Đô thị, hạn chót 27 tháng 11, Mức cuối Thấp, Chờ nghiệm thu">
+        <div class="tx">
+          <b>Điểm tập kết rác quá tải</b>
+          <span class="m2">Hòa Xuân · Phòng Kinh tế, Hạ tầng và Đô thị</span>
+          <span class="m3">Hạn chót 27/11/2026 · 17:00 · Mức cuối: Thấp</span>
+          <span class="chips">
+            <span class="chip c-prog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Chờ nghiệm thu</span>
+          </span>
+        </div>
+        <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <!-- row 5: Đã duyệt (nhiệm vụ đã đóng) -->
+      <button class="row" type="button" aria-label="Điểm tập kết rác quá tải, Hòa Phước, Phòng Kinh tế Hạ tầng và Đô thị, hạn chót 20 tháng 11, Mức cuối Thấp, Đã duyệt">
+        <div class="tx">
+          <b>Điểm tập kết rác quá tải</b>
+          <span class="m2">Hòa Phước · Phòng Kinh tế, Hạ tầng và Đô thị</span>
+          <span class="m3">Hạn chót 20/11/2026 · 09:00 · Mức cuối: Thấp</span>
+          <span class="chips">
+            <span class="chip c-comp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Đã duyệt</span>
+          </span>
+        </div>
+        <svg class="chv" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav" role="tablist" aria-label="Điều hướng chính">
+    <a role="tab" aria-selected="false" tabindex="-1">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>Cần xử lý
+    </a>
+    <a role="tab" class="on" aria-selected="true" tabindex="0">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span>Nhiệm vụ
+    </a>
+    <a role="tab" aria-selected="false" tabindex="-1" aria-label="Thông báo, 3 chưa đọc">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="badge">3</span></span>Thông báo
+    </a>
+    <a role="tab" aria-selected="false" tabindex="-1">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Hồ sơ
+    </a>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div><!-- /col A -->
+
+<!-- ═══ FRAME B: Mobile-5 chip bật, lọc rỗng ═══ -->
+<div class="col">
+<p class="cap" id="cap-b">B · Mobile-5 · Tất cả Nhiệm vụ — chip "Đã duyệt" đang bật, kết quả rỗng
+<span>mobile.empty.filter: "Không có Nhiệm vụ nào khớp bộ lọc." Chip có dấu tích trước icon.</span></p>
+<div class="ph" aria-labelledby="cap-b">
+  <div class="sb"><span>09:17</span><span class="si">
+    <svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M0 10.5 L7.5 0 L15 10.5Z" fill="currentColor" opacity=".3"/><path d="M2.5 10.5 L7.5 3 L12.5 10.5Z" fill="currentColor" opacity=".6"/><path d="M5 10.5 L7.5 6 L10 10.5Z" fill="currentColor"/></svg>
+    <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="1" y="4" width="8" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="1" width="4" height="3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="6" width="6" height="6" fill="currentColor" opacity=".7"/></svg>
+  </span></div>
+  <div class="tb"><span class="sp"></span><h2 id="b-pg-ttl">Tất cả Nhiệm vụ</h2><span class="sp"></span></div>
+  <div class="sc">
+    <div class="upd"><span>Cập nhật lúc 09:15</span>
+      <button class="lnk" type="button">Tải lại</button></div>
+    <div class="fchips" role="group" aria-label="Lọc theo trạng thái">
+      <button class="fchip c-sub" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Chờ nhận
+      </button>
+      <button class="fchip c-rec" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Đang xử lý
+      </button>
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-3-3.87"/><path d="M7.1 21C5.3 20.4 4 18.8 4 17c0-2.2 1.8-4 4-4"/><circle cx="10" cy="8" r="4"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg>Chờ xét từ chối
+      </button>
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-3-3.87"/><path d="M7.1 21C5.3 20.4 4 18.8 4 17c0-2.2 1.8-4 4-4"/><circle cx="10" cy="8" r="4"/><path d="m17 17 5 5"/><path d="m22 17-5 5"/></svg>Đã từ chối
+      </button>
+      <button class="fchip c-prog" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Chờ nghiệm thu
+      </button>
+      <!-- chip Đã duyệt: đang bật — dấu tích trước icon và chữ -->
+      <button class="fchip c-comp" type="button" aria-pressed="true">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Đã duyệt
+      </button>
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Bị trả lại
+      </button>
+      <button class="fchip c-sub" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>Đã thu hồi
+      </button>
+      <button class="fchip c-rej" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15V9"/><path d="M14 15V9"/><path d="M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z"/></svg>Tạm dừng
+      </button>
+      <button class="fchip c-warn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Quá hạn
+      </button>
+    </div>
+    <!-- empty filter result -->
+    <div class="empty" role="status" aria-live="polite">Không có Nhiệm vụ nào khớp bộ lọc.</div>
+  </div>
+  <nav class="nav" role="tablist" aria-label="Điều hướng chính">
+    <a role="tab" aria-selected="false" tabindex="-1">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>Cần xử lý
+    </a>
+    <a role="tab" class="on" aria-selected="true" tabindex="0">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span>Nhiệm vụ
+    </a>
+    <a role="tab" aria-selected="false" tabindex="-1" aria-label="Thông báo, 3 chưa đọc">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span class="badge">3</span></span>Thông báo
+    </a>
+    <a role="tab" aria-selected="false" tabindex="-1">
+      <span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Hồ sơ
+    </a>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div><!-- /col B -->
+
+<!-- ═══ FRAME C: Mobile-7 sheet mở, ô lý do trống ═══ -->
+<div class="col">
+<p class="cap" id="cap-c">C · Mobile-7 · Từ chối — sheet mở, ô lý do chưa nhập
+<span>Sheet trên Mobile-6 (Chờ nhận). Ô trống: nút "Gửi lý do từ chối" khóa bằng aria-disabled (vẫn nhận tiêu điểm), dòng lý do web.err.required-reason dưới ô, gắn vào nút. UJ-4 bước 3.</span></p>
+<div class="ph" aria-labelledby="cap-c">
+  <div class="sb"><span>09:21</span><span class="si">
+    <svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M0 10.5 L7.5 0 L15 10.5Z" fill="currentColor" opacity=".3"/><path d="M2.5 10.5 L7.5 3 L12.5 10.5Z" fill="currentColor" opacity=".6"/><path d="M5 10.5 L7.5 6 L10 10.5Z" fill="currentColor"/></svg>
+    <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="1" y="4" width="8" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="1" width="4" height="3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="6" width="6" height="6" fill="currentColor" opacity=".7"/></svg>
+  </span></div>
+  <!-- Mobile-6 top bar (background, dimmed by overlay) -->
+  <div class="tb">
+    <button class="bk" type="button" aria-label="Quay lại" tabindex="-1">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2 id="c-m6-ttl">Chi tiết Nhiệm vụ</h2><span class="sp"></span>
+  </div>
+  <!-- sc: Mobile-6 content (dimmed) + overlay + sheet -->
+  <div class="sc" aria-hidden="true">
+    <!-- Mobile-6 simplified content -->
+    <p class="det-cat">Rác và vệ sinh môi trường</p>
+    <p class="det-ttl">Đổ rác, xà bần trái phép</p>
+    <div class="det-row">
+      <span class="chip c-sub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Chờ nhận</span>
+    </div>
+    <div class="det-row">Hạn chót 26/11/2026 · 08:52 · Mức cuối: Cao</div>
+    <div class="det-row">Hòa Phước · Phòng Kinh tế, Hạ tầng và Đô thị</div>
+    <!-- Action bar of Mobile-6 (behind overlay) -->
+    <div class="ab-bg" style="position:absolute;bottom:0;left:0;right:0">
+      <div class="ab2">
+        <button class="btn sec" style="flex:1" type="button" tabindex="-1" aria-disabled="true">Từ chối…</button>
+        <button class="btn pri" style="flex:1" type="button" tabindex="-1" aria-disabled="true">Nhận Nhiệm vụ</button>
+      </div>
+    </div>
+    <!-- scrim overlay -->
+    <div class="sov" aria-hidden="true"></div>
+    <!-- mobile-decline-sheet -->
+    <div class="sht" role="dialog" aria-modal="true" aria-labelledby="c-sht-ttl" style="height:360px">
+      <div class="shdl" aria-hidden="true"></div>
+      <div class="shhd">
+        <h3 id="c-sht-ttl">Từ chối Nhiệm vụ</h3>
+        <button class="shcl" type="button" aria-label="Đóng">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="shbd">
+        <div class="fl">
+          <label for="c-reason">Lý do <span style="font-weight:400;color:var(--ink2)">(bắt buộc)</span></label>
+          <textarea id="c-reason" class="ta" placeholder="Nhập lý do từ chối" rows="4"
+            aria-required="true"></textarea><p id="c-reason-why" class="meta" style="font-size:14px;color:var(--ink2);margin-top:6px">Nhập lý do. Cán bộ phụ trách sẽ đọc nguyên văn.</p></div>
+      </div>
+      <div class="shab">
+        <button class="btn pri full" type="button" aria-disabled="true" aria-describedby="c-reason-why">Gửi lý do từ chối</button>
+      </div>
+    </div>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div><!-- /col C -->
+
+<!-- ═══ FRAME D: Mobile-7 sheet lỗi bắt buộc ═══ -->
+<div class="col">
+<p class="cap" id="cap-d">D · Mobile-7 · Từ chối — chạm nút khóa khi ô trống
+<span>Tiêu điểm tới ô lý do (Accessibility Floor, Chạm nút khóa); ô viền đỏ (--s-rej), dòng web.err.required-reason thành lỗi. Nút vẫn khóa (aria-disabled) tới khi có chữ.</span></p>
+<div class="ph" aria-labelledby="cap-d">
+  <div class="sb"><span>09:21</span><span class="si">
+    <svg width="15" height="11" viewBox="0 0 15 11" aria-hidden="true"><path d="M0 10.5 L7.5 0 L15 10.5Z" fill="currentColor" opacity=".3"/><path d="M2.5 10.5 L7.5 3 L12.5 10.5Z" fill="currentColor" opacity=".6"/><path d="M5 10.5 L7.5 6 L10 10.5Z" fill="currentColor"/></svg>
+    <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="1" y="4" width="8" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="1" width="4" height="3" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="6" width="6" height="6" fill="currentColor" opacity=".7"/></svg>
+  </span></div>
+  <div class="tb">
+    <button class="bk" type="button" aria-label="Quay lại" tabindex="-1">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <h2 id="d-m6-ttl">Chi tiết Nhiệm vụ</h2><span class="sp"></span>
+  </div>
+  <div class="sc" aria-hidden="true">
+    <p class="det-cat">Rác và vệ sinh môi trường</p>
+    <p class="det-ttl">Đổ rác, xà bần trái phép</p>
+    <div class="det-row">
+      <span class="chip c-sub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Chờ nhận</span>
+    </div>
+    <div class="det-row">Hạn chót 26/11/2026 · 08:52 · Mức cuối: Cao</div>
+    <div class="det-row">Hòa Phước · Phòng Kinh tế, Hạ tầng và Đô thị</div>
+    <div class="ab-bg" style="position:absolute;bottom:0;left:0;right:0">
+      <div class="ab2">
+        <button class="btn sec" style="flex:1" type="button" tabindex="-1" aria-disabled="true">Từ chối…</button>
+        <button class="btn pri" style="flex:1" type="button" tabindex="-1" aria-disabled="true">Nhận Nhiệm vụ</button>
+      </div>
+    </div>
+    <div class="sov" aria-hidden="true"></div>
+    <!-- sheet — error state (taller to fit error message) -->
+    <div class="sht" role="dialog" aria-modal="true" aria-labelledby="d-sht-ttl" style="height:400px">
+      <div class="shdl" aria-hidden="true"></div>
+      <div class="shhd">
+        <h3 id="d-sht-ttl">Từ chối Nhiệm vụ</h3>
+        <button class="shcl" type="button" aria-label="Đóng">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="shbd">
+        <div class="fl">
+          <label for="d-reason">Lý do <span style="font-weight:400;color:var(--ink2)">(bắt buộc)</span></label>
+          <textarea id="d-reason" class="ta err" placeholder="" rows="4"
+            aria-required="true" aria-invalid="true" aria-describedby="d-reason-err"></textarea>
+          <p id="d-reason-err" class="ferr" role="alert">Nhập lý do. Cán bộ phụ trách sẽ đọc nguyên văn.</p>
+        </div>
+      </div>
+      <div class="shab">
+        <button class="btn pri full" type="button" aria-disabled="true" aria-describedby="d-reason-err">Gửi lý do từ chối</button>
+      </div>
+    </div>
+  </div>
+  <div class="gb"><i></i></div>
+</div>
+</div><!-- /col D -->
+
+</div><!-- /cols -->
+</body></html>
