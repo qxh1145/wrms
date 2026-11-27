@@ -295,7 +295,7 @@ The requirements below come from the architecture document and the decision file
 - Zalo: login (S0, S4), uploading images from `chooseImage` (S1), `getPhoneNumber` and `getLocation` on the Development build (S2), calling the backend from a phone (S3), the webview origin for CORS (S5), Google Maps in the webview and the 10 MB limit (S6), `zmp-cli` in the pnpm workspace (S7), drafts surviving a restart (S8), EXIF still present in images (S10). Each point has a fallback recorded in the architecture, except S0.
 - Google Maps Platform (AD-21): Maps JavaScript API in the web and the Mini App, `google_maps_flutter` in mobile, Geocoding API called from `integrations/map` of the backend. One key per place. A billing account is needed (M4, M6).
 - Firebase Cloud Messaging: pushes only to the Task Assignee's mobile app. A Firebase account is needed (M6).
-- AI models (AD-23): CLIP `openai/clip-vit-base-patch32` for Screening and Image Labels; YOLOv8n for waste-type recognition. YOLOv8n is under AGPL-3.0, so M5 (publish the code or buy a licence) must be settled before training. `ultralytics` is isolated in `services/ai/pipelines`.
+- AI models (AD-23): CLIP `openai/clip-vit-base-patch32` for Screening and Image Labels; YOLOv8n for waste-type recognition. YOLOv8n is under AGPL-3.0; the team decided to publish the code on `main` under AGPL-3.0 (M5); no separate written confirmation is needed. `ultralytics` is isolated in `services/ai/pipelines`.
 
 **Seed data**
 
@@ -308,9 +308,9 @@ The requirements below come from the architecture document and the decision file
 
 - M1: Maven and Spring Data JPA (currently an assumption).
 - M2: who owns `core/` (first of all `core/lifecycle`), who keeps the `jobs/` skeleton, who keeps the client shell of each client.
-- M3: where the server is hosted, the domain name, who has access, who holds the backup key.
-- M4, M6: in whose name the Google Cloud, Firebase and Zalo App accounts are registered.
-- M5: whether the source code is published under AGPL-3.0 or an Ultralytics licence is bought.
+- M3: decided 27/11/2026, `demo` runs on a VPS in Vietnam. Still open: provider, specification, domain name, who has access, who holds the backup key.
+- M4, M6: decided 27/11/2026 for `demo`: the Zalo App, Google Cloud and Firebase accounts are registered to Quân, the other four members have admin rights, and Quân holds billing. Still open: Google's terms on storing addresses (M4).
+- M5: the team decided 27/11/2026 to publish the code on `main` under AGPL-3.0; no separate written confirmation is needed (user decision, 27/11/2026).
 - M10: whether the AI Module running on CPU meets NFR-2 (measured by the person doing business group 3).
 
 **Unclear points in the PRD, to settle when writing stories**
@@ -441,7 +441,7 @@ The AI Module analyses each new Report after submission: it flags images that ma
 **FRs covered:** FR-9, FR-10, FR-11, FR-12, FR-50, FR-60.
 **NFRs:** NFR-2, NFR-8, NFR-9.
 **Owner:** D.
-**Notes:** the `applyAnalysis` command; the send-to-AI job; `services/ai` with CLIP and YOLOv8n. M5 (AGPL licence) must be settled before training. This epic also carries the research evaluation in PRD §6 (RQ, SM-R1 to SM-R5).
+**Notes:** the `applyAnalysis` command; the send-to-AI job; `services/ai` with CLIP and YOLOv8n. M5 is decided (publishing under AGPL-3.0); `MODELS.md` records this decision before training (Story 3.2). This epic also carries the research evaluation in PRD §6 (RQ, SM-R1 to SM-R5).
 
 ### Epic 4: Review and intake
 
@@ -512,7 +512,7 @@ The system suggests the Lead Unit and the Supporting Units according to the rule
 
 | Wave | Epic | Condition |
 | --- | --- | --- |
-| 1 | Epic 0 | Settle M1 to M6 first; S0 before anything else |
+| 1 | Epic 0 | Settle M1, M2 and the open part of M3 first; S0 before anything else |
 | 2 | Epic 1, Epic 2 | Epic 2 needs the default catalogue of Epic 1 |
 | 3 | Epic 3, Epic 4; the Resident part of Epic 9 (Stories 9.1 to 9.3: FR-31, FR-32, FR-44) | Needs Reports from Epic 2 |
 | 4 | Epic 5, Epic 6; the routing part of Epic 12 (Stories 12.1 to 12.7: FR-57, FR-58, FR-59) | Needs Received Groups from Epic 4 |
@@ -726,12 +726,16 @@ So that five people write in parallel without anyone silently breaking the bound
 **When** CI runs
 **Then** the migration name check step fails
 
+**Given** the repo root
+**When** CI runs
+**Then** CI fails if there is no `LICENSE` file containing the AGPL-3.0 text (AD-23 rule 2)
+
 **Given** a pull request to the main branch
 **When** CI runs
 **Then** CI builds the backend and runs the unit tests, integration tests and architecture tests
 **And** the pull request cannot be merged when any step fails
 
-**Requirements:** R1 (thing 4); AD-2 (rule 4), AD-27 (rules 1, 3, 4, 9, 12); Conventions "Git and CI". Needs: Story 0.4.
+**Requirements:** R1 (thing 4); AD-2 (rule 4), AD-23 (rule 2), AD-27 (rules 1, 3, 4, 9, 12); Conventions "Git and CI". Needs: Story 0.4.
 **To decide:** (1) The architecture does not say how to recognise a "use case class" (AD-27 rule 4 only uses this name). The story reads it as: a class whose name ends with `UseCase`; the team decides before this test is written, because every epic names its classes by that rule. (2) The architecture does not say how the test knows which prefix a DTO belongs to. The story reads it as: by name, meaning the controller name and the DTO name contain the name of the audience (`Resident`, `Assignee`, `Officer`, `Admin`) as in the example in Conventions "Names in code"; DTOs of the shared prefixes carry none of those four names.
 
 ### Story 0.6: API contract generated from the backend for the three clients
@@ -887,6 +891,11 @@ So that no one hard-codes a value that is waiting for the ward to answer.
 **Then** it receives the configuration projection for its role, including the boundary file
 **And** the response contains no secret
 
+**Given** the backend is built from a commit, and the deployment configuration has a source-code address
+**When** a client of any role calls `GET /api/v1/config`
+**Then** the projection has `sourceUrl` (from the deployment configuration) and `commit` (recorded at build time)
+**And** in every environment except `local`, the backend does not start when the source-code address is missing from the configuration
+
 **Given** the setting for the minimum mobile app version
 **When** a mobile app sends an `X-App-Version` lower than that value and calls any route, except `/files` and `/health` (these two routes do not carry `X-App-Version`)
 **Then** the backend returns 426 with the code `APP_VERSION_TOO_OLD` (AD-1 rule 6)
@@ -909,7 +918,7 @@ So that no one hard-codes a value that is waiting for the ward to answer.
 **Then** the file is present, with a data source note next to it, and has been compared by eye with the administrative map
 **And** the file passes the CI check in the criterion above, and one test point inside each Area and one test point outside the ward give the correct Area assignment result
 
-**Requirements:** AD-1 (rule 6), AD-16, AD-17; decision 20. The boundary file is built by the team from open data. Needs: Story 0.5 (CI), Story 0.7 (sessions and guards), Story 0.8 (`core/history` for the `CONFIG` event).
+**Requirements:** AD-1 (rule 6), AD-16, AD-17, AD-23 (rule 2); decision 20. The boundary file is built by the team from open data. Needs: Story 0.5 (CI), Story 0.7 (sessions and guards), Story 0.8 (`core/history` for the `CONFIG` event).
 
 ### Story 0.10: Image upload and signed image download
 
@@ -1026,7 +1035,12 @@ So that I add only the screens of my epic.
 **Then** the function sends `POST /uploads` as multipart, one file per request, with the shell headers, and returns the `uploadId`
 **And** the web passes `source` as `WEB_CAPTURE` or `LIBRARY`
 
-**Requirements:** AD-1, AD-5; NFR-7. The real login screen belongs to Epic 1. Needs: Story 0.6 (`packages/api-client`), Story 0.7 (the test session used to check the shell).
+**Given** the `/config` projection has `sourceUrl` and `commit`
+**When** the user opens the "About" item of the shell
+**Then** they see a "Source code (AGPL-3.0)" link that opens `sourceUrl`, with the running commit
+**And** the link and the commit are read from `/config`, not hard-coded in the client
+
+**Requirements:** AD-1, AD-5, AD-23 (rule 2); NFR-7. The real login screen belongs to Epic 1. Needs: Story 0.6 (`packages/api-client`), Story 0.7 (the test session used to check the shell), Story 0.9 (`sourceUrl`, `commit`).
 
 ### Story 0.13: Zalo Mini App shell for Residents
 
@@ -1065,7 +1079,13 @@ So that the spike results affect only one folder.
 **Then** CI runs lint, type check, tests, and fails when the bundle exceeds 10 MB or a file exceeds 3 MB
 **And** CI does not deploy the Mini App by itself
 
-**Requirements:** AD-1, AD-5, AD-19, AD-24; NFR-7, NFR-10; R2; M6 (Zalo App). Needs: the results of Stories 0.1 to 0.3; Story 0.6; Story 0.7 (test session).
+**Given** the `/config` projection has `sourceUrl` and `commit`
+**When** the user opens the "About" item of the shell
+**Then** they see a "Source code (AGPL-3.0)" link that opens `sourceUrl`, with the running commit
+**And** the link and the commit are read from `/config`, not hard-coded in the client
+**And** the call that opens the external link sits in `apps/mini-app/src/zalo` (AD-24)
+
+**Requirements:** AD-1, AD-5, AD-19, AD-23 (rule 2), AD-24; NFR-7, NFR-10; R2; M6 (Zalo App). Needs: the results of Stories 0.1 to 0.3; Story 0.6; Story 0.7 (test session); Story 0.9 (`sourceUrl`, `commit`).
 **To decide:** The test session exists only in `local` (Story 0.7). If Story 0.1 concludes that the phone can reach the backend only through the `demo` server (S3), the criteria of this story that need a session are checked on the dev machine, and the on-phone part waits for the real login in Story 1.8. The team confirms this way of checking once the S3 result is in.
 
 ### Story 0.14: Flutter mobile app shell for Task Assignees
@@ -1106,7 +1126,12 @@ So that I add only the Task screens.
 **And** `flutter build apk` produces an APK that can be installed by hand
 **And** `pubspec.lock` is committed (Conventions "Git and CI")
 
-**Requirements:** AD-1, AD-5, AD-10, AD-19; NFR-7; A1 to A7; R2; M6 (needs the Firebase project and its Android configuration file to obtain an FCM token). Android first; no Android-only API in business code. Needs: Story 0.6 (Dart client), Story 0.7 (test session), Story 0.9 (the 426 criterion).
+**Given** the `/config` projection has `sourceUrl` and `commit`
+**When** the user opens the "About" item of the shell
+**Then** they see a "Source code (AGPL-3.0)" link that opens `sourceUrl`, with the running commit
+**And** the link and the commit are read from `/config`, not hard-coded in the client
+
+**Requirements:** AD-1, AD-5, AD-10, AD-19, AD-23 (rule 2); NFR-7; A1 to A7; R2; M6 (needs the Firebase project and its Android configuration file to obtain an FCM token). Android first; no Android-only API in business code. Needs: Story 0.6 (Dart client), Story 0.7 (test session), Story 0.9 (the 426 criterion; `sourceUrl`, `commit`).
 **To decide:** The `applicationId` of the Android app is not recorded in any document. The team decides it when registering the app on Firebase (M6), because the two values must match; the story does not set it itself.
 
 ### Story 0.15: AI Module skeleton and the contract between backend and AI
@@ -1147,10 +1172,21 @@ So that the team tests on real phones and uses it for the defence.
 
 **Acceptance Criteria:**
 
-**Given** a server and a domain fixed per M3
+**Given** a VPS in Vietnam and a domain fixed per M3
 **When** the deployment script in `deploy/` is run from the main branch
 **Then** Caddy serves the web at `/` and the backend at `/api` over HTTPS, together with `api`, `ai`, PostgreSQL and the image store running with Docker Compose
 **And** only port 443 is open to the outside; the AI Module, PostgreSQL and the image store listen only on the internal network
+
+**Given** the deploy script in `deploy/`
+**When** it runs with a commit
+**Then** the script stops with an error code if the commit is not on `origin/main`, and writes the commit into the runtime configuration so that `/config` returns it
+**And** when `services/ai` depends on `ultralytics`, the script stops with an error code if the repo is not public (AD-23 rule 2)
+**And** the APK and the Mini App build used for `demo` are built from the same commit that runs on the server
+
+**Given** the `deploy/` folder
+**When** the repo is checked
+**Then** a file lists the three platform accounts of `demo` (Zalo App, Google Cloud project, Firebase project) and the roles of their holders (owner, admin, billing) per AD-26 rule 6, without emails or phone numbers
+**And** the file records the date the budget and cost alerts were set on Google Cloud (R11)
 
 **Given** the backend runs behind Caddy
 **When** the backend is called directly with a fake `X-Forwarded-For` header, and the Caddyfile is checked
@@ -1180,8 +1216,8 @@ So that the team tests on real phones and uses it for the defence.
 **When** they are pointed at the `demo` environment
 **Then** both call the backend from a real phone
 
-**Requirements:** AD-15, AD-22, AD-26; NFR-3, NFR-5, NFR-11; M3. The `pilot` environment is outside the scope of v1. Needs: Story 0.1 (the S5 result for CORS), Story 0.4, Stories 0.12 to 0.15 (the components that are deployed).
-**To decide:** M3 names the server and who holds the backup key, but no document says where the backup copy is kept off the server. The story reads it as: the location is a parameter of the backup script, and the team decides the value together with M3; the encryption tool is chosen by whoever builds the story and recorded in `deploy/`.
+**Requirements:** AD-15, AD-22, AD-23 (rule 2), AD-26 (rule 6); NFR-3, NFR-5, NFR-11; M3. The `pilot` environment is outside the scope of v1. Needs: Story 0.1 (the S5 result for CORS), Story 0.4, Stories 0.12 to 0.15 (the components that are deployed).
+**To decide:** M3 decided a VPS in Vietnam (27/11/2026); the provider, specification, domain name and the two backup-key holders are still open. No document says where the backup copy is kept off the server. The story reads it as: the location is a parameter of the backup script, and the team decides the value together with M3; the encryption tool is chosen by whoever builds the story and recorded in `deploy/`.
 
 ### Story 0.17: Sample data and role-play accounts for the defence
 
@@ -2271,10 +2307,17 @@ So that training and evaluation in later stories do not breach licences and the 
 **And** UrbanDumpSight and TACO have a clear conclusion for R6: a download link and a usable licence, or excluded
 **And** the code and weights of any model other than CLIP and YOLOv8n are recorded as "use" only when under Apache-2.0, MIT or BSD, or when there is a written decision from the team and the supervisor
 
-**Given** M5 is not yet settled
+**Given** the team decided M5 on 27/11/2026: the code on the `main` branch is published under AGPL-3.0
 **When** the team plans to train YOLOv8n
-**Then** training has not started: `MODELS.md` must first have an entry recording the decision of the team and the supervisor (publish the source code under AGPL-3.0, buy an Ultralytics Enterprise licence, or change the model), with the date and where the document is kept
-**And** that entry states the scope of code covered by AGPL-3.0 under the agreed interpretation
+**Then** training does not start until `MODELS.md` has an entry recording the M5 decision and its date (27/11/2026); no separate written confirmation is needed (user decision, 27/11/2026)
+**And** that entry states the scope: all code on the `main` branch
+**And** the repo root already has an AGPL-3.0 `LICENSE` file (Story 0.5)
+
+**Given** a file listing allowed licences in the repo
+**When** CI scans the dependencies of `apps/api`, `apps/web`, `apps/mini-app`, `apps/mobile` and `services/ai`
+**Then** CI reports an error on a licence that is not on the list or is not compatible with AGPL-3.0
+**And** `services/ai` uses the stricter list of AD-23 rule 3
+**And** the licences of `zmp-sdk`, `zmp-ui` and JTS are re-checked against each package's own `LICENSE` file
 
 **Given** the list of classes to recognise: ordinary waste, construction waste, bulky waste, and at least batteries, accumulators, fluorescent tubes, chemical cans or bottles, needles, syringes, medical bandages, medicine bottles
 **When** checked against the datasets recorded as "use"
@@ -2300,7 +2343,7 @@ So that training and evaluation in later stories do not breach licences and the 
 **And** the criteria file ranks "nguy hại" (hazardous) and "y tế" (medical) waste at High (PRD §8.2)
 **And** part of the evaluation set also has labels assigned independently by a person outside the team using the same criteria, in a separate column of the manifest
 
-**Requirements:** PRD §6 (Data, Evaluation rules), §8.1; FR-41; AD-23; R6, R10, M5; SM-C4. Invalid images for Screening belong to Story 3.13; images for the "thoát nước" (drainage) label belong to Story 3.14. Needs: Story 0.15.
+**Requirements:** PRD §6 (Data, Evaluation rules), §8.1; FR-41; AD-23 (rules 2, 3); R6, R10, M5; SM-C4; the architecture Deferred item "Allowed licence list". Invalid images for Screening belong to Story 3.13; images for the "thoát nước" (drainage) label belong to Story 3.14. Needs: Story 0.15.
 **To decide:** (1) The size of the evaluation set is still open in PRD §6; the story sets no number, and the report records the real number of images per Domain. (2) The handling of faces and number plates in self-taken images is still open (§8.1); the story reads it as: no evaluation image in which a face or number plate is clearly visible. (3) Whether to publish the image set (question 19); the story reads it as not published yet. (4) Evaluation images for Grouping in the three Domains with no image AI are still open; the story does not require them.
 
 ### Story 3.3: Compare the images of a new Report with open Groups

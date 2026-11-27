@@ -7,7 +7,7 @@ paradigm: 'Monolith mô-đun với lõi vòng đời dùng chung (aggregate là 
 scope: 'Toàn hệ thống WRMS v1: Zalo Mini App, app mobile cho cán bộ, web, backend, AI Module, triển khai demo'
 status: final
 created: '2026-11-11'
-updated: '2026-11-22'
+updated: '2026-11-27'
 binds:
   - 'PRD FR-1 đến FR-63 (trừ FR-46 đến FR-49, FR-54 đã bỏ)'
   - 'PRD NFR-1 đến NFR-11'
@@ -31,6 +31,8 @@ Tài liệu này chốt những điều mà 12 nhóm nghiệp vụ (12 epic) ph�
 **Sửa ngày 16/11/2026** để khớp PRD sau review: AD-2 (Lãnh đạo đọc Hàng chờ và danh sách Nhóm nguy hại qua `/officer`; `/admin` không có danh sách thông báo), AD-4 (`confirmHazard` và `raiseHazard` gắn tay trên Nhóm `SUBMITTED` đòi `ownerOfficer`), AD-10 (quy tắc 7: Admin không có thông báo), AD-15 (quy tắc 2: phạm vi của Phản ánh bị từ chối) và điểm mở M7. Đã qua lượt kiểm độc lập ngày 22/11/2026 (xem ghi chú 22/11).
 
 **Sửa ngày 22/11/2026** sau lượt kiểm độc lập cùng ngày (`reviews/validation-report-2026-11-22.md`), là vòng kiểm đầu tiên cho ba lô sửa 13/11 và 16/11. Đã sửa: AD-2 quy tắc 8 (Cán bộ phường đọc danh sách Nhóm nguy hại của mình, sửa quyết định 35 ở chot mục 10); AD-4 quy tắc 2, 3, 5 và bảng "Lệnh theo vai trò"; AD-7 quy tắc 4 và 9 (các bước nội bộ, trong đó có `receiveStep`); AD-11 quy tắc 7; AD-25 quy tắc 3 (`assertGroupState` kiểm người thao tác); kết quả spike Zalo ngày 22/11 ở AD-6, AD-14, AD-22, AD-24 và mục "Rủi ro và điểm cần kiểm"; điểm mở M13 đến M16; dòng Route ở Conventions, câu về khung ở Structural Seed, `binds` ở frontmatter, Binds của AD-4 và AD-25, bảng Capability. Phần sửa này đã qua một lượt kiểm lại độc lập (`reviews/review-2026-11-22-recheck-update.md`) và đã sửa theo lượt đó. `status` lùi về `draft`, rồi trở lại `final` cùng ngày sau khi M13, M14, M15 được chốt theo `sprint-change-proposal-2026-11-22.md`; các chỗ sửa kèm theo: AD-4 (ô `decideFlaggedImage`), AD-6 quy tắc 4, AD-7 quy tắc 9, AD-10 quy tắc 6 và 7, AD-16 quy tắc 4, Deferred. M16 còn ba giả định chờ nhóm xác nhận. Các phát hiện mức trung bình và thấp của lượt kiểm đầu chưa được xử lý, trừ mục về AD-11 quy tắc 7.
+
+**Sửa ngày 27/11/2026** theo quyết định của người dùng: M3 (máy chủ `demo` là VPS tại Việt Nam), M4 (người trả phí Google Maps), M5 (công bố cả repo theo AGPL-3.0), M6 (chủ tài khoản của `demo`). Chỗ sửa: AD-23 quy tắc 2, AD-26 quy tắc 6 (mới), dòng `demo` ở Structural Seed, dòng `pilot` và dòng giấy phép ở Deferred, các dòng M3 đến M6, R10, R11. Phần sửa đã qua một lượt kiểm độc lập (`reviews/review-2026-11-27-update.md`) và đã sửa theo các phát hiện về AGPL mục 13, nhánh công bố, tài khoản riêng của `pilot` và quyền thanh toán. Tên hệ thống trong các báo cáo đồ án là CFRMS; tài liệu này, repo và tên gói vẫn dùng WRMS.
 
 ## Design Paradigm
 
@@ -366,7 +368,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Prevents:** chọn model theo thói quen rồi không bàn giao được cho phường.
 - **Rule:**
   1. Model đã chốt theo đơn đăng ký (13/11/2026): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh, chạy qua thư viện `transformers` (thư viện theo Apache-2.0, mã CLIP của OpenAI theo MIT; giấy phép của trọng số kiểm lại khi ghi `MODELS.md`); YOLOv8n của Ultralytics cho nhận diện loại rác (AGPL-3.0).
-  2. YOLOv8n là ngoại lệ có tên của quy tắc 3. Hệ quả của AGPL-3.0: muốn giữ kín mã nguồn thì phải mua giấy phép Enterprise của Ultralytics; không mua thì mã dùng YOLOv8n phải công bố theo AGPL-3.0. Phạm vi của "mã dùng YOLOv8n" (chỉ `services/ai` hay cả hệ thống) chưa được xác định. Nhóm và GVHD chốt bằng văn bản trước khi huấn luyện (M5). Gói `ultralytics` và trọng số YOLO chỉ được import trong `services/ai/pipelines`.
+  2. YOLOv8n là ngoại lệ có tên của quy tắc 3. Nhóm chốt ngày 27/11/2026 (M5): cả mã nguồn trên nhánh `main` (backend, web, Mini App, app mobile, AI Module; nhánh `main` chỉ có code) công bố theo AGPL-3.0, không mua giấy phép Enterprise của Ultralytics. Gốc repo có file `LICENSE` AGPL-3.0 trước khi huấn luyện. Từ bản triển khai đầu tiên có `ultralytics`, nhánh `main` phải công khai; mọi bản triển khai, APK và bản Mini App dựng từ một commit đã có trên `main` công khai; `GET /config` trả địa chỉ mã nguồn và commit đang chạy, và ba client hiện một liên kết tới mã nguồn (AGPL-3.0 mục 13). Mọi phụ thuộc của repo phải có giấy phép tương thích với AGPL-3.0; quy tắc 3 chặt hơn cho riêng `services/ai`. Không cần văn bản xác nhận riêng của GVHD và các thành viên (người dùng chốt 27/11/2026). Gói `ultralytics` và trọng số YOLO chỉ được import trong `services/ai/pipelines`.
   3. Mã và trọng số model khác trong `services/ai` phải theo giấy phép Apache-2.0, MIT hoặc BSD. Mọi giấy phép khác (AGPL, GPL, giấy phép riêng, chỉ cho nghiên cứu, phi thương mại) chỉ được thêm sau khi nhóm và GVHD quyết định bằng văn bản.
   4. Mỗi model và dataset ghi giấy phép trong `services/ai/MODELS.md`.
 
@@ -399,6 +401,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   3. Secret (app secret của Zalo, khóa dịch vụ FCM, khóa HMAC của `/files`, mật khẩu DB, khóa mã hóa sao lưu) chỉ đến từ biến môi trường hoặc file nằm ngoài repo. Repo chỉ có danh sách tên trong `deploy/`. Khóa mã hóa sao lưu do hai người có tên giữ.
   4. `/health` là một controller thường trong `core`; nếu dùng Actuator thì chỉ mở trên cổng nội bộ mà reverse proxy không chuyển tới; endpoint tài liệu của springdoc tắt ngoài `local`. `GET /health` trả trạng thái DB, trạng thái AI Module và lần chạy gần nhất của từng tác vụ nền. Script sao lưu kết thúc với mã lỗi khi hỏng. Một người có tên xem hai thứ này mỗi ngày trong thời gian thí điểm.
   5. Triển khai là một script trong `deploy/`, chạy từ nhánh chính. Migration được chạy thử trên một DB mẫu trước khi chạy ở `pilot`.
+  6. Tài khoản nền tảng của `demo` (chốt 27/11/2026, M6): Zalo App, dự án Google Cloud (Google Maps Platform) và dự án Firebase đứng tên Quân; bốn thành viên còn lại có quyền quản trị trên cả ba. Chỉ Quân giữ quyền thanh toán của Google Cloud và là người đặt ngân sách, cảnh báo chi phí (M4, R11). Secret của `demo` lấy từ ba tài khoản này. `pilot` dùng Zalo App, dự án Google Cloud, dự án Firebase, khóa và secret riêng, không dùng chung với `demo`; thành viên nhóm không có quyền quản trị trên tài khoản của `pilot` (quy tắc 2, R3). Chủ tài khoản của `pilot` chốt khi phường duyệt (Deferred).
 
 ### AD-27 — Quy tắc Spring và JPA dùng chung
 
@@ -558,7 +561,7 @@ flowchart TB
 | Môi trường | Gồm | Dữ liệu |
 | --- | --- | --- |
 | `local` | Compose chạy `api`, `ai`, PostgreSQL; web và mobile trỏ về máy dev; Mini App cần HTTPS (điểm kiểm S3) | Dữ liệu mẫu |
-| `demo` | Một máy chủ có tên miền và HTTPS; Mini App bản Development hoặc Testing, chỉ mở được bằng tài khoản Zalo là Developer hoặc Admin của Mini App (chot mục 4); APK cài tay | Dữ liệu mẫu và tài khoản đóng vai. Đây là môi trường cho buổi bảo vệ |
+| `demo` | Một VPS tại Việt Nam, có tên miền và HTTPS (M3); Mini App bản Development hoặc Testing, chỉ mở được bằng tài khoản Zalo là Developer hoặc Admin của Mini App (chot mục 4); APK cài tay | Dữ liệu mẫu và tài khoản đóng vai. Đây là môi trường cho buổi bảo vệ |
 | `pilot` | Một bản triển khai riêng, DB và kho ảnh riêng. Người dân thật chỉ vào được khi Mini App đã phát hành qua OA đã xác thực của phường (quyết định 11) | Dữ liệu thật. Chỉ dựng khi phường duyệt; nằm ngoài phạm vi xây dựng của v1 |
 
 **Gửi phản ánh và phân tích**
@@ -722,7 +725,7 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | Việc để sau | Vì sao chờ được | Khi nào xét lại |
 | --- | --- | --- |
 | Đẩy thông báo tới Người dân qua Zalo OA hoặc ZNS; ánh xạ id của Mini App sang id theo OA | Demo không dùng OA (quyết định 9, 11). Bảng `user` để sẵn cột `zaloOaUserId` trống; nguồn dự kiến là `idByOA` của `getUserInfo` | Khi phường có OA đã xác thực |
-| Môi trường `pilot` và việc phát hành Mini App | Cần phường duyệt và OA đã xác thực; AD-26 đã chốt cách tách | Khi phường duyệt |
+| Môi trường `pilot` và việc phát hành Mini App; máy chủ, chi phí và chủ tài khoản của `pilot` | Cần phường duyệt và OA đã xác thực; AD-26 đã chốt cách tách; M3 và M6 mới chốt cho `demo` | Khi phường duyệt |
 | iOS | Quyết định 18 | Khi Android xong và còn thời gian |
 | PostGIS và chỉ mục không gian | Quy mô ở NFR-3 tính được trong code | Khi số Phản ánh vượt vài chục nghìn |
 | Chỉ mục vector cho so ảnh; tính lại dấu vân tay khi đổi model | Tập gửi kèm chịu được khoảng 50 nghìn ảnh; AD-11 đã nêu hệ quả khi đổi model | Khi gần mức đó, hoặc khi đổi model trong thí điểm |
@@ -735,6 +738,7 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | Làm mờ mặt người và biển số | Quyết định 21 | Sau v1 |
 | Giám sát và cảnh báo tự động; xoay vòng secret; kế hoạch sau 04/2027 | AD-26 đã có mức tối thiểu; phần còn lại theo PRD §14 câu 12 | Khi phường duyệt |
 | Ngưỡng, dataset, cấu tạo của dấu vân tay ảnh | Thuộc phần nghiên cứu ở PRD §6; model đã chốt ở AD-23, hợp đồng ở AD-11 | Trước khi huấn luyện |
+| Danh sách giấy phép được phép và bước quét giấy phép phụ thuộc trong CI; xác nhận lại giấy phép của `zmp-sdk`, `zmp-ui`, JTS | AD-23 quy tắc 2, 3 đã chốt điều kiện tương thích AGPL-3.0; Stack hiện chưa thấy xung đột | Trước Epic 3, hoặc khi thêm phụ thuộc có giấy phép lạ |
 | Tên cột, tham số lọc và sắp xếp của từng danh sách, từng schema | Code và `contracts/openapi.json` là nguồn đúng; dạng route và lỗi đã chốt ở Conventions | Trong từng story |
 
 ## Điểm còn mở
@@ -745,10 +749,10 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | --- | --- | --- |
 | M1 | Đã chốt ngày 11/11/2026: backend dùng Java Spring Boot. Còn hai lựa chọn bên trong: công cụ build, và tầng truy cập dữ liệu | `[ASSUMPTION]` Maven và Spring Data JPA. Đổi sang Gradle chỉ đổi Stack. Đổi JPA sang jOOQ thì phải viết lại AD-27 quy tắc 1 đến 3 và bỏ R8 |
 | M2 | Ai sở hữu `core/` (trước hết là `core/lifecycle`), ai giữ khung của `jobs/`, và ai giữ phần vỏ của từng client. Cả 12 nhóm nghiệp vụ phụ thuộc `core/`, nên nó phải có khung trước các sprint tính năng | `[ASSUMPTION]` Trưởng nhóm sinh viên sở hữu `core/lifecycle`, vì đang giữ các nhóm nghiệp vụ 4, 5, 8. Phần còn lại chưa phân |
-| M3 | Máy chủ đặt ở đâu, cấu hình nào, tên miền nào; có đặt tại Việt Nam không; ai có quyền vào máy chủ; ai xem `health` và sao lưu mỗi ngày; hai người nào giữ khóa sao lưu | `[ASSUMPTION]` Một máy chủ tại Việt Nam, suy luận bằng CPU. Liên quan PRD §14 câu 12 |
-| M4 | Bản đồ dùng Google Maps Platform (chốt 13/11/2026, theo đơn đăng ký). Còn mở: tài khoản thanh toán đứng tên ai, ai trả khi vượt hạn mức miễn phí; điều khoản của Google có cho lưu địa chỉ đổi từ tọa độ vào Phản ánh không | Chưa có tài khoản; hạn mức và điều khoản chưa kiểm. Nếu điều khoản không cho lưu, AD-21 quy tắc 3 đổi thành chỉ lưu tọa độ và đổi sang địa chỉ lúc hiển thị |
-| M5 | Mã nguồn WRMS công bố hay giữ kín. Từ 13/11/2026 đơn đăng ký chốt YOLOv8n (AGPL-3.0), nên câu này thành: công bố theo AGPL-3.0, hay mua giấy phép Enterprise của Ultralytics | Chưa chốt. Mặc định cũ "giữ kín" không đi cùng YOLOv8n được nếu không mua giấy phép (AD-23 quy tắc 2) |
-| M6 | Tài khoản Firebase, Google Cloud (Google Maps Platform) và Zalo App đứng tên ai | Chưa có. Liên quan câu 12 trong file chốt |
+| M3 | Máy chủ đặt ở đâu, cấu hình nào, tên miền nào; có đặt tại Việt Nam không; ai có quyền vào máy chủ; ai xem `health` và sao lưu mỗi ngày; hai người nào giữ khóa sao lưu | Đã chốt một phần ngày 27/11/2026: `demo` chạy trên một VPS tại Việt Nam, suy luận bằng CPU. Còn mở: nhà cung cấp, cấu hình, tên miền, người xem `health` và sao lưu, hai người giữ khóa sao lưu. Máy chủ của `pilot` theo PRD §14 câu 12 |
+| M4 | Bản đồ dùng Google Maps Platform (chốt 13/11/2026, theo đơn đăng ký). Còn mở: tài khoản thanh toán đứng tên ai, ai trả khi vượt hạn mức miễn phí; điều khoản của Google có cho lưu địa chỉ đổi từ tọa độ vào Phản ánh không | Đã chốt ngày 27/11/2026: tài khoản thanh toán đứng tên Quân, Quân trả phần vượt hạn mức. Hạn mức và điều khoản chưa kiểm. Nếu điều khoản không cho lưu, AD-21 quy tắc 3 đổi thành chỉ lưu tọa độ và đổi sang địa chỉ lúc hiển thị |
+| M5 | Mã nguồn WRMS công bố hay giữ kín. Từ 13/11/2026 đơn đăng ký chốt YOLOv8n (AGPL-3.0), nên câu này thành: công bố theo AGPL-3.0, hay mua giấy phép Enterprise của Ultralytics | Nhóm chốt ngày 27/11/2026: mã trên nhánh `main` công bố theo AGPL-3.0, không mua giấy phép Enterprise (AD-23 quy tắc 2). Không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026); `MODELS.md` ghi quyết định trước khi huấn luyện (Story 3.2) |
+| M6 | Tài khoản Firebase, Google Cloud (Google Maps Platform) và Zalo App đứng tên ai | Đã chốt cho `demo` ngày 27/11/2026: cả ba đứng tên Quân, bốn thành viên còn lại có quyền quản trị, cả nhóm cùng chịu trách nhiệm (AD-26 quy tắc 6). Chủ tài khoản của `pilot` chốt khi phường duyệt; liên quan câu 12 trong file chốt |
 | M7 | Người dân không có thông báo đẩy ở v1, chỉ có danh sách trong Mini App. PRD §4 và FR-32 đã sửa cho khớp ngày 16/11/2026: Notification Service chỉ đẩy tới điện thoại Cán bộ phòng ban, Người gửi nhận thông báo trong danh sách của Mini App (quyết định 9). Đẩy tới Người dân qua Zalo OA là hướng mở rộng sau | Theo quyết định 9. SM-4 có thể thấp vì lý do này |
 | M8 | Token phiên là chuỗi mờ có phiên ở server, không phải JWT tự chứa như chữ ở chot mục 4 | Theo AD-5, vì FR-2 đòi khóa tài khoản có hiệu lực ngay |
 | M9 | Nội dung đồng ý ở FR-8 có nêu rằng bản sao lưu còn giữ dữ liệu tối đa 14 ngày sau mốc 90 ngày không | Chưa nêu. Đây là việc sửa PRD, ngoài phạm vi tài liệu này |
@@ -803,5 +807,5 @@ Spike Zalo (Epic 0): story 0.1 và 0.2 chạy ngày 22/11/2026 trên một máy 
 | R7 | Theo FR-12, phân tích chỉ được thử lại khi Nhóm còn Submitted. Nhóm được tiếp nhận trong lúc AI Module lỗi sẽ không có phát hiện chất thải nguy hại tự động | Nhãn "chưa phân tích" nhắc Admin tự xem ảnh và gắn Cờ tay khi duyệt (FR-12, FR-51). Nêu lại với chủ PRD vì PRD §8.2 coi bỏ sót là phía kém an toàn |
 | R8 | JPA tự ghi mọi entity bị sửa trong giao dịch. Một module cầm được entity của lifecycle thì sửa được bảng đó mà không cần gọi repository | Entity không rời gói của nơi ghi (Conventions, dòng "Ghi dữ liệu"); test kiến trúc kiểm điều này |
 | R9 | Backend Java, web và Mini App TypeScript, app mobile Dart, AI Python: bốn ngôn ngữ cho năm người. Người làm fullstack một epic có phần mobile phải viết ba ngôn ngữ, và app mobile không dùng chung mã với web | Kiểu của web và Mini App, và client Dart của app mobile, đều sinh từ `openapi.json` (AD-1); CI báo khi file này lệch code |
-| R10 | YOLOv8n theo AGPL-3.0 (AD-23). Giữ kín mã mà không mua giấy phép là vi phạm giấy phép; mục tiêu "phường dùng thật" ở PRD §1 làm việc này thành vấn đề thật, không chỉ là chuyện của đồ án | Chốt M5 trước khi huấn luyện. Cô lập `ultralytics` trong `services/ai/pipelines` để đổi model chỉ sửa một chỗ |
-| R11 | Google Maps Platform cần tài khoản thanh toán và tính phí khi vượt hạn mức miễn phí; khóa của web và Mini App nằm ở client nên ai cũng đọc được | Giới hạn từng khóa theo AD-21 quy tắc 2; đặt hạn mức và cảnh báo chi phí trên Google Cloud; chốt M4 |
+| R10 | YOLOv8n theo AGPL-3.0 (AD-23). Giữ kín mã mà không mua giấy phép là vi phạm giấy phép; mục tiêu "phường dùng thật" ở PRD §1 làm việc này thành vấn đề thật, không chỉ là chuyện của đồ án | M5 đã chốt ngày 27/11/2026: công bố cả repo theo AGPL-3.0 (AD-23 quy tắc 2); không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026). Cô lập `ultralytics` trong `services/ai/pipelines` để đổi model chỉ sửa một chỗ |
+| R11 | Google Maps Platform cần tài khoản thanh toán và tính phí khi vượt hạn mức miễn phí; khóa của web và Mini App nằm ở client nên ai cũng đọc được | Giới hạn từng khóa theo AD-21 quy tắc 2; đặt hạn mức và cảnh báo chi phí trên Google Cloud. Người trả phí đã chốt (M4, 27/11/2026); điều khoản lưu địa chỉ còn mở |
