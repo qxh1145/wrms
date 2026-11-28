@@ -66,6 +66,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | F29-320 | Chi tiết — Có chất thải nguy hại · 320 | [23:222](https://www.figma.com/design/f7jpZyWzYK4uQsQOl19yYC?node-id=23-222) | Responsive & Platform |
 | WF-IA | Sơ đồ IA, low-fi | [`wireframes/ia-2026-11-22.excalidraw`](wireframes/ia-2026-11-22.excalidraw) | IA |
 | WF-Luồng | Wireframe luồng gửi và theo dõi phản ánh, low-fi | [`wireframes/flow-gui-phan-anh-2026-11-22.excalidraw`](wireframes/flow-gui-phan-anh-2026-11-22.excalidraw) | State Patterns, Key Flows |
+| MA-Trạng thái phụ | Mini App: 27 trạng thái của § State Patterns chưa có frame Figma (S01–S27): đăng nhập ngầm đang chạy và thất bại, Trang chủ lỗi, 2a từ chối chia sẻ số và token hết hạn, 2b nội dung đồng ý vừa đổi, B1 chưa chọn, B2 rỗng, từ chối quyền ảnh, đang tải ảnh, vừa bỏ ảnh, `UPLOAD_EXPIRED`, B3 đang lấy vị trí, chưa có vị trí, có ghim với nút điều khiển ghim, bản đồ lỗi (hai biến thể), B4 còn ảnh đang tải (dòng xem lại có ảnh nhỏ, bản đồ nhỏ) và nội dung đồng ý đổi, Chi tiết một ảnh lỗi, Trả lời rỗng và yêu cầu đã đóng, Thông báo rỗng, tải thêm lỗi, Hồ sơ chưa đăng ký, sửa họ tên lỗi, Cỡ chữ Lớn; khung 375 × 812, HTML thay Figma, dựng 28/11, chưa duyệt | [`mockups/mini-app-trang-thai-phu.html`](mockups/mini-app-trang-thai-phu.html) | State Patterns, Key Flows 1a, 1b, 1d, 1e; Copy Deck (Chuỗi lấy từ mock 28/11, Mini App) |
 | Mock | Bốn hướng hình ảnh | [`mockups/directions-mini-app.html`](mockups/directions-mini-app.html) | `DESIGN.md` |
 | W-Mật độ | Web: hai mật độ cho Hàng chờ của Admin (1366 × 768) và hai sắc đỏ của dải Cảnh báo đỏ | [`mockups/web-density-options.html`](mockups/web-density-options.html) | Web: Responsive & Platform, Key Flows UJ-2; `DESIGN.md` |
 | W-Hàng chờ | Web: Web-4 Hàng chờ của Admin, lúc không có Cờ Chờ xác nhận (A) và lúc có Cờ, dải Cảnh báo đỏ hiện (B); khung 1366, vạch đứt ở 768px | [`mockups/web-hang-cho.html`](mockups/web-hang-cho.html) | Web: Information Architecture, Component Patterns (`web-split-view`, `web-action-panel`, `web-alert-band`), State Patterns, Key Flows UJ-2, UJ-9 |
@@ -99,7 +100,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
   - "HÀNG 1 — UJ-1: gửi phản ánh" (UJ-1 #2-#8, 1a, 1b): khung "Trang chủ", "Gửi phản ánh — Loại", "Gửi phản ánh — Ảnh và mô tả", "Gửi phản ánh — Vị trí", "Gửi phản ánh — Xem lại", "Đã nhận phản ánh"; hàng phụ bên dưới: "Đăng ký lần đầu" (1a, vẽ một màn), "Vị trí — ngoài phường" (nhánh lỗi UJ-1), "Gửi — không có mạng" (1b).
   - "HÀNG 2 — theo dõi" (UJ-1 #9-#10, 1c): khung "Thông báo", "Chi tiết phản ánh" (nhãn CLIMAX — UJ-1 #10), "Phản ánh của tôi".
   - "HÀNG 3 — Chi tiết phản ánh ở các trạng thái khác" (1d, UJ-8 anh Khoa, UJ-9): khung Bị từ chối, Ngoài thẩm quyền, Có chất thải nguy hại, Có Yêu cầu bổ sung, Trả lời.
-  - Chưa có khung cho: đăng nhập ngầm đang chạy, 2a/2b tách đôi, từ chối quyền ảnh, hàng ảnh lỗi dưới lưới, nút điều khiển ghim, ảnh tải lỗi ở Chi tiết, nhánh 1e.
+  - Chưa có khung cho: đăng nhập ngầm đang chạy, 2a/2b tách đôi, từ chối quyền ảnh, hàng ảnh lỗi dưới lưới, nút điều khiển ghim, ảnh tải lỗi ở Chi tiết, nhánh 1e. Từ 28/11 các trạng thái này (trừ 2a/2b tách đôi, đã có F04, F05) có hình ở MA-Trạng thái phụ.
 - Hai wireframe vẽ trước các quyết định 23/11, chưa kiểm bằng mắt. Câu chữ trong ngoặc vuông ở wireframe là câu chờ duyệt; câu dùng để dựng nằm ở § Copy Deck.
 - **Mock:** chỉ hướng B "Giấy kem" (lớp `.dir-b`) được chọn. Hướng bị loại: A Công vụ (dải đỏ đặc, họa tiết bậc thang), C Mù tạt ấm (mảng vàng lớn, bóng, nút viên thuốc, chữ 800), D Phiếu hồ sơ (khung hai nét, chữ hoa, họa tiết thoi).
 
@@ -1018,7 +1019,7 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 
 | Màn | Trạng thái | Cách hiển thị |
 | --- | --- | --- |
-| Mọi màn | Mở Mini App, đăng nhập ngầm đang chạy | Trang chủ hiện ngay: tiêu đề, nút Gửi phản ánh, dòng bản nháp (đọc từ `nativeStorage`); khu phản ánh gần đây là `skeleton`. Chạm Gửi phản ánh lúc này: `button-primary-hero`. Quá 10 giây chưa xong `[ASSUMPTION]` thì chuyển sang trạng thái Đăng nhập ngầm thất bại. |
+| Mọi màn | Mở Mini App, đăng nhập ngầm đang chạy | Trang chủ hiện ngay: tiêu đề, nút Gửi phản ánh, dòng bản nháp (đọc từ `nativeStorage`); khu phản ánh gần đây là `skeleton`. Chạm Gửi phản ánh lúc này: `button-primary-hero` nhận chạm, chờ đăng nhập xong rồi mở luồng gửi (memlog 28/11). Quá 10 giây chưa xong `[ASSUMPTION]` thì chuyển sang trạng thái Đăng nhập ngầm thất bại. |
 | Mọi màn | Đăng nhập ngầm thất bại | Màn chặn với `err.zalo` và Thử lại. |
 | Trang chủ | Rỗng (gồm lần đầu dùng) · F02 | Nút Gửi phản ánh; khu phản ánh gần đây thay bằng `home.empty`. Không hình minh họa. |
 | Trang chủ | Lỗi / mất mạng | `inline-message` ở khu phản ánh gần đây. Nút Gửi và dòng bản nháp vẫn dùng được. |
@@ -1046,7 +1047,7 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | B3 Vị trí | Bản đồ lỗi hoặc mất mạng, chưa có tọa độ | `err.map` + Thử lại; Tiếp khóa. |
 | B3 Vị trí | Bản đồ lỗi hoặc mất mạng, đã có GPS hoặc EXIF trong phường | `inline-message` thông tin `err.map-has-loc`; Tiếp mở (Story 2.7, còn mở: Open Questions 1). |
 | B3 Vị trí | Ngoài phường · F10 | `inline-message` lỗi `err.out-of-ward` ngay dưới bản đồ khi đặt ghim, đọc qua `role="alert"`; Tiếp khóa; chạm bản đồ hoặc Dịch ghim vào trong phường thì mở. Áp cho mọi nguồn GPS, EXIF, ghim. |
-| B4 Xem lại | Bình thường | Bốn dòng xem lại (`list-row`): Loại phản ánh, Ảnh, Mô tả, Vị trí (bản đồ nhỏ và dòng nguồn); chạm một dòng về bước đó. Không hiện địa chỉ: địa chỉ chỉ có sau khi gửi (Open Questions 2). |
+| B4 Xem lại | Bình thường | Bốn dòng xem lại (`list-row`): Loại phản ánh, Ảnh (tối đa ba ảnh nhỏ 40px), Mô tả, Vị trí (bản đồ nhỏ 72 × 56 và dòng nguồn; memlog 28/11); chạm một dòng về bước đó. Không hiện địa chỉ: địa chỉ chỉ có sau khi gửi (Open Questions 2). |
 | B4 Xem lại | Bản đồ nhỏ không tải được | Dòng Vị trí chỉ còn chữ `b3.source`; không báo lỗi; Gửi vẫn mở. |
 | B4 Xem lại | Còn ảnh đang tải | Gửi khóa, dòng lý do `b4.uploading`; mở khi mọi ảnh xong hoặc bị bỏ `[ASSUMPTION]`. |
 | B4 Xem lại | Nội dung đồng ý đổi phiên bản | `inline-message` thông tin `b4.consent-changed` trên chân wizard. Chạm Gửi mở 2b; đồng ý xong về B4 và gửi tiếp với cùng `Idempotency-Key` `[ASSUMPTION]`. |
@@ -2225,6 +2226,19 @@ Nguồn duy nhất của chuỗi giao diện. Mục khác chỉ ghi id (`home.ti
 | `sr.hazard` | Khối nguy hại (`role="region"`) | "Cảnh báo chất thải nguy hại" | chờ duyệt `[ASSUMPTION]` |
 | `sr.loading` | Vùng `skeleton` | "Đang tải" | spine |
 | `sr.textsize` | Đổi Cỡ chữ (`role="status"`) | Ví dụ "Đã đổi cỡ chữ sang Lớn" | spine |
+
+**Chuỗi lấy từ mock 28/11, Mini App** (Loại nguồn: chờ duyệt `[ASSUMPTION]`; hình ở MA-Trạng thái phụ).
+
+| id | Chỗ | Chuỗi | Loại nguồn |
+| --- | --- | --- | --- |
+| `err.zalo.hint` | Màn chặn Đăng nhập ngầm thất bại, dưới `err.zalo` | "Kiểm tra mạng rồi thử lại." | chờ duyệt `[ASSUMPTION]` |
+| `err.no-pin` | B3, dòng lý do khi Tiếp khóa (chưa có ghim) | "Cần ghim vị trí trên bản đồ." | chờ duyệt `[ASSUMPTION]` |
+| `reply.field` | Trả lời Yêu cầu bổ sung, ô chữ | Nhãn "Trả lời"; chữ mờ "Gõ câu trả lời" | chờ duyệt `[ASSUMPTION]` |
+| `err.reply-empty` | Trả lời Yêu cầu bổ sung, dòng lý do khi Gửi trả lời khóa | "Cần gõ câu trả lời hoặc thêm ảnh." | chờ duyệt `[ASSUMPTION]` |
+| `btn.back-detail` | Trả lời Yêu cầu bổ sung, sau `err.ycbs-closed` | "Về Chi tiết" | chờ duyệt `[ASSUMPTION]` |
+| `profile.register` | Hồ sơ chưa đăng ký, dưới `profile.unregistered` | Câu "Đăng ký bằng số điện thoại Zalo để gửi phản ánh."; nút "Đăng ký" (mở 2a) | chờ duyệt `[ASSUMPTION]` |
+| `profile.name-edit` | Hồ sơ, sửa họ tên tại chỗ | Nút "Lưu" (nút chính) và "Hủy"; lỗi mất mạng "Không có kết nối mạng. Chưa lưu được họ tên." dưới ô | chờ duyệt `[ASSUMPTION]` |
+| `b2.labels` | B2, tiêu đề khối và ô mô tả | "Ảnh hiện trường"; nhãn "Mô tả (tùy chọn)"; chữ mờ "Ví dụ: đống xà bần cạnh kênh, đổ từ đêm qua" | chờ duyệt `[ASSUMPTION]` (theo frame F07) |
 
 ### Web
 
