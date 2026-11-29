@@ -8,12 +8,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -147,10 +149,7 @@ public class GlobalExceptionHandler {
 		if (ex instanceof HandlerMethodValidationException validationException) {
 			return handleHandlerMethodValidation(validationException);
 		}
-		int statusCode = ex.getStatusCode().value();
-		var status = ApiErrorResponseWriter.resolveHttpStatus(statusCode);
-		ApiErrorCode code = ApiErrorController.mapStatus(status.value());
-		return writer.toResponseEntity(status, code, ApiErrorMessages.forCode(code));
+		return writeSpringError(ex);
 	}
 
 	@ExceptionHandler(AuthenticationException.class)
@@ -165,8 +164,20 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiError> handleUnexpected(Exception ex) {
+		if (ex instanceof ErrorResponse error) {
+			if (error.getStatusCode().is5xxServerError()) {
+				log.error("Spring MVC request failed with status " + error.getStatusCode().value(), ex);
+			}
+			return writeSpringError(error);
+		}
 		log.error("Unhandled application exception", ex);
 		return writer.toResponseEntity(ApiErrorCode.INTERNAL_ERROR, ApiErrorMessages.INTERNAL_ERROR);
+	}
+
+	private ResponseEntity<ApiError> writeSpringError(ErrorResponse error) {
+		HttpStatusCode status = ApiErrorResponseWriter.resolveHttpStatus(error.getStatusCode().value());
+		ApiErrorCode code = ApiErrorController.mapStatus(status.value());
+		return writer.withHeaders(status, error.getHeaders(), code, ApiErrorMessages.forCode(code));
 	}
 
 	private ApiErrorField toFieldError(FieldError error) {
