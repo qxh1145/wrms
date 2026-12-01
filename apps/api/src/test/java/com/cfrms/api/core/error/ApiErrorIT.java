@@ -23,9 +23,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 
 @ActiveProfiles("test")
-@Import({ TestcontainersConfiguration.class, ErrorProbeControllers.class })
+@Import({ TestcontainersConfiguration.class, TestProbeSecurityConfiguration.class, ErrorProbeControllers.class })
 @SpringBootTest
 @AutoConfigureMockMvc
 class ApiErrorIT {

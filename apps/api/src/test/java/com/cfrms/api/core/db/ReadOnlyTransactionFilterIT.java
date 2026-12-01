@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 import com.cfrms.api.core.json.JsonProbeControllers;
@@ -34,6 +35,7 @@ import com.cfrms.api.core.json.JsonProbeControllers;
 @ActiveProfiles("test")
 @Import({
 	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
 	ReadOnlyProbeControllers.class,
 	ReadOnlyProbeSupport.class,
 	ErrorProbeControllers.class,

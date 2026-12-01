@@ -34,6 +34,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 import com.cfrms.api.core.json.JsonProbeControllers;
 import com.sun.net.httpserver.HttpServer;
@@ -41,7 +42,12 @@ import com.sun.net.httpserver.HttpServer;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 @ActiveProfiles("test")
-@Import({ TestcontainersConfiguration.class, ErrorProbeControllers.class, JsonProbeControllers.class })
+@Import({
+	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
+	ErrorProbeControllers.class,
+	JsonProbeControllers.class
+})
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {

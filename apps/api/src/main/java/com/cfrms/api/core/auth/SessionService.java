@@ -1,0 +1,127 @@
+package com.cfrms.api.core.auth;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.UUID;
+
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.cfrms.api.core.error.ApiErrorCode;
+import com.cfrms.api.core.error.BusinessException;
+
+/**
+ * Sole writer for server-side {@code session} rows (AD-5, AD-25 rule 2).
+ */
+@Service
+public class SessionService {
+
+	private static final int TOKEN_BYTE_LENGTH = 32;
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final HexFormat HEX_FORMAT = HexFormat.of();
+
+	private final SessionRepository sessionRepository;
+	private final AuthProperties properties;
+	private final Clock clock;
+
+	SessionService(SessionRepository sessionRepository, AuthProperties properties, Clock clock) {
+		this.sessionRepository = sessionRepository;
+		this.properties = properties;
+		this.clock = clock;
+	}
+
+	/**
+	 * Verifies that {@code role} is allowed to authenticate from {@code actualClientType}.
+	 */
+	public void verifyPlatform(Role role, ClientType actualClientType) {
+		ClientType expected = role.expectedClientType();
+		if (expected != actualClientType) {
+			throw new BusinessException(ApiErrorCode.WRONG_PLATFORM, expected.wrongPlatformMessage());
+		}
+	}
+
+	/**
+	 * Creates a server-side session for {@code userId} inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public CreatedSession createSession(UUID userId, Role role, ClientType actualClientType) {
+		verifyPlatform(role, actualClientType);
+
+		String rawToken = generateRawToken();
+		String tokenHash = hashToken(rawToken);
+		Instant now = Instant.now(clock);
+		Instant expiresAt = now.plus(properties.ttlFor(actualClientType));
+
+		SessionEntity entity = new SessionEntity(
+			UUID.randomUUID(),
+			userId,
+			tokenHash,
+			actualClientType,
+			now,
+			now,
+			expiresAt
+		);
+		sessionRepository.save(entity);
+		return new CreatedSession(entity.getId(), rawToken, actualClientType, expiresAt);
+	}
+
+	/**
+	 * Deletes a single session inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void revokeSession(UUID sessionId) {
+		sessionRepository.deleteById(sessionId);
+	}
+
+	/**
+	 * Deletes all sessions belonging to {@code userId} inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void revokeAllForUser(UUID userId) {
+		sessionRepository.deleteByUserId(userId);
+	}
+
+	public ResponseCookie buildWebSessionCookie(String rawToken) {
+		return ResponseCookie.from(properties.cookieName(), rawToken)
+			.httpOnly(true)
+			.secure(true)
+			.sameSite("Strict")
+			.path("/")
+			.build();
+	}
+
+	public ResponseCookie buildClearedWebSessionCookie() {
+		return ResponseCookie.from(properties.cookieName(), "")
+			.httpOnly(true)
+			.secure(true)
+			.sameSite("Strict")
+			.path("/")
+			.maxAge(0)
+			.build();
+	}
+
+	static String hashToken(String rawToken) {
+		try {
+			MessageDigest digest = MessageDigest.getInstance("SHA-256");
+			byte[] hashed = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+			return HEX_FORMAT.formatHex(hashed);
+		}
+		catch (NoSuchAlgorithmException ex) {
+			throw new IllegalStateException("SHA-256 unavailable", ex);
+		}
+	}
+
+	private static String generateRawToken() {
+		byte[] bytes = new byte[TOKEN_BYTE_LENGTH];
+		SECURE_RANDOM.nextBytes(bytes);
+		return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+	}
+}

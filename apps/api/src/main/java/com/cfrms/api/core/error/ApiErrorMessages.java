@@ -10,6 +10,7 @@ public final class ApiErrorMessages {
 	public static final String MALFORMED_REQUEST = "Nội dung yêu cầu không đọc được.";
 	public static final String UNAUTHENTICATED = "Bạn chưa đăng nhập.";
 	public static final String FORBIDDEN = "Bạn không có quyền thực hiện thao tác này.";
+	public static final String WRONG_PLATFORM = "Tài khoản không dùng được trên nền tảng này.";
 	public static final String NOT_FOUND = "Không tìm thấy tài nguyên yêu cầu.";
 	public static final String METHOD_NOT_ALLOWED = "Phương thức HTTP không được hỗ trợ cho đường dẫn này.";
 	public static final String NOT_ACCEPTABLE = "Máy chủ không thể trả về định dạng được chấp nhận.";
@@ -33,6 +34,7 @@ public final class ApiErrorMessages {
 			case MALFORMED_REQUEST -> MALFORMED_REQUEST;
 			case UNAUTHENTICATED -> UNAUTHENTICATED;
 			case FORBIDDEN -> FORBIDDEN;
+			case WRONG_PLATFORM -> WRONG_PLATFORM;
 			case NOT_FOUND -> NOT_FOUND;
 			case METHOD_NOT_ALLOWED -> METHOD_NOT_ALLOWED;
 			case NOT_ACCEPTABLE -> NOT_ACCEPTABLE;

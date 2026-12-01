@@ -18,11 +18,17 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 
 @ActiveProfiles("test")
-@Import({ TestcontainersConfiguration.class, JsonProbeControllers.class, ErrorProbeControllers.class })
+@Import({
+	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
+	JsonProbeControllers.class,
+	ErrorProbeControllers.class
+})
 @SpringBootTest
 @AutoConfigureMockMvc
 class JsonMvcIT {
