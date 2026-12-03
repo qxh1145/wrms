@@ -31,7 +31,7 @@ Không merge `develop` vào `main`: merge sẽ kéo tài liệu AI theo. Chỉ l
 
 ```bash
 git switch main
-git checkout develop -- apps services packages contracts config deploy README.md .gitignore
+git checkout develop -- apps services packages contracts config deploy scripts LICENSE README.md .gitignore
 git commit -m "chore: sync code from develop"
 ```
 

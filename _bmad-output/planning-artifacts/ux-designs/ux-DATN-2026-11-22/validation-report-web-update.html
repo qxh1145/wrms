@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX Design Validation: WRMS Web — Update 27/11</title>
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --border: #e7e5e4;
+    --text: #1c1917;
+    --muted: #78716c;
+
+    --verdict-strong: #16a34a;
+    --verdict-adequate: #65a30d;
+    --verdict-thin: #d97706;
+    --verdict-broken: #dc2626;
+
+    --sev-low: #64748b;
+    --sev-medium: #ca8a04;
+    --sev-high: #ea580c;
+    --sev-critical: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+
+  header.report-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .title h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .title .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .synthesis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--muted);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 15.5px;
+  }
+  .synthesis p { margin: 0 0 10px; }
+  .synthesis p:last-child { margin-bottom: 0; }
+
+  .dimension-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .dim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .dim-card .dim-name { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .dim-card .dim-verdict { font-size: 14px; font-weight: 600; }
+
+  section.dimension, section.reviewer-section { margin-bottom: 14px; }
+  section.dimension details, section.reviewer-section details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section summary {
+    padding: 14px 20px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  section summary::-webkit-details-marker { display: none; }
+  section summary::before {
+    content: "▸";
+    display: inline-block;
+    color: var(--muted);
+    transition: transform 0.15s ease;
+  }
+  section details[open] summary::before { transform: rotate(90deg); }
+  section summary h2 {
+    display: inline;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex: 1;
+  }
+  .verdict-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: white;
+  }
+  .verdict-strong { background: var(--verdict-strong); }
+  .verdict-adequate { background: var(--verdict-adequate); }
+  .verdict-thin { background: var(--verdict-thin); }
+  .verdict-broken { background: var(--verdict-broken); }
+
+  .dim-body { padding: 4px 20px 18px; }
+  .dim-judgment { color: var(--text); font-size: 14.5px; }
+  .dim-judgment p { margin: 0 0 10px; }
+
+  .findings-list { padding: 0 20px 4px; }
+  article.finding {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  article.finding:first-child { border-top: none; }
+  article.finding header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+  .badge-sev-low { background: rgba(100, 116, 139, 0.12); color: var(--sev-low); }
+  .badge-sev-medium { background: rgba(202, 138, 4, 0.14); color: var(--sev-medium); }
+  .badge-sev-high { background: rgba(234, 88, 12, 0.14); color: var(--sev-high); }
+  .badge-sev-critical { background: rgba(220, 38, 38, 0.14); color: var(--sev-critical); }
+  .finding-title { margin: 0; font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .finding-location { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+  .finding-note, .finding-fix { margin-top: 6px; font-size: 14px; }
+  .finding-fix strong { color: var(--muted); font-weight: 500; }
+
+  .reviewer-source {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .mechanical {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+  .mechanical h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mechanical ul { margin: 0; padding-left: 20px; }
+  .mechanical li { margin-bottom: 4px; color: var(--text); }
+
+  footer.report-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: #f5f5f4; padding: 0 3px; border-radius: 3px; }
+  table.counts { border-collapse: collapse; margin: 10px 0 0; font-size: 14px; }
+  table.counts th, table.counts td { border: 1px solid var(--border); padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header class="report-header">
+      <div class="title">
+        <h1>WRMS Web · Update 27/11 — UX Design Validation Report</h1>
+        <div class="subtitle">D:\02_Study\FPT_University\DATN\_bmad-output\planning-artifacts\ux-designs\ux-DATN-2026-11-22\DESIGN.md · EXPERIENCE.md · mockups/web-*.html</div>
+      </div>
+    </header>
+
+    <div class="synthesis">
+      <p>Về cơ học, đợt Update Web 27/11 sạch: 194 id web.* mỗi id định nghĩa đúng một lần và không id nào dùng mà thiếu định nghĩa (cả trong mock), 0 tham chiếu token hỏng, 0 link hỏng, 0 file mồ côi, cột Hình của cả 15 dòng Web khớp đúng khung trong file, cả 14 mock theo thứ tự header → nav → main, không hex ngoài token trong UI. Các quyết định 27/11 (hộp hết phiên, tên dòng ink, Web-19 Sửa…, Web-20, DOM) đều đã vào mock.</p>
+      <p>Chỗ yếu là mock mới vẽ nhiều hơn spine đặc tả. Hai lỗi high: nút menu tài khoản là div/span ở 13/14 mock nên lối Đăng xuất không dùng được bằng bàn phím nếu FE chép mock (Lens 3), và khoảng 9–12 nút "…" ở Quản trị mở những hộp không có id, chữ hay hình (Lens 1 + 2). Ở mức medium, hộp hết phiên và Web-20 là hai hành vi mới chưa khép: <code>DESIGN.md</code> chưa biết ngoại lệ, câu "ngoại lệ duy nhất" sai, Đăng xuất bỏ nháp không hỏi, Web-20 chưa có câu "chỉ để xem". Ba mock key 23/11 còn lệch dữ liệu mẫu và thiếu liên kết bỏ qua. Không có lỗi critical; FE dựng được, nhưng phải tự đoán ở Quản trị và hộp hết phiên.</p>
+      <p>Sau khi gộp: 49 finding thô từ 3 lens còn 38 finding (2 high, 12 medium, 24 low). Đề bài ghi bảng "Chuỗi lấy từ mock 27/11" có 18 id; thực tế là 17, khớp memlog.</p>
+      <table class="counts"><tr><th>Nguồn</th><th>critical</th><th>high</th><th>medium</th><th>low</th><th>Tổng</th></tr>
+<tr><td>Lens 1 · Rubric (thô)</td><td>0</td><td>1</td><td>8</td><td>9</td><td>18</td></tr>
+<tr><td>Lens 2 · Mock↔spine (thô)</td><td>0</td><td>0</td><td>5</td><td>10</td><td>15</td></tr>
+<tr><td>Lens 3 · A11y (thô)</td><td>0</td><td>1</td><td>5</td><td>10</td><td>16</td></tr>
+<tr><td><strong>Sau gộp</strong></td><td>0</td><td>2</td><td>12</td><td>24</td><td>38</td></tr>
+      </table>
+    </div>
+
+    <div class="dimension-summary">
+      <div class="dim-card">
+        <div class="dim-name">1. Flow coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">2. Token completeness</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">3. Component coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">4. State coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">5. Visual reference coverage</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">6. Bloat & overspecification</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">7. Inheritance discipline</div>
+        <div class="dim-verdict" style="color: var(--verdict-adequate)">adequate</div>
+      </div>
+      <div class="dim-card">
+        <div class="dim-name">8. Shape fit</div>
+        <div class="dim-verdict" style="color: var(--verdict-strong)">strong</div>
+      </div>
+    </div>
+
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Flow coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Mọi số bước UJ mà mock mới trích đều có trong Key Flows; Update không đổi Key Flows. Phát hiện 23/11 (UJ-4, 6, 8 chỉ là nhánh phụ; UJ-7 thiếu nhánh 409) còn nguyên, không nặng thêm.</p>
+            <p><em>không có finding mới</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding"><div class="finding-note">Không có finding mới.</div></article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Token completeness</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>0 tham chiếu {…} hỏng trong hai spine; <code>web-list-row</code>.titleColor có ở frontmatter với nguồn memlog. Không hex ngoài token trong UI của 13/14 mock (Lens 2 quét cả mã nguồn lẫn màu render); ngoại lệ ở Nghiệm thu là khung trình bày (G29).</p>
+            <p><em>không có finding mới</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding"><div class="finding-note">Không có finding mới.</div></article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details open>
+        <summary>
+          <h2>Component coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>20 component web-* có ở cả hai spine. Mock mới vẽ nhiều hơn spine đặc tả: các hộp Quản trị, ngoại lệ hộp hết phiên ở <code>DESIGN.md</code>, màu ô liên kết của bảng.</p>
+            <p><em>1 high · 2 medium · 2 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">G2 · Khoảng 9–12 nút "…" ở Quản trị (Web-15 → Web-18) mở hộp không có đặc tả</h3>
+              <span class="finding-location">web-quan-tri.html khung 1–4; EXPERIENCE.md:305 (IA "Hộp và biểu mẫu trong màn"), :2440–2443 (web.admin.*); State Patterns Quản trị</span>
+            </header>
+            <div class="finding-note">Các nút Khóa…, Đặt lại mật khẩu…, Thêm Lĩnh vực…, Thêm Loại phản ánh…, Đổi tên hiển thị…, Ẩn…, Thêm Đơn vị…, Sửa…, Thêm quy tắc…, Xóa quy tắc… mang dấu "…" (tức mở <code>web-modal</code>) nhưng không hộp nào có id <code>web.modal.*</code>, không có trong danh sách hộp của IA, không có khung ở W-Hộp thoại. FE không có tiêu đề, ô, nút, câu hệ quả. Hai hộp chạm nghiệp vụ: Đặt lại mật khẩu (mật khẩu tạm hiện ra hay giao ngoài? có bật PASSWORD_CHANGE_REQUIRED?) và Xóa quy tắc (phá hủy, chưa có "Không hoàn tác được."). Hộp Khóa (nêu số Nhóm đang mở) và Ẩn Đơn vị (nêu số Nhiệm vụ đang mở) có hành vi ở State Patterns mà không có chữ. Nặng lên từ review 23/11 (§4, medium) vì mock đã vẽ nút.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm vào Copy Deck và danh sách IA: <code>web.modal.account-lock</code>, <code>web.modal.password-reset</code>, <code>web.modal.category-edit</code>, <code>web.modal.hide</code> (Lĩnh vực/Loại/Đơn vị), <code>web.modal.unit</code>, <code>web.modal.rule</code>, <code>web.modal.rule-delete</code> (phá hủy), mỗi hộp theo cấu tạo <code>web-modal</code>, đánh dấu chờ duyệt. Vẽ ít nhất Khóa… và Xóa quy tắc… trong <code>web-hop-thoai.html</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G3 · <code>DESIGN.md</code> chưa biết ngoại lệ hộp hết phiên; Đăng xuất là liên kết 72×23px</h3>
+              <span class="finding-location">DESIGN.md:617 (frontmatter web-modal.note), :1355 (Nút trên Web), :1616 (Do's and Don'ts); web-hop-thoai.html khung 7</span>
+            </header>
+            <div class="finding-note">Ba chỗ của <code>DESIGN.md</code> vẫn ghi "Hủy đầu hàng", không tả liên kết Đăng xuất căn trái (mock dùng justify-content:space-between). Đăng xuất là lối ra duy nhất của hộp không có Hủy/Esc/nút đóng nhưng là điều khiển nhỏ nhất (72×23, đạt 2.5.8 nhờ khoảng cách ở 1366px), accent không gạch chân, chưa nói dưới 768px xếp dọc ra sao.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm vào <code>web-modal</code> (frontmatter và prose): "<code>web.modal.session</code>: không Hủy, không nút đóng; đầu hàng là Button type=link <code>web.btn.logout</code> căn trái, cao {spacing.web-control-height}, gạch chân; dưới 768px xếp dọc, Đăng nhập dưới cùng; trỏ <code>EXPERIENCE.md</code> <code>web-modal</code>". Sửa mock khung 7 cho khớp.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G6 · Màu tên ở ô đầu dòng <code>web-table</code> (accent) lệch <code>web-list-row</code> (ink); spine chưa nói</h3>
+              <span class="finding-location">DESIGN.md:499, :1372, :1375; web-tat-ca-nhom, web-nhom-cua-toi, web-nhiem-vu, web-nhom-nguy-hai, web-quan-tri khung 1, 3</span>
+            </header>
+            <div class="finding-note">Quyết định 27/11 chỉ áp cho <code>web-list-row</code>. Mọi bảng trong mock mới dựng ô đầu là th scope=row chứa a.lnk màu accent 600. Dưới 768px bảng thành <code>web-list-row</code> nên cùng tên đổi màu. Prose <code>web-list-row</code> cũng chưa ghi màu tên, chỉ frontmatter có.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Chốt một: thêm <code>web-table</code>.rowLinkColor (ink hay accent) kèm lý do, hoặc ghi ở prose <code>web-table</code> "ô đầu dòng là liên kết, chữ {colors.ink} như <code>web-list-row</code>" và sửa 6 khung. Thêm câu màu tên vào prose <code>web-list-row</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G15 · Component chưa có đặc tả hình Web: Switch, Radio dạng thẻ, khoảng ngày</h3>
+              <span class="finding-location">web-dang-nhap-ho-so.html khung D (âm báo); web-quan-tri.html khung 7 (Web-21)</span>
+            </header>
+            <div class="finding-note">§ Components Web không có Switch, Radio.Group dạng thẻ, RangePicker.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm dòng "Dùng mặc định Ant Design Switch, Radio, DatePicker.RangePicker theo theme" hoặc tả phần lệch.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G16 · <code>web-table</code> ghi "Bấm dòng mở Chi tiết Nhóm" nhưng bảng Quản trị không có đích</h3>
+              <span class="finding-location">EXPERIENCE.md:694; web-quan-tri.html khung 1–5</span>
+            </header>
+            <div class="finding-note">Bảng Web-15 → Web-19 có cột Thao tác, không có Chi tiết Nhóm.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi "Bảng Quản trị: dòng không bấm được; thao tác ở cột Thao tác" (hoặc nêu đích).</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>State coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>State Patterns đã có dòng cho Web-3, Web-14 và Quản trị sau 23/11. Còn hở ở hai hành vi mới: hộp hết phiên và Web-20 Mở lại.</p>
+            <p><em>2 medium · 1 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G4 · Hộp hết phiên: hệ quả của hai lối ra và đích tiêu điểm chưa chốt</h3>
+              <span class="finding-location">EXPERIENCE.md web-modal (Ngoại lệ, Đọc), State Patterns Web "Hết phiên", :2290; web-hop-thoai.html khung 7 (chú thích dòng 298, 305)</span>
+            </header>
+            <div class="finding-note">(a) Ô tên đăng nhập điền sẵn nhưng sửa được: đăng nhập tài khoản khác thì trang, bộ lọc, nháp sessionStorage của người trước vẫn giữ. (b) Đăng xuất bỏ nháp không hỏi, trái lời hứa "trang đang mở được giữ" của <code>web.err.session</code>; chưa nói về đâu (Web-1?). (c) Spine nói tiêu điểm vào "ô nhập đầu tiên", chú thích mock nói "ô mật khẩu". (d) Thân hộp không gắn aria-describedby; vùng alert gốc có thể đọc trùng. (e) Chú thích khung 7 và câu mở đầu "Tám hộp thoại" đã cũ so với quyết định 27/11.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Spine: ô tên đăng nhập chỉ đọc (hoặc đổi tài khoản thì tải lại về màn đầu, xóa nháp); tiêu điểm vào ô mật khẩu; thân hộp gắn aria-describedby, alert gốc không đọc thêm; Đăng xuất: còn nháp thì hỏi một câu ngay trong hộp, không còn thì về Web-1, tiêu điểm tới h1 [ASSUMPTION nếu chưa chốt]. Mock: sửa chú thích khung 7 và câu mở đầu ("Chín hộp thoại và một message").</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 3 · A11y + Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G7 · Web-20 "Mở lại dữ liệu đang ẩn": chưa có trạng thái, câu báo "chỉ để xem", quy tắc tiêu điểm</h3>
+              <span class="finding-location">EXPERIENCE.md:300 (IA Web-20); Copy Deck web.btn.reveal, web.hidden.note; web-quan-tri.html khung 6b</span>
+            </header>
+            <div class="finding-note">Quyết định 27/11 chỉ nằm ở IA. Thiếu: dòng State Patterns cho đang mở / đã mở / link ảnh hết hạn / lỗi; câu cho Admin biết trước rằng mỗi lần mở ghi lịch sử, tải lại thì ẩn lại, lịch xóa 90 ngày không đổi; khung vẽ trạng thái đã mở; tiêu điểm đi đâu khi nút biến mất, câu role=status, alt ảnh. Nút chính nền đặc chữ "Mở lại" dễ hiểu nhầm là khôi phục Phản ánh (dữ liệu riêng tư FR-41). Trang chi tiết 6b chưa có mã màn/route.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm 3–4 dòng "Quản trị · Dữ liệu ẩn" vào State Patterns; id <code>web.hidden.reveal-note</code> đặt trên nút; <code>web.msg.revealed</code> đọc qua status, tiêu điểm tới h2 phần vừa hiện, ảnh alt theo <code>web.sr.photo</code>; ghi 6b là route con của Web-20; vẽ khung 6c; cân nhắc hạ nút thành nút phụ.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 2 · Mock↔spine + Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G17 · <code>web.err.setting-range</code> không được State Patterns hay <code>web.modal.setting</code> trỏ tới</h3>
+              <span class="finding-location">EXPERIENCE.md:1130, :2291</span>
+            </header>
+            <div class="finding-note">Id chỉ xuất hiện ở Copy Deck và mock.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm <code>web.err.setting-range</code> vào hai chỗ trên.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Visual reference coverage</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>15 file web-*.html đều có dòng ở § Tham chiếu hình, cột Hình khớp đúng khung trong từng file, 0 link hỏng, 0 file mồ côi. Lệch: <code>DESIGN.md</code> chưa cập nhật, ba mock cũ thiếu liên kết bỏ qua.</p>
+            <p><em>2 medium · 2 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G10 · Đoạn Tham chiếu hình của <code>DESIGN.md</code> vẫn ở trạng thái 23/11</h3>
+              <span class="finding-location">DESIGN.md:805</span>
+            </header>
+            <div class="finding-note">Vẫn ghi "Web: chưa có Figma" và chỉ kê <code>web-density-options</code> cùng 3 mock key. Trái với <code>EXPERIENCE.md:112</code> ("Cả 21 màn Web có mock HTML"). Người đọc <code>DESIGN.md</code> trước sẽ nghĩ 18 màn chưa có hình.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Viết lại bullet Web thành câu trỏ về <code>EXPERIENCE.md</code> § Tham chiếu hình (21 màn, 14 mock, Figma Web dở dang, chưa dùng làm nguồn), như bullet Mobile.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G11 · Ba mock cũ (đã sửa landmark 27/11) không có liên kết bỏ qua; liên kết .sr ở 11 mock mới không hiện khi có tiêu điểm</h3>
+              <span class="finding-location">web-hang-cho.html, web-chi-tiet-nhom.html, web-nghiem-thu.html (6 khung); lớp .sr ở 11 mock mới; Accessibility Floor Web, web.sr.skip</span>
+            </header>
+            <div class="finding-note">Ba màn hay dùng nhất (đỉnh UJ-2, UJ-5) không có <code>web.sr.skip</code> và main không có id, trong khi đoạn Web. ngầm coi chúng là chuẩn landmark. Ở 11 mock mới, .sr không có kiểu :focus và màu mặc định #0000EE nên khi Tab vào vẫn không thấy. WCAG 2.4.1, 2.4.7.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm &lt;a class="sr" href="#mainX"&gt;Tới nội dung chính&lt;/a&gt; và id cho main ở 6 khung; thêm .sr:focus{position:static;clip:auto;width:auto;height:auto;color:var(--accent)} và ghi cách hiện khi có tiêu điểm ở <code>DESIGN.md</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y + Lens 1 · Rubric + Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G18 · Dòng Figma Web (dở dang) trỏ gốc file, không tới node; lỗi web/input chưa ghi</h3>
+              <span class="finding-location">EXPERIENCE.md:85</span>
+            </header>
+            <div class="finding-note">Tham chiếu không cụ thể theo mục 5; chữ Value của web/input căn giữa (memlog).</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm node-id của Section Web khi có lượt MCP; ghi lỗi web/input ở cột Dùng ở.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G19 · Số đo [ASSUMPTION] của 11 mock mới không có trong Sổ giả định; A13 đã cũ</h3>
+              <span class="finding-location">DESIGN.md:1689 (A13); chú thích &lt;style&gt; trong 11 mock</span>
+            </header>
+            <div class="finding-note">A13 vẫn ghi "Web chưa có key screen".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm A20 "Số đo tự chọn của 11 mock Web 27/11, chốt khi dựng Figma"; sửa cột Xác nhận ở của A13.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Bloat & overspecification</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>12 dòng Tham chiếu hình dài nhưng đúng việc; bảng "Chuỗi lấy từ mock 27/11" là bảng. Một chuỗi có hai id.</p>
+            <p><em>1 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G20 · "Tạo tài khoản…" có hai id</h3>
+              <span class="finding-location">EXPERIENCE.md:2393 (web.btn.account-create), :2440 (web.admin.account)</span>
+            </header>
+            <div class="finding-note">Cùng chuỗi, cùng chỗ Web-15.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Bỏ khỏi <code>web.admin.account</code>, ghi "Tạo tài khoản… (<code>web.btn.account-create</code>)".</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Inheritance discipline</h2>
+          <span class="verdict-pill verdict-adequate">adequate</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Ngoại lệ hộp hết phiên khớp giữa Component Patterns, IA, State Patterns, Copy Deck và mock khung 7, nhưng câu "ngoại lệ duy nhất" sai và Web-19 còn chữ tiếng Anh, thiếu khóa đồng ý.</p>
+            <p><em>3 medium · 2 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G5 · Câu "ngoại lệ duy nhất" của <code>web.modal.session</code> sai: <code>web.modal.discard</code> cũng không có Hủy</h3>
+              <span class="finding-location">EXPERIENCE.md:744 (Component Patterns), :2266 (Copy Deck), :2289 (web.modal.discard), :2395 (web.btn.cancel)</span>
+            </header>
+            <div class="finding-note"><code>web.modal.discard</code> có "Ở lại" (đầu hàng) và "Bỏ" (phá hủy), không có Hủy. FE theo quy tắc chung sẽ thêm Hủy, hộp có hai nút cùng nghĩa.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Hoặc ghi "Ở lại" là nhãn riêng của <code>web.btn.cancel</code> trong hộp này, hoặc ghi hai ngoại lệ ở cả ba chỗ. Sửa cột Dùng ở của <code>web.btn.cancel</code> thành "Mọi <code>web-modal</code>, trừ <code>web.modal.session</code>".</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G8 · Web-19 thiếu dòng "khóa nội dung đồng ý" dù có hành vi riêng</h3>
+              <span class="finding-location">EXPERIENCE.md:2444 (web.setting.names), IA Web-19, web.modal.setting, web.setting.consent-version; web-quan-tri.html khung 5; web-hop-thoai.html khung 10</span>
+            </header>
+            <div class="finding-note">IA và <code>web.modal.setting</code> có hành vi riêng (ô nhiều dòng, tăng phiên bản đồng ý), nhưng <code>web.setting.names</code> (10 tên) và bảng mock không có khóa này; khung 10 chỉ vẽ biến thể số. FE không biết tên dòng, cách hiện văn bản dài ở cột Giá trị, hình hộp biến thể TextArea.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm tên (vd "Nội dung đồng ý khi gửi phản ánh") vào <code>web.setting.names</code> và bảng Web-19, cột Giá trị hiện "Phiên bản {n} · sửa {thời điểm}"; vẽ khung 10b có <code>web.setting.consent-version</code> gắn aria-describedby với nút Lưu.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric + Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G9 · Chữ tiếng Anh "setting" trên giao diện</h3>
+              <span class="finding-location">EXPERIENCE.md:2291 (web.modal.setting); web-hop-thoai.html khung 10</span>
+            </header>
+            <div class="finding-note">Tiêu đề "Sửa setting", nút "Lưu setting" trái quy tắc "chỉ tiếng Việt" (<code>EXPERIENCE.md:171</code>) và lệch nhãn menu "Cài đặt".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi thành "Sửa cài đặt" / "Lưu cài đặt" ở Copy Deck và mock.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G21 · <code>web.modal.session</code> và <code>web.btn.logout</code> không trỏ nhau</h3>
+              <span class="finding-location">EXPERIENCE.md:2367</span>
+            </header>
+            <div class="finding-note">Hàng <code>web.modal.session</code> viết chữ "Đăng xuất" trực tiếp; Dùng ở của <code>web.btn.logout</code> chỉ "Menu tài khoản; Web-3".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Ghi "liên kết <code>web.btn.logout</code>" ở hàng <code>web.modal.session</code>; thêm <code>web.modal.session</code> vào Dùng ở của <code>web.btn.logout</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G22 · Hai câu chung chưa ghi ngoại lệ hộp hết phiên (Esc; "Mở từ nút có …")</h3>
+              <span class="finding-location">EXPERIENCE.md:1363 (bảng phím), web-modal câu mở đầu</span>
+            </header>
+            <div class="finding-note">Hộp hết phiên không Esc, không có nút mở.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm "(trừ <code>web.modal.session</code>)" ở hai chỗ.</div>
+            <div class="reviewer-source">Nguồn: Lens 1 · Rubric</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="dimension">
+      <details>
+        <summary>
+          <h2>Shape fit</h2>
+          <span class="verdict-pill verdict-strong">strong</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>Thứ tự section chuẩn; Update chỉ thêm dòng vào bảng có sẵn, không mở section mới.</p>
+            <p><em>không có finding mới</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding"><div class="finding-note">Không có finding mới.</div></article>
+        </div>
+      </details>
+    </section>
+    <section class="reviewer-section">
+      <details>
+        <summary>
+          <h2>Lens 2 · Đối chiếu mock ↔ spine</h2>
+          <span class="reviewer-source">review-web-update-mock-match.md</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>21 màn: 4 khớp (Web-1, 2, 11, 21), 14 lệch nhỏ, 3 lệch lớn (Web-6, Web-19, Web-20). Đạt: ≤ 1 nút chính mỗi khung và ở cuối hàng, nút phá hủy chữ đỏ, 7/7 nút khóa có dòng lý do <code>web.lock.*</code>, dấu "…" đúng mọi nhãn, không enum tiếng Anh, 17 id bảng "Chuỗi lấy từ mock 27/11" khớp nguyên văn. Phần còn lệch chủ yếu là dữ liệu mẫu giữa các file. Finding trùng với Lens 1/3 được xếp vào hạng mục rubric tương ứng.</p>
+            <p><em>Finding chỉ thuộc lens này: 2 medium · 7 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G12 · Ba mock key 23/11 lệch dữ liệu mẫu với 11 mock 27/11</h3>
+              <span class="finding-location">web-chi-tiet-nhom.html A, B; web-nghiem-thu.html A; EXPERIENCE.md § Tham chiếu hình, đoạn Web.</span>
+            </header>
+            <div class="finding-note">Cùng Nhóm "Đổ rác, xà bần trái phép · Bãi đất trống cạnh kênh, tổ 5" có ba bộ ngày/Khu vực/Hạn chót: 11 mock mới (24/11 06:40, Hòa Phước, Hạn chót 26/11 08:52), Chi tiết Nhóm (14/11, Hòa Xuân, hai Nhiệm vụ, 16/11 17:00), Nghiệm thu (23/11, 25/11 14:00). Lịch sử Chi tiết Nhóm còn "Nguyễn Thị Hà" (spine dùng "Trần Thị Hà"). Đơn vị của Lê Văn Hùng và Phạm Thị Thu đảo so với Web-15. Tên Lĩnh vực "Rác và…" so với "Rác thải và…". Hai mock này là nguồn seed/e2e, nên câu "thống nhất giữa các file" không đúng.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi dữ liệu <code>web-chi-tiet-nhom</code> và <code>web-nghiem-thu</code> theo bộ 24/11 Hòa Phước, thay "Nguyễn Thị Hà" bằng "Trần Thị Hà", gán Hùng/Thu đúng Web-15. Hoặc sửa câu "thống nhất giữa các file".</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G13 · Dòng Tab ở Interaction Primitives vẫn ghi Sider trước thanh đầu trang</h3>
+              <span class="finding-location">EXPERIENCE.md Interaction Primitives Web, dòng "Tab / Shift+Tab"; Accessibility Floor Web</span>
+            </header>
+            <div class="finding-note">Quyết định 27/11 và cả 14 mock: header → nav → main. Dòng Tab vẫn "dải → bỏ qua → Sider → thanh đầu trang → nội dung". FE gặp hai quy tắc ngược; theo dòng Tab phải dùng tabindex dương hoặc đảo DOM.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Sửa thành "dải Cảnh báo đỏ → liên kết bỏ qua → thanh đầu trang → Sider → nội dung → <code>web-action-panel</code>", ghi nguồn memlog 27/11.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G23 · Hai Nhóm có Cờ của Trần Văn Minh ở Web-11 không có ở các màn của anh Minh</h3>
+              <span class="finding-location">web-nhom-nguy-hai.html A; web-nhom-cua-toi.html A; web-ban-do.html A; web-quan-tri.html khung 1</span>
+            </header>
+            <div class="finding-note">Nhóm của tôi ghi 10 Nhóm, Bản đồ 6 Nhóm, Web-15 ghi 8 Nhóm đang mở, đều thiếu hai Nhóm này.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm hai Nhóm vào Nhóm của tôi và Bản đồ, sửa Web-15 thành 10; hoặc đổi Cán bộ phụ trách ở Web-11.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G24 · Số đếm và danh sách mẫu lệch giữa Hàng chờ, Tất cả Nhóm, Tổng quan, Dữ liệu ẩn</h3>
+              <span class="finding-location">web-hang-cho.html A; web-tat-ca-nhom.html A; web-tong-quan.html A; web-quan-tri.html khung 6</span>
+            </header>
+            <div class="finding-note">Hàng chờ A thiếu Nhóm 07:52; Tất cả Nhóm A thiếu 3 Nhóm Chờ tiếp nhận (huy hiệu 5 vẫn đúng); Tổng quan ghi 4 Chờ tiếp nhận và 62 Nhóm tháng 11 &gt; 58 toàn thời gian; Web-20 có Phản ánh bị từ chối mà Nhóm vẫn ghi "2 Phản ánh".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Bổ sung dòng thiếu, sửa số Tổng quan, cho Web-20 trỏ Nhóm khác.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G25 · Web-10 B không sắp theo Hạn chót; <code>web.ext.notified</code> dùng hai dạng</h3>
+              <span class="finding-location">web-nhiem-vu.html A, B; Copy Deck web.ext.notified</span>
+            </header>
+            <div class="finding-note">Dòng 21/11 đứng sau ba dòng 23/11; "Đã báo · 18/11/2026 · 08:10 · gọi điện" và "Đã báo · 08:30 · trực tiếp".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đưa dòng 21/11 lên đầu; chốt một dạng trong Copy Deck hoặc ghi khi nào bỏ ngày.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G26 · Chữ và nhãn đọc trong mock chưa có id ở Copy Deck</h3>
+              <span class="finding-location">Copy Deck Web, bảng "Chuỗi lấy từ mock 27/11"; web-dang-nhap-ho-so D; web-thong-bao; web-quan-tri khung 2–7; web-nhom-nguy-hai; 6 mock có phân trang</span>
+            </header>
+            <div class="finding-note">Khối "Đổi mật khẩu" ngoài <code>web.profile.sections</code>; dòng phụ thông báo thêm "Cờ Đã xác nhận"; "Sửa…", "Ẩn…" ngoài <code>web.admin.unit</code>/rules; tiêu đề cột Web-16/19/20/21; chip Web-11. Nhãn đọc: Trang trước/sau, Hiện mật khẩu (Web), Bản đồ nhỏ, nhóm radio "Cán bộ phường phụ trách".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Bổ sung vào bảng "Chuỗi lấy từ mock 27/11" (chờ duyệt): kể cả <code>web.sr.page-prev</code>/next (hoặc ghi lấy theo locale vi), <code>web.sr.password-toggle</code>, <code>web.sr.minimap</code>, <code>web.sr.officer-group</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine + Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G27 · Web-14 chưa có cách hiện "Phản ánh bị từ chối, hiện theo Khu vực"</h3>
+              <span class="finding-location">web-ban-do.html A; IA Web-14 (FR-36)</span>
+            </header>
+            <div class="finding-note">Nội dung chính có mục này, mock và State Patterns không.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm dòng ví dụ "Hòa Xuân · 2 Phản ánh bị từ chối" và một dòng State Patterns Bản đồ.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G28 · Vai trò chủ trì và tên Lĩnh vực trong dữ liệu mẫu trái Web-18 và PRD</h3>
+              <span class="finding-location">web-can-xu-ly.html A; web-nhiem-vu.html A, B; web-hang-cho, web-quan-tri khung 2, web-hop-thoai; PRD</span>
+            </header>
+            <div class="finding-note">Lê Văn Hùng (Trung tâm) ghi "chủ trì" trong khi Web-18 cho Phòng Kinh tế chủ trì. Mock mới dùng "Rác thải và vệ sinh môi trường", PRD dùng "Rác và…" 9/10 chỗ.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi Hùng thành "phối hợp" (hoặc đổi Đơn vị chủ trì); chốt một tên Lĩnh vực theo seed và sửa mọi mock.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G29 · Màu ngoài token ở Nghiệm thu (có từ trước Update)</h3>
+              <span class="finding-location">web-nghiem-thu.html &lt;style&gt; dòng 44–58, 95</span>
+            </header>
+            <div class="finding-note">7 hex khung trình bày (không thuộc UI) và viên Trước/Sau rgba(255,252,245,.92) đè trên ảnh.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nền viên đặc {colors.surface-base}, hoặc ghi độ trong suốt vào token <code>web-compare</code> kèm tương phản xấu nhất.</div>
+            <div class="reviewer-source">Nguồn: Lens 2 · Mock↔spine</div>
+          </article>
+        </div>
+      </details>
+    </section>
+    <section class="reviewer-section">
+      <details>
+        <summary>
+          <h2>Lens 3 · Accessibility</h2>
+          <span class="reviewer-source">review-web-update-accessibility.md</span>
+        </summary>
+        <div class="dim-body">
+          <div class="dim-judgment">
+            <p>39 khung: landmark dải → header → nav → main, nav "Menu chính" + aria-current, th scope, phân trang trong nav, chip role=checkbox, 9/9 hộp có role=dialog + aria-modal + tên, 3/3 ô lỗi có aria-invalid + describedby đúng id. Tương phản: 0 cặp dưới ngưỡng (meta 6.29 / 6.44 / 5.70 trên base / card / selected). Update không làm finding cũ nặng hơn; hộp hết phiên có lối ra, tên dòng ink lên 16.23:1. Lỗi chặn duy nhất: nút menu tài khoản không phải điều khiển (G1).</p>
+            <p><em>Finding chỉ thuộc lens này: 1 high · 1 medium · 9 low</em></p>
+          </div>
+        </div>
+        <div class="findings-list">
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-high">high</span>
+              <h3 class="finding-title">G1 · Nút mở menu tài khoản không phải điều khiển ở 13/14 mock</h3>
+              <span class="finding-location">12 mock: div.acct; web-chi-tiet-nhom: span.acct; EXPERIENCE.md § Component Patterns Web, dòng web-header</span>
+            </header>
+            <div class="finding-note">Menu tài khoản là lối duy nhất tới Hồ sơ (Web-3) và Đăng xuất. Trong mock, nút mở menu là div/span, không có tabindex, role, aria-haspopup, aria-expanded; chỉ <code>web-nghiem-thu</code> dùng button. Memlog 27/11 nói mock để FE dựng ngay, nên dựng y mock thì người dùng bàn phím và trình đọc màn hình không đăng xuất được trên máy dùng chung. Spine chưa ghi vai trò cho nút này. WCAG 2.1.1, 4.1.2.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Spine <code>web-header</code>: "Menu tài khoản mở bằng button aria-haspopup=menu, aria-expanded; tên đọc gồm họ tên và vai trò; Esc đóng và trả tiêu điểm về nút" (Ant Design Dropdown trigger click). Mock: đổi 13 chỗ thành &lt;button type="button" class="acct" …&gt;.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-medium">medium</span>
+              <h3 class="finding-title">G14 · Cột đang sắp chỉ phân biệt bằng màu mũi tên (1.19:1); Nhóm nguy hại không có aria-sort</h3>
+              <span class="finding-location">web-nhom-cua-toi.html, web-tat-ca-nhom.html A, B; web-nhom-nguy-hai.html; DESIGN.md § Components Web (mũi tên sắp), EXPERIENCE.md web-table</span>
+            </header>
+            <div class="finding-note">accent so với ink-secondary chỉ 1.19:1; cột chưa sắp và cột sắp giảm cùng icon #i-down nên trông như "đang giảm dần". Nhóm nguy hại có 5 nút sắp nhưng không th nào mang aria-sort, FE không biết thứ tự mặc định. WCAG 1.4.1, 1.3.1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> <code>DESIGN.md</code> <code>web-table</code>: cột chưa sắp không icon hoặc icon hai chiều trung tính; cột đang sắp icon một chiều và tiêu đề đậm ink. Nhóm nguy hại: chốt cột sắp mặc định (vd Gắn Cờ lúc, giảm dần) và đặt aria-sort.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G30 · <code>web.modal.setting</code>: lỗi không đứng ngay dưới ô; describedby đọc khoảng trước lỗi</h3>
+              <span class="finding-location">web-hop-thoai.html khung 10; Copy Deck web.modal.setting, web.setting.consent-version</span>
+            </header>
+            <div class="finding-note">Dòng Khoảng cho phép nằm giữa ô và lỗi; aria-describedby="in40h in40e"; label "Tên" không gắn điều khiển. WCAG 3.3.1, 1.3.1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Lỗi ngay dưới ô, aria-describedby="in40e in40h"; "Tên" dùng dt/dd.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G31 · Mọi nút "Sửa…" ở Web-19 (và Web-15) cùng một tên đọc</h3>
+              <span class="finding-location">web-quan-tri.html khung 1, 5</span>
+            </header>
+            <div class="finding-note">Tab qua chỉ nghe "Sửa…" lặp lại. WCAG 2.4.6.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Thêm <code>web.sr.row-edit</code> "Sửa… {tên}"; tên hộp "Sửa cài đặt: {tên}".</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G32 · Nút sắp trong th cao 17px</h3>
+              <span class="finding-location">web-nhiem-vu, web-nhom-cua-toi, web-nhom-nguy-hai, web-tat-ca-nhom, web-quan-tri (.sortb)</span>
+            </header>
+            <div class="finding-note">Đạt 2.5.8 nhờ khoảng cách nhưng trái câu sàn "ít nhất 24 × 24px ở mọi chỗ".</div>
+            <div class="finding-fix"><strong>Fix:</strong> Nút sắp phủ cả chiều cao th (≥ 36px), hoặc sửa câu sàn theo ngoại lệ 2.5.8.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G33 · Điều khiển ARIA tự dựng trong mock không nhận tiêu điểm hoặc không có tên</h3>
+              <span class="finding-location">web-hop-thoai khung 1, web-quan-tri khung 7 (span role=radio 20×20); web-ban-do, web-chi-tiet-nhom (span role=button phóng to, chuông); web-chi-tiet-nhom B (span role=checkbox)</span>
+            </header>
+            <div class="finding-note">Không tabindex, không tên; chuông <code>web-chi-tiet-nhom</code> trái "Chuông là nút". WCAG 4.1.2, 2.1.1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Mock dùng input/button gốc; ghi trong chú thích style: FE dùng Radio/Checkbox của Ant Design, không chép span.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y + Lens 1 · Rubric</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G34 · aside.sider thêm landmark complementary không tên quanh nav</h3>
+              <span class="finding-location">13/14 mock (trừ web-nghiem-thu)</span>
+            </header>
+            <div class="finding-note">Sàn spine chỉ liệt kê region, header, nav, main. WCAG 1.3.1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Sider là div (hoặc chính là nav).</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G35 · Id trùng trong một file mock</h3>
+              <span class="finding-location">web-hop-thoai.html khung 7 (main30, mt29, in28l lặp khung 6); web-dang-nhap-ho-so.html (id=lgt ở A và B)</span>
+            </header>
+            <div class="finding-note">Liên kết bỏ qua khung 7 nhảy về khung 6; tên hộp lấy từ khung 6.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Đổi id; FE không chép id cứng.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G36 · Trang dưới hộp thoại không đặt inert nhất quán</h3>
+              <span class="finding-location">web-hop-thoai.html khung 1–7, 10; web-nghiem-thu.html B; EXPERIENCE.md web-modal Đọc</span>
+            </header>
+            <div class="finding-note">header/nav/main dưới hộp vẫn tương tác; Nghiệm thu dùng aria-hidden. Spine chỉ nói aria-modal.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Spine: "Khi hộp mở, phần tử anh em của lớp hộp đặt inert"; hai mock theo một cách.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G37 · Không bấm được "Tiếp tục làm việc" khi đang mở một <code>web-modal</code> (không do Update)</h3>
+              <span class="finding-location">EXPERIENCE.md State Patterns Web, "Sắp hết phiên"</span>
+            </header>
+            <div class="finding-note">Nút <code>web.btn.session-continue</code> nằm ở trang dưới, tiêu điểm khóa trong hộp. WCAG 2.2.1.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Gõ trong hộp tính là hoạt động và tự gia hạn, hoặc hiện <code>web.session.warn</code> trong hộp đang mở.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+          <article class="finding">
+            <header>
+              <span class="badge badge-sev-low">low</span>
+              <h3 class="finding-title">G38 · Mục cha "Quản trị" là liên kết href=# mang aria-expanded</h3>
+              <span class="finding-location">web-quan-tri.html (8 khung), web-hop-thoai.html khung 8, 10; EXPERIENCE.md web-menu</span>
+            </header>
+            <div class="finding-note">Enter đi theo href, không gập menu. WCAG 4.1.2.</div>
+            <div class="finding-fix"><strong>Fix:</strong> Mục cha là button aria-expanded, mục con là liên kết; ghi vào <code>web-menu</code>.</div>
+            <div class="reviewer-source">Nguồn: Lens 3 · A11y</div>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <div class="mechanical">
+      <h3>Mechanical notes</h3>
+      <ul>
+        <li>Id web.*: 194 định nghĩa, 0 trùng, 0 thiếu (Lens 1, script).</li>
+        <li>Bảng "Chuỗi lấy từ mock 27/11": 17 id (không phải 18 như đề bài), nguyên văn có trong mock trừ <code>web.setting.consent-version</code> (chưa mock nào vẽ).</li>
+        <li>Không có thư mục imports/; 0 link mockups/ hay wireframes/ hỏng.</li>
+        <li>Diff 3 mock cũ với .working/before-update-2026-11-27/: chỉ có thay đổi memlog nêu, không thay đổi ngoài phạm vi.</li>
+        <li>Phát hiện cũ đã giải: M6 của validation-report-web.md (hộp chồng hộp khi hết phiên).</li>
+        <li>Không kiểm được trên mock tĩnh: tiêu điểm thật, vùng live, forced-colors, zoom 200%/reflow 320px, 1.4.12, trình đọc màn hình thật.</li>
+        <li>Script và ảnh chụp của các lens nằm ở scratchpad (lens1/, lens2/, lens3/), không ở WS.</li>
+      </ul>
+    </div>
+
+    <footer class="report-footer">
+      <div class="meta">
+        <span>Rubric: D:\02_Study\FPT_University\DATN\.claude\skills\bmad-ux\references\validate.md</span>
+        <span>Reviewer: review-web-update-rubric.md · review-web-update-mock-match.md · review-web-update-accessibility.md</span>
+        <span>Generated: 2026-11-27T17:08:53+07:00</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

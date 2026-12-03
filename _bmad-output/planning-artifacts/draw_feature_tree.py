@@ -2,7 +2,7 @@
 # Run: python3 draw_feature_tree.py  -> report1-section6-feature-tree.png
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = "Citizen Field\nReport Intake and\nTask Assignment\nSystem (WRMS)"
+ROOT = "Citizen Field\nReport Management\nSystem (CFRMS)"
 TREE = [  # (L1 label, [L2...]); first 5 go right, rest left
     ("Citizen\nReporting", ["Account Registration", "Submit Report", "Location Pinning", "Data Consent", "Status Tracking"]),
     ("AI\nAnalysis", ["Photo Screening", "Duplicate Grouping", "Priority Suggestion", "Keyword Rules"]),

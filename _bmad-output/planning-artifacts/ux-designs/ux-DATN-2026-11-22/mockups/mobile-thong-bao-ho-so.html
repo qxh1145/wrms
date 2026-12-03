@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobile-11/12 · Thông báo · Hồ sơ</title>
+<style>
+/*
+Màn: Mobile-11 Thông báo (tab) và Mobile-12 Hồ sơ (tab). Spine quản:
+- DESIGN.md: § Components/Mobile — Khung màn (top-bar không có back; mobile-tab-bar thay mobile-action-bar
+  cho màn tab; badge trên tab Thông báo); Mobile — Thông báo (danh sách thông báo, dòng chưa đọc/đã đọc);
+  Mobile — Hồ sơ (mobile.profile.fields đọc được, Họ tên sửa được; Đổi mật khẩu, Đăng xuất; footer
+  mobile.help.admin).
+- EXPERIENCE.md: Component Patterns/Mobile (mobile-tab-bar: 4 tab Cần xử lý/Nhiệm vụ/Thông báo/Hồ sơ;
+  badge trên Thông báo = tổng chưa đọc); State Patterns/Mobile (Thông báo: danh sách có dòng chưa đọc
+  và đã đọc; trạng thái rỗng = notif.empty; Hồ sơ normal = mobile.profile.fields đọc được trừ Họ tên;
+  Hồ sơ editing = text-input + mobile.btn.save-name + web.btn.cancel); Copy Deck/Mobile
+  (mobile.profile.fields, mobile.btn.save-name, web.btn.cancel, mobile.btn.password, web.btn.logout,
+  mobile.help.admin, mobile.page.titles Mobile-11/12).
+
+[ASSUMPTION] "notif.empty" = "Chưa có thông báo." — không tìm thấy trong Copy Deck Mobile;
+  có thể là chuỗi Mini App hoặc shared.
+[ASSUMPTION] Nhãn loại thông báo ("Nhiệm vụ bị trả lại", "Nhiệm vụ sắp quá hạn", "Nhiệm vụ mới")
+  chưa có id Copy Deck — xem mục "Chuỗi chưa có id" trong báo cáo.
+[ASSUMPTION] Dòng chưa đọc hiển thị nền --sel + chấm màu + tiêu đề đậm; dòng đã đọc hiển thị nền
+  --card + tiêu đề bình thường — không có chỉ định trực tiếp trong spine.
+[ASSUMPTION] Nút Đăng xuất dùng kiểu thứ cấp (outline) không dùng màu cảnh báo, vì spine không
+  chỉ định destructive style riêng.
+[ASSUMPTION] Hồ sơ hiển thị ảnh đại diện SVG placeholder ngay dưới top-bar — spine không đề cập
+  nhưng cần để màn không quá trống.
+[ASSUMPTION] Badge trên tab Thông báo ở khung A, C, D = "2" (tổng dòng chưa đọc); khung B không có
+  badge (người dùng đã đọc hết hoặc đang xem trạng thái rỗng).
+[ASSUMPTION] Khung D (đang sửa Họ tên): các dòng còn lại vẫn hiển thị bình thường bên dưới.
+*/
+
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;--s-rej:#A33224;--warn:#8A3A1A;--warn-bg:#FFF7EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,-apple-system,"SF Pro Text","Segoe UI",sans-serif;background:var(--line2);color:var(--ink);line-height:1.45}
+.page{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.page>h1{font-size:20px;font-weight:600}.page>p{font-size:14px;color:var(--ink2);max-width:780px;margin-top:4px}
+.cols{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px;align-items:flex-start}
+.col{width:360px;max-width:100%}
+.cap{font-size:14px;font-weight:600;margin-bottom:8px;min-height:62px}.cap span{display:block;font-weight:400;color:var(--ink2)}
+
+/* Khung Android 360 × 800dp */
+.ph{width:360px;height:800px;background:var(--base);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px var(--ink2)}
+/* status bar */
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600}
+.sb .si{display:flex;gap:6px;align-items:center}
+/* gesture bar */
+.gb{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--base)}.gb i{width:108px;height:4px;border-radius:2px;background:var(--ink)}
+/* top-bar: tab screens — no back button */
+.tb{display:flex;align-items:center;min-height:56px;padding:4px;flex:none;background:var(--base)}
+.tb h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.3}
+.tb .sp{width:48px;height:48px;flex:none}
+/* scroll area */
+.sc{flex:1;overflow-y:auto;overflow-x:hidden}
+.bd{padding:0 16px 24px;display:flex;flex-direction:column}
+
+/* mobile-tab-bar */
+.nav{display:flex;background:var(--base);border-top:1px solid var(--line);flex:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:6px 4px;background:none;border:0;cursor:pointer;color:var(--bi);font-size:12px;font-weight:500;font-family:inherit;position:relative;text-align:center}
+.tab.on{color:var(--accent)}
+/* badge */
+.bdg{position:absolute;top:4px;left:50%;transform:translateX(6px);min-width:18px;height:18px;background:var(--s-rej);color:var(--on-accent);border-radius:9px;font-size:11px;font-weight:700;line-height:18px;text-align:center;padding:0 4px}
+
+/* Notification rows */
+.nrow{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+.nrow.unread{} /* chưa đọc: chấm accent + tiêu đề đậm, không tô nền (spine Accessibility Floor Mobile; list-row) */
+.nrow .dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:7px}
+.nrow .dot.c-rej{background:var(--accent)}.nrow .dot.c-warn{background:var(--accent)}.nrow .dot.c-rec{background:var(--accent)}.nrow .dot.c-off{background:transparent}
+.nrow .nb{flex:1;min-width:0}
+.nrow .nt{font-size:16px;font-weight:600;color:var(--ink);line-height:1.4}
+.nrow.read .nt{font-weight:400}
+.nrow .nd{font-size:14px;color:var(--ink2);margin-top:2px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nrow .ts{font-size:13px;color:var(--bi);flex:none;margin-top:4px;white-space:nowrap;padding-left:4px}
+
+/* Empty state */
+.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:64px 24px;text-align:center}
+.emp p{font-size:16px;color:var(--ink2)}
+
+/* Profile avatar */
+.ava{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0 12px}
+.ava-img{width:72px;height:72px;border-radius:50%;background:var(--sel);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line2)}
+.ava-nm{font-size:17px;font-weight:600;color:var(--ink)}
+.ava-rl{font-size:14px;color:var(--ink2)}
+
+/* Profile rows */
+.lr{display:flex;align-items:center;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.lr .lbl{font-size:14px;color:var(--ink2);min-width:120px;flex:none}
+.lr .val{font-size:16px;color:var(--ink);flex:1}
+.lr .edt{background:none;border:0;padding:0;cursor:pointer;color:var(--bi);margin-left:auto;min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:flex-end}
+
+/* Editing name inline group */
+.ed-name{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ed-lbl{font-size:14px;color:var(--ink2)}
+.inp{background:var(--card);border:1.5px solid var(--accent);border-radius:10px;height:52px;padding:0 12px;font-size:16px;color:var(--ink);width:100%;font-family:inherit;outline:none}
+.ed-btns{display:flex;gap:12px;margin-top:4px}
+.ed-btns .btn{flex:1}
+
+/* Buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600;line-height:1.2;font-family:inherit;cursor:pointer;border:0}
+.pri{background:var(--accent);color:var(--on-accent)}
+.sec{background:var(--card);border:1.5px solid var(--line2);color:var(--ink)}
+
+/* Profile action buttons */
+.pact{display:flex;flex-direction:column;gap:12px;padding:20px 0 8px}
+
+/* Help footer */
+.hlp{font-size:14px;color:var(--ink2);text-align:center;line-height:1.5;padding:12px 0 8px}
+</style></head>
+<body><div class="page">
+<h1>Mobile-11 · Thông báo — Mobile-12 · Hồ sơ</h1>
+<p>App Flutter cho Cán bộ phòng ban, khung Android 360 × 800dp, light mode. Người dùng: Nguyễn Văn Tuấn, Cán bộ phòng ban, Phòng Kinh tế, Hạ tầng và Đô thị.</p>
+<div class="cols">
+
+<!-- Khung A: Thông báo — có dòng chưa đọc và đã đọc -->
+<div class="col">
+<p class="cap">A · Thông báo — có dòng chưa đọc và đã đọc<span>Mobile-11: 2 dòng chưa đọc (chấm accent, tiêu đề đậm, không tô nền) + 2 dòng đã đọc; badge "2" trên tab.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:10</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x=".7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+  <div class="tb"><span class="sp"></span><h2>Thông báo</h2><span class="sp"></span></div>
+  <div class="sc" role="main">
+    <div class="bd">
+      <ul role="list" aria-label="Danh sách thông báo" style="list-style:none">
+        <!-- Chưa đọc 1 -->
+        <li role="listitem" class="nrow unread" id="notif-a1" aria-label="Thông báo chưa đọc">
+          <span class="dot c-rej" aria-hidden="true"></span>
+          <div class="nb">
+            <p class="nt">Nhiệm vụ bị trả lại</p>
+            <p class="nd">Cống, mương tắc · Kiệt 14 Lê Văn Hiến, Khu vực Hòa Xuân</p>
+          </div>
+          <span class="ts" aria-hidden="true">08:52</span>
+        </li>
+        <!-- Chưa đọc 2 -->
+        <li role="listitem" class="nrow unread" id="notif-a2" aria-label="Thông báo chưa đọc">
+          <span class="dot c-warn" aria-hidden="true"></span>
+          <div class="nb">
+            <p class="nt">Nhiệm vụ sắp quá hạn</p>
+            <p class="nd">Đổ rác, xà bần trái phép · Bãi đất trống cạnh kênh, Khu vực Hòa Phước</p>
+          </div>
+          <span class="ts" aria-hidden="true">07:30</span>
+        </li>
+        <!-- Đã đọc 1 -->
+        <li role="listitem" class="nrow read" id="notif-a3" aria-label="Thông báo đã đọc">
+          <span class="dot c-off" aria-hidden="true"></span>
+          <div class="nb">
+            <p class="nt">Nhiệm vụ mới</p>
+            <p class="nd">Rác tồn đọng · Kiệt 9 Nguyễn Phước Lan, Khu vực Hòa Xuân</p>
+          </div>
+          <span class="ts" aria-hidden="true">Hôm qua</span>
+        </li>
+        <!-- Đã đọc 2 -->
+        <li role="listitem" class="nrow read" id="notif-a4" aria-label="Thông báo đã đọc">
+          <span class="dot c-off" aria-hidden="true"></span>
+          <div class="nb">
+            <p class="nt">Nhiệm vụ mới</p>
+            <p class="nd">Đổ rác, xà bần trái phép · Bãi đất trống cạnh kênh, Khu vực Hòa Phước</p>
+          </div>
+          <span class="ts" aria-hidden="true">Hôm qua</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Điều hướng chính">
+    <button class="tab" aria-label="Cần xử lý">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Cần xử lý</span>
+    </button>
+    <button class="tab" aria-label="Nhiệm vụ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+      <span>Nhiệm vụ</span>
+    </button>
+    <button class="tab on" aria-label="Thông báo" aria-current="page">
+      <span style="position:relative;display:inline-block">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="bdg" aria-label="2 thông báo chưa đọc">2</span>
+      </span>
+      <span>Thông báo</span>
+    </button>
+    <button class="tab" aria-label="Hồ sơ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </button>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- Khung B: Thông báo rỗng -->
+<div class="col">
+<p class="cap">B · Thông báo — rỗng<span>Không có thông báo nào (notif.empty); không có badge trên tab; trạng thái rỗng bố cục giữa màn.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:10</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x=".7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+  <div class="tb"><span class="sp"></span><h2>Thông báo</h2><span class="sp"></span></div>
+  <div class="sc" role="main">
+    <div class="emp" aria-live="polite">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--bi)"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <p id="notif-b-empty">Chưa có thông báo.</p>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Điều hướng chính">
+    <button class="tab" aria-label="Cần xử lý">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Cần xử lý</span>
+    </button>
+    <button class="tab" aria-label="Nhiệm vụ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+      <span>Nhiệm vụ</span>
+    </button>
+    <button class="tab on" aria-label="Thông báo" aria-current="page">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Thông báo</span>
+    </button>
+    <button class="tab" aria-label="Hồ sơ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </button>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- Khung C: Hồ sơ thường -->
+<div class="col">
+<p class="cap">C · Hồ sơ — thường<span>Mobile-12: Họ tên có nút chỉnh sửa; Tên đăng nhập, Vai trò, Đơn vị xử lý chỉ đọc; Đổi mật khẩu và Đăng xuất.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:10</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x=".7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+  <div class="tb"><span class="sp"></span><h2>Hồ sơ</h2><span class="sp"></span></div>
+  <div class="sc" role="main">
+    <div class="bd">
+      <!-- Các dòng thông tin -->
+      <div role="list" aria-label="Thông tin cá nhân">
+        <div class="lr" role="listitem" id="prof-c-name-row">
+          <span class="lbl">Họ tên</span>
+          <span class="val" aria-label="Họ tên: Nguyễn Văn Tuấn">Nguyễn Văn Tuấn</span>
+          <button class="edt" aria-label="Chỉnh sửa họ tên">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          </button>
+        </div>
+        <div class="lr" role="listitem" id="prof-c-username-row">
+          <span class="lbl">Tên đăng nhập</span>
+          <span class="val" aria-label="Tên đăng nhập: tuan.nv">tuan.nv</span>
+        </div>
+        <div class="lr" role="listitem" id="prof-c-role-row">
+          <span class="lbl">Vai trò</span>
+          <span class="val" aria-label="Vai trò: Cán bộ phòng ban">Cán bộ phòng ban</span>
+        </div>
+        <div class="lr" role="listitem" id="prof-c-unit-row">
+          <span class="lbl">Đơn vị xử lý</span>
+          <span class="val" aria-label="Đơn vị: Phòng Kinh tế, Hạ tầng và Đô thị">Phòng Kinh tế, Hạ tầng và Đô thị</span>
+        </div>
+      </div>
+      <!-- Nút hành động -->
+      <div class="pact">
+        <button class="btn sec" id="btn-c-password">Đổi mật khẩu...</button>
+        <button class="btn sec" id="btn-c-logout">Đăng xuất</button>
+      </div>
+      <p class="hlp" id="prof-c-help">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Điều hướng chính">
+    <button class="tab" aria-label="Cần xử lý">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Cần xử lý</span>
+    </button>
+    <button class="tab" aria-label="Nhiệm vụ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+      <span>Nhiệm vụ</span>
+    </button>
+    <button class="tab" aria-label="Thông báo">
+      <span style="position:relative;display:inline-block">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="bdg" aria-label="2 thông báo chưa đọc">2</span>
+      </span>
+      <span>Thông báo</span>
+    </button>
+    <button class="tab on" aria-label="Hồ sơ" aria-current="page">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </button>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+<!-- Khung D: Hồ sơ — đang sửa họ tên -->
+<div class="col">
+<p class="cap">D · Hồ sơ — đang sửa họ tên<span>Dòng Họ tên chuyển thành text-input (--accent border); Lưu (primary) + Hủy (secondary) ngay dưới.</span></p>
+<div class="ph">
+  <div class="sb"><span>09:10</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x=".7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+  <div class="tb"><span class="sp"></span><h2>Hồ sơ</h2><span class="sp"></span></div>
+  <div class="sc" role="main">
+    <div class="bd">
+      <!-- Dòng Họ tên — đang sửa -->
+      <div class="ed-name" role="group" aria-labelledby="ed-d-lbl">
+        <label class="ed-lbl" id="ed-d-lbl" for="inp-d-name">Họ tên</label>
+        <input class="inp" type="text" id="inp-d-name" value="Nguyễn Văn Tuấn" aria-label="Nhập họ tên mới" autocomplete="name" spellcheck="false">
+        <div class="ed-btns">
+          <button class="btn pri" id="btn-d-save" aria-label="Lưu họ tên mới">Lưu</button>
+          <button class="btn sec" id="btn-d-cancel" aria-label="Hủy sửa họ tên">Hủy</button>
+        </div>
+      </div>
+      <!-- Các dòng còn lại — chỉ đọc -->
+      <div role="list" aria-label="Thông tin cá nhân còn lại">
+        <div class="lr" role="listitem" id="prof-d-username-row">
+          <span class="lbl">Tên đăng nhập</span>
+          <span class="val">tuan.nv</span>
+        </div>
+        <div class="lr" role="listitem" id="prof-d-role-row">
+          <span class="lbl">Vai trò</span>
+          <span class="val">Cán bộ phòng ban</span>
+        </div>
+        <div class="lr" role="listitem" id="prof-d-unit-row">
+          <span class="lbl">Đơn vị xử lý</span>
+          <span class="val">Phòng Kinh tế, Hạ tầng và Đô thị</span>
+        </div>
+      </div>
+      <!-- Nút hành động -->
+      <div class="pact">
+        <button class="btn sec" id="btn-d-password">Đổi mật khẩu...</button>
+        <button class="btn sec" id="btn-d-logout">Đăng xuất</button>
+      </div>
+      <p class="hlp" id="prof-d-help">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Điều hướng chính">
+    <button class="tab" aria-label="Cần xử lý">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Cần xử lý</span>
+    </button>
+    <button class="tab" aria-label="Nhiệm vụ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>
+      <span>Nhiệm vụ</span>
+    </button>
+    <button class="tab" aria-label="Thông báo">
+      <span style="position:relative;display:inline-block">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="bdg" aria-label="2 thông báo chưa đọc">2</span>
+      </span>
+      <span>Thông báo</span>
+    </button>
+    <button class="tab on" aria-label="Hồ sơ" aria-current="page">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </button>
+  </nav>
+  <div class="gb"><i></i></div>
+</div>
+</div>
+
+</div></div></body></html>

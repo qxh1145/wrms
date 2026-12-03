@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web-6 · Chi tiết Nhóm (Cán bộ phụ trách)</title>
+<style>
+/*
+Màn: Web-6 Chi tiết Nhóm, vai Cán bộ phụ trách (key-web-chi-tiet-nhom). Khung trình duyệt 1366px, Sider mở,
+trang vẽ đủ chiều cao cuộn (khung nhìn thiết kế 1366 x 768). Spine quản:
+- DESIGN.md: § Brand & Style/Web; § Colors/Web (màu nhấn bốn nhóm, nút khóa line/ink-secondary); § Typography/Web
+  (h1 26, web-heading 20, h2 17, body 16, body-strong 16, meta 14, label 14); § Layout & Spacing/Web (web-layout,
+  Chi tiết Nhóm hai cột theo khung chứa: 654 + 24 + 400 ở 1366 khi Sider mở; điều khiển 44px; dòng 56px);
+  § Elevation & Depth/Web (phẳng, không bóng; web-action-panel dính, không bóng); § Shapes/Web (md 12 điều khiển,
+  lg 14 khung, ảnh, bản đồ; full cho huy hiệu); § Components: Web — Ant Design 6 theme (Nút trên Web: chính, phụ,
+  khóa; một nút chính mỗi vùng; Dùng lại status-chip, timeline, text-link), Web — Khung trang (web-layout, web-menu,
+  web-header), Web — Trạng thái (bảng nhãn Nhóm, Nhiệm vụ; nhãn thời hạn "quá hạn", "quá hạn đọc"), Web — Chi tiết
+  Nhóm và thao tác (web-page-header, Chi tiết Nhóm, web-action-panel, web-routing-table), Web — Tổng quan và bản đồ
+  (web-map biến thể nhỏ: một ghim, ranh giới phường như map-pin); frontmatter colors, typography, rounded, spacing
+  web-*, components web-layout, web-menu, web-header, web-page-header, web-action-panel, web-routing-table,
+  web-list-row, web-map, map-pin, timeline, status-chip; § Do's and Don'ts/Web.
+- EXPERIENCE.md: Tham chiếu hình/Web (lệch W-Mật độ: Sider 240, menu 44, h1 26, vạch chọn bằng border, họ tên không
+  xưng hô); Information Architecture/Web (menu Cán bộ phường, Web-6); Component Patterns/Web (web-page-header,
+  web-action-panel, web-routing-table, web-list-row, web-map, timeline có người thao tác và vai trò);
+  State Patterns/Web (Chi tiết Nhóm theo trạng thái → Cán bộ phụ trách: Đã tiếp nhận, Đang xử lý; Nút trên dòng
+  Nhiệm vụ: Chờ nghiệm thu, Đã giao); Interaction Primitives/Web (Giao Nhiệm vụ một lần; Thao tác trên dòng
+  Nhiệm vụ); Accessibility Floor/Web (một h1, mục h2, bước h3; nút khóa aria-disabled + lý do; không chỉ bằng màu);
+  Key Flows Web UJ-2 #10 (khung B), UJ-5 #1-#2 và UJ-7 #2-#4 (khung A); Copy Deck/Web (web.menu.officer,
+  web.page.titles, web.link.back, web.panel.steps, web.label.*, web.routing.roles, web.ext.label, web.btn.*,
+  web.lock.accept-first, web.lock.open-tasks, web.sr.*).
+- .memlog.md 23/11: Chi tiết Nhóm hai cột (hiện trường trái, Việc cần làm phải: Mức cuối → Phân luồng → Giao, rồi
+  Nhiệm vụ); mật độ B "Thoáng" theo HIG (16px, 44px, bo 12); tiêu đề web-header cỡ h2 ở trang chi tiết.
+Ảnh hiện trường và nền bản đồ là hình giữ chỗ vẽ bằng token màu. Mọi hex là token DESIGN.md. Họ tên là ví dụ.
+*/
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;--s-done:#2A6A38;--s-rej:#A33224;--warn:#8A3A1A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif;background:var(--line2);color:var(--ink);line-height:1.45;font-size:16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i16{width:16px;height:16px}
+.page{width:1414px;padding:24px 24px 56px}
+.page>h1{font-size:20px;font-weight:600}.page>p{font-size:14px;color:var(--ink2);max-width:900px;margin-top:4px}
+.cap{font-size:14px;font-weight:600;margin:32px 0 8px}.cap span{display:block;font-weight:400;color:var(--ink2);max-width:1000px}
+/* Khung trình duyệt (chrome là hình minh họa, không thuộc spine) */
+.br{width:1366px;border:1px solid var(--ink2);border-radius:14px;overflow:hidden;background:var(--base)}
+.chrome{height:40px;background:var(--line);display:flex;align-items:center;gap:16px;padding:0 16px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.chrome .tab{background:var(--base);border-radius:8px 8px 0 0;height:32px;align-self:flex-end;display:flex;align-items:center;padding:0 14px;color:var(--ink);max-width:380px}
+.chrome .url{flex:1;height:26px;border-radius:13px;background:var(--base);display:flex;align-items:center;padding:0 12px}
+/* web-layout */
+.shell{display:flex;align-items:stretch}
+.sider{width:240px;flex:none;border-right:1px solid var(--line);background:var(--base)}
+.brand{padding:16px 20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand b{display:block;font-weight:600}.brand small{display:block;font-size:14px;line-height:1.4;color:var(--ink2)}
+nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--ink);text-decoration:none;border-right:3px solid transparent}
+nav a.on{background:var(--sel);color:var(--accent);font-weight:600;border-right-color:var(--accent)}
+.main{flex:1;min-width:0}
+/* web-header: tiêu đề cỡ h2 ở trang có web-page-header [ASSUMPTION A13] */
+.hdr{min-height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);background:var(--base)}
+.hdr .t{font-size:17px;font-weight:600;line-height:1.3}
+.hdr .r{display:flex;align-items:center;gap:16px}
+.bell{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ink)}
+.bdg{position:absolute;top:4px;right:2px;min-width:20px;height:20px;border-radius:9999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.acct{display:flex;align-items:center;gap:8px;min-height:44px}
+.acct span{display:flex;flex-direction:column;line-height:1.3}.acct small{font-size:14px;color:var(--ink2)}
+.acct svg{color:var(--ink2)}
+.content{padding:24px}
+/* web-page-header */
+.ph{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:600;min-height:44px;align-self:flex-start;text-decoration:none}
+.ph h1{font-size:26px;font-weight:600;line-height:1.25}
+.meta{font-size:14px;line-height:1.4;color:var(--ink2)}
+/* status-chip: icon 16 nét 1.6 + label 14/600, không nền */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.2}
+.c-sub{color:var(--s-sub)}.c-rec{color:var(--s-rec)}.c-prog{color:var(--s-prog)}.c-warn{color:var(--warn)}
+/* Chi tiết Nhóm: hai cột theo khung chứa (1078 >= 904) */
+.cols{display:grid;grid-template-columns:minmax(480px,1fr) 400px;gap:24px;align-items:start}
+.scene{display:flex;flex-direction:column}
+.sec{border-top:1px solid var(--line);padding:20px 0 28px}
+.sec:first-child{border-top:0;padding-top:0}
+.sec h2{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:12px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.photo{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--line)}
+.photo svg{display:block;width:100%;height:100%}
+.pa p{margin-bottom:8px}
+.pa .meta+.meta{margin-top:2px}
+.row{border-bottom:1px solid var(--line);padding:14px 0;min-height:56px;display:flex;gap:16px;align-items:flex-start}
+.row:first-of-type{border-top:1px solid var(--line)}
+.row .tx{flex:1;min-width:0}
+.row b{font-weight:600}
+/* Nút trên Web */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:12px;font-weight:600;font-size:16px;line-height:1.2;border:1px solid var(--bi);background:var(--card);color:var(--ink);font-family:inherit;white-space:normal;text-align:center}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.lk{background:var(--line);border-color:var(--line);color:var(--ink2)}
+.btn.full{width:100%}
+.lkr{font-size:14px;line-height:1.4;color:var(--ink2);margin-top:4px}
+.lnk{color:var(--accent);font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+/* web-map biến thể nhỏ */
+.map{position:relative;height:280px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--card)}
+.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.mc{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:8px}
+.mbtn{width:44px;height:44px;background:var(--card);border:1px solid var(--bi);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%)}
+.loc{margin-top:12px}
+/* timeline (lịch sử Nhóm; Web: người thao tác và vai trò) */
+.tl{list-style:none}
+.tl li{display:flex;gap:12px;min-height:44px;position:relative;padding-bottom:16px}
+.tl li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;border-left:2px solid var(--line2)}
+.mk{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);color:var(--ink);background:var(--base)}
+.mk.now-prog{background:var(--s-prog);border-color:var(--s-prog);color:var(--card)}
+.mk.now-rec{background:var(--s-rec);border-color:var(--s-rec);color:var(--card)}
+.tl .tx{padding-top:4px}.tl b{font-weight:600;display:block}
+/* web-action-panel */
+.panel{position:sticky;top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.panel>h2{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:8px}
+.step{border-top:1px solid var(--line);padding:16px 0}
+.step h3{font-size:16px;font-weight:600;line-height:1.45}
+.step .res{margin-top:2px}
+.tasks{border-top:1px solid var(--line);padding-top:16px}
+.tasks h3{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.task{border-bottom:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:8px}
+.task:last-child{border-bottom:0}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.ms div{display:flex;flex-direction:column}
+.ms .k{font-size:14px;line-height:1.4;color:var(--ink2)}
+.ms .v{font-size:16px}
+.ms .v.m{font-size:14px;line-height:1.4;color:var(--ink2)}
+.ms .full{grid-column:1 / -1}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.acts.end{justify-content:flex-end}
+.foot{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:16px}
+/* web-routing-table, dạng khối xếp dọc (khung chứa hẹp) [xem ghi chú khoảng trống] */
+.rt{display:flex;flex-direction:column;margin-top:12px;border-top:1px solid var(--line)}
+.unit{border-bottom:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:10px}
+.unit.on{background:var(--card)}
+.uh{display:flex;gap:12px;align-items:flex-start}
+.cbx{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;margin:-6px 0 0 -8px}
+.cbx i{width:16px;height:16px;border-radius:4px;border:1px solid var(--bi);background:var(--card);display:flex;align-items:center;justify-content:center}
+.cbx i.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.uh .tx{flex:1}
+.uh .tx b{font-weight:600;display:block}
+.rad{display:flex;align-items:center;gap:8px;min-height:36px}
+.rad i{width:16px;height:16px;border-radius:50%;border:1px solid var(--bi);background:var(--card);flex:none}
+.rad i.on{border:5px solid var(--accent)}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:14px;font-weight:600;line-height:1.2}
+.inp{min-height:44px;border:1px solid var(--bi);border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;color:var(--ink)}
+.inp .ph-t{color:var(--ink2)}
+.inp svg{color:var(--ink2)}
+.ext{font-size:14px;line-height:1.4;color:var(--ink2);min-height:36px;display:flex;align-items:center}
+.u-off .uh .tx b,.u-off .uh .tx{color:var(--ink)}
+.addu{margin-top:4px}
+/* Update 27/11: DOM header → nav → main (Accessibility Floor); lưới hai hàng giữ nguyên hình */
+.shell{display:grid!important;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch}.shell>header{grid-column:2;grid-row:1}.shell>.sider{grid-column:1;grid-row:1/3;width:auto}.shell>.main{grid-column:2;grid-row:2}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+ <symbol id="i-tri" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-clipcheck" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+ <symbol id="i-clockalert" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><path d="M16 21.16a10 10 0 1 1 5-13.516"/><path d="M20 11.5v6"/><path d="M20 21.5h.01"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="ph-xb" viewBox="0 0 160 120"><rect width="160" height="120" fill="#E2D5BC"/><rect y="74" width="160" height="46" fill="#94836F"/><polygon points="22,104 50,64 78,78 104,58 138,104" fill="#6B5C4C"/><polygon points="50,64 78,78 66,100 32,104" fill="#EBE1CE"/><rect x="96" y="84" width="40" height="12" rx="3" transform="rotate(-10 116 90)" fill="#FFFCF5"/><rect x="12" y="30" width="3" height="46" fill="#6B5C4C"/></symbol>
+ <symbol id="ph-xb2" viewBox="0 0 160 120"><rect width="160" height="120" fill="#EBE1CE"/><rect y="66" width="160" height="54" fill="#94836F"/><polygon points="10,110 36,72 70,84 96,62 128,90 150,112 80,116" fill="#6B5C4C"/><rect x="70" y="88" width="46" height="14" rx="3" transform="rotate(-14 93 95)" fill="#FFFCF5"/></symbol>
+ <symbol id="ph-xb3" viewBox="0 0 160 120"><rect width="160" height="120" fill="#E2D5BC"/><rect y="80" width="160" height="40" fill="#94836F"/><polygon points="40,108 64,76 92,86 120,70 146,108" fill="#6B5C4C"/><polygon points="64,76 92,86 80,104 52,106" fill="#EBE1CE"/><rect x="120" y="22" width="3" height="60" fill="#6B5C4C"/></symbol>
+ <symbol id="map-bg" viewBox="0 0 654 280"><rect width="654" height="280" fill="#FFFCF5"/><g fill="#EBE1CE"><rect x="16" y="14" width="150" height="70" rx="2"/><rect x="186" y="14" width="120" height="70" rx="2"/><rect x="326" y="14" width="140" height="70" rx="2"/><rect x="486" y="14" width="152" height="70" rx="2"/><rect x="16" y="104" width="150" height="76" rx="2"/><rect x="186" y="104" width="190" height="76" rx="2"/><rect x="396" y="104" width="242" height="76" rx="2"/><rect x="16" y="200" width="250" height="70" rx="2"/><rect x="286" y="200" width="160" height="70" rx="2"/><rect x="466" y="200" width="172" height="70" rx="2"/></g><path d="M0 94h654M0 190h654M176 0v280M386 94v96M276 190v90" stroke="#E2D5BC" stroke-width="10"/><path d="M560 0 C540 80 600 150 590 280" stroke="#E2D5BC" stroke-width="26" fill="none"/><path d="M60 40 L520 26 L610 140 L540 262 L90 250 L40 150 Z" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="M60 40 L520 26 L610 140 L540 262 L90 250 L40 150 Z" fill="none" stroke="#271C14" stroke-width="2" stroke-dasharray="8 6"/></symbol>
+ <symbol id="pin" viewBox="0 0 34 44"><path d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27z" fill="#B4481F" stroke="#271C14" stroke-width="1"/><path d="M17 40.5C17 40.5 5 26 5 16a12 12 0 0 1 24 0c0 10-12 24.5-12 24.5z" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#FFFFFF"/></symbol>
+</svg>
+
+<div class="page">
+<h1>Web-6 · Chi tiết Nhóm · Cán bộ phụ trách</h1>
+<p>Nhóm "Đổ rác, xà bần trái phép", 3 Phản ánh, phụ trách: Trần Văn Minh (anh Minh). Khung trình duyệt 1366px, Sider mở, khung chứa nội dung 1078px nên Chi tiết Nhóm hai cột (hiện trường 654px, Việc cần làm 400px). Trang vẽ đủ chiều cao cuộn; khung nhìn thiết kế cao 768px. Họ tên là ví dụ, theo quy tắc "họ tên Admin nhập, không anh/chị".</p>
+
+<!-- ===================== KHUNG A ===================== -->
+<p class="cap">A · Đang xử lý (chuẩn) — 16/11/2026 · 17:30
+<span>Hiện trường bên trái; Việc cần làm bên phải với hai bước đã xong thu thành dòng kết quả, rồi danh sách Nhiệm vụ: Nhiệm vụ chủ trì của Nguyễn Văn Tuấn ở Chờ nghiệm thu (Nghiệm thu… là nút chính duy nhất của khung; Thu hồi… khóa "Phải Nghiệm thu trước"), Nhiệm vụ phối hợp của Phạm Thị Thu quá hạn và quá hạn đọc (UJ-5 #1, UJ-7 #2). Đóng Ngoài thẩm quyền… khóa vì còn Nhiệm vụ đang mở.</span></p>
+<div class="br">
+ <div class="chrome"><span class="tab">Đổ rác, xà bần trái phép · Hòa Xuân · WRMS</span><span class="url">wrms.local/nhom/2418</span></div>
+ <div class="shell">
+  <header class="hdr"><span class="t">Nhóm của tôi</span>
+    <span class="r"><span class="bell" role="button" aria-label="Thông báo, 3 chưa đọc" aria-expanded="false"><svg class="i"><use href="#i-bell"/></svg><span class="bdg" aria-hidden="true">3</span></span>
+     <span class="acct"><span>Trần Văn Minh<small>Cán bộ phường</small></span><svg class="i"><use href="#i-down"/></svg></span></span>
+   </header><aside class="sider">
+   <div class="brand"><b>WRMS</b><small>Phường Hòa Xuân</small></div>
+   <nav aria-label="Menu chính">
+    <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Cần xử lý</a>
+    <a href="#" class="on" aria-current="page"><svg class="i"><use href="#i-folder"/></svg>Nhóm của tôi</a>
+    <a href="#"><svg class="i"><use href="#i-list"/></svg>Nhiệm vụ</a>
+    <a href="#"><svg class="i"><use href="#i-tri"/></svg>Nhóm nguy hại</a>
+    <a href="#"><svg class="i"><use href="#i-chart"/></svg>Tổng quan</a>
+    <a href="#"><svg class="i"><use href="#i-map"/></svg>Bản đồ</a>
+   </nav>
+  </aside>
+  <div class="main">
+   <main class="content">
+    <div class="ph">
+     <a class="back" href="#"><svg class="i"><use href="#i-back"/></svg>Quay lại Nhóm của tôi</a>
+     <h1>Đổ rác, xà bần trái phép</h1>
+     <span class="chip c-prog"><svg class="i i16"><use href="#i-clock"/></svg>Đang xử lý</span>
+     <span class="meta">Rác và vệ sinh môi trường · Khu vực Hòa Xuân · 3 Phản ánh · Cán bộ phụ trách Trần Văn Minh · gửi sớm nhất 14/11/2026 · 06:40</span>
+    </div>
+    <div class="cols">
+     <div class="scene">
+      <section class="sec">
+       <div class="photos">
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 1 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb"/></svg></div>
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 2 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb2"/></svg></div>
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 3 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb3"/></svg></div>
+       </div>
+      </section>
+      <section class="sec pa">
+       <h2>Phản ánh đại diện</h2>
+       <p>Đống xà bần lẫn nệm cũ mới đổ trộm ở bãi đất trống.</p>
+       <p class="meta">Gửi 14/11/2026 · 06:40 · 3 ảnh · Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Xuân</p>
+       <p class="meta">Mức gợi ý: Cao · phát hiện rác xây dựng, rác cồng kềnh</p>
+       <div class="acts" style="margin-top:12px"><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+      </section>
+      <section class="sec">
+       <h2>Phản ánh khác trong Nhóm (2)</h2>
+       <div class="row"><div class="tx"><p>Xe ba gác đổ xà bần ra bãi đất trống cạnh kênh, đổ nhiều lần trong tuần.</p><p class="meta">Gửi 14/11/2026 · 07:05 · 1 ảnh</p></div><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+       <div class="row"><div class="tx"><p>Gạch vỡ và nệm cũ bị đổ trộm ban đêm, lấn ra lối đi.</p><p class="meta">Gửi 14/11/2026 · 07:30 · 2 ảnh</p></div><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+      </section>
+      <section class="sec">
+       <h2>Vị trí</h2>
+       <div class="map" role="img" aria-label="Bản đồ nhỏ, 1 ghim; địa chỉ ghi bên dưới">
+        <svg class="bg" viewBox="0 0 654 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-bg"/></svg>
+        <svg class="pin" width="34" height="44" aria-hidden="true"><use href="#pin"/></svg>
+        <div class="mc"><span class="mbtn" role="button" aria-label="Phóng to"><svg class="i"><use href="#i-plus"/></svg></span><span class="mbtn" role="button" aria-label="Thu nhỏ"><svg class="i"><use href="#i-minus"/></svg></span></div>
+       </div>
+       <p class="loc">Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Xuân</p>
+      </section>
+      <section class="sec">
+       <h2>Lịch sử</h2>
+       <ol class="tl">
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Phản ánh đại diện được gửi</b><span class="meta">14/11/2026 · 06:40 · Hệ thống</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Mức gợi ý: Cao · gom thêm 2 Phản ánh</b><span class="meta">14/11/2026 · 07:31 · AI</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Đã tiếp nhận, chuyển cho Trần Văn Minh</b><span class="meta">14/11/2026 · 08:15 · Nguyễn Thị Hà · Admin</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Mức cuối: Cao</b><span class="meta">14/11/2026 · 08:40 · Trần Văn Minh · Cán bộ phường</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Giao 1 Nhiệm vụ: Phòng Kinh tế, Hạ tầng và Đô thị</b><span class="meta">14/11/2026 · 08:45 · Trần Văn Minh · Cán bộ phường</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Người nhận đã nhận Nhiệm vụ; Nhóm Đang xử lý</b><span class="meta">14/11/2026 · 09:02 · Nguyễn Văn Tuấn · Cán bộ phòng ban</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Trả lại Nhiệm vụ: còn sót nệm cũ ở góc bãi</b><span class="meta">15/11/2026 · 11:00 · Trần Văn Minh · Cán bộ phường</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Giao 1 Nhiệm vụ: Trung tâm Cung ứng dịch vụ sự nghiệp công</b><span class="meta">15/11/2026 · 13:20 · Trần Văn Minh · Cán bộ phường</span></div></li>
+        <li><span class="mk now-prog"><svg class="i i16"><use href="#i-clock"/></svg></span><div class="tx"><b>Nộp Minh chứng lần 2</b><span class="meta">16/11/2026 · 16:05 · Nguyễn Văn Tuấn · Cán bộ phòng ban</span></div></li>
+       </ol>
+      </section>
+     </div>
+
+     <aside class="panel" role="region" aria-label="Việc cần làm">
+      <h2>Việc cần làm</h2>
+      <div class="step" role="group" aria-labelledby="a-s2"><h3 id="a-s2">Bước 2. Mức cuối</h3><p class="meta res">Mức cuối: Cao · 08:40</p></div>
+      <div class="step" role="group" aria-labelledby="a-s3"><h3 id="a-s3">Bước 3. Phân luồng và giao</h3><p class="meta res">Đã giao 2 Nhiệm vụ · 15/11/2026 · 13:20</p></div>
+      <div class="tasks">
+       <h3>Nhiệm vụ (2)</h3>
+       <div class="task">
+        <b>Phòng Kinh tế, Hạ tầng và Đô thị</b>
+        <span class="meta">chủ trì · Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm), Lê Văn Hùng</span>
+        <span class="chip c-prog"><svg class="i i16"><use href="#i-clipcheck"/></svg>Chờ nghiệm thu</span>
+        <div class="ms">
+         <div><span class="k">Mốc đã đọc</span><span class="v">14/11/2026 · 08:58</span></div>
+         <div><span class="k">Mốc đã xử lý</span><span class="v">16/11/2026 · 16:05</span></div>
+         <div class="full"><span class="k">Hạn chót</span><span class="v">16/11/2026 · 17:00</span></div>
+        </div>
+        <div class="acts end">
+         <div><span class="btn lk" aria-disabled="true" aria-describedby="a-lk1">Thu hồi…</span><p class="lkr" id="a-lk1">Phải Nghiệm thu trước</p></div>
+         <span class="btn pri">Nghiệm thu…</span>
+        </div>
+       </div>
+       <div class="task">
+        <b>Trung tâm Cung ứng dịch vụ sự nghiệp công</b>
+        <span class="meta">phối hợp · Người nhận: Phạm Thị Thu</span>
+        <span class="chip c-sub"><svg class="i i16"><use href="#i-send"/></svg>Đã giao</span>
+        <div class="ms">
+         <div><span class="k">Mốc đã đọc</span><span class="v m">chưa đọc</span><span class="chip c-warn" style="margin-top:4px"><svg class="i i16"><use href="#i-clockalert"/></svg>quá hạn đọc</span></div>
+         <div><span class="k">Mốc đã xử lý</span><span class="v m">chưa xử lý</span></div>
+         <div class="full"><span class="k">Hạn chót</span><span class="v">15/11/2026 · 17:00 <span class="chip c-warn" style="margin-left:8px;vertical-align:-2px"><svg class="i i16"><use href="#i-clockalert"/></svg>quá hạn</span></span></div>
+        </div>
+        <div class="acts end"><span class="btn">Đổi Hạn chót…</span><span class="btn">Thu hồi…</span></div>
+       </div>
+      </div>
+      <div class="foot">
+       <div class="ms"><div class="full"><span class="k">Mốc đã trả lời công dân</span><span class="v m">chưa có</span></div></div>
+       <div class="acts"><span class="btn">Sửa Loại phản ánh…</span><span class="btn">Gắn Cờ nguy hại…</span></div>
+       <div><span class="btn lk" aria-disabled="true" aria-describedby="a-lk2">Đóng Ngoài thẩm quyền…</span><p class="lkr" id="a-lk2">Còn Nhiệm vụ đang mở. Thu hồi Nhiệm vụ hoặc xét xong lý do từ chối trước.</p></div>
+      </div>
+     </aside>
+    </div>
+   </main>
+  </div>
+ </div>
+</div>
+
+<!-- ===================== KHUNG B ===================== -->
+<p class="cap">B · Đã tiếp nhận, bước Phân luồng và giao đang mở — 14/11/2026 · 08:41
+<span>Ngay sau Lưu Mức cuối (UJ-2 #10): Mức cuối thu thành dòng kết quả, bước 3 mở sẵn với Gợi ý phân luồng. Dòng chủ trì Phòng Kinh tế, Hạ tầng và Đô thị giao cho Nhóm xử lý (Trưởng nhóm Nguyễn Văn Tuấn), Hạn chót sửa thành 16/11/2026 17:00; hai dòng phối hợp đã bỏ chọn nhưng giữ màu chữ; nút chính "Giao 1 Nhiệm vụ". Bảng dựng ở dạng khối xếp dọc vì khung chỉ rộng 352px (xem ghi chú).</span></p>
+<div class="br">
+ <div class="chrome"><span class="tab">Đổ rác, xà bần trái phép · Hòa Xuân · WRMS</span><span class="url">wrms.local/nhom/2418</span></div>
+ <div class="shell">
+  <header class="hdr"><span class="t">Nhóm của tôi</span>
+    <span class="r"><span class="bell" role="button" aria-label="Thông báo, 2 chưa đọc" aria-expanded="false"><svg class="i"><use href="#i-bell"/></svg><span class="bdg" aria-hidden="true">2</span></span>
+     <span class="acct"><span>Trần Văn Minh<small>Cán bộ phường</small></span><svg class="i"><use href="#i-down"/></svg></span></span>
+   </header><aside class="sider">
+   <div class="brand"><b>WRMS</b><small>Phường Hòa Xuân</small></div>
+   <nav aria-label="Menu chính">
+    <a href="#"><svg class="i"><use href="#i-inbox"/></svg>Cần xử lý</a>
+    <a href="#" class="on" aria-current="page"><svg class="i"><use href="#i-folder"/></svg>Nhóm của tôi</a>
+    <a href="#"><svg class="i"><use href="#i-list"/></svg>Nhiệm vụ</a>
+    <a href="#"><svg class="i"><use href="#i-tri"/></svg>Nhóm nguy hại</a>
+    <a href="#"><svg class="i"><use href="#i-chart"/></svg>Tổng quan</a>
+    <a href="#"><svg class="i"><use href="#i-map"/></svg>Bản đồ</a>
+   </nav>
+  </aside>
+  <div class="main">
+   <main class="content">
+    <div class="ph">
+     <a class="back" href="#"><svg class="i"><use href="#i-back"/></svg>Quay lại Nhóm của tôi</a>
+     <h1>Đổ rác, xà bần trái phép</h1>
+     <span class="chip c-rec"><svg class="i i16"><use href="#i-check"/></svg>Đã tiếp nhận</span>
+     <span class="meta">Rác và vệ sinh môi trường · Khu vực Hòa Xuân · 3 Phản ánh · Cán bộ phụ trách Trần Văn Minh · gửi sớm nhất 14/11/2026 · 06:40</span>
+    </div>
+    <div class="cols">
+     <div class="scene">
+      <section class="sec">
+       <div class="photos">
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 1 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb"/></svg></div>
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 2 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb2"/></svg></div>
+        <div class="photo"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ảnh 3 trên 3 của Phản ánh đại diện, 14/11/2026 · 06:40"><use href="#ph-xb3"/></svg></div>
+       </div>
+      </section>
+      <section class="sec pa">
+       <h2>Phản ánh đại diện</h2>
+       <p>Đống xà bần lẫn nệm cũ mới đổ trộm ở bãi đất trống.</p>
+       <p class="meta">Gửi 14/11/2026 · 06:40 · 3 ảnh · Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Xuân</p>
+       <p class="meta">Mức gợi ý: Cao · phát hiện rác xây dựng, rác cồng kềnh</p>
+       <div class="acts" style="margin-top:12px"><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+      </section>
+      <section class="sec">
+       <h2>Phản ánh khác trong Nhóm (2)</h2>
+       <div class="row"><div class="tx"><p>Xe ba gác đổ xà bần ra bãi đất trống cạnh kênh, đổ nhiều lần trong tuần.</p><p class="meta">Gửi 14/11/2026 · 07:05 · 1 ảnh</p></div><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+       <div class="row"><div class="tx"><p>Gạch vỡ và nệm cũ bị đổ trộm ban đêm, lấn ra lối đi.</p><p class="meta">Gửi 14/11/2026 · 07:30 · 2 ảnh</p></div><span class="btn">Gửi Yêu cầu bổ sung…</span></div>
+      </section>
+      <section class="sec">
+       <h2>Vị trí</h2>
+       <div class="map" role="img" aria-label="Bản đồ nhỏ, 1 ghim; địa chỉ ghi bên dưới">
+        <svg class="bg" viewBox="0 0 654 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#map-bg"/></svg>
+        <svg class="pin" width="34" height="44" aria-hidden="true"><use href="#pin"/></svg>
+        <div class="mc"><span class="mbtn" role="button" aria-label="Phóng to"><svg class="i"><use href="#i-plus"/></svg></span><span class="mbtn" role="button" aria-label="Thu nhỏ"><svg class="i"><use href="#i-minus"/></svg></span></div>
+       </div>
+       <p class="loc">Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Xuân</p>
+      </section>
+      <section class="sec">
+       <h2>Lịch sử</h2>
+       <ol class="tl">
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Phản ánh đại diện được gửi</b><span class="meta">14/11/2026 · 06:40 · Hệ thống</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Mức gợi ý: Cao · gom thêm 2 Phản ánh</b><span class="meta">14/11/2026 · 07:31 · AI</span></div></li>
+        <li><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Đã tiếp nhận, chuyển cho Trần Văn Minh</b><span class="meta">14/11/2026 · 08:15 · Nguyễn Thị Hà · Admin</span></div></li>
+        <li><span class="mk now-rec"><svg class="i i16"><use href="#i-check"/></svg></span><div class="tx"><b>Mức cuối: Cao</b><span class="meta">14/11/2026 · 08:40 · Trần Văn Minh · Cán bộ phường</span></div></li>
+       </ol>
+      </section>
+     </div>
+
+     <aside class="panel" role="region" aria-label="Việc cần làm">
+      <h2>Việc cần làm</h2>
+      <div class="step" role="group" aria-labelledby="b-s1"><h3 id="b-s1">Bước 1. Xác minh hiện trường</h3><p class="meta res">tùy chọn · chưa ghi</p></div>
+      <div class="step" role="group" aria-labelledby="b-s2"><h3 id="b-s2">Bước 2. Mức cuối</h3><p class="meta res">Mức cuối: Cao · 08:40</p></div>
+      <div class="step" role="group" aria-labelledby="b-s3"><h3 id="b-s3">Bước 3. Phân luồng và giao</h3>
+       <div class="rt">
+        <div class="unit">
+         <div class="uh"><span class="cbx" role="checkbox" aria-checked="true" aria-label="Chọn Phòng Kinh tế, Hạ tầng và Đô thị để giao"><i class="on"><svg class="i" style="width:12px;height:12px;stroke-width:2.4"><use href="#i-check"/></svg></i></span>
+          <div class="tx"><b>Phòng Kinh tế, Hạ tầng và Đô thị</b><span class="meta">chủ trì</span></div></div>
+         <label class="rad"><i class="on" aria-hidden="true"></i>Chủ trì</label>
+         <span class="meta">loại: Đổ rác, xà bần trái phép</span>
+         <div class="fld"><label>Người nhận hoặc Nhóm xử lý</label><span class="inp" aria-label="Người nhận cho Phòng Kinh tế, Hạ tầng và Đô thị"><span>Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm), Lê Văn Hùng</span><svg class="i"><use href="#i-down"/></svg></span></div>
+         <div class="fld"><label>Hạn chót</label><span class="inp" aria-label="Hạn chót cho Phòng Kinh tế, Hạ tầng và Đô thị"><span>16/11/2026 17:00</span><svg class="i"><use href="#i-cal"/></svg></span></div>
+        </div>
+        <div class="unit u-off">
+         <div class="uh"><span class="cbx" role="checkbox" aria-checked="false" aria-label="Chọn Trung tâm Cung ứng dịch vụ sự nghiệp công để giao"><i></i></span>
+          <div class="tx"><b>Trung tâm Cung ứng dịch vụ sự nghiệp công</b><span class="meta">phối hợp</span></div></div>
+         <label class="rad"><i aria-hidden="true"></i>Chủ trì</label>
+         <span class="meta">lĩnh vực: Rác và vệ sinh môi trường</span>
+         <div class="fld"><label>Người nhận hoặc Nhóm xử lý</label><span class="inp" aria-label="Người nhận cho Trung tâm Cung ứng dịch vụ sự nghiệp công"><span class="ph-t"></span><svg class="i"><use href="#i-down"/></svg></span></div>
+         <div class="fld"><label>Hạn chót</label><span class="inp" aria-label="Hạn chót cho Trung tâm Cung ứng dịch vụ sự nghiệp công"><span>15/11/2026 08:41</span><svg class="i"><use href="#i-cal"/></svg></span></div>
+        </div>
+        <div class="unit u-off">
+         <div class="uh"><span class="cbx" role="checkbox" aria-checked="false" aria-label="Chọn Công an phường để giao"><i></i></span>
+          <div class="tx"><b>Công an phường</b><span class="meta">phối hợp</span></div></div>
+         <span class="ext">phối hợp ngoài hệ thống</span>
+         <span class="meta">từ khóa: đổ trộm</span>
+         <div class="fld"><label>Hạn chót</label><span class="inp" aria-label="Hạn chót cho Công an phường"><span>15/11/2026 08:41</span><svg class="i"><use href="#i-cal"/></svg></span></div>
+        </div>
+       </div>
+       <a class="lnk addu" href="#">Thêm Đơn vị…</a>
+       <span class="btn pri full" style="margin-top:8px">Giao 1 Nhiệm vụ</span>
+      </div>
+      <div class="tasks">
+       <h3>Nhiệm vụ</h3>
+       <p class="meta" style="padding:8px 0 16px">Chưa có Nhiệm vụ nào.</p>
+      </div>
+      <div class="foot">
+       <div class="ms"><div class="full"><span class="k">Mốc đã trả lời công dân</span><span class="v m">chưa có</span></div></div>
+       <div class="acts"><span class="btn">Sửa Loại phản ánh…</span><span class="btn">Gắn Cờ nguy hại…</span><span class="btn">Đóng Ngoài thẩm quyền…</span></div>
+      </div>
+     </aside>
+    </div>
+   </main>
+  </div>
+ </div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,62 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  repo-checks:
+    name: Repository Checks (AGPL-3.0 & Migrations)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check AGPL-3.0 LICENSE
+        run: bash scripts/ci/check-license.sh
+
+      - name: Check Flyway migration filenames
+        run: bash scripts/ci/check-migrations.sh
+
+  backend-verify:
+    name: Backend Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: apps/api/pom.xml
+
+      - name: Ensure Maven Wrapper is executable
+        run: chmod +x apps/api/mvnw
+
+      - name: Build and run unit, architecture, and integration tests
+        working-directory: apps/api
+        run: ./mvnw -B --no-transfer-progress clean verify
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-reports
+          path: |
+            apps/api/target/surefire-reports/
+            apps/api/target/failsafe-reports/
+          if-no-files-found: ignore

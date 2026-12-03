@@ -1013,7 +1013,7 @@ Phần này mô tả phần nghiên cứu của đồ án, không phải yêu c�
 - Sàng lọc và Nhãn ảnh: CLIP (`openai/clip-vit-base-patch32`). Nhãn ảnh có ba lớp: rác, thoát nước, khác.
 - Nhận diện loại rác cho Mức gợi ý: YOLOv8n, cộng quy tắc ưu tiên do nhóm viết.
 - Gom nhóm: lọc theo vị trí và Loại phản ánh, rồi so ảnh.
-- YOLOv8n của Ultralytics theo giấy phép AGPL-3.0. Nhóm phải chọn giữa công bố mã nguồn theo AGPL và mua giấy phép Enterprise trước khi bàn giao cho phường (§14, câu 34).
+- YOLOv8n của Ultralytics theo giấy phép AGPL-3.0. Nhóm chốt ngày 27/11/2026: công bố mã trên nhánh `main` theo AGPL-3.0, không mua giấy phép Enterprise; không cần văn bản xác nhận riêng (§14.1, câu 34).
 
 **Dữ liệu**
 
@@ -1262,7 +1262,6 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 30 | Nguồn dữ liệu và thước đo cho nhãn "thoát nước"; tỷ lệ gợi ý sửa loại sai chấp nhận được; GVHD xác nhận phạm vi AI theo Lĩnh vực ở §5.3 (nhóm đã chốt ngày 11/11/2026) | Nhóm, GVHD | Trước khi huấn luyện | §5.3, FR-60, §6 |
 | 32 | "Người phụ trách" phường muốn theo dõi là ai trong phòng (Trưởng phòng, Phó Trưởng phòng hay công chức được giao); ai soạn câu trả lời cho công dân, và có cần nội dung chữ riêng ngoài thông báo kết quả không (`chot-2026-10-29.md`, câu 6, 8) | UBND phường | Trước UX | FR-62, FR-30, FR-32 |
 | 33 | "Quá thời gian chưa nhận tin" là bao lâu, tính theo giờ đồng hồ hay giờ làm việc; hạn trả lời công dân là bao lâu, có cần nhắc khi Nghiệm thu chậm không; Lãnh đạo có cần xem theo mảng mình phụ trách, có cần nhận thông báo quá hạn hay Cảnh báo đỏ không (`chot-2026-10-29.md`, câu 3, 7) | UBND phường | Trước thí điểm | FR-61, FR-62, FR-63, FR-51 |
-| 34 | YOLOv8n theo AGPL-3.0: công bố mã nguồn WRMS theo AGPL, mua giấy phép Enterprise của Ultralytics, hay xin GVHD đổi model | Nhóm, GVHD | Trước khi huấn luyện | §6, FR-11, FR-50 |
 | 35 | Tài khoản Google Maps Platform đứng tên ai, ai trả chi phí, hạn mức; điều khoản của Google có cho lưu địa chỉ đổi từ tọa độ không | Nhóm, UBND phường | Trước sprint đầu | FR-7, FR-36, §4 (Map Service) |
 | 36 | Spike: ảnh Người dân chọn trong Zalo Mini App có còn EXIF tọa độ không | Nhóm | Trước khi làm FR-7 | FR-7 |
 | 46 | Admin vừa duyệt phản ánh vừa quản trị hệ thống: phường có một người làm cả hai không, hay cần tách người quản trị kỹ thuật; ai giữ tài khoản Admin trên dữ liệu thật | UBND phường | Trước thí điểm | §4, FR-3, NFR-4, §8.1 |
@@ -1283,6 +1282,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 28 | Cán bộ phường chụp ảnh tại hiện trường bằng web trên điện thoại; không đăng nhập app mobile (NFR-7) | Người dùng | 11/11/2026 | Không |
 | 30 | AI ảnh cho thoát nước chỉ gồm Nhãn ảnh và so ảnh khi Gom nhóm; Mức gợi ý chỉ ở Lĩnh vực thí điểm; Sàng lọc chạy cho mọi ảnh (§5.3). Sửa 13/11/2026: so ảnh khi Gom nhóm chạy cho mọi Lĩnh vực (câu 41) | Người dùng | 11/11/2026 | GVHD xác nhận; dữ liệu nhãn "thoát nước" (câu 30 ở bảng trên) |
 | 31 | Ảnh bắt buộc với mọi Loại phản ánh, kể cả Tiếng ồn, Không khí và mùi hôi (FR-6) | Người dùng | 11/11/2026 | Hỏi lại phường trong buổi làm việc |
+| 34 | YOLOv8n theo AGPL-3.0: công bố mã trên nhánh `main` theo AGPL-3.0, không mua giấy phép Enterprise của Ultralytics (§6; kiến trúc AD-23 quy tắc 2) | Người dùng | 27/11/2026 | Không cần văn bản xác nhận của GVHD và các thành viên (người dùng chốt 27/11/2026) |
 | 37 | App mobile cho Cán bộ phòng ban viết bằng Flutter, theo đơn đăng ký (kiến trúc A1) | Người dùng | 13/11/2026 | Không |
 | 38 | Map Service là Google Maps Platform, theo đơn đăng ký (§4) | Người dùng | 13/11/2026 | Câu 35 ở bảng trên |
 | 39 | Vị trí lấy từ GPS, EXIF của ảnh khi có, hoặc ghim (FR-7), theo đơn đăng ký | Người dùng | 13/11/2026 | Câu 36 ở bảng trên |

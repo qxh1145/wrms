@@ -297,7 +297,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 - Zalo: đăng nhập (S0, S4), tải ảnh từ `chooseImage` (S1), `getPhoneNumber` và `getLocation` trên bản Development (S2), gọi backend từ điện thoại (S3), origin của webview cho CORS (S5), Google Maps trong webview và giới hạn 10 MB (S6), `zmp-cli` trong workspace pnpm (S7), bản nháp sống qua khởi động lại (S8), EXIF còn trong ảnh (S10). Mỗi điểm có phương án dự phòng ghi trong kiến trúc, trừ S0.
 - Google Maps Platform (AD-21): Maps JavaScript API ở web và Mini App, `google_maps_flutter` ở mobile, Geocoding API gọi từ `integrations/map` của backend. Mỗi nơi một khóa. Cần tài khoản thanh toán (M4, M6).
 - Firebase Cloud Messaging: chỉ đẩy tới app mobile của Cán bộ phòng ban. Cần tài khoản Firebase (M6).
-- Model AI (AD-23): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh; YOLOv8n cho nhận diện loại rác. YOLOv8n theo AGPL-3.0, nên M5 (công bố mã hay mua giấy phép) phải chốt trước khi huấn luyện. `ultralytics` cô lập trong `services/ai/pipelines`.
+- Model AI (AD-23): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh; YOLOv8n cho nhận diện loại rác. YOLOv8n theo AGPL-3.0; nhóm chốt công bố mã trên `main` theo AGPL-3.0 (M5); không cần văn bản xác nhận riêng. `ultralytics` cô lập trong `services/ai/pipelines`.
 
 **Dữ liệu khởi tạo**
 
@@ -310,9 +310,9 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 
 - M1: Maven và Spring Data JPA (đang là giả định).
 - M2: ai sở hữu `core/` (trước hết `core/lifecycle`), ai giữ khung `jobs/`, ai giữ vỏ của từng client.
-- M3: máy chủ đặt ở đâu, tên miền, ai có quyền vào, ai giữ khóa sao lưu.
-- M4, M6: tài khoản Google Cloud, Firebase, Zalo App đứng tên ai.
-- M5: mã nguồn công bố theo AGPL-3.0 hay mua giấy phép Ultralytics.
+- M3: đã chốt 27/11/2026, `demo` chạy trên VPS tại Việt Nam. Còn mở: nhà cung cấp, cấu hình, tên miền, ai có quyền vào, ai giữ khóa sao lưu.
+- M4, M6: đã chốt 27/11/2026 cho `demo`: Zalo App, Google Cloud, Firebase đứng tên Quân, bốn người còn lại có quyền quản trị, Quân giữ quyền thanh toán. Còn mở: điều khoản lưu địa chỉ của Google (M4).
+- M5: nhóm đã chốt 27/11/2026, mã trên `main` công bố theo AGPL-3.0; không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026).
 - M10: AI Module chạy CPU có đạt NFR-2 không (người làm nhóm nghiệp vụ 3 đo).
 
 **Chỗ PRD chưa rõ, cần chốt khi viết story**
@@ -443,7 +443,7 @@ AI Module phân tích mỗi phản ánh mới sau khi gửi: gắn cờ ảnh c�
 **FRs covered:** FR-9, FR-10, FR-11, FR-12, FR-50, FR-60.
 **NFRs:** NFR-2, NFR-8, NFR-9.
 **Người sở hữu:** D.
-**Ghi chú:** lệnh `applyAnalysis`; tác vụ gửi AI; `services/ai` với CLIP và YOLOv8n. Phải chốt M5 (giấy phép AGPL) trước khi huấn luyện. Epic này cũng mang phần đánh giá nghiên cứu ở PRD §6 (RQ, SM-R1 đến SM-R5).
+**Ghi chú:** lệnh `applyAnalysis`; tác vụ gửi AI; `services/ai` với CLIP và YOLOv8n. M5 đã chốt (công bố theo AGPL-3.0); `MODELS.md` ghi quyết định này trước khi huấn luyện (Story 3.2). Epic này cũng mang phần đánh giá nghiên cứu ở PRD §6 (RQ, SM-R1 đến SM-R5).
 
 ### Epic 4: Duyệt và tiếp nhận
 
@@ -514,7 +514,7 @@ Hệ thống gợi ý Đơn vị chủ trì và Đơn vị phối hợp theo b�
 
 | Đợt | Epic | Điều kiện |
 | --- | --- | --- |
-| 1 | Epic 0 | Chốt M1 đến M6 trước; S0 trước mọi việc |
+| 1 | Epic 0 | Chốt M1, M2 và phần còn mở của M3 trước; S0 trước mọi việc |
 | 2 | Epic 1, Epic 2 | Epic 2 cần danh mục mặc định của Epic 1 |
 | 3 | Epic 3, Epic 4; phần Người dân của Epic 9 (Story 9.1 đến 9.3: FR-31, FR-32, FR-44) | Cần phản ánh từ Epic 2 |
 | 4 | Epic 5, Epic 6; phần phân luồng của Epic 12 (Story 12.1 đến 12.7: FR-57, FR-58, FR-59) | Cần Nhóm đã Received từ Epic 4 |
@@ -728,12 +728,16 @@ tôi muốn CI tự bắt các vi phạm quy tắc kiến trúc,
 **When** CI chạy
 **Then** bước kiểm tên migration thất bại
 
+**Given** gốc repo
+**When** CI chạy
+**Then** CI thất bại nếu thiếu file `LICENSE` chứa văn bản AGPL-3.0 (AD-23 quy tắc 2)
+
 **Given** một pull request vào nhánh chính
 **When** CI chạy
 **Then** CI build backend, chạy test đơn vị, test tích hợp và test kiến trúc
 **And** pull request không gộp được khi có bước thất bại
 
-**Yêu cầu:** R1 (việc 4); AD-2 (quy tắc 4), AD-27 (quy tắc 1, 3, 4, 9, 12); Conventions "Git và CI". Cần: Story 0.4.
+**Yêu cầu:** R1 (việc 4); AD-2 (quy tắc 4), AD-23 (quy tắc 2), AD-27 (quy tắc 1, 3, 4, 9, 12); Conventions "Git và CI". Cần: Story 0.4.
 **Cần chốt:** (1) Kiến trúc không nêu cách nhận ra "lớp use case" (AD-27 quy tắc 4 chỉ dùng tên gọi này). Story đang hiểu: lớp có tên kết thúc bằng `UseCase`; nhóm chốt trước khi viết test này, vì mọi epic đặt tên lớp theo quy tắc đó. (2) Kiến trúc không nêu cách test biết một DTO thuộc tiền tố nào. Story đang hiểu: theo tên, tức tên controller và tên DTO chứa tên đối tượng dùng (`Resident`, `Assignee`, `Officer`, `Admin`) như ví dụ ở Conventions "Tên trong code"; DTO của các tiền tố dùng chung không mang tên nào trong bốn tên đó.
 
 ### Story 0.6: Hợp đồng API sinh từ backend cho ba client
@@ -889,6 +893,11 @@ tôi muốn mọi giá trị cấu hình nằm đúng một nơi và đọc đư
 **Then** nhận phép chiếu cấu hình theo vai trò của mình, gồm file ranh giới
 **And** response không chứa secret nào
 
+**Given** backend được build từ một commit, và cấu hình triển khai có địa chỉ mã nguồn
+**When** client của bất kỳ vai trò nào gọi `GET /api/v1/config`
+**Then** phép chiếu có `sourceUrl` (lấy từ cấu hình triển khai) và `commit` (ghi lúc build)
+**And** ở mọi môi trường trừ `local`, thiếu địa chỉ mã nguồn trong cấu hình thì backend không khởi động
+
 **Given** setting phiên bản tối thiểu của app mobile
 **When** một app mobile gửi `X-App-Version` thấp hơn giá trị đó và gọi bất kỳ route nào, trừ `/files` và `/health` (hai route này không mang `X-App-Version`)
 **Then** backend trả 426 với mã `APP_VERSION_TOO_OLD` (AD-1 quy tắc 6)
@@ -911,7 +920,7 @@ tôi muốn mọi giá trị cấu hình nằm đúng một nơi và đọc đư
 **Then** file có mặt, kèm một ghi chú nguồn dữ liệu cạnh nó, và đã được so bằng mắt với bản đồ hành chính
 **And** file qua được bước kiểm của CI ở tiêu chí trên, và một điểm thử trong mỗi Khu vực và một điểm thử ngoài phường cho đúng kết quả gán Khu vực
 
-**Yêu cầu:** AD-1 (quy tắc 6), AD-16, AD-17; quyết định 20. File ranh giới do nhóm dựng từ dữ liệu mở. Cần: Story 0.5 (CI), Story 0.7 (phiên và guard), Story 0.8 (`core/history` cho sự kiện `CONFIG`).
+**Yêu cầu:** AD-1 (quy tắc 6), AD-16, AD-17, AD-23 (quy tắc 2); quyết định 20. File ranh giới do nhóm dựng từ dữ liệu mở. Cần: Story 0.5 (CI), Story 0.7 (phiên và guard), Story 0.8 (`core/history` cho sự kiện `CONFIG`).
 
 ### Story 0.10: Tải ảnh lên và tải ảnh xuống có chữ ký
 
@@ -1028,7 +1037,12 @@ tôi muốn một vỏ web có sẵn lớp gọi API, định tuyến theo vai t
 **Then** hàm gửi `POST /uploads` dạng multipart, một file mỗi request, kèm header của vỏ, và trả `uploadId`
 **And** web truyền `source` là `WEB_CAPTURE` hoặc `LIBRARY`
 
-**Yêu cầu:** AD-1, AD-5; NFR-7. Màn hình đăng nhập thật thuộc Epic 1. Cần: Story 0.6 (`packages/api-client`), Story 0.7 (phiên thử để kiểm vỏ).
+**Given** phép chiếu `/config` có `sourceUrl` và `commit`
+**When** người dùng mở mục "Giới thiệu" của vỏ
+**Then** thấy liên kết "Mã nguồn (AGPL-3.0)" mở `sourceUrl`, kèm mã commit đang chạy
+**And** liên kết và commit đọc từ `/config`, không viết cứng trong client
+
+**Yêu cầu:** AD-1, AD-5, AD-23 (quy tắc 2); NFR-7. Màn hình đăng nhập thật thuộc Epic 1. Cần: Story 0.6 (`packages/api-client`), Story 0.7 (phiên thử để kiểm vỏ), Story 0.9 (`sourceUrl`, `commit`).
 
 ### Story 0.13: Vỏ Zalo Mini App cho Người dân
 
@@ -1067,7 +1081,13 @@ tôi muốn một vỏ Mini App đã cô lập phần Zalo và có sẵn lớp g
 **Then** CI chạy lint, kiểm kiểu, test, và báo lỗi khi gói vượt 10 MB hoặc một file vượt 3 MB
 **And** CI không tự deploy Mini App
 
-**Yêu cầu:** AD-1, AD-5, AD-19, AD-24; NFR-7, NFR-10; R2; M6 (Zalo App). Cần: kết quả của Story 0.1 đến 0.3; Story 0.6; Story 0.7 (phiên thử).
+**Given** phép chiếu `/config` có `sourceUrl` và `commit`
+**When** người dùng mở mục "Giới thiệu" của vỏ
+**Then** thấy liên kết "Mã nguồn (AGPL-3.0)" mở `sourceUrl`, kèm mã commit đang chạy
+**And** liên kết và commit đọc từ `/config`, không viết cứng trong client
+**And** lời gọi mở liên kết ngoài nằm trong `apps/mini-app/src/zalo` (AD-24)
+
+**Yêu cầu:** AD-1, AD-5, AD-19, AD-23 (quy tắc 2), AD-24; NFR-7, NFR-10; R2; M6 (Zalo App). Cần: kết quả của Story 0.1 đến 0.3; Story 0.6; Story 0.7 (phiên thử); Story 0.9 (`sourceUrl`, `commit`).
 **Cần chốt:** Phiên thử chỉ có ở `local` (Story 0.7). Nếu Story 0.1 kết luận điện thoại chỉ gọi được backend qua máy chủ `demo` (S3), các tiêu chí cần phiên của story này kiểm trên máy dev, và phần trên điện thoại chờ đăng nhập thật ở Story 1.8. Nhóm xác nhận cách kiểm này sau khi có kết quả S3.
 
 ### Story 0.14: Vỏ app mobile Flutter cho Cán bộ phòng ban
@@ -1108,7 +1128,12 @@ tôi muốn một vỏ Flutter có sẵn lớp gọi API, lưu token an toàn v�
 **And** `flutter build apk` tạo được APK cài tay
 **And** `pubspec.lock` được commit (Conventions "Git và CI")
 
-**Yêu cầu:** AD-1, AD-5, AD-10, AD-19; NFR-7; A1 đến A7; R2; M6 (cần dự án Firebase và file cấu hình Android của nó để lấy token FCM). Android trước; không dùng API chỉ có ở Android trong mã nghiệp vụ. Cần: Story 0.6 (client Dart), Story 0.7 (phiên thử), Story 0.9 (tiêu chí 426).
+**Given** phép chiếu `/config` có `sourceUrl` và `commit`
+**When** người dùng mở mục "Giới thiệu" của vỏ
+**Then** thấy liên kết "Mã nguồn (AGPL-3.0)" mở `sourceUrl`, kèm mã commit đang chạy
+**And** liên kết và commit đọc từ `/config`, không viết cứng trong client
+
+**Yêu cầu:** AD-1, AD-5, AD-10, AD-19, AD-23 (quy tắc 2); NFR-7; A1 đến A7; R2; M6 (cần dự án Firebase và file cấu hình Android của nó để lấy token FCM). Android trước; không dùng API chỉ có ở Android trong mã nghiệp vụ. Cần: Story 0.6 (client Dart), Story 0.7 (phiên thử), Story 0.9 (tiêu chí 426; `sourceUrl`, `commit`).
 **Cần chốt:** `applicationId` của app Android chưa ghi ở tài liệu nào. Nhóm chốt cùng lúc đăng ký app trên Firebase (M6), vì hai giá trị phải trùng nhau; story không tự đặt.
 
 ### Story 0.15: Khung AI Module và hợp đồng giữa backend với AI
@@ -1149,10 +1174,21 @@ tôi muốn một môi trường `demo` có HTTPS, triển khai bằng một l�
 
 **Acceptance Criteria:**
 
-**Given** một máy chủ và một tên miền đã chốt theo M3
+**Given** một VPS tại Việt Nam và một tên miền đã chốt theo M3
 **When** chạy script triển khai trong `deploy/` từ nhánh chính
 **Then** Caddy phục vụ web ở `/` và backend ở `/api` qua HTTPS, cùng `api`, `ai`, PostgreSQL và kho ảnh chạy bằng Docker Compose
 **And** chỉ cổng 443 mở ra ngoài; AI Module, PostgreSQL và kho ảnh chỉ nghe mạng nội bộ
+
+**Given** script triển khai trong `deploy/`
+**When** chạy với một commit
+**Then** script dừng với mã lỗi nếu commit chưa có trên `origin/main`, và ghi commit vào cấu hình chạy để `/config` trả về
+**And** khi `services/ai` phụ thuộc `ultralytics`, script dừng với mã lỗi nếu repo chưa công khai (AD-23 quy tắc 2)
+**And** APK và bản Mini App dùng cho `demo` dựng từ cùng commit đang chạy trên máy chủ
+
+**Given** thư mục `deploy/`
+**When** kiểm repo
+**Then** có một file ghi ba tài khoản nền tảng của `demo` (Zalo App, dự án Google Cloud, dự án Firebase), vai trò của người giữ (chủ, quản trị, thanh toán) theo AD-26 quy tắc 6, không ghi email hay số điện thoại
+**And** file ghi ngày đặt ngân sách và cảnh báo chi phí trên Google Cloud (R11)
 
 **Given** backend chạy sau Caddy
 **When** gọi trực tiếp backend với header `X-Forwarded-For` giả, và kiểm Caddyfile
@@ -1182,8 +1218,8 @@ tôi muốn một môi trường `demo` có HTTPS, triển khai bằng một l�
 **When** trỏ về môi trường `demo`
 **Then** cả hai gọi được backend từ điện thoại thật
 
-**Yêu cầu:** AD-15, AD-22, AD-26; NFR-3, NFR-5, NFR-11; M3. Môi trường `pilot` nằm ngoài phạm vi v1. Cần: Story 0.1 (kết quả S5 cho CORS), Story 0.4, Story 0.12 đến 0.15 (các thành phần được triển khai).
-**Cần chốt:** M3 nêu máy chủ và người giữ khóa sao lưu, nhưng chưa tài liệu nào nêu bản sao lưu đặt ở đâu ngoài máy chủ. Story đang hiểu: nơi đặt là một tham số của script sao lưu, nhóm chốt giá trị cùng M3; công cụ mã hóa do người làm story chọn và ghi trong `deploy/`.
+**Yêu cầu:** AD-15, AD-22, AD-23 (quy tắc 2), AD-26 (quy tắc 6); NFR-3, NFR-5, NFR-11; M3. Môi trường `pilot` nằm ngoài phạm vi v1. Cần: Story 0.1 (kết quả S5 cho CORS), Story 0.4, Story 0.12 đến 0.15 (các thành phần được triển khai).
+**Cần chốt:** M3 đã chốt VPS tại Việt Nam (27/11/2026); còn mở nhà cung cấp, cấu hình, tên miền và hai người giữ khóa sao lưu. Chưa tài liệu nào nêu bản sao lưu đặt ở đâu ngoài máy chủ. Story đang hiểu: nơi đặt là một tham số của script sao lưu, nhóm chốt giá trị cùng M3; công cụ mã hóa do người làm story chọn và ghi trong `deploy/`.
 
 ### Story 0.17: Dữ liệu mẫu và tài khoản đóng vai cho buổi bảo vệ
 
@@ -2273,10 +2309,17 @@ tôi muốn giấy phép của từng model và dataset được chốt, và có
 **And** UrbanDumpSight và TACO có kết luận rõ cho R6: có link tải và giấy phép dùng được, hoặc bị loại
 **And** mã và trọng số của model nào ngoài CLIP và YOLOv8n chỉ được ghi "dùng" khi theo Apache-2.0, MIT hoặc BSD, hoặc khi có quyết định bằng văn bản của nhóm và GVHD
 
-**Given** M5 chưa chốt
+**Given** nhóm đã chốt M5 ngày 27/11/2026: mã trên nhánh `main` công bố theo AGPL-3.0
 **When** nhóm định huấn luyện YOLOv8n
-**Then** việc huấn luyện chưa được bắt đầu: `MODELS.md` phải có trước một mục ghi quyết định của nhóm và GVHD (công bố mã nguồn theo AGPL-3.0, mua giấy phép Enterprise của Ultralytics, hoặc đổi model), kèm ngày và nơi lưu văn bản
-**And** mục đó nêu phạm vi mã chịu AGPL-3.0 theo cách hiểu đã chốt
+**Then** việc huấn luyện chưa được bắt đầu cho tới khi `MODELS.md` có một mục ghi quyết định M5, kèm ngày chốt (27/11/2026); không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026)
+**And** mục đó ghi phạm vi: toàn bộ mã trên nhánh `main`
+**And** gốc repo đã có file `LICENSE` AGPL-3.0 (Story 0.5)
+
+**Given** một file danh sách giấy phép được phép trong repo
+**When** CI quét phụ thuộc của `apps/api`, `apps/web`, `apps/mini-app`, `apps/mobile` và `services/ai`
+**Then** CI báo lỗi khi gặp giấy phép không có trong danh sách, hoặc không tương thích với AGPL-3.0
+**And** `services/ai` dùng danh sách chặt hơn theo AD-23 quy tắc 3
+**And** giấy phép của `zmp-sdk`, `zmp-ui` và JTS được xác nhận lại từ file `LICENSE` của chính gói
 
 **Given** danh sách lớp cần nhận diện: rác thường, rác xây dựng, rác cồng kềnh, và ít nhất pin, ắc quy, bóng đèn huỳnh quang, can hoặc chai hóa chất, kim tiêm, bơm tiêm, bông băng y tế, chai lọ thuốc
 **When** đối chiếu với các dataset được ghi "dùng"
@@ -2302,7 +2345,7 @@ tôi muốn giấy phép của từng model và dataset được chốt, và có
 **And** file tiêu chí xếp rác "nguy hại" và "y tế" ở mức Cao (PRD §8.2)
 **And** một phần bộ đánh giá có thêm nhãn do một người ngoài nhóm gán độc lập theo cùng tiêu chí, ghi ở cột riêng của manifest
 
-**Yêu cầu:** PRD §6 (Dữ liệu, Quy tắc đánh giá), §8.1; FR-41; AD-23; R6, R10, M5; SM-C4. Ảnh không hợp lệ cho Sàng lọc thuộc Story 3.13; ảnh cho nhãn "thoát nước" thuộc Story 3.14. Cần: Story 0.15.
+**Yêu cầu:** PRD §6 (Dữ liệu, Quy tắc đánh giá), §8.1; FR-41; AD-23 (quy tắc 2, 3); R6, R10, M5; SM-C4; mục Deferred "Danh sách giấy phép được phép" của kiến trúc. Ảnh không hợp lệ cho Sàng lọc thuộc Story 3.13; ảnh cho nhãn "thoát nước" thuộc Story 3.14. Cần: Story 0.15.
 **Cần chốt:** (1) Cỡ bộ ảnh đánh giá còn mở ở PRD §6; story không đặt số, báo cáo ghi số ảnh thật theo từng Lĩnh vực. (2) Cách xử lý mặt người và biển số trong ảnh tự chụp còn mở (§8.1); story hiểu là không đưa vào bộ đánh giá ảnh thấy rõ mặt người hoặc biển số. (3) Có công bố bộ ảnh không (câu 19); story hiểu là chưa công bố. (4) Ảnh đánh giá Gom nhóm cho ba Lĩnh vực không có AI ảnh còn mở; story không bắt buộc có.
 
 ### Story 3.3: So ảnh của Phản ánh mới với các Nhóm đang mở

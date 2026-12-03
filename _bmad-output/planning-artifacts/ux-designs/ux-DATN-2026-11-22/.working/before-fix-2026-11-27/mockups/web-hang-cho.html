@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web-4 · Hàng chờ (Admin)</title>
+<style>
+/*
+Màn: Web-4 Hàng chờ của Admin (key-web-hang-cho). Khung trình duyệt 1366 × 768, tỉ lệ 1:1; trang được cao hơn 768,
+vạch đứt "768px" đánh dấu mép dưới khung nhìn. Spine quản:
+- DESIGN.md: § Brand & Style/Web; § Colors/Web (dải Cảnh báo đỏ và web-hazard-tag nền status-rejected, accent đúng bốn nhóm,
+  chữ phụ ink-secondary); § Typography/Web (h1 26 tiêu đề trang, web-heading 20 tiêu đề Nhóm, h2 17 "Việc cần làm",
+  body-strong 16 nút và tên dòng, meta 14, label 14/600); § Layout & Spacing/Web (web-split-view sát Sider và thanh đầu
+  trang, không lề ngoài; khung phải Hàng chờ luôn một cột, web-action-panel đứng trên cột hiện trường, rộng hết khung,
+  không dính); § Elevation & Depth/Web (phẳng, dải dính trên cùng); § Shapes/Web (điều khiển bo md 12, khung bo lg 14,
+  viên bo full; dòng và mục menu vuông góc); § Components: Web — Ant Design 6 theme (Nút trên Web: nút chính cuối hàng,
+  nút phá hủy chữ status-rejected, nút khóa nền line chữ ink-secondary kèm dòng lý do), Web — Khung trang (web-layout,
+  web-alert-band, web-menu, web-header), Web — Danh sách và bảng (web-split-view, web-list-row, ảnh nhỏ 56px),
+  Web — Trạng thái (status-chip "Chờ tiếp nhận", web-hazard-tag, Mức gợi ý chữ trơn), Web — Chi tiết Nhóm và thao tác
+  (web-page-header trong khung phải, web-action-panel, Chi tiết Nhóm cột hiện trường); dùng lại status-chip, timeline,
+  map-pin (bản đồ nhỏ); § Do's and Don'ts/Web.
+- EXPERIENCE.md: § Tham chiếu hình, Web (lệch so với W-Mật độ, spine thắng: Sider 240, menu 44, h1 26, web-heading 20,
+  dòng cao theo nội dung có ảnh nhỏ, web-action-panel có bước, vạch chọn bằng border, "Đóng Ngoài thẩm quyền…",
+  họ tên + vai trò không xưng hô, bốn ô lọc FR-13); § Information Architecture/Web (menu Admin, Web-4 thứ tự và trường
+  của dòng); § Component Patterns/Web (web-layout, web-menu, web-header, web-split-view, web-list-row, web-page-header,
+  web-action-panel, web-hazard-tag, web-alert-band); § State Patterns/Web (Hàng chờ: Cờ Chờ xác nhận đứng đầu; AI chưa
+  xong "đang phân tích" xếp như Trung bình; Ảnh bị gắn cờ; Chi tiết Nhóm theo trạng thái, Admin: Chờ tiếp nhận và
+  Nhóm nguy hại Cờ Chờ xác nhận); § Accessibility Floor/Web (khung phải: tiêu đề Nhóm h2, "Việc cần làm" h2, bước h3;
+  landmark dải region → header → nav → main); § Key Flows Web UJ-2 #2, #6 (khung A) và UJ-9 #1–#3 (khung B);
+  § Copy Deck/Web (web.menu.admin, web.account, web.panel.steps, web.band.one, web.link.view, web.hazard.tag,
+  web.label.ai, web.label.flagged, web.label.suggested-priority, web.btn.*, web.lock.hazard-pending, web.ext.label, web.sr.*).
+- .memlog.md 23/11: mật độ B "Thoáng" phát triển theo HIG (16px, 44px, bo 12); dải đỏ dùng lại #A33224; Hàng chờ chia đôi,
+  duyệt xong chọn Nhóm kế không rời trang; nút chính cuối hàng, nút phá hủy không bao giờ là nút chính.
+Ảnh hiện trường và nền bản đồ là hình giữ chỗ vẽ bằng token màu. Mọi hex là token DESIGN.md. Không JS, không mạng.
+*/
+
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rej:#A33224;--warn:#8A3A1A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"SF Pro Text",Roboto,"Segoe UI",sans-serif;background:var(--line2);color:var(--ink);font-size:16px;line-height:1.45}
+.page{padding:24px 16px 48px;overflow-x:auto}
+.page>h1{font-size:20px;font-weight:600;line-height:1.3}.page>p{font-size:14px;color:var(--ink2);max-width:900px;margin-top:4px}
+.cap{font-size:14px;font-weight:600;margin:28px 0 8px;max-width:1366px}.cap span{display:block;font-weight:400;color:var(--ink2)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i16{width:16px;height:16px}
+
+/* Khung trình duyệt 1366 × 768 (web-layout.designFrame) */
+.frame{width:1366px;min-height:768px;background:var(--base);box-shadow:0 0 0 1px var(--ink2);position:relative;display:flex;flex-direction:column}
+.fold{position:absolute;left:0;right:0;top:768px;border-top:1px dashed var(--ink2);pointer-events:none}
+.fold span{position:absolute;right:4px;top:-18px;font-size:12px;color:var(--ink2);background:var(--base);padding:0 4px}
+
+/* web-alert-band: nền status-rejected, chữ on-accent 6.91:1, min 48, đệm ngang spacing.5, dính trên cùng */
+.band{position:sticky;top:0;z-index:2;background:var(--s-rej);color:var(--on-accent);min-height:48px;padding:0 24px;display:flex;align-items:center;gap:12px;font-weight:600}
+.band p{flex:1}
+.band a{color:var(--on-accent);text-decoration:underline;font-weight:600;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+
+.shell{flex:1;display:grid;grid-template-columns:240px 1fr}
+/* Sider + web-menu */
+.sider{background:var(--base);border-right:1px solid var(--line);padding-top:16px}
+.brand{padding:0 20px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.brand b{display:block;font-weight:600}.brand small{display:block;font-size:14px;line-height:1.4;color:var(--ink2)}
+nav ul{list-style:none}
+.mi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--ink);text-decoration:none;border-right:3px solid transparent}
+.mi .t{flex:1}
+.mi.on{background:var(--sel);color:var(--accent);font-weight:600;border-right-color:var(--accent)}
+.mi .chev{color:var(--ink2)}
+.badge{background:var(--accent);color:var(--on-accent);border-radius:9999px;font-size:14px;font-weight:600;line-height:1.2;min-width:24px;padding:2px 8px;text-align:center}
+
+.main{display:flex;flex-direction:column;min-width:0}
+/* web-header: nền base, kẻ dưới line, đệm 24, cao tối thiểu 64; không chuông cho Admin */
+header.top{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:26px;font-weight:600;line-height:1.25}
+.acct{display:flex;align-items:center;gap:8px;min-height:44px}
+.acct span{display:flex;flex-direction:column;align-items:flex-end}
+.acct small{font-size:14px;line-height:1.4;color:var(--ink2)}
+.acct svg{color:var(--ink2)}
+
+/* web-split-view: list 400 + vạch 1px line + khung chi tiết */
+.split{flex:1;display:grid;grid-template-columns:400px 1fr}
+.list{border-right:1px solid var(--line)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.fl label{display:block;font-size:14px;font-weight:600;line-height:1.2;margin-bottom:6px}
+.select{height:44px;border:1px solid var(--bi);border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:flex-end;padding:0 12px;color:var(--ink2)}
+/* web-list-row */
+.row{display:flex;gap:12px;padding:14px 16px;min-height:56px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.row.on{background:var(--sel);border-left-color:var(--accent);padding-left:13px}
+.thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:none}
+.thumb svg{display:block;width:100%;height:100%}
+.row .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.row b{font-weight:600}
+.row .m{font-size:14px;line-height:1.4;color:var(--ink2)}
+.ai{display:inline-block;border:1px solid var(--line2);border-radius:9999px;padding:0 8px;font-size:14px;line-height:1.4;color:var(--ink2)}
+/* web-hazard-tag: Tag solid, bo full, nền status-rejected, chữ label on-accent, icon tam giác 16 */
+.haz{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;background:var(--s-rej);color:var(--on-accent);border-radius:9999px;padding:4px 12px 4px 8px;font-size:14px;font-weight:600;line-height:1.2}
+
+/* Khung chi tiết: đệm spacing.5, một cột */
+.detail{padding:24px;min-width:0;display:flex;flex-direction:column;gap:28px}
+.dh{display:flex;flex-direction:column;gap:8px}
+.dh h2{font-size:20px;font-weight:600;line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.2}
+.c-sub{color:var(--s-sub)}
+.meta{font-size:14px;line-height:1.4;color:var(--ink2)}
+/* web-action-panel: Card không bóng, nền card, viền line, bo lg, đệm 24; một cột, không dính trong khung phải */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.panel>h2{font-size:17px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.step{padding:16px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.step h3{font-size:16px;font-weight:600}
+.step p{font-size:16px}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.acts.left{justify-content:flex-start}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;font:inherit;font-weight:600;line-height:1.2;border:1px solid var(--bi);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;text-align:left}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.dng{color:var(--s-rej)}
+.btn[aria-disabled="true"]{background:var(--line);border-color:var(--line);color:var(--ink2)}
+.lockwrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.lock{font-size:14px;line-height:1.4;color:var(--ink2);max-width:320px}
+.rt{border-top:1px solid var(--line)}
+.rt li{list-style:none;display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rt li b{font-weight:600;display:block}.rt li span{font-size:14px;line-height:1.4;color:var(--ink2)}
+.rt li .why{text-align:right;flex:none;max-width:220px}
+.tail{padding-top:16px}
+/* Kết quả AI trong bước Cờ nguy hại */
+.hz-ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hz-ph figure{display:flex;flex-direction:column;gap:6px}
+.hz-ph figcaption{font-size:14px;line-height:1.4;color:var(--ink)}
+
+/* Cột hiện trường; mục ngăn bằng đường kẻ line [ASSUMPTION] */
+.sec{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px}
+.sec>h2{font-size:17px;font-weight:600;line-height:1.3}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo{border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.photo svg{display:block;width:100%;height:100%}
+.pa{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pa:last-child{border-bottom:0}
+.pa b{font-weight:600}
+.map{position:relative;height:200px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.map svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%)}
+/* timeline (dùng lại Mini App) */
+.tl{display:flex;gap:12px;align-items:flex-start}
+.mk{width:32px;height:32px;border-radius:50%;background:var(--s-sub);color:var(--card);display:flex;align-items:center;justify-content:center;flex:none}
+.tl b{display:block;font-weight:600}
+/* Update 27/11: DOM header → nav → main (Accessibility Floor); lưới hai hàng giữ nguyên hình */
+.shell{display:grid!important;grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:stretch}.shell>header{grid-column:2;grid-row:1}.shell>.sider{grid-column:1;grid-row:1/3;width:auto}.shell>.main{grid-column:2;grid-row:2}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <!-- Biểu tượng Lucide, nét 1.6 -->
+  <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+  <!-- Ảnh giữ chỗ, lưới 120 × 90 (4:3); ảnh nhỏ vuông lấy phần giữa -->
+  <g id="sc-xb"><rect width="120" height="90" fill="#EBE1CE"/><rect y="52" width="120" height="38" fill="#94836F"/><polygon points="14,80 34,50 56,58 74,42 98,60 112,82" fill="#6B5C4C"/><polygon points="34,50 56,58 48,76 24,80" fill="#E2D5BC"/><rect x="62" y="62" width="34" height="12" rx="3" transform="rotate(-10 79 68)" fill="#FFFCF5"/></g>
+  <g id="sc-xb2"><rect width="120" height="90" fill="#E2D5BC"/><rect y="58" width="120" height="32" fill="#94836F"/><polygon points="20,84 44,54 66,64 88,50 108,84" fill="#6B5C4C"/><rect x="0" y="58" width="120" height="4" fill="#FFFCF5"/></g>
+  <g id="sc-rac"><rect width="120" height="90" fill="#EBE1CE"/><rect y="56" width="120" height="34" fill="#94836F"/><ellipse cx="60" cy="68" rx="38" ry="14" fill="#6B5C4C"/><circle cx="44" cy="60" r="8" fill="#E2D5BC"/><circle cx="70" cy="58" r="6" fill="#FFFCF5"/></g>
+  <g id="sc-cong"><rect width="120" height="90" fill="#E2D5BC"/><rect y="50" width="120" height="40" fill="#94836F"/><rect x="36" y="58" width="48" height="22" rx="4" fill="#271C14"/><path d="M40 62h40M40 68h40M40 74h40" stroke="#6B5C4C" stroke-width="2"/></g>
+  <g id="sc-ngap"><rect width="120" height="90" fill="#EBE1CE"/><rect y="54" width="120" height="36" fill="#6B5C4C"/><ellipse cx="60" cy="70" rx="44" ry="12" fill="#94836F"/><rect x="48" y="64" width="24" height="10" rx="2" fill="#271C14"/></g>
+  <g id="sc-tap"><rect width="120" height="90" fill="#EBE1CE"/><rect y="60" width="120" height="30" fill="#94836F"/><rect x="22" y="34" width="34" height="36" rx="3" fill="#6B5C4C"/><rect x="62" y="38" width="34" height="32" rx="3" fill="#6B5C4C"/><polygon points="10,80 30,64 54,72 80,62 110,82" fill="#E2D5BC"/></g>
+  <g id="sc-hz"><rect width="120" height="90" fill="#EBE1CE"/><rect y="54" width="120" height="36" fill="#94836F"/><polygon points="12,82 32,58 58,64 80,54 108,82" fill="#6B5C4C"/><rect x="70" y="46" width="16" height="22" rx="2" fill="#FFFCF5"/><rect x="88" y="50" width="14" height="18" rx="2" fill="#FFFCF5"/><rect x="73" y="54" width="10" height="5" fill="#A33224"/><rect x="90" y="57" width="10" height="4" fill="#A33224"/><path d="M26 72l18-8" stroke="#FFFCF5" stroke-width="3" stroke-linecap="round"/><path d="M44 64l6-3" stroke="#271C14" stroke-width="1.5"/></g>
+  <g id="sc-hz2"><rect width="120" height="90" fill="#E2D5BC"/><rect y="60" width="120" height="30" fill="#94836F"/><path d="M30 74l30-12" stroke="#FFFCF5" stroke-width="5" stroke-linecap="round"/><path d="M60 62l10-4" stroke="#271C14" stroke-width="2"/><rect x="28" y="70" width="8" height="8" fill="#B4481F"/></g>
+  <!-- Nền bản đồ nhỏ: ô phố, ranh giới phường nét đứt ink trên lót card (map-pin) -->
+  <g id="mapbg"><rect width="677" height="200" fill="#FFFCF5"/><g fill="#EBE1CE"><rect x="16" y="14" width="150" height="70"/><rect x="186" y="14" width="160" height="70"/><rect x="366" y="14" width="140" height="70"/><rect x="526" y="14" width="140" height="70"/><rect x="16" y="110" width="200" height="76"/><rect x="236" y="110" width="170" height="76"/><rect x="426" y="110" width="240" height="76"/></g><path d="M0 97h677M176 0v200M356 0v97M416 97v103M516 0v97" stroke="#E2D5BC" stroke-width="12"/><path d="M40 196 C 200 150, 300 190, 470 120 S 640 60, 672 40" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="M40 196 C 200 150, 300 190, 470 120 S 640 60, 672 40" fill="none" stroke="#271C14" stroke-width="2" stroke-dasharray="6 5"/></g>
+ </defs>
+</svg>
+
+<div class="page">
+<h1>Web-4 · Hàng chờ (Admin)</h1>
+<p>Sáng 24/11/2026, tài khoản Admin của chị Hà (UJ-2). Khung A: Hàng chờ lúc bình thường, Nhóm xà bần đổ trộm đứng đầu theo Mức gợi ý và được chọn sẵn. Khung B: vài phút sau khi cô Hoa gửi, AI gắn Cờ nguy hại Chờ xác nhận (UJ-9); dải Cảnh báo đỏ hiện trên cùng và Nhóm nguy hại đứng đầu danh sách. Khung 1366 × 768 tỉ lệ 1:1, trang cao hơn khung nhìn; vạch đứt là mép dưới khung nhìn 768px.</p>
+
+<!-- ============ KHUNG A ============ -->
+<p class="cap">A · Hàng chờ, không có Cờ Chờ xác nhận (UJ-2 #2, #6)<span>Không dải đỏ, bố cục không chừa chỗ. Dòng đầu được chọn sẵn (nền surface-selected, vạch trái 3px accent). Khung phải một cột: "Việc cần làm" đứng trên phần hiện trường; nút chính duy nhất là "Tiếp nhận và chuyển…".</span></p>
+<div class="frame">
+ <div class="shell">
+  <header class="top"><h1>Hàng chờ</h1><div class="acct"><span>Trần Thị Hà<small>Admin</small></span><svg class="i"><use href="#i-down"/></svg></div></header><aside class="sider">
+   <div class="brand"><b>WRMS</b><small>Phường Hòa Xuân</small></div>
+   <nav aria-label="Menu chính"><ul>
+    <li><a class="mi on" aria-current="page"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Hàng chờ</span><span class="badge" aria-label="Hàng chờ, 6 Nhóm">6</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-layers"/></svg><span class="t">Tất cả Nhóm</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-tri"/></svg><span class="t">Nhóm nguy hại</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tổng quan</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-map"/></svg><span class="t">Bản đồ</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-settings"/></svg><span class="t">Quản trị</span><svg class="i chev"><use href="#i-down"/></svg></a></li>
+   </ul></nav>
+  </aside>
+  <div class="main">
+   <main class="split">
+    <section class="list">
+     <div class="filters">
+      <div class="fl"><label>Lĩnh vực</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Loại phản ánh</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Mức ưu tiên</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Đơn vị chủ trì gợi ý</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+     </div>
+     <div role="listbox" aria-label="Nhóm trong Hàng chờ, 6 Nhóm">
+      <div class="row on" role="option" aria-selected="true"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 3 Phản ánh</b><span class="m">Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Phước · 24/11/2026 · 06:40 · Mức gợi ý: Cao</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-rac"/></svg></span><span class="tx"><b>Rác tồn đọng · 2 Phản ánh</b><span class="m">Kiệt 45 Nguyễn Phước Lan, tổ 12, Khu vực Hòa Xuân · 24/11/2026 · 05:15 · Mức gợi ý: Trung bình · 1 ảnh bị gắn cờ</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-cong"/></svg></span><span class="tx"><b>Cống, mương tắc · 1 Phản ánh</b><span class="m">Hẻm 12 Lê Văn Hiến, tổ 3, Khu vực Hòa Châu · 24/11/2026 · 05:58 · Mức gợi ý: Trung bình · <span class="ai">đề xuất gom</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-ngap"/></svg></span><span class="tx"><b>Rác tồn đọng · 1 Phản ánh</b><span class="m">Miệng cống đầu kiệt 88 Trần Đại Nghĩa, tổ 9, Khu vực Hòa Xuân · 24/11/2026 · 06:20 · Mức gợi ý: Trung bình</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb2"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 1 Phản ánh</b><span class="m">Đất trống sau chợ, tổ 2, Khu vực Hòa Châu · 24/11/2026 · 08:01 · <span class="ai">đang phân tích</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-tap"/></svg></span><span class="tx"><b>Điểm tập kết rác quá tải · 1 Phản ánh</b><span class="m">Điểm tập kết đường Nguyễn Phước Lan, tổ 14, Khu vực Hòa Xuân · 23/11/2026 · 17:30 · Mức gợi ý: Thấp</span></span></div>
+     </div>
+    </section>
+
+    <section class="detail" aria-label="Đổ rác, xà bần trái phép">
+     <div class="dh">
+      <h2>Đổ rác, xà bần trái phép</h2>
+      <span class="chips"><span class="chip c-sub"><svg class="i i16"><use href="#i-send"/></svg>Chờ tiếp nhận</span></span>
+      <p class="meta">Rác thải và vệ sinh môi trường · Hòa Phước · 3 Phản ánh · gửi sớm nhất 24/11/2026 · 06:40</p>
+     </div>
+
+     <section class="panel" aria-label="Việc cần làm">
+      <h2>Việc cần làm</h2>
+      <div class="step">
+       <h3>1. Loại phản ánh</h3>
+       <p>Đổ rác, xà bần trái phép</p>
+       <div class="acts left"><button class="btn">Sửa Loại phản ánh…</button></div>
+      </div>
+      <div class="step">
+       <h3>2. Tiếp nhận và chuyển</h3>
+       <p class="meta">Gợi ý phân luồng</p>
+       <ul class="rt">
+        <li><span><b>Phòng Kinh tế, Hạ tầng và Đô thị</b><span>chủ trì</span></span><span class="why">mặc định cho Lĩnh vực</span></li>
+        <li><span><b>Trung tâm Cung ứng dịch vụ sự nghiệp công</b><span>phối hợp</span></span><span class="why">loại: Đổ rác, xà bần trái phép</span></li>
+        <li><span><b>Công an phường</b><span>phối hợp · phối hợp ngoài hệ thống</span></span><span class="why">từ khóa: đổ trộm</span></li>
+       </ul>
+       <div class="acts"><button class="btn pri">Tiếp nhận và chuyển…</button></div>
+      </div>
+      <div class="acts left tail"><button class="btn">Gộp vào Nhóm khác…</button><button class="btn">Gắn Cờ nguy hại…</button><button class="btn">Đóng Ngoài thẩm quyền…</button></div>
+     </section>
+
+     <section class="sec">
+      <h2>Ảnh</h2>
+      <div class="photos">
+       <div class="photo"><svg viewBox="0 0 120 90" role="img" aria-label="Ảnh 1 trên 2 của Phản ánh đại diện, 24/11/2026 · 06:40"><use href="#sc-xb"/></svg></div>
+       <div class="photo"><svg viewBox="0 0 120 90" role="img" aria-label="Ảnh 2 trên 2 của Phản ánh đại diện, 24/11/2026 · 06:40"><use href="#sc-xb2"/></svg></div>
+      </div>
+     </section>
+
+     <section class="sec">
+      <h2>Phản ánh (3)</h2>
+      <div class="pa">
+       <b>Phản ánh đại diện</b>
+       <p>Đống xà bần lẫn nệm cũ mới đổ trộm ở bãi đất trống.</p>
+       <p class="meta">24/11/2026 · 06:40 · 2 ảnh · định vị điện thoại</p>
+       <p class="meta">Mức gợi ý: Cao · phát hiện rác xây dựng, rác cồng kềnh</p>
+       <div class="acts left"><button class="btn">Tách khỏi Nhóm…</button><button class="btn dng">Từ chối Phản ánh…</button></div>
+      </div>
+      <div class="pa">
+       <p>Xe ba gác đổ xà bần ra bãi đất trống cạnh kênh, đổ nhiều lần trong tuần.</p>
+       <p class="meta">24/11/2026 · 07:05 · 1 ảnh · định vị điện thoại</p>
+       <div class="acts left"><button class="btn">Đặt làm Phản ánh đại diện</button><button class="btn">Tách khỏi Nhóm…</button><button class="btn dng">Từ chối Phản ánh…</button></div>
+      </div>
+      <div class="pa">
+       <p>Bãi đất cạnh kênh lại có thêm gạch vụn và bao xi măng.</p>
+       <p class="meta">24/11/2026 · 07:32 · 2 ảnh · định vị điện thoại</p>
+       <div class="acts left"><button class="btn">Đặt làm Phản ánh đại diện</button><button class="btn">Tách khỏi Nhóm…</button><button class="btn dng">Từ chối Phản ánh…</button></div>
+      </div>
+     </section>
+
+     <section class="sec">
+      <h2>Vị trí</h2>
+      <div class="map" role="img" aria-label="Bản đồ nhỏ, 1 ghim; địa chỉ ghi bên dưới"><svg class="bg" viewBox="0 0 677 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#mapbg"/></svg><svg class="pin" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27z" fill="#B4481F" stroke="#271C14" stroke-width="1"/><path d="M17 40.5C17 40.5 5 26 5 16a12 12 0 0 1 24 0c0 10-12 24.5-12 24.5z" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#FFFFFF"/></svg></div>
+      <p>Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Phước</p>
+     </section>
+
+     <section class="sec">
+      <h2>Lịch sử</h2>
+      <div class="tl"><span class="mk"><svg class="i i16"><use href="#i-send"/></svg></span><span><b>Chờ tiếp nhận</b><span class="meta">24/11/2026 · 06:40 · Hệ thống</span></span></div>
+     </section>
+    </section>
+   </main>
+  </div>
+ </div>
+ <div class="fold"><span>768px</span></div>
+</div>
+
+<!-- ============ KHUNG B ============ -->
+<p class="cap">B · Có Cờ nguy hại Chờ xác nhận (UJ-9 #1–#3)<span>Dải Cảnh báo đỏ nền status-rejected trên cùng, trên Sider và thanh đầu trang, không nút đóng; "Xem" gạch chân màu on-accent. Nhóm nguy hại đứng đầu danh sách với web-hazard-tag ở dòng riêng. Bước 1 là Cờ nguy hại, nút chính "Xác nhận Cờ…"; Từ chối Phản ánh… và Đóng Ngoài thẩm quyền… khóa kèm web.lock.hazard-pending.</span></p>
+<div class="frame">
+ <div class="band" role="region" aria-label="Cảnh báo đỏ"><svg class="i"><use href="#i-tri"/></svg><p>Cảnh báo đỏ · 1 Nhóm có dấu hiệu chất thải nguy hại, chờ xác nhận · AI Module · Rác tồn đọng · Bãi rác cạnh trường mầm non, tổ 8, Khu vực Hòa Châu · 12 phút trước</p><a aria-label="Xem Nhóm Rác tồn đọng">Xem</a></div>
+ <div class="shell">
+  <header class="top"><h1>Hàng chờ</h1><div class="acct"><span>Trần Thị Hà<small>Admin</small></span><svg class="i"><use href="#i-down"/></svg></div></header><aside class="sider">
+   <div class="brand"><b>WRMS</b><small>Phường Hòa Xuân</small></div>
+   <nav aria-label="Menu chính"><ul>
+    <li><a class="mi on" aria-current="page"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Hàng chờ</span><span class="badge" aria-label="Hàng chờ, 7 Nhóm">7</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-layers"/></svg><span class="t">Tất cả Nhóm</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-tri"/></svg><span class="t">Nhóm nguy hại</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tổng quan</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-map"/></svg><span class="t">Bản đồ</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-settings"/></svg><span class="t">Quản trị</span><svg class="i chev"><use href="#i-down"/></svg></a></li>
+   </ul></nav>
+  </aside>
+  <div class="main">
+   <main class="split">
+    <section class="list">
+     <div class="filters">
+      <div class="fl"><label>Lĩnh vực</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Loại phản ánh</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Mức ưu tiên</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Đơn vị chủ trì gợi ý</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+     </div>
+     <div role="listbox" aria-label="Nhóm trong Hàng chờ, 7 Nhóm">
+      <div class="row on" role="option" aria-selected="true"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-hz"/></svg></span><span class="tx"><b>Rác tồn đọng · 1 Phản ánh</b><span class="m">Bãi rác cạnh trường mầm non, tổ 8, Khu vực Hòa Châu · 24/11/2026 · 07:52 · Mức gợi ý: Cao</span><span class="haz"><svg class="i i16"><use href="#i-tri"/></svg>Cờ nguy hại chờ xác nhận</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 3 Phản ánh</b><span class="m">Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Phước · 24/11/2026 · 06:40 · Mức gợi ý: Cao</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-rac"/></svg></span><span class="tx"><b>Rác tồn đọng · 2 Phản ánh</b><span class="m">Kiệt 45 Nguyễn Phước Lan, tổ 12, Khu vực Hòa Xuân · 24/11/2026 · 05:15 · Mức gợi ý: Trung bình · 1 ảnh bị gắn cờ</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-cong"/></svg></span><span class="tx"><b>Cống, mương tắc · 1 Phản ánh</b><span class="m">Hẻm 12 Lê Văn Hiến, tổ 3, Khu vực Hòa Châu · 24/11/2026 · 05:58 · Mức gợi ý: Trung bình · <span class="ai">đề xuất gom</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-ngap"/></svg></span><span class="tx"><b>Rác tồn đọng · 1 Phản ánh</b><span class="m">Miệng cống đầu kiệt 88 Trần Đại Nghĩa, tổ 9, Khu vực Hòa Xuân · 24/11/2026 · 06:20 · Mức gợi ý: Trung bình</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb2"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 1 Phản ánh</b><span class="m">Đất trống sau chợ, tổ 2, Khu vực Hòa Châu · 24/11/2026 · 08:01 · <span class="ai">đang phân tích</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-tap"/></svg></span><span class="tx"><b>Điểm tập kết rác quá tải · 1 Phản ánh</b><span class="m">Điểm tập kết đường Nguyễn Phước Lan, tổ 14, Khu vực Hòa Xuân · 23/11/2026 · 17:30 · Mức gợi ý: Thấp</span></span></div>
+     </div>
+    </section>
+
+    <section class="detail" aria-label="Rác tồn đọng">
+     <div class="dh">
+      <h2>Rác tồn đọng</h2>
+      <span class="chips"><span class="chip c-sub"><svg class="i i16"><use href="#i-send"/></svg>Chờ tiếp nhận</span><span class="haz"><svg class="i i16"><use href="#i-tri"/></svg>Cờ nguy hại chờ xác nhận</span></span>
+      <p class="meta">Rác thải và vệ sinh môi trường · Hòa Châu · 1 Phản ánh · gửi sớm nhất 24/11/2026 · 07:52</p>
+     </div>
+
+     <section class="panel" aria-label="Việc cần làm">
+      <h2>Việc cần làm</h2>
+      <div class="step">
+       <h3>1. Cờ nguy hại</h3>
+       <p class="meta">Chờ xác nhận · AI Module · 24/11/2026 · 07:58</p>
+       <div class="hz-ph">
+        <figure><div class="photo"><svg viewBox="0 0 120 90" role="img" aria-label="Ảnh 1 trên 2 của Phản ánh đại diện, 24/11/2026 · 07:52"><use href="#sc-hz"/></svg></div><figcaption>y tế · 94%<br>nguy hại · 81%</figcaption></figure>
+        <figure><div class="photo"><svg viewBox="0 0 120 90" role="img" aria-label="Ảnh 2 trên 2 của Phản ánh đại diện, 24/11/2026 · 07:52"><use href="#sc-hz2"/></svg></div><figcaption>y tế · 89%</figcaption></figure>
+       </div>
+       <div class="acts"><button class="btn">Gỡ Cờ…</button><button class="btn pri">Xác nhận Cờ…</button></div>
+      </div>
+      <div class="step">
+       <h3>2. Loại phản ánh</h3>
+       <p>Rác tồn đọng</p>
+       <div class="acts left"><button class="btn">Sửa Loại phản ánh…</button></div>
+      </div>
+      <div class="acts left tail"><button class="btn">Gộp vào Nhóm khác…</button>
+       <span class="lockwrap"><button class="btn" aria-disabled="true">Đóng Ngoài thẩm quyền…</button><span class="lock">Nhóm có Cờ nguy hại chờ xác nhận. Xác nhận hoặc gỡ Cờ trước.</span></span></div>
+     </section>
+
+     <section class="sec">
+      <h2>Phản ánh (1)</h2>
+      <div class="pa">
+       <b>Phản ánh đại diện</b>
+       <p>Cạnh trường mầm non có đống rác mới đổ, lẫn bơm kim tiêm và hai can dán nhãn hóa chất.</p>
+       <p class="meta">24/11/2026 · 07:52 · 2 ảnh · định vị điện thoại</p>
+       <p class="meta">Mức gợi ý: Cao · phát hiện chất thải y tế, chất thải nguy hại</p>
+       <div class="acts left"><button class="btn">Tách khỏi Nhóm…</button>
+        <span class="lockwrap"><button class="btn" aria-disabled="true">Từ chối Phản ánh…</button><span class="lock">Nhóm có Cờ nguy hại chờ xác nhận. Xác nhận hoặc gỡ Cờ trước.</span></span></div>
+      </div>
+     </section>
+
+     <section class="sec">
+      <h2>Vị trí</h2>
+      <div class="map" role="img" aria-label="Bản đồ nhỏ, 1 ghim; địa chỉ ghi bên dưới"><svg class="bg" viewBox="0 0 677 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#mapbg"/></svg><svg class="pin" width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43C17 43 3 27 3 16a14 14 0 0 1 28 0c0 11-14 27-14 27z" fill="#B4481F" stroke="#271C14" stroke-width="1"/><path d="M17 40.5C17 40.5 5 26 5 16a12 12 0 0 1 24 0c0 10-12 24.5-12 24.5z" fill="none" stroke="#FFFFFF" stroke-width="2"/><circle cx="17" cy="16" r="4.5" fill="#FFFFFF"/></svg></div>
+      <p>Bãi rác cạnh trường mầm non, tổ 8, Khu vực Hòa Châu</p>
+     </section>
+
+     <section class="sec">
+      <h2>Lịch sử</h2>
+      <div class="tl"><span class="mk"><svg class="i i16"><use href="#i-send"/></svg></span><span><b>Chờ tiếp nhận</b><span class="meta">24/11/2026 · 07:52 · Hệ thống</span></span></div>
+     </section>
+    </section>
+   </main>
+  </div>
+ </div>
+ <div class="fold"><span>768px</span></div>
+</div>
+</div>
+</body></html>

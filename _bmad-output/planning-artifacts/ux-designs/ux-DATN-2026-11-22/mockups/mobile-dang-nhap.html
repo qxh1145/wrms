@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mobile-1, Mobile-2, Mobile-13 · Đăng nhập · Đổi mật khẩu · Cần cập nhật app</title>
+<style>
+/*
+Màn: Mobile-1 Đăng nhập, Mobile-2 Đổi mật khẩu, Mobile-13 Cần cập nhật app. Spine quản:
+- DESIGN.md: § Colors/Mobile; § Typography/Mobile; § Layout & Spacing/Mobile;
+  § Components/Mobile — text-input (bg card, border 1px --bi, lỗi 2px --s-rej, radius 10px, min-h 48dp);
+  mobile-login (không khung thẻ, nền trong suốt); mobile-update-blocker (giống consent-block, không thanh tab,
+  PopScope canPop:false); consent-block (h1 26/600, body 16/400).
+- EXPERIENCE.md: Information Architecture/Mobile (Mobile-1, Mobile-2, Mobile-13);
+  Component Patterns/Mobile (mobile-login, mobile-update-blocker);
+  State Patterns/Mobile (Mobile-1 lỗi đăng nhập; Mobile-2 bắt buộc không nút quay lại;
+  Mobile-2 Back → mobile.err.password-required + text-link web.btn.logout; Mobile-13 màn chặn);
+  Copy Deck/Mobile (tất cả id mobile.* và web.* dùng lại trong file này).
+Mọi hex là token DESIGN.md (:root). Không có hex thô ngoài :root.
+
+[ASSUMPTION] A1: Mobile-1 không có AppBar (.tb) và không có thanh tab (.nav) — đây là màn khởi động.
+             Tiêu đề web.login.title hiển thị ở giữa vùng nội dung.
+[ASSUMPTION] A2: Mobile-2 bắt buộc (C, D) không có nút quay lại trong AppBar, chỉ có tiêu đề.
+             Back hệ thống không đóng màn — hiện inline-message mobile.err.password-required (khung D).
+[ASSUMPTION] A3: Mobile-13 không có AppBar, không có thanh tab — full-screen blocker.
+             Back → SystemNavigator.pop() (app xuống nền). Hiện nút Thử lại ở cuối.
+[ASSUMPTION] A4: Lỗi mật khẩu hiện tại trong Mobile-2 (C) dùng chuỗi "Mật khẩu hiện tại không đúng."
+             — không có id Copy Deck riêng cho lỗi trường này; đây là fallback ngắn gọn theo voice/tone.
+[ASSUMPTION] A5: web.err.login fallback "Tên đăng nhập hoặc mật khẩu không đúng."
+             (backend message; spine nêu dùng message backend, đây là fallback khi không có message).
+[ASSUMPTION] A6: Installed version hiển thị "1.0.0" (placeholder runtime).
+[ASSUMPTION] A7: N trong mobile.update.drafts hiển thị là "3" (placeholder runtime, khung E).
+[ASSUMPTION] A8: Mobile-13 hiển thị mobile.help.admin bên dưới version — spine chỉ nêu "mobile.help.admin"
+             không nêu vị trí cụ thể trong mobile-update-blocker.
+
+Chuỗi chưa có id trong Copy Deck:
+- "Mật khẩu hiện tại" (nhãn trường) — dùng làm label [A4]
+- "Nhập lại mật khẩu mới" (nhãn trường) — không có id, hiểu ngầm từ spec mobile-login
+- "Mật khẩu hiện tại không đúng." (thông báo lỗi trường) [A4]
+- "Phiên bản hiện tại: 1.0.0" (meta runtime) [A6]
+*/
+
+:root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
+--line:#EBE1CE;--line2:#E2D5BC;--bi:#94836F;--s-sub:#6B5C4C;--s-rec:#256A72;--s-prog:#955800;--s-rej:#A33224;--warn:#8A3A1A;--warn-bg:#FFF7EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,-apple-system,"SF Pro Text","Segoe UI",sans-serif;background:var(--line2);color:var(--ink);line-height:1.45}
+.page{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.page>h1{font-size:20px;font-weight:600}.page>p{font-size:14px;color:var(--ink2);max-width:780px;margin-top:4px}
+.cols{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px;align-items:flex-start}
+.col{width:360px;max-width:100%}
+.cap{font-size:14px;font-weight:600;margin-bottom:8px;min-height:62px}.cap span{display:block;font-weight:400;color:var(--ink2)}
+/* Khung Android 360 x 800dp */
+.ph{width:360px;height:800px;background:var(--base);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 0 0 1px var(--ink2)}
+.sb{height:24px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600}
+.sb .si{display:flex;gap:6px;align-items:center}
+.gb{height:24px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--base)}.gb i{width:108px;height:4px;border-radius:2px;background:var(--ink)}
+/* top-bar: giữa, h2, nút quay lại 48dp */
+.tb{display:flex;align-items:center;min-height:56px;padding:4px;flex:none;background:var(--base)}
+.tb h2{flex:1;text-align:center;font-size:17px;font-weight:600;line-height:1.3}
+.tb .bk{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none;background:none;border:none;cursor:pointer;color:var(--ink)}
+.tb .sp{width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex:none}
+.sc{flex:1;overflow:hidden;position:relative}
+.bd{padding:8px 24px 24px;display:flex;flex-direction:column;gap:28px}
+/* inline-message */
+.im{display:flex;gap:8px;border-left:3px solid var(--ink2);padding:4px 0 4px 14px}
+.im.warn{border-color:var(--warn)}.im.warn>svg{color:var(--warn)}
+.im.err{border-color:var(--s-rej)}.im.err>svg{color:var(--s-rej)}
+.im>svg{flex:none;margin-top:2px}.im b{display:block;font-size:16px;font-weight:600}.im p{font-size:16px;color:var(--ink)}
+.im .lnk{display:block;font-size:16px;font-weight:600;color:var(--accent);margin-top:4px;background:none;border:none;cursor:pointer;padding:0;text-align:left;min-height:36px}
+/* text input */
+.ti{width:100%;min-height:48px;background:var(--card);border:1px solid var(--bi);border-radius:10px;padding:0 12px;font-size:16px;color:var(--ink);font-family:inherit;outline:none}
+.ti.err{border:2px solid var(--s-rej)}
+/* form field */
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl>label{font-size:14px;color:var(--ink2)}
+/* password field row: input + toggle */
+.pw{display:flex;align-items:center;background:var(--card);border:1px solid var(--bi);border-radius:10px;min-height:48px;overflow:hidden}
+.pw.err{border:2px solid var(--s-rej)}
+.pw>input{flex:1;border:none;background:transparent;padding:0 0 0 12px;font-size:16px;color:var(--ink);font-family:inherit;outline:none;min-height:48px}
+.pw>button{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--ink2)}
+/* field error text */
+.et{font-size:14px;color:var(--s-rej);line-height:1.4}
+/* primary button */
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:none;font-size:17px;font-weight:600;cursor:pointer;padding:0 24px;width:100%;background:var(--accent);color:var(--on-accent);font-family:inherit}
+/* login title */
+.lt{text-align:center;padding:28px 0 0}
+.lt h1{font-size:22px;font-weight:700;color:var(--ink);line-height:1.3}
+/* help text */
+.ht{font-size:14px;color:var(--ink2);text-align:center;line-height:1.5}
+/* update blocker */
+.ub{height:100%;display:flex;flex-direction:column;padding:40px 24px 32px;gap:16px}
+.ub h1{font-size:26px;font-weight:600;color:var(--ink);line-height:1.3}
+.ub .bdy{font-size:16px;color:var(--ink);line-height:1.6}
+.ub .mta{font-size:14px;color:var(--ink2);line-height:1.5}
+.ub .cta{margin-top:auto}
+</style></head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     MOBILE-1 · ĐĂNG NHẬP
+     ══════════════════════════════════════════ -->
+<div class="page" id="pg-mobile-1">
+<h1>Mobile-1 · Đăng nhập</h1>
+<p>App Flutter Cán bộ phòng ban, khung Android 360 × 800dp. Màn khởi động: không AppBar, không tab bar. Tiêu đề web.login.title trong vùng nội dung.</p>
+<div class="cols">
+
+<div class="col">
+<p class="cap">A · Thường<span>Trạng thái mặc định khi mở app. Hai ô nhập: tên đăng nhập + mật khẩu có nút hiện/ẩn. Nút đăng nhập, dòng mobile.help.admin. Nguồn: mobile-login, web.login.title.</span></p>
+<div class="ph" id="ph-1a">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="sc"><div class="bd">
+  <div class="lt"><h1>WRMS · Phường Hòa Xuân</h1></div>
+  <div class="fl">
+    <label for="a1-user">Tên đăng nhập</label>
+    <input class="ti" type="text" id="a1-user" autocomplete="username" aria-label="Tên đăng nhập">
+  </div>
+  <div class="fl">
+    <label for="a1-pw">Mật khẩu</label>
+    <div class="pw" role="group" aria-label="Mật khẩu">
+      <input type="password" id="a1-pw" autocomplete="current-password" aria-label="Mật khẩu">
+      <button type="button" aria-label="Hiện mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <button class="btn" type="button">Đăng nhập</button>
+  <p class="ht">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+</div></div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+<div class="col">
+<p class="cap">B · Lỗi — sai mật khẩu<span>web.err.login (message backend; fallback [A5]). Cả hai ô có viền lỗi, inline-message.err phía trên nút. Nguồn: web.err.login.</span></p>
+<div class="ph" id="ph-1b">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="sc"><div class="bd">
+  <div class="lt"><h1>WRMS · Phường Hòa Xuân</h1></div>
+  <div class="fl">
+    <label for="b1-user">Tên đăng nhập</label>
+    <input class="ti err" type="text" id="b1-user" autocomplete="username" aria-label="Tên đăng nhập" aria-describedby="b1-err" value="tuan.nv">
+  </div>
+  <div class="fl">
+    <label for="b1-pw">Mật khẩu</label>
+    <div class="pw err" role="group" aria-label="Mật khẩu" aria-describedby="b1-err">
+      <input type="password" id="b1-pw" autocomplete="current-password" aria-label="Mật khẩu" value="••••••••">
+      <button type="button" aria-label="Hiện mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <div class="im err" id="b1-err" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><p>Tên đăng nhập hoặc mật khẩu không đúng.</p></div>
+  <button class="btn" type="button">Đăng nhập</button>
+  <p class="ht">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+</div></div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+<div class="col">
+<p class="cap">B2 · Lỗi — tài khoản bị khóa<span>web.err.account-locked (Admin khóa thủ công). Nguồn: web.err.account-locked.</span></p>
+<div class="ph" id="ph-1b2">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="sc"><div class="bd">
+  <div class="lt"><h1>WRMS · Phường Hòa Xuân</h1></div>
+  <div class="fl">
+    <label for="b2-user">Tên đăng nhập</label>
+    <input class="ti err" type="text" id="b2-user" autocomplete="username" aria-label="Tên đăng nhập" aria-describedby="b2-err" value="tuan.nv">
+  </div>
+  <div class="fl">
+    <label for="b2-pw">Mật khẩu</label>
+    <div class="pw err" role="group" aria-label="Mật khẩu" aria-describedby="b2-err">
+      <input type="password" id="b2-pw" autocomplete="current-password" aria-label="Mật khẩu" value="••••••••">
+      <button type="button" aria-label="Hiện mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <div class="im err" id="b2-err" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg><p>Tài khoản đang bị khóa. Liên hệ Admin của phường.</p></div>
+  <button class="btn" type="button">Đăng nhập</button>
+  <p class="ht">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+</div></div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+</div><!-- /cols -->
+</div><!-- /page mobile-1 -->
+
+
+<!-- ══════════════════════════════════════════
+     MOBILE-2 · ĐỔI MẬT KHẨU
+     ══════════════════════════════════════════ -->
+<div class="page" id="pg-mobile-2">
+<h1>Mobile-2 · Đổi mật khẩu</h1>
+<p>Bắt buộc: cờ must_change_password=true. AppBar không có nút quay lại. Back hệ thống → hiện mobile.err.password-required + link Đăng xuất (khung D). Nguồn: mobile-login, mobile.err.password-required.</p>
+<div class="cols">
+
+<div class="col">
+<p class="cap">C · Bắt buộc — lỗi theo trường<span>Không có nút quay lại. Lỗi riêng từng trường sau khi gửi. Nguồn: web.err.password-rule, web.err.password-mismatch. Lỗi mật khẩu hiện tại [A4].</span></p>
+<div class="ph" id="ph-2c">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="tb"><span class="sp"></span><h2>Đổi mật khẩu</h2><span class="sp"></span></div>
+<div class="sc"><div class="bd">
+  <div class="fl">
+    <label for="c-cur">Mật khẩu hiện tại</label>
+    <div class="pw err" role="group" aria-label="Mật khẩu hiện tại" aria-describedby="c-cur-err">
+      <input type="password" id="c-cur" autocomplete="current-password" aria-label="Mật khẩu hiện tại" value="••••••">
+      <button type="button" aria-label="Hiện mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <span class="et" id="c-cur-err" role="alert">Mật khẩu hiện tại không đúng.</span>
+  </div>
+  <div class="fl">
+    <label for="c-new">Mật khẩu mới</label>
+    <div class="pw err" role="group" aria-label="Mật khẩu mới" aria-describedby="c-new-err">
+      <input type="password" id="c-new" autocomplete="new-password" aria-label="Mật khẩu mới" value="abc">
+      <button type="button" aria-label="Hiện mật khẩu mới"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <span class="et" id="c-new-err" role="alert">Mật khẩu mới cần ít nhất 8 ký tự và khác mật khẩu hiện tại.</span>
+  </div>
+  <div class="fl">
+    <label for="c-cfm">Nhập lại mật khẩu mới</label>
+    <div class="pw err" role="group" aria-label="Nhập lại mật khẩu mới" aria-describedby="c-cfm-err">
+      <input type="password" id="c-cfm" autocomplete="new-password" aria-label="Nhập lại mật khẩu mới" value="xyz">
+      <button type="button" aria-label="Hiện mật khẩu mới (xác nhận)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+    <span class="et" id="c-cfm-err" role="alert">Hai lần nhập mật khẩu mới chưa khớp.</span>
+  </div>
+  <button class="btn" type="button">Đổi mật khẩu</button>
+</div></div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+<div class="col">
+<p class="cap">D · Back → cảnh báo bắt buộc<span>Người dùng nhấn Back hệ thống. Hiện inline-message.warn: mobile.err.password-required + link Đăng xuất (web.btn.logout). Form giữ nguyên. Nguồn: mobile.err.password-required, web.btn.logout.</span></p>
+<div class="ph" id="ph-2d">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="tb"><span class="sp"></span><h2>Đổi mật khẩu</h2><span class="sp"></span></div>
+<div class="sc"><div class="bd">
+  <div class="im warn" id="d-warn" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><p>Đổi mật khẩu để tiếp tục.</p><button class="lnk" type="button">Đăng xuất</button></div></div>
+  <div class="fl">
+    <label for="d-cur">Mật khẩu hiện tại</label>
+    <div class="pw" role="group" aria-label="Mật khẩu hiện tại">
+      <input type="password" id="d-cur" autocomplete="current-password" aria-label="Mật khẩu hiện tại">
+      <button type="button" aria-label="Hiện mật khẩu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <div class="fl">
+    <label for="d-new">Mật khẩu mới</label>
+    <div class="pw" role="group" aria-label="Mật khẩu mới">
+      <input type="password" id="d-new" autocomplete="new-password" aria-label="Mật khẩu mới">
+      <button type="button" aria-label="Hiện mật khẩu mới"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <div class="fl">
+    <label for="d-cfm">Nhập lại mật khẩu mới</label>
+    <div class="pw" role="group" aria-label="Nhập lại mật khẩu mới">
+      <input type="password" id="d-cfm" autocomplete="new-password" aria-label="Nhập lại mật khẩu mới">
+      <button type="button" aria-label="Hiện mật khẩu mới (xác nhận)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+  <button class="btn" type="button">Đổi mật khẩu</button>
+</div></div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+</div><!-- /cols -->
+</div><!-- /page mobile-2 -->
+
+
+<!-- ══════════════════════════════════════════
+     MOBILE-13 · CẦN CẬP NHẬT APP
+     ══════════════════════════════════════════ -->
+<div class="page" id="pg-mobile-13">
+<h1>Mobile-13 · Cần cập nhật app</h1>
+<p>Server trả 426 Upgrade Required. Màn chặn toàn màn hình, PopScope(canPop: false). Back → app xuống nền. Không AppBar, không tab bar. Nguồn: mobile-update-blocker.</p>
+<div class="cols">
+
+<div class="col">
+<p class="cap">E · Có bản nháp chưa gửi<span>mobile.update.drafts hiển thị khi N &gt; 0. mobile.hazard.safety luôn hiển thị. [A6, A7] Nguồn: mobile.update.title, mobile.update.body, mobile.update.drafts, mobile.hazard.safety, mobile.help.admin, btn.retry.</span></p>
+<div class="ph" id="ph-13e">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="sc">
+  <div class="ub" aria-labelledby="e-title">
+    <h1 id="e-title">Cần cập nhật app</h1>
+    <div class="im warn" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>Thấy dấu hiệu chất thải nguy hại: dừng xử lý, rời hiện trường, báo trực tiếp Cán bộ phụ trách.</p></div>
+    <p class="bdy">Liên hệ Admin của phường để nhận bản cài đặt mới. Cài đè bản mới, không gỡ app, để bản nháp trên máy được giữ.</p>
+    <p class="bdy">Trên máy còn 3 bản nháp chưa gửi; app gửi sau khi cập nhật.</p>
+    <p class="mta">Phiên bản hiện tại: 1.0.0</p>
+    <p class="mta">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+    <div class="cta"><button class="btn" type="button">Thử lại</button></div>
+  </div>
+</div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+<div class="col">
+<p class="cap">E2 · Không có bản nháp<span>mobile.update.drafts không hiển thị khi N = 0. Các thành phần khác giữ nguyên. [A6] Nguồn: mobile.update.title, mobile.update.body, mobile.hazard.safety, btn.retry.</span></p>
+<div class="ph" id="ph-13e2">
+<div class="sb"><span>09:41</span><span class="si"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 13h14V1z" fill="currentColor"/></svg><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><rect x="3" y="0" width="4" height="2" fill="currentColor"/><rect x="0.7" y="2" width="8.6" height="13.3" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2" y="6" width="6" height="8" fill="currentColor"/></svg></span></div>
+<div class="sc">
+  <div class="ub" aria-labelledby="e2-title">
+    <h1 id="e2-title">Cần cập nhật app</h1>
+    <div class="im warn" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>Thấy dấu hiệu chất thải nguy hại: dừng xử lý, rời hiện trường, báo trực tiếp Cán bộ phụ trách.</p></div>
+    <p class="bdy">Liên hệ Admin của phường để nhận bản cài đặt mới. Cài đè bản mới, không gỡ app, để bản nháp trên máy được giữ.</p>
+    <p class="mta">Phiên bản hiện tại: 1.0.0</p>
+    <p class="mta">Quên mật khẩu hoặc bị khóa: liên hệ Admin của phường.</p>
+    <div class="cta"><button class="btn" type="button">Thử lại</button></div>
+  </div>
+</div>
+<div class="gb"><i></i></div>
+</div>
+</div>
+
+</div><!-- /cols -->
+</div><!-- /page mobile-13 -->
+
+</body></html>
