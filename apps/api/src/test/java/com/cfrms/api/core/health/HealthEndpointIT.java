@@ -14,6 +14,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import static org.mockito.Mockito.when;
 
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.db.ReadOnlyTransactionFilter;
@@ -26,13 +29,18 @@ class HealthEndpointIT {
 	@Autowired
 	private MockMvc mockMvc;
 
+	@MockitoBean
+	private AiHealthProbe aiHealthProbe;
+
 	@Test
 	void anonymousHealthReturnsUpWhenPostgreSQLIsAvailable() throws Exception {
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
 		mockMvc.perform(get("/api/v1/health"))
 			.andExpect(status().isOk())
 			.andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
 			.andExpect(jsonPath("$.status").value("UP"))
 			.andExpect(jsonPath("$.db").value("UP"))
+			.andExpect(jsonPath("$.ai").value("UP"))
 			.andExpect(jsonPath("$.jdbcUrl").doesNotExist())
 			.andExpect(jsonPath("$.host").doesNotExist())
 			.andExpect(jsonPath("$.message").doesNotExist())
@@ -42,6 +50,7 @@ class HealthEndpointIT {
 
 	@Test
 	void anonymousHeadHealthReturnsOkAndSkipsReadOnlyFilter() throws Exception {
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
 		// Anonymous HEAD is permitted; read-only filter is excluded. MockMvc may still retain
 		// the controller body for assertions; real HTTP clients suppress HEAD bodies.
 		mockMvc.perform(head("/api/v1/health"))
@@ -51,6 +60,7 @@ class HealthEndpointIT {
 
 	@Test
 	void healthDoesNotRequireClientVersionHeaders() throws Exception {
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
 		mockMvc.perform(get("/api/v1/health"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.db").value("UP"));

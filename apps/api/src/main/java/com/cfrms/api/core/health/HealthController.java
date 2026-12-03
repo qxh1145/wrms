@@ -14,17 +14,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
 	private final DatabaseHealthProbe databaseHealthProbe;
+	private final AiHealthProbe aiHealthProbe;
 
-	public HealthController(DatabaseHealthProbe databaseHealthProbe) {
+	public HealthController(DatabaseHealthProbe databaseHealthProbe, AiHealthProbe aiHealthProbe) {
 		this.databaseHealthProbe = databaseHealthProbe;
+		this.aiHealthProbe = aiHealthProbe;
 	}
 
 	@GetMapping
 	public ResponseEntity<HealthResponse> health() {
 		boolean dbUp = databaseHealthProbe.isAvailable();
+		boolean aiUp = aiHealthProbe.isAvailable();
 		HealthStatus db = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
-		HealthStatus status = db;
-		HttpStatus httpStatus = dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db));
+		HealthStatus ai = aiUp ? HealthStatus.UP : HealthStatus.DOWN;
+		HealthStatus status = dbUp && aiUp ? HealthStatus.UP : HealthStatus.DOWN;
+		HttpStatus httpStatus = dbUp && aiUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
+		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db, ai));
 	}
 }

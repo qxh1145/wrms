@@ -50,7 +50,7 @@ development_status:
   0-12-vỏ-web-cho-cán-bộ-phường-lãnh-đạo-và-admin: backlog
   0-13-vỏ-zalo-mini-app-cho-người-dân: backlog
   0-14-vỏ-app-mobile-flutter-cho-cán-bộ-phòng-ban: backlog
-  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: backlog
+  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: review
   0-16-môi-trường-demo-triển-khai-và-sao-lưu: backlog
   0-17-dữ-liệu-mẫu-và-tài-khoản-đóng-vai-cho-buổi-bảo-vệ: backlog
   epic-0-retrospective: optional

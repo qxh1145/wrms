@@ -3,6 +3,7 @@ package com.cfrms.api.core.db;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -23,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -30,6 +32,7 @@ import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 import com.cfrms.api.core.json.JsonProbeControllers;
+import com.cfrms.api.core.health.AiHealthProbe;
 
 @ActiveProfiles("test")
 @Import({
@@ -44,6 +47,9 @@ import com.cfrms.api.core.json.JsonProbeControllers;
 @Sql(scripts = "/db/test/readonly_probe_schema.sql")
 class ReadOnlyTransactionFilterIT {
 
+	@MockitoBean
+	private AiHealthProbe aiHealthProbe;
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -56,6 +62,7 @@ class ReadOnlyTransactionFilterIT {
 	@BeforeEach
 	void cleanProbeTable() {
 		jdbcTemplate.update("DELETE FROM readonly_probe");
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
 	}
 
 	@Test
