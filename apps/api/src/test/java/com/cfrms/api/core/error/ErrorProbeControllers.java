@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.annotation.Validated;
+
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +26,7 @@ import jakarta.validation.constraints.NotBlank;
  * Test-only endpoints for ApiError coverage. Active solely under the {@code test} profile.
  */
 @Profile("test")
+@Hidden
 @RestController
 @RequestMapping("/api/v1/__test")
 @Validated

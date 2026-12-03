@@ -1,0 +1,225 @@
+{
+  "components" : {
+    "schemas" : {
+      "ApiError" : {
+        "description" : "Unified API error body (core.error / AD-27 rule 10).",
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/ApiErrorCode"
+          },
+          "fields" : {
+            "description" : "Validation field errors; null when absent",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiErrorField"
+            },
+            "nullable" : true,
+            "type" : "array"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "message" ],
+        "type" : "object"
+      },
+      "ApiErrorCode" : {
+        "description" : "Technical API error code",
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "TOO_MANY_REQUESTS", "INTERNAL_ERROR" ],
+        "type" : "string"
+      },
+      "ApiErrorField" : {
+        "description" : "Field-level validation error",
+        "properties" : {
+          "field" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "field", "message" ],
+        "type" : "object"
+      },
+      "HealthResponse" : {
+        "description" : "Operational health payload",
+        "properties" : {
+          "db" : {
+            "$ref" : "#/components/schemas/HealthStatus"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/HealthStatus"
+          }
+        },
+        "required" : [ "db", "status" ],
+        "type" : "object"
+      },
+      "HealthStatus" : {
+        "description" : "Coarse health indicator",
+        "enum" : [ "UP", "DOWN" ],
+        "type" : "string"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Handed-off HTTP contract generated from apps/api (Story 0.6 / AD-1).",
+    "title" : "CFRMS (WRMS) API",
+    "version" : "v1"
+  },
+  "openapi" : "3.0.3",
+  "paths" : {
+    "/api/v1/health" : {
+      "get" : {
+        "description" : "Anonymous readiness probe. HTTP 503 keeps a HealthResponse body when the database is down.",
+        "operationId" : "health",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description" : "Database reachable"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 401"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 403"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unexpected error"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description" : "Database unavailable"
+          }
+        },
+        "summary" : "Database health",
+        "tags" : [ "Health" ]
+      }
+    }
+  },
+  "servers" : [ {
+    "description" : "Generated server url",
+    "url" : "http://localhost"
+  } ]
+}
