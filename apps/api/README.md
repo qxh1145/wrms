@@ -1,5 +1,238 @@
 # apps/api
 
-Backend Java Spring Boot: giữ mọi quy tắc nghiệp vụ, chuyển trạng thái và kiểm quyền.
+Backend Java Spring Boot for CFRMS (WRMS): owns all business rules, state transitions, and authorization. Clients (web, Mini App, mobile) call this API only; they do not re-implement domain rules.
 
-Chưa có code. Cấu trúc và quy tắc: xem tài liệu kiến trúc trên branch `develop`, mục Structural Seed.
+## Technology stack
+
+| Item | Value |
+| --- | --- |
+| Group / artifact | `com.cfrms` / `api` |
+| Root package | `com.cfrms.api` |
+| Language | Java **25** LTS |
+| Framework | Spring Boot **4.1.3** (Jackson **3.1.8**) |
+| Build | Maven Wrapper (**3.10.1**) |
+| ORM | Spring Data JPA |
+| Database | PostgreSQL **18** / Flyway **12** |
+
+## Prerequisites
+
+- JDK **25** for host Maven builds and tests
+- Docker Desktop / Engine with Compose v2+ (local stack + Testcontainers)
+- On Windows with multiple JDKs, point the **current shell** at JDK 25 via `JAVA_HOME` / `Path`. Do not commit machine-specific paths.
+
+### Maven Wrapper portability
+
+- `mvnw` uses LF line endings (see `.gitattributes`); `mvnw.cmd` uses CRLF.
+- Wrapper type is **script-only** (no `maven-wrapper.jar`).
+- When staging for commit on Windows, ensure Git records `apps/api/mvnw` as executable mode **100755** (`git update-index --chmod=+x apps/api/mvnw` before commit). Do not commit machine-specific JDK paths.
+
+## Fresh clone — local startup
+
+1. Copy environment example (do not commit `.env`):
+
+```powershell
+Copy-Item deploy\.env.example deploy\.env
+```
+
+```bash
+cp deploy/.env.example deploy/.env
+```
+
+2. Start API + PostgreSQL from the repository root:
+
+```powershell
+docker compose --env-file deploy/.env -f deploy/compose.local.yaml up -d --build
+docker compose --env-file deploy/.env -f deploy/compose.local.yaml ps
+curl.exe -i http://localhost:8080/api/v1/health
+```
+
+Expected health body: `{"status":"UP","db":"UP"}` (HTTP 200).
+
+3. Logs and stop (keeps named volume `cfrms_local_pgdata`):
+
+```powershell
+docker compose --env-file deploy/.env -f deploy/compose.local.yaml logs -f api
+docker compose --env-file deploy/.env -f deploy/compose.local.yaml down
+```
+
+Details: [deploy/README.md](../../deploy/README.md). Isolated fresh-volume verification (ports 18080/15432, volume `cfrms_fresh_verify_pgdata`) uses `deploy/compose.local.fresh-verify.yaml` — see deploy README.
+
+### Host-side JAR run (optional)
+
+Prefer Compose for local. If you run the packaged JAR on the host, ensure JVM UTC (also set in `ApiApplication.main` and Docker `JAVA_TOOL_OPTIONS`):
+
+```powershell
+$env:JAVA_TOOL_OPTIONS = "-Duser.timezone=UTC"
+java -jar target\api-0.0.1-SNAPSHOT.jar --spring.profiles.active=local
+```
+
+Provide `CFRMS_DB_*` env vars pointing at a reachable PostgreSQL 18.
+
+## Build and test
+
+From `apps/api` with JDK 25:
+
+```powershell
+.\mvnw.cmd clean compile
+.\mvnw.cmd test
+.\mvnw.cmd verify
+.\mvnw.cmd clean verify
+```
+
+```bash
+./mvnw clean compile
+./mvnw test
+./mvnw verify
+./mvnw clean verify
+```
+
+| Suite | Plugin | Reports |
+| --- | --- | --- |
+| Unit (`*Test`) | Surefire | `target/surefire-reports/` |
+| Integration (`*IT`) | Failsafe | `target/failsafe-reports/` |
+
+Integration tests require Docker (PostgreSQL **18** Testcontainers). They use a **separate** container DB — they do not touch the Compose `cfrms_local_pgdata` volume.
+
+Focused read-only filter checks:
+
+```powershell
+.\mvnw.cmd -Dtest=ReadOnlyTransactionPathsTest test
+.\mvnw.cmd -Dit.test=ReadOnlyTransactionFilterIT,ReadOnlyTransactionConnectionReuseIT verify
+```
+
+## Structural Seed packages
+
+```text
+com.cfrms.api
+├── core/           # auth, calendar, db, error, health, http, json, lifecycle, …
+├── modules/        # accounts, catalog, submission, … (package-info only in 0.4)
+├── jobs/
+└── integrations/   # ai, zalo, push, map (package-info / future clients)
+```
+
+Story 0.4 also adds `core.health`, `core.json`, and `core.http` for health, dual JsonMapper, and outbound timeouts. These align with AD-26 / AD-27 and remain under `core/` for future Story 0.5 ArchUnit package rules.
+
+## Database conventions
+
+| Setting | Value |
+| --- | --- |
+| Hibernate `ddl-auto` | `validate` |
+| `open-in-view` | `false` |
+| Flyway | enabled, `out-of-order: true`, `classpath:db/migration` |
+| Migration names | `V<yyyyMMddHHmm>__description.sql` |
+| Schema changes | Flyway only (no Hibernate DDL) |
+| JVM / DB session TZ | UTC |
+| `lock_timeout` | configurable (`CFRMS_DB_LOCK_TIMEOUT`, default `5s`) via Hikari `connection-init-sql` |
+| Hikari `connection-timeout` | `5000` ms (acquisition bound) |
+
+## Health endpoint
+
+`GET /api/v1/health` — anonymous MVC controller in `core.health` (not Actuator). Outside role guard (temporary security permits it; Story 0.7 keeps it outside the guard).
+
+```json
+{ "status": "UP", "db": "UP" }
+```
+
+HTTP 503 with `"DOWN"` when the bounded `SELECT 1` probe fails. Does not expose hostnames, credentials, or stack traces.
+
+## Unified ApiError (`core.error`)
+
+Only `core.error` writes error bodies. Shape:
+
+```json
+{ "code": "MALFORMED_REQUEST", "message": "Nội dung yêu cầu không đọc được.", "fields": null }
+```
+
+- Enum codes + Vietnamese messages
+- Bean Validation → `fields` when present
+- ProblemDetail and Spring whitelabel `/error` disabled; `ApiErrorController` owns `/error`
+- No raw SQL, stack traces, or default Spring error JSON to clients
+
+```java
+throw new BusinessException(ApiErrorCode.CONFLICT, "Trạng thái không hợp lệ.");
+```
+
+## JSON conventions (`core.json`)
+
+Boot’s primary `tools.jackson.databind.json.JsonMapper` is customized in `JsonConfiguration` (not replaced). MVC converters and `ApiErrorResponseWriter` use that same **strict** mapper.
+
+| Rule | Behavior |
+| --- | --- |
+| Property names | camelCase |
+| Unknown properties | **rejected** → HTTP 400 `MALFORMED_REQUEST` |
+| Timestamps | `Instant`, ISO-8601 UTC |
+| Calendar dates | `LocalDate` (`yyyy-MM-dd`) |
+| Enums | constant **names** (not ordinals / `toString`) |
+
+`LenientExternalJsonMapper` is a **separate** bean (unknown properties ignored). Allowed use: decoding **Zalo / FCM / map** responses only — never WRMS API, AI contracts, or JSONB.
+
+Future wiring:
+
+- AI: `OutboundRestClientFactory.strictBuilder()`
+- Zalo / FCM / map: `OutboundRestClientFactory.lenientExternalBuilder()`
+- JSONB: primary strict `JsonMapper` (not implemented yet)
+
+## Outbound HTTP (`core.http`)
+
+| Property | Default | Applied to |
+| --- | --- | --- |
+| `cfrms.http.connect-timeout` | `5s` | JDK `HttpClient` connect timeout |
+| `cfrms.http.read-timeout` | `10s` | `JdkClientHttpRequestFactory` read timeout |
+
+Not PostgreSQL `lock_timeout` and not Hikari acquisition timeout. No retries/circuit-breakers in Story 0.4.
+
+## Temporary security (`core.auth`)
+
+`TemporarySecurityConfiguration` (replace in Story 0.7):
+
+- Anonymous: `GET /api/v1/health`, `/error`
+- Other routes: authenticated (401 `ApiError` when anonymous)
+- CSRF cookie token repository enabled
+- `ReadOnlyTransactionFilter` registered **once** with `addFilterAfter(..., AuthorizationFilter.class)` in the security chain; a **disabled** `FilterRegistrationBean` blocks Boot’s automatic servlet-container registration (AD-27 rule 5)
+
+Story 0.7 must insert the session filter **before** the read-only filter (AD-27 rule 5).
+
+## GET/HEAD read-only transactions (`core.db`)
+
+Every GET and HEAD (except health and files) runs in a Spring-managed read-only transaction that PostgreSQL enforces (AD-3, AD-27 rule 5, R1 việc 3).
+
+| Item | Detail |
+| --- | --- |
+| Filter | `ReadOnlyTransactionFilter` (`OncePerRequestFilter`) |
+| Paths | `ReadOnlyTransactionPaths` — `PathPattern` segment boundaries |
+| TX manager | Boot `JpaTransactionManager` via `TransactionTemplate` (AD-25) |
+| PG enforcement | `SET TRANSACTION READ ONLY` on the TX-bound connection |
+| Lifecycle | open TX → set PG read-only → `filterChain.doFilter` → always `setRollbackOnly()` → end |
+| Proof | `SHOW transaction_read_only` → `on`; writes → SQLSTATE **25006** |
+
+### Exclusions
+
+- Exact: `/api/v1/health`
+- Files: `/api/v1/files`, `/api/v1/files/{*rest}`
+
+Not excluded: `/api/v1/health-report`, paths containing `files` outside `/api/v1/files/**`. Query strings and context path do not break matching.
+
+POST / PUT / PATCH / DELETE / OPTIONS are never wrapped.
+
+### Propagation and limitations
+
+- Downstream `@Transactional` `REQUIRED` **joins** the read-only TX; it does not become writable; PG still rejects writes.
+- **Not** blocked by this filter (architecture forbids for GET/HEAD): `REQUIRES_NEW`, `NOT_SUPPORTED`, raw `DataSource.getConnection()`, a second `PlatformTransactionManager`, `@Async` / off-thread work.
+- Always-rollback clears aborted connections after `25006` and prevents committing accidental writes if enforcement were bypassed at the app layer.
+
+Connection-pool proof (Failsafe): `ReadOnlyTransactionConnectionReuseIT` uses Hikari `maximum-pool-size=1` and `pg_backend_pid()` to show the same backend connection is writable (`transaction_read_only=off`) after a protected GET and after a rejected GET write. Production pool size is unchanged.
+
+## What Story 0.4 does **not** implement
+
+| Story | Deferred work |
+| --- | --- |
+| 0.5 | ArchUnit, migration-name CI check, GitHub Actions |
+| 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
+| 0.7 | Sessions, real authn/authz, role guards, scope, `X-Client` / version gates |
+| later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
+
+## Current status
+
+Story 0.4 foundation (Phases 1–6): bootstrap, Compose/PostgreSQL/Flyway, health, ApiError, dual JsonMapper, outbound HTTP timeouts, GET/HEAD PostgreSQL read-only filter, hardened ITs and docs.
+
+Independent Final Audit / merge approval is a separate step from this implementation completion.

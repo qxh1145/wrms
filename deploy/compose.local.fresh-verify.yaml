@@ -1,0 +1,62 @@
+# Isolated fresh-environment verification stack (Story 0.4 Phase 6).
+# Separate project name, host ports, and volume from the developer stack.
+# Does not replace deploy/compose.local.yaml.
+#
+# From repository root (after deploy/.env exists):
+#   docker compose --env-file deploy/.env -p cfrms-fresh-verify \
+#     -f deploy/compose.local.fresh-verify.yaml up -d --build
+#   curl.exe -i http://localhost:18080/api/v1/health
+#   docker compose --env-file deploy/.env -p cfrms-fresh-verify \
+#     -f deploy/compose.local.fresh-verify.yaml down
+#
+# Manual volume cleanup only when intentional:
+#   docker volume rm cfrms_fresh_verify_pgdata
+
+name: cfrms-fresh-verify
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${CFRMS_DB_NAME}
+      POSTGRES_USER: ${CFRMS_DB_USER}
+      POSTGRES_PASSWORD: ${CFRMS_DB_PASSWORD}
+      TZ: UTC
+      PGTZ: UTC
+    command: ["postgres", "-c", "timezone=UTC"]
+    volumes:
+      - cfrms_pgdata:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=UTC"
+      CFRMS_DB_HOST: postgres
+      CFRMS_DB_PORT: "5432"
+      CFRMS_DB_NAME: ${CFRMS_DB_NAME}
+      CFRMS_DB_USER: ${CFRMS_DB_USER}
+      CFRMS_DB_PASSWORD: ${CFRMS_DB_PASSWORD}
+      CFRMS_DB_LOCK_TIMEOUT: ${CFRMS_DB_LOCK_TIMEOUT:-5s}
+      SERVER_PORT: "8080"
+    ports:
+      - "18080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  cfrms_pgdata:
+    name: cfrms_fresh_verify_pgdata

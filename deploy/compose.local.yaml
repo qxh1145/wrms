@@ -1,0 +1,55 @@
+# Local development stack for Story 0.4 Phase 2.
+# From repository root:
+#   docker compose --env-file deploy/.env -f deploy/compose.local.yaml up -d --build
+#
+# PostgreSQL 18 mounts the named volume at /var/lib/postgresql (not .../data).
+
+name: cfrms-local
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${CFRMS_DB_NAME}
+      POSTGRES_USER: ${CFRMS_DB_USER}
+      POSTGRES_PASSWORD: ${CFRMS_DB_PASSWORD}
+      TZ: UTC
+      PGTZ: UTC
+    command: ["postgres", "-c", "timezone=UTC"]
+    volumes:
+      - cfrms_pgdata:/var/lib/postgresql
+    # Loopback-only publish for optional host-side tools (psql, IDE). Not exposed publicly.
+    ports:
+      - "127.0.0.1:${CFRMS_DB_HOST_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=UTC"
+      CFRMS_DB_HOST: postgres
+      CFRMS_DB_PORT: "5432"
+      CFRMS_DB_NAME: ${CFRMS_DB_NAME}
+      CFRMS_DB_USER: ${CFRMS_DB_USER}
+      CFRMS_DB_PASSWORD: ${CFRMS_DB_PASSWORD}
+      CFRMS_DB_LOCK_TIMEOUT: ${CFRMS_DB_LOCK_TIMEOUT:-5s}
+      SERVER_PORT: ${CFRMS_API_PORT:-8080}
+    ports:
+      - "${CFRMS_API_PORT:-8080}:${CFRMS_API_PORT:-8080}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  cfrms_pgdata:
+    name: cfrms_local_pgdata

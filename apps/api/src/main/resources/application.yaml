@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: api
+  jackson:
+    time-zone: UTC
+    deserialization:
+      fail-on-unknown-properties: true
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
+      enum:
+        fail-on-numbers-for-enums: true
+        write-enums-using-to-string: false
+        write-enums-using-index: false
+        read-enums-using-to-string: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    out-of-order: true
+  datasource:
+    url: jdbc:postgresql://${CFRMS_DB_HOST:localhost}:${CFRMS_DB_PORT:5432}/${CFRMS_DB_NAME:cfrms}
+    username: ${CFRMS_DB_USER:cfrms}
+    password: ${CFRMS_DB_PASSWORD:}
+    hikari:
+      # Bound connection acquisition for health probes and normal traffic.
+      connection-timeout: 5000
+      # Sets PostgreSQL session TimeZone and lock_timeout on every pooled connection.
+      # lock_timeout is NOT Hikari connectionTimeout and NOT statement_timeout.
+      connection-init-sql: SET TIME ZONE 'UTC'; SET lock_timeout TO '${CFRMS_DB_LOCK_TIMEOUT:5s}'
+  mvc:
+    problemdetails:
+      enabled: false
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+server:
+  error:
+    whitelabel:
+      enabled: false
+    include-exception: false
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+# Outbound HTTP (AD-27 rule 11). Not lock_timeout / Hikari connection-timeout.
+cfrms:
+  http:
+    connect-timeout: 5s
+    read-timeout: 10s

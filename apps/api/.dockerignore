@@ -1,0 +1,14 @@
+target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+HELP.md
+**/.DS_Store
+**/Thumbs.db
+.env
+.env.*
+!.env.example

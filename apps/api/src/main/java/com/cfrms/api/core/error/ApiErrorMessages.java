@@ -1,0 +1,48 @@
+package com.cfrms.api.core.error;
+
+/**
+ * Default Vietnamese messages for technical errors. Modules should prefer explicit
+ * messages on {@link BusinessException}; these cover framework and security paths.
+ */
+public final class ApiErrorMessages {
+
+	public static final String VALIDATION_FAILED = "Dữ liệu gửi lên không hợp lệ.";
+	public static final String MALFORMED_REQUEST = "Nội dung yêu cầu không đọc được.";
+	public static final String UNAUTHENTICATED = "Bạn chưa đăng nhập.";
+	public static final String FORBIDDEN = "Bạn không có quyền thực hiện thao tác này.";
+	public static final String NOT_FOUND = "Không tìm thấy tài nguyên yêu cầu.";
+	public static final String METHOD_NOT_ALLOWED = "Phương thức HTTP không được hỗ trợ cho đường dẫn này.";
+	public static final String NOT_ACCEPTABLE = "Máy chủ không thể trả về định dạng được chấp nhận.";
+	public static final String CONFLICT = "Yêu cầu xung đột với trạng thái hiện tại.";
+	public static final String UNSUPPORTED_MEDIA_TYPE = "Kiểu nội dung không được hỗ trợ.";
+	public static final String PAYLOAD_TOO_LARGE = "Dung lượng yêu cầu vượt quá giới hạn cho phép.";
+	public static final String APP_VERSION_TOO_OLD = "Phiên bản ứng dụng đã cũ. Vui lòng cập nhật.";
+	public static final String TOO_MANY_REQUESTS = "Quá nhiều yêu cầu. Vui lòng thử lại sau.";
+	public static final String INTERNAL_ERROR = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.";
+	public static final String MISSING_PARAMETER = "Thiếu tham số bắt buộc.";
+	public static final String INVALID_PARAMETER = "Tham số không hợp lệ.";
+	/** Generic 4xx body when no dedicated {@link ApiErrorCode} maps to the HTTP status. */
+	public static final String CLIENT_ERROR = "Yêu cầu không thể được xử lý.";
+
+	private ApiErrorMessages() {
+	}
+
+	public static String forCode(ApiErrorCode code) {
+		return switch (code) {
+			case VALIDATION_FAILED -> VALIDATION_FAILED;
+			case MALFORMED_REQUEST -> MALFORMED_REQUEST;
+			case UNAUTHENTICATED -> UNAUTHENTICATED;
+			case FORBIDDEN -> FORBIDDEN;
+			case NOT_FOUND -> NOT_FOUND;
+			case METHOD_NOT_ALLOWED -> METHOD_NOT_ALLOWED;
+			case NOT_ACCEPTABLE -> NOT_ACCEPTABLE;
+			case CONFLICT -> CONFLICT;
+			case UNSUPPORTED_MEDIA_TYPE -> UNSUPPORTED_MEDIA_TYPE;
+			case PAYLOAD_TOO_LARGE -> PAYLOAD_TOO_LARGE;
+			case APP_VERSION_TOO_OLD -> APP_VERSION_TOO_OLD;
+			case TOO_MANY_REQUESTS -> TOO_MANY_REQUESTS;
+			case CLIENT_ERROR -> CLIENT_ERROR;
+			case INTERNAL_ERROR -> INTERNAL_ERROR;
+		};
+	}
+}
