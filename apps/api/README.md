@@ -222,17 +222,42 @@ POST / PUT / PATCH / DELETE / OPTIONS are never wrapped.
 
 Connection-pool proof (Failsafe): `ReadOnlyTransactionConnectionReuseIT` uses Hikari `maximum-pool-size=1` and `pg_backend_pid()` to show the same backend connection is writable (`transaction_read_only=off`) after a protected GET and after a rejected GET write. Production pool size is unchanged.
 
-## What Story 0.4 does **not** implement
+## Architecture tests and CI (Story 0.5)
+
+Architecture boundaries are enforced by ArchUnit (`ArchitectureTest`) during Surefire (`./mvnw test`) and Failsafe (`./mvnw verify`):
+
+- **Package dependencies:** Feature modules (`modules.<name>`) must not depend on each other; `core` must not depend on `modules`, `integrations`, or `jobs`; `integrations` must not depend on `modules` or `jobs`; `modules` must not depend on `jobs`.
+- **JPA ownership:** `@Entity` and repository types must reside in and be accessed only within the owner package (`core.<subpackage>`, `modules.<module>`, or `jobs`). Controllers never return `@Entity` types.
+- **Audience DTO isolation:** Audience controllers (`Resident`, `Assignee`, `Officer`, `Admin`) only return DTOs carrying their own audience prefix token; shared controllers return unprefixed DTOs. All DTO simple names are unique across the backend and declared as top-level types (not nested).
+- **Use case & transaction rules:** Non-`MANDATORY` `@Transactional` is restricted to `*UseCase` classes in `modules` or `jobs`; `@Transactional(propagation = Propagation.MANDATORY)` is allowed on `core` write helpers; controllers and `@Scheduled` methods must never carry `@Transactional`. `REQUIRES_NEW`, `noRollbackFor`, `@Async`, and Spring application events (`ApplicationEventPublisher`, `@EventListener`, `@TransactionalEventListener`) are forbidden.
+- **Forbidden JPA & time types:** `@SoftDelete`, `@SQLRestriction`, `@Where`, `@Filter`, `@Version`, `cascade = CascadeType.REMOVE` / `CascadeType.ALL`, and `orphanRemoval = true` are forbidden. Entities, DTOs, and `integrations.ai` contracts must use `Instant` or `LocalDate` (never `LocalDateTime`, `Date`, `java.sql.Date`, `Timestamp`, or `OffsetDateTime`).
+
+Run architecture and migration naming tests locally:
+
+```bash
+./mvnw -Dtest="com.cfrms.api.architecture.*" test
+```
+
+Repository-level CI scripts (run from repo root):
+
+```bash
+bash scripts/ci/check-license.sh
+bash scripts/ci/check-migrations.sh
+```
+
+GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workflows/backend-ci.yml) defines two required checks for branch protection on `main` and `develop`:
+
+- `Repository Checks (AGPL-3.0 & Migrations)`
+- `Backend Build & Tests`
+
+## What Story 0.4 / 0.5 do **not** implement
 
 | Story | Deferred work |
 | --- | --- |
-| 0.5 | ArchUnit, migration-name CI check, GitHub Actions |
 | 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
 | 0.7 | Sessions, real authn/authz, role guards, scope, `X-Client` / version gates |
 | later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
 
 ## Current status
 
-Story 0.4 foundation (Phases 1–6): bootstrap, Compose/PostgreSQL/Flyway, health, ApiError, dual JsonMapper, outbound HTTP timeouts, GET/HEAD PostgreSQL read-only filter, hardened ITs and docs.
-
-Independent Final Audit / merge approval is a separate step from this implementation completion.
+Story 0.4 foundation + Story 0.5 backend architecture tests (ArchUnit), migration & AGPL-3.0 `LICENSE` scripts, and GitHub Actions CI workflow.
