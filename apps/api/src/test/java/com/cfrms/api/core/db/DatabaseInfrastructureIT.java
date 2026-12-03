@@ -89,8 +89,14 @@ class DatabaseInfrastructureIT {
 	void flywayBootstrapMigrationAppliedSuccessfully() {
 		MigrationInfo current = flyway.info().current();
 		assertThat(current).isNotNull();
-		assertThat(current.getVersion().getVersion()).isEqualTo("202611252140");
 		assertThat(current.getState()).isEqualTo(MigrationState.SUCCESS);
+
+		MigrationInfo[] appliedInfos = flyway.info().applied();
+		assertThat(appliedInfos)
+			.anySatisfy(info -> {
+				assertThat(info.getVersion().getVersion()).isEqualTo("202611252140");
+				assertThat(info.getState()).isEqualTo(MigrationState.SUCCESS);
+			});
 
 		Integer applied = jdbcTemplate.queryForObject(
 			"""

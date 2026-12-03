@@ -250,7 +250,17 @@ GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workf
 - `Repository Checks (AGPL-3.0 & Migrations)`
 - `Backend Build & Tests`
 
-## What Story 0.4 / 0.5 do **not** implement
+## Lifecycle, history, and idempotency framework (Story 0.8)
+
+Core transactional primitives for domain modules:
+
+- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState` + sample commands), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
+- `core/history`: `HistoryService` writing typed `HistoryEventPayload` entries into append-only `history_event` (updates/deletes blocked by PostgreSQL trigger `trg_history_event_append_only`).
+- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, replaying identical requests and rejecting payload mismatches with HTTP 409 `IDEMPOTENCY_KEY_REUSED`.
+
+Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.md`](LIFECYCLE.md).
+
+## What Stories 0.4, 0.5, and 0.8 do **not** implement
 
 | Story | Deferred work |
 | --- | --- |
@@ -260,4 +270,4 @@ GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workf
 
 ## Current status
 
-Story 0.4 foundation + Story 0.5 backend architecture tests (ArchUnit), migration & AGPL-3.0 `LICENSE` scripts, and GitHub Actions CI workflow.
+Story 0.4 foundation + Story 0.5 ArchUnit tests and CI + Story 0.8 `core/lifecycle`, `core/history`, and `core/idempotency` framework.

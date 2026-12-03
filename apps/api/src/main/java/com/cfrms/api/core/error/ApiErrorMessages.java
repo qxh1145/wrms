@@ -14,6 +14,9 @@ public final class ApiErrorMessages {
 	public static final String METHOD_NOT_ALLOWED = "Phương thức HTTP không được hỗ trợ cho đường dẫn này.";
 	public static final String NOT_ACCEPTABLE = "Máy chủ không thể trả về định dạng được chấp nhận.";
 	public static final String CONFLICT = "Yêu cầu xung đột với trạng thái hiện tại.";
+	public static final String INVALID_STATE = "Thao tác không hợp lệ ở trạng thái hiện tại.";
+	public static final String GROUP_MERGED = "Nhóm phản ánh đã được gộp vào nhóm khác.";
+	public static final String IDEMPOTENCY_KEY_REUSED = "Khóa chống gửi trùng đã được dùng cho nội dung khác.";
 	public static final String UNSUPPORTED_MEDIA_TYPE = "Kiểu nội dung không được hỗ trợ.";
 	public static final String PAYLOAD_TOO_LARGE = "Dung lượng yêu cầu vượt quá giới hạn cho phép.";
 	public static final String APP_VERSION_TOO_OLD = "Phiên bản ứng dụng đã cũ. Vui lòng cập nhật.";
@@ -37,6 +40,9 @@ public final class ApiErrorMessages {
 			case METHOD_NOT_ALLOWED -> METHOD_NOT_ALLOWED;
 			case NOT_ACCEPTABLE -> NOT_ACCEPTABLE;
 			case CONFLICT -> CONFLICT;
+			case INVALID_STATE -> INVALID_STATE;
+			case GROUP_MERGED -> GROUP_MERGED;
+			case IDEMPOTENCY_KEY_REUSED -> IDEMPOTENCY_KEY_REUSED;
 			case UNSUPPORTED_MEDIA_TYPE -> UNSUPPORTED_MEDIA_TYPE;
 			case PAYLOAD_TOO_LARGE -> PAYLOAD_TOO_LARGE;
 			case APP_VERSION_TOO_OLD -> APP_VERSION_TOO_OLD;
