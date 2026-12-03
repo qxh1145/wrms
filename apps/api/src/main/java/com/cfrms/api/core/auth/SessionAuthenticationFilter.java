@@ -54,7 +54,8 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 		PARSER.parse("/api/v1/health"),
 		PARSER.parse("/api/v1/files"),
 		PARSER.parse("/api/v1/files/{*rest}"),
-		PARSER.parse("/api/v1/auth/dev-session"),
+		PARSER.parse("/api/v1/auth"),
+		PARSER.parse("/api/v1/auth/{*rest}"),
 		PARSER.parse("/error")
 	);
 
@@ -123,7 +124,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			}
 		}
 
-		if (transportClient == ClientType.WEB && !HttpMethod.GET.matches(request.getMethod())) {
+		if (transportClient == ClientType.WEB && !isSafeHttpMethod(request.getMethod())) {
 			if (declaredHeaderClient.isEmpty()) {
 				reject(response, ApiErrorCode.FORBIDDEN, "Thiếu header X-Client cho yêu cầu từ web.");
 				return;
@@ -164,7 +165,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 				return new AuthOutcome.Rejected(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
 			}
 			SessionEntity session = maybeSession.get();
-			if (!session.getExpiresAt().isAfter(now)) {
+			if (!session.getExpiresAt().isAfter(now) || !session.getMaxExpiresAt().isAfter(now)) {
 				return new AuthOutcome.Rejected(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
 			}
 
@@ -188,16 +189,31 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 				return new AuthOutcome.Rejected(ApiErrorCode.WRONG_PLATFORM, expectedClient.wrongPlatformMessage());
 			}
 
-			Instant nextExpiry = expectedClient == ClientType.WEB
-				? now.plus(properties.webIdleTimeout())
-				: session.getExpiresAt();
-			session.touch(now, nextExpiry);
-			sessionRepository.save(session);
+			if (!session.getLastActiveAt().plus(properties.touchInterval()).isAfter(now)) {
+				Instant nextExpiry;
+				if (expectedClient == ClientType.WEB) {
+					Instant candidateExpiry = now.plus(properties.webIdleTimeout());
+					nextExpiry = candidateExpiry.isAfter(session.getMaxExpiresAt())
+						? session.getMaxExpiresAt()
+						: candidateExpiry;
+				}
+				else {
+					nextExpiry = session.getExpiresAt();
+				}
+				session.touch(now, nextExpiry);
+				sessionRepository.save(session);
+			}
 
 			return new AuthOutcome.Authenticated(
 				new AuthenticatedActor(user.id(), user.role(), expectedClient, session.getId())
 			);
 		});
+	}
+
+	private static boolean isSafeHttpMethod(String method) {
+		return HttpMethod.GET.matches(method)
+			|| HttpMethod.HEAD.matches(method)
+			|| HttpMethod.OPTIONS.matches(method);
 	}
 
 	private Optional<AccountRow> loadUser(UUID userId) {

@@ -61,6 +61,23 @@ public class AuthProbeSupport {
 			OffsetDateTime.from(expiresAt.atOffset(java.time.ZoneOffset.UTC)), sessionId);
 	}
 
+	public void setSessionMaxExpiresAt(UUID sessionId, Instant maxExpiresAt) {
+		jdbcTemplate.update("UPDATE session SET max_expires_at = ? WHERE id = ?",
+			OffsetDateTime.from(maxExpiresAt.atOffset(java.time.ZoneOffset.UTC)), sessionId);
+	}
+
+	public Instant getSessionExpiresAt(UUID sessionId) {
+		OffsetDateTime value = jdbcTemplate.queryForObject(
+			"SELECT expires_at FROM session WHERE id = ?", OffsetDateTime.class, sessionId);
+		return value != null ? value.toInstant() : null;
+	}
+
+	public boolean sessionExists(UUID sessionId) {
+		Integer count = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM session WHERE id = ?", Integer.class, sessionId);
+		return count != null && count > 0;
+	}
+
 	public void setSessionLastActiveAt(UUID sessionId, Instant lastActiveAt) {
 		jdbcTemplate.update("UPDATE session SET last_active_at = ? WHERE id = ?",
 			OffsetDateTime.from(lastActiveAt.atOffset(java.time.ZoneOffset.UTC)), sessionId);

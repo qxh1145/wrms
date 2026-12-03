@@ -90,6 +90,11 @@ public class GuardProbeControllers {
 		return actorPayload(actor);
 	}
 
+	@PostMapping("/api/v1/auth/__test-login")
+	public Map<String, Object> authTestLogin() {
+		return Map.of("ok", true);
+	}
+
 	private static Map<String, Object> actorPayload(AuthenticatedActor actor) {
 		return Map.of(
 			"userId", actor.userId().toString(),

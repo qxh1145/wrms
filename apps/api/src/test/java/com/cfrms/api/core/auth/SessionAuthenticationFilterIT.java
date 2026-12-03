@@ -2,6 +2,8 @@ package com.cfrms.api.core.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.head;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -92,11 +94,19 @@ class SessionAuthenticationFilterIT {
 		assertThat(cookie.isSecure()).isTrue();
 		assertThat(cookie.getSameSite()).isEqualTo("Strict");
 
-		// GET with Web cookie succeeds.
+		// GET, HEAD, and OPTIONS (safe HTTP methods) with Web cookie succeed without X-Client.
 		mockMvc.perform(get("/api/v1/officer/__test-guard")
 				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("WARD_OFFICER"));
+
+		mockMvc.perform(head("/api/v1/officer/__test-guard")
+				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
+			.andExpect(status().isOk());
+
+		mockMvc.perform(options("/api/v1/officer/__test-guard")
+				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
+			.andExpect(status().isOk());
 
 		// Non-GET (POST) with Web cookie but missing X-Client is rejected.
 		mockMvc.perform(post("/api/v1/officer/__test-guard")
@@ -222,6 +232,58 @@ class SessionAuthenticationFilterIT {
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("WRONG_PLATFORM"))
 			.andExpect(jsonPath("$.message").value(ClientType.MINI_APP.wrongPlatformMessage()));
+	}
+
+	@Test
+	void staleOrExpiredCookieDoesNotBlockAuthLoginRoutes() throws Exception {
+		UUID officerId = authProbeSupport.insertUser(Role.WARD_OFFICER);
+		CreatedSession expired = authProbeSupport.createSession(officerId, Role.WARD_OFFICER);
+		authProbeSupport.setSessionExpiresAt(expired.sessionId(), Instant.now().minus(5, ChronoUnit.MINUTES));
+
+		mockMvc.perform(post("/api/v1/auth/__test-login")
+				.cookie(new Cookie(authProperties.cookieName(), expired.rawToken())))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.ok").value(true));
+
+		mockMvc.perform(post("/api/v1/auth/__test-login")
+				.cookie(new Cookie(authProperties.cookieName(), "stale-deleted-token")))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.ok").value(true));
+	}
+
+	@Test
+	void getRequestThrottlesLastActiveAtWithinTouchIntervalAndCapsAtMaxLifetime() throws Exception {
+		UUID officerId = authProbeSupport.insertUser(Role.WARD_OFFICER);
+		CreatedSession session = authProbeSupport.createSession(officerId, Role.WARD_OFFICER);
+		Instant initialActive = authProbeSupport.getSessionLastActiveAt(session.sessionId());
+
+		// Within touch interval (< 1 minute): request succeeds and last_active_at is not rewritten.
+		mockMvc.perform(get("/api/v1/officer/__test-guard")
+				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
+			.andExpect(status().isOk());
+		assertThat(authProbeSupport.getSessionLastActiveAt(session.sessionId())).isEqualTo(initialActive);
+
+		// When older than touch interval and near max_expires_at: last_active_at updates and
+		// sliding expires_at is capped at max_expires_at.
+		Instant oldActive = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MILLIS);
+		Instant cappedMax = Instant.now().plus(30, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.MILLIS);
+		authProbeSupport.setSessionLastActiveAt(session.sessionId(), oldActive);
+		authProbeSupport.setSessionMaxExpiresAt(session.sessionId(), cappedMax);
+
+		mockMvc.perform(get("/api/v1/officer/__test-guard")
+				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
+			.andExpect(status().isOk());
+
+		assertThat(authProbeSupport.getSessionLastActiveAt(session.sessionId())).isAfter(oldActive);
+		assertThat(authProbeSupport.getSessionExpiresAt(session.sessionId())).isEqualTo(cappedMax);
+
+		// Once max_expires_at has passed, session is rejected even if expires_at is in the future.
+		authProbeSupport.setSessionExpiresAt(session.sessionId(), Instant.now().plus(1, ChronoUnit.HOURS));
+		authProbeSupport.setSessionMaxExpiresAt(session.sessionId(), Instant.now().minus(1, ChronoUnit.MINUTES));
+		mockMvc.perform(get("/api/v1/officer/__test-guard")
+				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 	}
 
 	private static int indexOf(List<Filter> filters, Class<?> filterClass) {

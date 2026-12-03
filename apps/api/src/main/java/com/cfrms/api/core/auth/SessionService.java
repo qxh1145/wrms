@@ -59,6 +59,7 @@ public class SessionService {
 		String tokenHash = hashToken(rawToken);
 		Instant now = Instant.now(clock);
 		Instant expiresAt = now.plus(properties.ttlFor(actualClientType));
+		Instant maxExpiresAt = now.plus(properties.maxLifetimeFor(actualClientType));
 
 		SessionEntity entity = new SessionEntity(
 			UUID.randomUUID(),
@@ -67,10 +68,19 @@ public class SessionService {
 			actualClientType,
 			now,
 			now,
-			expiresAt
+			expiresAt,
+			maxExpiresAt
 		);
 		sessionRepository.save(entity);
 		return new CreatedSession(entity.getId(), rawToken, actualClientType, expiresAt);
+	}
+
+	/**
+	 * Deletes all expired server-side sessions inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int purgeExpiredSessions() {
+		return sessionRepository.deleteExpiredSessions(Instant.now(clock));
 	}
 
 	/**
