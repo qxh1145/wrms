@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Hidden;
+
 /**
  * Test-only endpoints spanning the allowed API prefixes to exercise role guards,
  * {@code WARD_LEADER} read-only restrictions, and {@code SessionAuthenticationFilter}.
  */
+@Hidden
 @Profile("test")
 @RestController
 public class GuardProbeControllers {

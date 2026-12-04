@@ -11,7 +11,7 @@ Handed-off contracts for CFRMS (WRMS).
 
 - **Source of truth:** Java DTOs, enums, and controllers in `apps/api`, exposed through springdoc **3.2.0**.
 - **Pinned document version:** OpenAPI **3.0.3** (`springdoc.api-docs.version: openapi_3_0`).
-- **AD-26 rule 4:** `springdoc.api-docs` is **disabled** in root `application.yaml`; enabled only in `application-local.yaml` and `application-test.yaml`. Document routes are permitted by `OpenApiDocsSecurityConfiguration` (`@Profile({"local","test"})`).
+- **AD-26 rule 4:** `springdoc.api-docs` is **disabled** in root `application.yaml`; enabled only in `application-local.yaml` and `src/test/resources/application-test.yaml` (not packaged into the runtime jar). Document routes are permitted by `OpenApiDocsSecurityConfiguration` (`@Profile({"local","test"})`).
 - **Jackson:** Boot 4.1 writes JSON with Jackson 3. Property names match runtime JSON (`OpenApiFieldNameIT`). Keep that IT even when tooling already aligns.
 - **Schemas:** `ApiError` / `ApiErrorField` come from record annotations; `OpenApiConfiguration` registers the named `ApiErrorCode` enum and shared error responses (no duplicated property maps).
 - **Invariants:** named enum schemas; non-nullable fields in `required`; absent nullable values are JSON `null`; object keys sorted; every operation includes shared `ApiError` error responses; `/api/v1/__test/**` excluded from group `cfrms-v1`.

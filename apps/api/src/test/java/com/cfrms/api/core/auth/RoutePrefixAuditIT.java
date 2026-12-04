@@ -31,6 +31,9 @@ class RoutePrefixAuditIT {
 		List<String> registeredPatterns = handlerMapping.getHandlerMethods().keySet().stream()
 			.flatMap(info -> info.getPatternValues().stream())
 			.filter(pattern -> !"/error".equals(pattern))
+			// springdoc document routes are outside the /api/v1 business prefixes (AD-26 / Story 0.6).
+			.filter(pattern -> !pattern.startsWith("/v3/api-docs"))
+			.filter(pattern -> !pattern.startsWith("/swagger-ui"))
 			.distinct()
 			.toList();
 

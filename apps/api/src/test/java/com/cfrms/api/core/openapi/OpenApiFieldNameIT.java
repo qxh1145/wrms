@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 
 import tools.jackson.databind.JsonNode;
@@ -37,7 +38,12 @@ import tools.jackson.databind.JsonNode;
  * fails if names drift.
  */
 @ActiveProfiles("test")
-@Import({ TestcontainersConfiguration.class, ErrorProbeControllers.class })
+@Import({
+	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
+	ErrorProbeControllers.class
+})
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class OpenApiFieldNameIT {

@@ -85,7 +85,7 @@ class OpenApiContractIT {
 		assertThat(ref400).contains("ApiError");
 
 		boolean hasTestPath = root.path("paths").properties().stream()
-			.anyMatch(e -> e.getKey().startsWith("/api/v1/__test"));
+			.anyMatch(e -> e.getKey().contains("__test"));
 		assertThat(hasTestPath).as("test-only routes must not appear in the handed-off contract").isFalse();
 	}
 }

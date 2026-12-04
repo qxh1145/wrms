@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cfrms.api.core.auth.AuthenticatedActor;
 
+import io.swagger.v3.oas.annotations.Hidden;
+
 /**
  * Test-only controller demonstrating how feature modules compose {@link RowScope} and
  * {@link ScopedJdbcReader} on a test-only table before business tables exist.
  */
+@Hidden
 @Profile("test")
 @RestController
 public class ScopeProbeControllers {

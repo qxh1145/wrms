@@ -70,7 +70,7 @@ cfrms:
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in
-# application-local.yaml and application-test.yaml.
+# application-local.yaml and src/test/resources/application-test.yaml.
 # Pin OpenAPI 3.0.3: springdoc 3.2 defaults to 3.1 where manual Schema.type() drops on serialize;
 # Orval + dart-dio consume the committed 3.0.3 contract.
 springdoc:

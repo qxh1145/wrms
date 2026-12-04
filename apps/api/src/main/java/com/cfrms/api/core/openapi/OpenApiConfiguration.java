@@ -73,6 +73,10 @@ public class OpenApiConfiguration {
 			if (openApi.getComponents() == null) {
 				openApi.setComponents(new Components());
 			}
+			if (openApi.getPaths() != null) {
+				// Test-only routes use /__test/ or /__test-* under real prefixes (Story 0.7 probes).
+				openApi.getPaths().entrySet().removeIf(entry -> entry.getKey().contains("__test"));
+			}
 			openApi.getComponents().addSchemas("ApiErrorCode", apiErrorCodeSchema());
 			ensureApiErrorFieldsNullable(openApi.getComponents());
 

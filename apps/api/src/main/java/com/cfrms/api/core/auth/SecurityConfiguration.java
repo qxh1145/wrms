@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -42,6 +43,7 @@ public class SecurityConfiguration {
 	);
 
 	@Bean
+	@Order(11) // After OpenApiDocsSecurityConfiguration (order 1) on local/test.
 	SecurityFilterChain securityFilterChain(HttpSecurity http,
 			ApiAuthenticationEntryPoint authenticationEntryPoint,
 			ApiAccessDeniedHandler accessDeniedHandler,
