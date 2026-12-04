@@ -1,0 +1,77 @@
+package com.cfrms.api.core.history;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+/**
+ * Sealed typed Java payloads for {@code history_event} (AD-9 rule 2 &amp; rule 4).
+ * Callers never pass raw JSON; payloads contain only IDs, codes, counts, and status values.
+ */
+public sealed interface HistoryEventPayload permits
+	HistoryEventPayload.GroupCreatedPayload,
+	HistoryEventPayload.GroupStateChangedPayload,
+	HistoryEventPayload.ConfigSeededPayload,
+	HistoryEventPayload.AccountActionPayload {
+
+	HistoryEventType eventType();
+
+	record GroupCreatedPayload(
+		UUID reportGroupId,
+		List<UUID> affectedReportIds,
+		String initialStatus
+	) implements HistoryEventPayload {
+
+		public GroupCreatedPayload {
+			Objects.requireNonNull(reportGroupId, "reportGroupId");
+			affectedReportIds = affectedReportIds == null ? List.of() : List.copyOf(affectedReportIds);
+			Objects.requireNonNull(initialStatus, "initialStatus");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.GROUP_CREATED;
+		}
+	}
+
+	record GroupStateChangedPayload(
+		UUID reportGroupId,
+		List<UUID> affectedReportIds,
+		String fromStatus,
+		String toStatus
+	) implements HistoryEventPayload {
+
+		public GroupStateChangedPayload {
+			Objects.requireNonNull(reportGroupId, "reportGroupId");
+			affectedReportIds = affectedReportIds == null ? List.of() : List.copyOf(affectedReportIds);
+			Objects.requireNonNull(fromStatus, "fromStatus");
+			Objects.requireNonNull(toStatus, "toStatus");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.GROUP_STATE_CHANGED;
+		}
+	}
+
+	record ConfigSeededPayload(int insertedCount) implements HistoryEventPayload {
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.CONFIG_SEEDED;
+		}
+	}
+
+	record AccountActionPayload(UUID targetUserId, String actionCode) implements HistoryEventPayload {
+
+		public AccountActionPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+			Objects.requireNonNull(actionCode, "actionCode");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.ACCOUNT_ACTION;
+		}
+	}
+}
