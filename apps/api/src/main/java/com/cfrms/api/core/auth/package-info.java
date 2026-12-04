@@ -1,8 +1,5 @@
 /**
- * Server-side sessions and credentials (password, failed-login counters, must-change flag).
- * Sole writer of session and credential (AD-5).
- * <p>
- * Phase 3 also hosts {@link com.cfrms.api.core.auth.TemporarySecurityConfiguration}, which
- * Story 0.7 must replace with the real session and role-prefix guard chain.
+ * Server-side sessions, role-prefix security guard, and platform validation (AD-2, AD-3, AD-4, AD-5).
+ * Sole writer of {@code session} (AD-27 rule 1).
  */
 package com.cfrms.api.core.auth;
