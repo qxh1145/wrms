@@ -181,16 +181,16 @@ Future wiring:
 
 Not PostgreSQL `lock_timeout` and not Hikari acquisition timeout. No retries/circuit-breakers in Story 0.4.
 
-## Temporary security (`core.auth`)
+## Server-side sessions, prefix guard, and row scope (`core.auth`, `core.scope`)
 
-`TemporarySecurityConfiguration` (replace in Story 0.7):
+Story 0.7 replaces `TemporarySecurityConfiguration` with `SecurityConfiguration`, `SessionAuthenticationFilter`, `SessionService`, and `core/scope`:
 
-- Anonymous: `GET /api/v1/health`, `/error`
-- Other routes: authenticated (401 `ApiError` when anonymous)
-- CSRF cookie token repository enabled
-- `ReadOnlyTransactionFilter` registered **once** with `addFilterAfter(..., AuthorizationFilter.class)` in the security chain; a **disabled** `FilterRegistrationBean` blocks Boot’s automatic servlet-container registration (AD-27 rule 5)
-
-Story 0.7 must insert the session filter **before** the read-only filter (AD-27 rule 5).
+- **Tables:** minimal `"user"` (`id`, `role`, `locked_at`, `zalo_id` with partial unique index `uq_user_zalo_id`, owned by `modules/accounts`) and `session` (`token_hash` SHA-256 hex, `client_type`, `last_active_at`, `expires_at`, owned by `core/auth`). Plain tokens are never stored in DB.
+- **Transport & CSRF protection:** Web (`ADMIN`, `WARD_OFFICER`, `WARD_LEADER`) uses `HttpOnly`, `Secure`, `SameSite=Strict` cookie (`cfrms_session`) and requires `X-Client: web` on non-GET requests; Mini App (`RESIDENT`) and mobile (`TASK_ASSIGNEE`) use `Authorization: Bearer`. Platform mismatch returns `403 WRONG_PLATFORM` with the expected platform name.
+- **Filter order (AD-27 rule 5):** `SessionAuthenticationFilter` (short read-write transaction for `last_active_at`) → `AuthorizationFilter` → `ReadOnlyTransactionFilter`. Both filters have servlet-container auto-registration disabled.
+- **Prefix guard & default deny:** permits `/api/v1/health` (GET/HEAD), `/api/v1/auth/**`, `/api/v1/files/**` (GET/HEAD); restricts `/resident/**`, `/assignee/**`, `/officer/**` (with `/officer/queue` restricted to `WARD_LEADER` and non-GET/HEAD under `/officer` returning `403` for `WARD_LEADER`), `/admin/**` (`403` for `WARD_LEADER`), `/me/**`, `/config/**`, `/uploads/**`; denies everything else.
+- **Row scope (`core/scope`):** `RowScope` + `ScopedJdbcReader` produce parameterized SQL predicates by prefix/role and translate out-of-scope or missing IDs to `404 NOT_FOUND`. `AbstractScopeIntegrationTest` provides the reusable test template.
+- **Local dev sessions:** `POST /api/v1/auth/dev-session` (`@Profile("local")` only, absent outside `local`) creates a synthetic user if missing and returns a Web cookie or Bearer token for shell testing before Epic 1 login exists.
 
 ## GET/HEAD read-only transactions (`core.db`)
 
@@ -265,7 +265,8 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | Story | Deferred work |
 | --- | --- |
 | 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
-| 0.7 | Sessions, real authn/authz, role guards, scope, `X-Client` / version gates |
+| 0.7 | Done: sessions, prefix guard, `WRONG_PLATFORM`, `core/scope`, `dev-session` (426 version gate deferred to 0.9) |
+| 0.9 | `setting` table + `426 APP_VERSION_TOO_OLD` gate |
 | later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
 
 ## Current status

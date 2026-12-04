@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.jayway.jsonpath.JsonPath;
 import com.zaxxer.hikari.HikariDataSource;
 
@@ -37,6 +38,7 @@ import com.zaxxer.hikari.HikariDataSource;
 @ActiveProfiles("test")
 @Import({
 	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
 	ReadOnlyProbeControllers.class,
 	ReadOnlyProbeSupport.class
 })
