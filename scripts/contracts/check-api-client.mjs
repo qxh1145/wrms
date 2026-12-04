@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const packageDir = path.join(root, 'packages', 'api-client');
 const committedDir = path.join(packageDir, 'src', 'generated');
+const contractPath = path.join(root, 'contracts', 'openapi.json');
 const tempRoot = mkdtempSync(path.join(tmpdir(), 'cfrms-api-client-'));
 const tempPackage = path.join(tempRoot, 'api-client');
 const freshDir = path.join(tempPackage, 'src', 'generated');
@@ -52,13 +53,23 @@ if (!existsSync(committedDir)) {
 }
 
 mkdirSync(path.join(tempPackage, 'src'), { recursive: true });
-cpSync(path.join(packageDir, 'orval.config.ts'), path.join(tempPackage, 'orval.config.ts'));
 cpSync(path.join(packageDir, 'src', 'http-adapter.ts'), path.join(tempPackage, 'src', 'http-adapter.ts'));
 writeFileSync(
   path.join(tempPackage, 'package.json'),
   readFileSync(path.join(packageDir, 'package.json'), 'utf8'),
   'utf8',
 );
+
+// Reuse orval.config.ts; only rewrite the OpenAPI input path for the temp package layout.
+const orvalConfig = readFileSync(path.join(packageDir, 'orval.config.ts'), 'utf8');
+const patchedConfig = orvalConfig.replace(
+  /target:\s*['"][^'"]+['"]/,
+  `target: '${contractPath.split(path.sep).join('/')}'`,
+);
+if (patchedConfig === orvalConfig) {
+  fail('Could not patch input.target in orval.config.ts for drift check.');
+}
+writeFileSync(path.join(tempPackage, 'orval.config.ts'), patchedConfig, 'utf8');
 
 const nodeModules = path.join(packageDir, 'node_modules');
 const rootNodeModules = path.join(root, 'node_modules');
@@ -69,39 +80,9 @@ try {
   // Fall back to running orval via root pnpm exec with config path.
 }
 
-// Point input at the real committed OpenAPI file via a tiny override config that
-// keeps the same relative mutator/output layout as orval.config.ts.
-writeFileSync(
-  path.join(tempPackage, 'orval.check.config.ts'),
-  `import { defineConfig } from 'orval';
-
-export default defineConfig({
-  cfrms: {
-    input: { target: '${path.join(root, 'contracts', 'openapi.json').split(path.sep).join('/')}' },
-    output: {
-      mode: 'split',
-      target: './src/generated/endpoints.ts',
-      schemas: './src/generated/models',
-      client: 'fetch',
-      clean: true,
-      prettier: false,
-      override: {
-        enumGenerationType: 'union',
-        mutator: {
-          path: './src/http-adapter.ts',
-          name: 'customInstance',
-        },
-      },
-    },
-  },
-});
-`,
-  'utf8',
-);
-
 const generate = spawnSync(
   process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-  ['exec', 'orval', '--config', path.join(tempPackage, 'orval.check.config.ts')],
+  ['exec', 'orval', '--config', path.join(tempPackage, 'orval.config.ts')],
   {
     cwd: tempPackage,
     encoding: 'utf8',
@@ -110,10 +91,9 @@ const generate = spawnSync(
   },
 );
 if (generate.status !== 0) {
-  // Retry from repo root with pnpm filter tooling if local exec failed.
   const retry = spawnSync(
     process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm',
-    ['--dir', packageDir, 'exec', 'orval', '--config', path.join(tempPackage, 'orval.check.config.ts')],
+    ['--dir', packageDir, 'exec', 'orval', '--config', path.join(tempPackage, 'orval.config.ts')],
     { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' },
   );
   if (retry.status !== 0) {

@@ -1,0 +1,5 @@
+# Used by @ActiveProfiles("test") integration tests (incl. OpenApiContractIT).
+# AD-26 rule 4: springdoc api-docs stays off in the root application.yaml.
+springdoc:
+  api-docs:
+    enabled: true

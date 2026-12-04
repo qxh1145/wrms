@@ -2,14 +2,12 @@
  * HTTP adapter registered by each client shell (web / Mini App) at startup (AD-1).
  * Generated Orval fetch functions call {@link customInstance}; they never import fetch directly.
  *
- * Orval fetch mutator signature: (url, init) => Promise&lt;T&gt;.
+ * Orval fetch mutator signature: `(url, init?: RequestInit) => Promise<T>`.
+ * Second parameter stays {@link RequestInit} so generated callers accept
+ * `health({ signal })` without requiring `method` on the options object.
  */
 
-export type HttpAdapterInit = RequestInit & {
-  method: string;
-};
-
-export type HttpAdapter = <T>(url: string, init: HttpAdapterInit) => Promise<T>;
+export type HttpAdapter = <T>(url: string, init?: RequestInit) => Promise<T>;
 
 let registeredAdapter: HttpAdapter | null = null;
 
@@ -30,7 +28,7 @@ export function getHttpAdapter(): HttpAdapter | null {
 /**
  * Orval mutator for the fetch client. Delegates to the shell-registered adapter.
  */
-export const customInstance = <T>(url: string, init: HttpAdapterInit): Promise<T> => {
+export const customInstance = <T>(url: string, init?: RequestInit): Promise<T> => {
   if (registeredAdapter == null) {
     throw new Error(
       '@cfrms/api-client: HTTP adapter is not registered. Call registerHttpAdapter() from the client shell before using generated API functions.',

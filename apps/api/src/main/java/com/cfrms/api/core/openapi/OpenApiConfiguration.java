@@ -1,16 +1,16 @@
 package com.cfrms.api.core.openapi;
 
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.cfrms.api.core.error.ApiError;
 import com.cfrms.api.core.error.ApiErrorCode;
+import com.cfrms.api.core.error.ApiErrorField;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -24,15 +24,14 @@ import io.swagger.v3.oas.models.responses.ApiResponses;
 /**
  * Single springdoc configuration for the committed {@code contracts/openapi.json} (AD-1).
  * <p>
- * Enums are emitted as named schemas. Non-null record components are required.
- * Absent nullable values serialize as JSON {@code null} via the shared Jackson mapper.
- * Operation responses include the shared ApiError schema for error statuses.
+ * {@link ApiError} / {@link ApiErrorField} schemas come from their record annotations — do not
+ * re-declare property maps here (Story 0.6 review). This class only pins OpenAPI 3.0.3, registers
+ * the named {@link ApiErrorCode} enum schema, adds shared error responses, and lightly patches
+ * nullable {@code fields} if the model converter omits it.
  * <p>
- * Decision (Story 0.6 / R1): springdoc 3.2.0 defaults to OpenAPI 3.1, where manually built
- * {@link Schema#type(String)} properties serialize as empty objects. The handed-off contract
- * is pinned to OpenAPI 3.0.3 so Orval and dart-dio see stable {@code type}/{@code nullable}
- * fields. Property names still come from the Boot Jackson 3 stack; {@code OpenApiFieldNameIT}
- * guards name drift regardless.
+ * Decision (Story 0.6 / R1): springdoc 3.2.0 defaults to OpenAPI 3.1, where some Schema.type()
+ * properties serialize empty; the handed-off contract is pinned to OpenAPI 3.0.3.
+ * {@code OpenApiFieldNameIT} still guards Jackson 3 property-name drift.
  */
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfiguration {
@@ -53,9 +52,7 @@ public class OpenApiConfiguration {
 				.version("v1")
 				.description("Handed-off HTTP contract generated from apps/api (Story 0.6 / AD-1)."))
 			.components(new Components()
-				.addSchemas("ApiErrorCode", apiErrorCodeSchema())
-				.addSchemas(API_ERROR_FIELD_SCHEMA, apiErrorFieldSchema())
-				.addSchemas(API_ERROR_SCHEMA, apiErrorSchema()));
+				.addSchemas("ApiErrorCode", apiErrorCodeSchema()));
 	}
 
 	@Bean
@@ -76,6 +73,9 @@ public class OpenApiConfiguration {
 			if (openApi.getComponents() == null) {
 				openApi.setComponents(new Components());
 			}
+			openApi.getComponents().addSchemas("ApiErrorCode", apiErrorCodeSchema());
+			ensureApiErrorFieldsNullable(openApi.getComponents());
+
 			if (openApi.getPaths() != null) {
 				openApi.getPaths().values().forEach(pathItem -> pathItem.readOperations().forEach(operation -> {
 					ApiResponses responses = operation.getResponses();
@@ -94,11 +94,25 @@ public class OpenApiConfiguration {
 					}
 				}));
 			}
-			// Re-apply after springdoc model merge so generator-facing schemas stay complete.
-			openApi.getComponents().addSchemas("ApiErrorCode", apiErrorCodeSchema());
-			openApi.getComponents().addSchemas(API_ERROR_FIELD_SCHEMA, apiErrorFieldSchema());
-			openApi.getComponents().addSchemas(API_ERROR_SCHEMA, apiErrorSchema());
 		};
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void ensureApiErrorFieldsNullable(Components components) {
+		Schema apiError = components.getSchemas() != null ? components.getSchemas().get(API_ERROR_SCHEMA) : null;
+		if (apiError == null || apiError.getProperties() == null) {
+			return;
+		}
+		Object fields = apiError.getProperties().get("fields");
+		if (fields instanceof Schema<?> fieldsSchema) {
+			fieldsSchema.setNullable(true);
+			if (fieldsSchema.getType() == null) {
+				fieldsSchema.setType("array");
+			}
+			if (fieldsSchema.getItems() == null) {
+				fieldsSchema.setItems(new Schema<>().$ref("#/components/schemas/" + API_ERROR_FIELD_SCHEMA));
+			}
+		}
 	}
 
 	private static ApiResponse apiErrorResponse(String description) {
@@ -115,40 +129,5 @@ public class OpenApiConfiguration {
 			.description("Technical API error code");
 		schema.setEnum(Arrays.stream(ApiErrorCode.values()).map(Enum::name).toList());
 		return schema;
-	}
-
-	@SuppressWarnings("rawtypes")
-	private static Schema apiErrorFieldSchema() {
-		Map<String, Schema> properties = new LinkedHashMap<>();
-		properties.put("field", new Schema<>().type("string"));
-		properties.put("message", new Schema<>().type("string"));
-		return new Schema<>()
-			.type("object")
-			.description("Field-level validation error")
-			.properties(properties)
-			.required(List.of("field", "message"));
-	}
-
-	/**
-	 * Explicit schema so Orval/dart-dio see stable property names even if model scanning drifts.
-	 */
-	@SuppressWarnings("rawtypes")
-	private static Schema apiErrorSchema() {
-		Schema<?> fieldsSchema = new Schema<>()
-			.type("array")
-			.items(new Schema<>().$ref("#/components/schemas/" + API_ERROR_FIELD_SCHEMA))
-			.nullable(true)
-			.description("Validation field errors; null when absent");
-
-		Map<String, Schema> properties = new LinkedHashMap<>();
-		properties.put("code", new Schema<>().$ref("#/components/schemas/ApiErrorCode"));
-		properties.put("message", new Schema<>().type("string"));
-		properties.put("fields", fieldsSchema);
-
-		return new Schema<>()
-			.type("object")
-			.properties(properties)
-			.required(List.of("code", "message"))
-			.description("Unified API error body (core.error / AD-27 rule 10).");
 	}
 }

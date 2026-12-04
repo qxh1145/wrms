@@ -10,33 +10,45 @@ Handed-off contracts for CFRMS (WRMS).
 ## OpenAPI (`openapi.json`)
 
 - **Source of truth:** Java DTOs, enums, and controllers in `apps/api`, exposed through springdoc **3.2.0**.
-- **Pinned document version:** OpenAPI **3.0.3** (`springdoc.api-docs.version: openapi_3_0`). springdoc 3.2 defaults to OpenAPI 3.1, where manually built `Schema.type(...)` properties serialize as empty objects; 3.0.3 keeps stable `type` / `nullable` for Orval and dart-dio.
-- **Jackson:** Boot 4.1 writes JSON with Jackson 3. Property names in the committed contract match runtime JSON (verified by `OpenApiFieldNameIT`). Keep that IT even when tooling versions already align.
-- **Invariants:** named enum schemas; non-nullable fields in `required`; absent nullable values are JSON `null`; object keys sorted for deterministic regenerate; every operation includes shared `ApiError` error responses; `/api/v1/__test/**` is excluded from the handed-off group `cfrms-v1`.
+- **Pinned document version:** OpenAPI **3.0.3** (`springdoc.api-docs.version: openapi_3_0`).
+- **AD-26 rule 4:** `springdoc.api-docs` is **disabled** in root `application.yaml`; enabled only in `application-local.yaml` and `application-test.yaml`. Document routes are permitted by `OpenApiDocsSecurityConfiguration` (`@Profile({"local","test"})`).
+- **Jackson:** Boot 4.1 writes JSON with Jackson 3. Property names match runtime JSON (`OpenApiFieldNameIT`). Keep that IT even when tooling already aligns.
+- **Schemas:** `ApiError` / `ApiErrorField` come from record annotations; `OpenApiConfiguration` registers the named `ApiErrorCode` enum and shared error responses (no duplicated property maps).
+- **Invariants:** named enum schemas; non-nullable fields in `required`; absent nullable values are JSON `null`; object keys sorted; every operation includes shared `ApiError` error responses; `/api/v1/__test/**` excluded from group `cfrms-v1`.
 
-### Regenerate (Windows PowerShell)
+### Regenerate
 
-Requires JDK 25 (Temurin as in repo) and Docker Desktop (Testcontainers).
+Requires JDK 25 (Temurin) and Docker Desktop (Testcontainers).
 
-```powershell
-cd apps\api
-.\mvnw.cmd "-Dcfrms.openapi.write=true" "-Dtest=OpenApiContractIT#openApiContractMatchesCommittedFile" test
+**macOS / Linux:**
+
+```bash
+./scripts/contracts/generate-openapi.sh
 ```
 
-Or from repo root:
+**Windows PowerShell:**
 
 ```powershell
 .\scripts\contracts\generate-openapi.ps1
 ```
 
-### Check drift (no write)
+Or from `apps/api`:
 
 ```powershell
-cd apps\api
-.\mvnw.cmd "-Dtest=OpenApiContractIT,OpenApiFieldNameIT" test
+.\mvnw.cmd "-Dcfrms.openapi.write=true" "-Dtest=OpenApiContractIT#openApiContractMatchesCommittedFile" test
 ```
 
-CI already runs these as part of `./mvnw clean verify` in `.github/workflows/backend-ci.yml`.
+### Check drift (no write)
+
+```bash
+cd apps/api && ./mvnw -Dtest=OpenApiContractIT,OpenApiFieldNameIT test
+```
+
+CI runs these inside `./mvnw clean verify` in `.github/workflows/backend-ci.yml`.
+
+### After rebase onto Story 0.7 / 0.8
+
+Regenerate this file and both clients (AD-1: do not hand-merge). New error codes from later stories (e.g. `WRONG_PLATFORM`, `INVALID_STATE`, `GROUP_MERGED`, `IDEMPOTENCY_KEY_REUSED`) appear only after regenerate.
 
 ## Clients
 
@@ -45,14 +57,13 @@ Both generators read **this** `contracts/openapi.json` only:
 | Client | Tool (pinned) | Output |
 | --- | --- | --- |
 | TypeScript (`packages/api-client`) | orval **8.47.0**, pnpm **12.18.0** | `packages/api-client/src/generated` |
-| Dart (Flutter mobile) | OpenAPI Generator **7.28.0** via `@openapitools/openapi-generator-cli` **2.25.2**, generator `dart-dio` | `apps/mobile/lib/api/generated` |
+| Dart (Flutter mobile) | OpenAPI Generator **7.28.0**, generator `dart-dio` | `apps/mobile/lib/api/generated` |
 
-```powershell
-# from repo root (after pnpm install)
+```bash
 pnpm generate:clients
 pnpm check:clients
 ```
 
-See `packages/api-client/README.md` for the HTTP adapter registration example.
+See `packages/api-client/README.md` for the HTTP adapter example.
 
-**S7 chưa kết luận; vị trí và cách Mini App lấy client áp dụng ở 0.13.** Root `pnpm-workspace.yaml` currently includes `packages/*` only; Mini App wiring is deferred to Story 0.13. Flutter compile of the Dart client is Story 0.14.
+**S7 chưa kết luận; vị trí và cách Mini App lấy client áp dụng ở 0.13.** Flutter compile of the Dart client (including `*.g.dart` via `build_runner`) is Story **0.14**.
