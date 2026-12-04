@@ -1,0 +1,13 @@
+# Root workspace for packages/api-client (Story 0.6 / AD-1).
+# S7 chưa kết luận; vị trí và cách Mini App lấy client áp dụng ở Story 0.13.
+# apps/web sẽ vào workspace này khi Story 0.12 dựng vỏ; apps/mobile nằm ngoài pnpm.
+packages:
+  - "packages/*"
+
+# pnpm 12: allow lifecycle scripts needed for Orval (esbuild) and OpenAPI Generator CLI.
+allowBuilds:
+  "@openapitools/openapi-generator-cli": true
+  esbuild: true
+  "@nestjs/core": false
+
+# Ignore unused peer/optional noise from OpenAPI Generator CLI tooling.

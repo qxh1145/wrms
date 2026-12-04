@@ -67,3 +67,20 @@ cfrms:
   idempotency:
     ttl: 7d
     cleanup-interval: 1h
+
+# Story 0.6 / AD-1: OpenAPI document settings.
+# AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in
+# application-local.yaml and src/test/resources/application-test.yaml.
+# Pin OpenAPI 3.0.3: springdoc 3.2 defaults to 3.1 where manual Schema.type() drops on serialize;
+# Orval + dart-dio consume the committed 3.0.3 contract.
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: false
+    version: openapi_3_0
+  swagger-ui:
+    enabled: false
+  show-actuator: false
+  packages-to-scan: com.cfrms.api
+  paths-to-match: /api/v1/**
+  paths-to-exclude: /api/v1/__test/**

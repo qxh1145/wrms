@@ -50,6 +50,8 @@ jobs:
       - name: Build and run unit, architecture, and integration tests
         working-directory: apps/api
         run: ./mvnw -B --no-transfer-progress clean verify
+        # Includes Story 0.6 OpenApiContractIT (contracts/openapi.json drift)
+        # and OpenApiFieldNameIT (runtime JSON keys vs schema).
 
       - name: Upload test reports
         if: always()
@@ -60,3 +62,42 @@ jobs:
             apps/api/target/surefire-reports/
             apps/api/target/failsafe-reports/
           if-no-files-found: ignore
+
+  # Story 0.6: generated TS + Dart clients must match contracts/openapi.json.
+  # Independent of Story 0.5 web/Mini App jobs; attach here because backend-ci
+  # already exists. Remaining 0.5 client lint/typecheck jobs (if any) stay separate.
+  api-client-contracts:
+    name: API Client Contract Drift
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up pnpm 12.18.0
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check TypeScript api-client drift
+        run: pnpm check:api-client
+
+      - name: Check Dart dart-dio client drift
+        run: pnpm check:dart-client
+
+      - name: Typecheck and unit-test api-client
+        run: pnpm typecheck:api-client && pnpm test:api-client

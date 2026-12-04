@@ -2,10 +2,13 @@ package com.cfrms.api.core.error;
 
 import org.springframework.http.HttpStatus;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Technical API error codes shared across modules. Business-domain catalogs are added
  * by later stories; keep this enum for cross-cutting HTTP mappings (architecture Error convention).
  */
+@Schema(name = "ApiErrorCode", description = "Technical API error code")
 public enum ApiErrorCode {
 
 	VALIDATION_FAILED(HttpStatus.BAD_REQUEST),
