@@ -38,6 +38,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.lifecycle.SampleLifecycleCommands;
 
 import tools.jackson.databind.JsonNode;
@@ -46,6 +47,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ActiveProfiles("test")
 @Import({
 	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
 	SampleLifecycleCommands.class,
 	IdempotencyProbeController.class,
 	IdempotencyProbeUseCase.class

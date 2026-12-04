@@ -130,7 +130,9 @@ public class ExampleSubmitUseCase {
 }
 ```
 
-> **Lưu ý dọn khóa hết hạn (TTL):** Bảng `idempotency_key` có chỉ mục trên `created_at` và hàm `IdempotencyService.deleteExpiredBefore(Instant cutoff)` (`MANDATORY`). Tác vụ nền dọn khóa định kỳ theo TTL trong `setting` sẽ được nối ở Story 0.11 (`jobs/`).
+> **Lưu ý dọn khóa hết hạn (TTL):** Bảng `idempotency_key` có chỉ mục trên `created_at` và đã có tác vụ nền `IdempotencyCleanupJob` + `IdempotencyCleanupUseCase` (lấy `JobAdvisoryLock.IDEMPOTENCY_CLEANUP`, gọi `IdempotencyService.purgeExpiredKeys()` theo cấu hình `cfrms.idempotency.ttl` / `cleanup-interval`).
+
+> **Chuyển đổi tác nhân từ phiên đăng nhập:** Dùng `LifecycleActor.from(authenticatedActor)` (nhận `AuthenticatedActor` từ `core/auth` với `Role` enum).
 
 ### 4.2 Trong `core/lifecycle` (khi viết lệnh mới)
 

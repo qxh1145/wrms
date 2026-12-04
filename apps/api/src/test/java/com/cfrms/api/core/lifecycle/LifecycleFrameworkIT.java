@@ -34,6 +34,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.AuthenticatedActor;
+import com.cfrms.api.core.auth.ClientType;
+import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.BusinessException;
 
@@ -73,7 +76,7 @@ class LifecycleFrameworkIT {
 	@Test
 	void secondTransactionWaitsForRowLockAndReadsNewlyCommittedState() throws Exception {
 		UUID groupId = createCommittedGroup();
-		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "ADMIN");
+		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), Role.ADMIN);
 
 		CountDownLatch tx1LockedAndFlushed = new CountDownLatch(1);
 		CountDownLatch allowTx1Commit = new CountDownLatch(1);
@@ -112,7 +115,7 @@ class LifecycleFrameworkIT {
 	@Test
 	void waitingTransactionRejectsStaleTransitionAfterLockRelease() throws Exception {
 		UUID groupId = createCommittedGroup();
-		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "ADMIN");
+		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), Role.ADMIN);
 
 		CountDownLatch tx1LockedAndFlushed = new CountDownLatch(1);
 		CountDownLatch allowTx1Commit = new CountDownLatch(1);
@@ -167,7 +170,7 @@ class LifecycleFrameworkIT {
 		UUID lowerId = sorted.get(0);
 		UUID higherId = sorted.get(1);
 
-		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "ADMIN");
+		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), Role.ADMIN);
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 
 		// Passing (higherId, lowerId) must still return snapshots locked in [lowerId, higherId] order.
@@ -203,7 +206,7 @@ class LifecycleFrameworkIT {
 
 	@Test
 	void sampleCommandsInvokeSettleGroupAtCompletion() {
-		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "ADMIN");
+		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), Role.ADMIN);
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 
 		UUID groupId = UUID.randomUUID();
@@ -235,7 +238,7 @@ class LifecycleFrameworkIT {
 			.param("now", now)
 			.update();
 
-		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "WARD_OFFICER");
+		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), Role.WARD_OFFICER);
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 
 		ReportGroupSnapshot valid = txTemplate.execute(status ->
@@ -266,6 +269,12 @@ class LifecycleFrameworkIT {
 			lifecycleCommands.assertGroupState(actor, GroupLookupTarget.byReportId(UUID.randomUUID()), Set.of(ReportGroupStatus.SUBMITTED))
 		))
 			.isInstanceOf(UnsupportedOperationException.class);
+
+		UUID userId = UUID.randomUUID();
+		LifecycleActor fromAuth = LifecycleActor.from(
+			new AuthenticatedActor(userId, Role.WARD_OFFICER, ClientType.WEB, UUID.randomUUID())
+		);
+		assertThat(fromAuth).isEqualTo(LifecycleActor.user(userId, Role.WARD_OFFICER));
 	}
 
 	@Test
@@ -286,7 +295,7 @@ class LifecycleFrameworkIT {
 		createdGroupIds.add(groupId);
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 		txTemplate.executeWithoutResult(status ->
-			sampleLifecycleCommands.createSampleGroup(LifecycleActor.user(UUID.randomUUID(), "RESIDENT"), groupId)
+			sampleLifecycleCommands.createSampleGroup(LifecycleActor.user(UUID.randomUUID(), Role.RESIDENT), groupId)
 		);
 		return groupId;
 	}

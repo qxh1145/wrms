@@ -39,11 +39,18 @@ public class IdempotencyService {
 	private final JdbcClient jdbcClient;
 	private final JsonMapper jsonMapper;
 	private final Clock clock;
+	private final IdempotencyProperties properties;
 
-	IdempotencyService(JdbcClient jdbcClient, JsonMapper jsonMapper, Clock clock) {
+	IdempotencyService(
+		JdbcClient jdbcClient,
+		JsonMapper jsonMapper,
+		Clock clock,
+		IdempotencyProperties properties
+	) {
 		this.jdbcClient = jdbcClient;
 		this.jsonMapper = jsonMapper;
 		this.clock = clock;
+		this.properties = properties;
 	}
 
 	/**
@@ -144,8 +151,16 @@ public class IdempotencyService {
 	}
 
 	/**
+	 * Deletes expired {@code idempotency_key} records older than the configured
+	 * {@link IdempotencyProperties#ttl()}.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int purgeExpiredKeys() {
+		return deleteExpiredBefore(Instant.now(clock).minus(properties.ttl()));
+	}
+
+	/**
 	 * Deletes expired {@code idempotency_key} records created strictly before {@code cutoff}.
-	 * Intended to be invoked by Story 0.11 scheduled cleanup jobs using the configured TTL.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int deleteExpiredBefore(Instant cutoff) {

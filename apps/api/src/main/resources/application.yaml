@@ -64,3 +64,6 @@ cfrms:
     mini-app-session-ttl: 30d
     mobile-session-ttl: 30d
     touch-interval: 1m
+  idempotency:
+    ttl: 7d
+    cleanup-interval: 1h

@@ -254,21 +254,21 @@ GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workf
 
 Core transactional primitives for domain modules:
 
-- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState`; epic commands are added by each epic), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
+- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState`; epic commands are added by each epic), `LifecycleActor` (`Role` enum + `AuthenticatedActor` adapter), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
 - `core/history`: `HistoryService` writing typed `HistoryEventPayload` entries into append-only `history_event` (updates/deletes blocked by PostgreSQL trigger `trg_history_event_append_only`).
-- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, deterministic payload hashing, replay (`resource_id` required before commit), HTTP 409 `IDEMPOTENCY_KEY_REUSED`, and `deleteExpiredBefore(Instant)` for Story 0.11 TTL cleanup.
+- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, deterministic payload hashing, replay (`resource_id` required before commit), HTTP 409 `IDEMPOTENCY_KEY_REUSED`, and `IdempotencyCleanupJob` + `IdempotencyCleanupUseCase` purging keys older than `cfrms.idempotency.ttl` (default `7d`) under `JobAdvisoryLock.IDEMPOTENCY_CLEANUP`.
+- `core/calendar`: single authoritative UTC `Clock` bean (`ClockConfiguration`).
 
 Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.md`](LIFECYCLE.md).
 
-## What Stories 0.4, 0.5, and 0.8 do **not** implement
+## What Stories 0.4, 0.5, 0.7, and 0.8 do **not** implement
 
 | Story | Deferred work |
 | --- | --- |
 | 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
-| 0.7 | Done: sessions, prefix guard, `WRONG_PLATFORM`, `core/scope`, `dev-session` (426 version gate deferred to 0.9) |
 | 0.9 | `setting` table + `426 APP_VERSION_TOO_OLD` gate |
 | later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
 
 ## Current status
 
-Story 0.4 foundation + Story 0.5 ArchUnit tests and CI + Story 0.8 `core/lifecycle`, `core/history`, and `core/idempotency` framework.
+Story 0.4 foundation + Story 0.5 ArchUnit tests and CI + Story 0.7 sessions, prefix guard, and row scope + Story 0.8 `core/lifecycle`, `core/history`, and `core/idempotency` framework.

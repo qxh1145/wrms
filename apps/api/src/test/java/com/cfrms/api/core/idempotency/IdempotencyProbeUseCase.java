@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.lifecycle.LifecycleActor;
@@ -35,7 +36,7 @@ class IdempotencyProbeUseCase {
 		UUID claimId = ((IdempotencyOutcome.Claimed) outcome).claimId();
 
 		ReportGroupSnapshot created = sampleLifecycleCommands.createSampleGroup(
-			LifecycleActor.user(accountId, "RESIDENT"),
+			LifecycleActor.user(accountId, Role.RESIDENT),
 			null
 		);
 		if (request.failAfterClaim()) {
