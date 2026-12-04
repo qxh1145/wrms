@@ -2,26 +2,28 @@ package com.cfrms.api.core.idempotency;
 
 import java.util.UUID;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.lifecycle.LifecycleActor;
-import com.cfrms.api.core.lifecycle.LifecycleCommands;
 import com.cfrms.api.core.lifecycle.ReportGroupSnapshot;
+import com.cfrms.api.core.lifecycle.SampleLifecycleCommands;
 
+@Profile("test")
 @Service
 class IdempotencyProbeUseCase {
 
 	static final String COMMAND_NAME = "PROBE_CREATE_GROUP";
 
 	private final IdempotencyService idempotencyService;
-	private final LifecycleCommands lifecycleCommands;
+	private final SampleLifecycleCommands sampleLifecycleCommands;
 
-	IdempotencyProbeUseCase(IdempotencyService idempotencyService, LifecycleCommands lifecycleCommands) {
+	IdempotencyProbeUseCase(IdempotencyService idempotencyService, SampleLifecycleCommands sampleLifecycleCommands) {
 		this.idempotencyService = idempotencyService;
-		this.lifecycleCommands = lifecycleCommands;
+		this.sampleLifecycleCommands = sampleLifecycleCommands;
 	}
 
 	@Transactional
@@ -32,7 +34,7 @@ class IdempotencyProbeUseCase {
 		}
 		UUID claimId = ((IdempotencyOutcome.Claimed) outcome).claimId();
 
-		ReportGroupSnapshot created = lifecycleCommands.createSampleGroup(
+		ReportGroupSnapshot created = sampleLifecycleCommands.createSampleGroup(
 			LifecycleActor.user(accountId, "RESIDENT"),
 			null
 		);

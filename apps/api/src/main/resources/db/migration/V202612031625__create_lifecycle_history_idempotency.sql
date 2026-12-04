@@ -70,3 +70,5 @@ CREATE TABLE idempotency_key (
     created_at timestamptz NOT NULL,
     CONSTRAINT uq_idempotency_key_triplet UNIQUE (account_id, command_name, idempotency_key)
 );
+
+CREATE INDEX idx_idempotency_key_created_at ON idempotency_key (created_at);

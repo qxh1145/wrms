@@ -71,8 +71,9 @@ class LifecycleSupport {
 		return switch (target) {
 			case GroupLookupTarget.ByGroupId byGroupId -> byGroupId.groupId();
 			// Report table arrives in Story 2.4; lookup + post-lock membership re-check will be wired there (AD-7 rule 3).
-			case GroupLookupTarget.ByReportId ignored ->
-				throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+			case GroupLookupTarget.ByReportId ignored -> throw new UnsupportedOperationException(
+				"assertGroupState by reportId is not supported until Story 2.4 introduces the report table"
+			);
 		};
 	}
 

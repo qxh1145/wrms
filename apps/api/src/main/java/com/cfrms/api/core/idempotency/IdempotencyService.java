@@ -4,6 +4,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.Objects;
 import java.util.UUID;
@@ -17,6 +19,7 @@ import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
 
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -24,7 +27,9 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>
  * {@link #claim} MUST be called as the first database statement inside the use-case transaction
  * so {@code INSERT ... ON CONFLICT DO NOTHING} runs before state checks and rolls back cleanly
- * if the use case fails.
+ * if the use case fails. Every caller receiving {@link IdempotencyOutcome.Claimed} MUST invoke
+ * {@link #recordResourceId(UUID, UUID)} before committing so replays never observe a {@code null}
+ * {@code resource_id}.
  */
 @Service
 public class IdempotencyService {
@@ -41,6 +46,14 @@ public class IdempotencyService {
 		this.clock = clock;
 	}
 
+	/**
+	 * Claims an {@code Idempotency-Key} for {@code (accountId, commandName, idempotencyKey)}
+	 * inside the caller's active transaction.
+	 * <p>
+	 * Callers receiving {@link IdempotencyOutcome.Claimed} MUST call {@link #recordResourceId}
+	 * in the same transaction before committing; if an already-committed claim still has a
+	 * {@code null} {@code resource_id}, a replay throws {@link IllegalStateException}.
+	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public IdempotencyOutcome claim(
 		UUID accountId,
@@ -63,7 +76,7 @@ public class IdempotencyService {
 			INSERT INTO idempotency_key (
 				id, account_id, command_name, idempotency_key, request_hash, created_at
 			) VALUES (
-				:id, :accountId, :commandName, :idempotencyKey, :requestHash, CAST(:createdAt AS timestamptz)
+				:id, :accountId, :commandName, :idempotencyKey, :requestHash, :createdAt
 			)
 			ON CONFLICT (account_id, command_name, idempotency_key) DO NOTHING
 			""")
@@ -72,7 +85,7 @@ public class IdempotencyService {
 			.param("commandName", commandName)
 			.param("idempotencyKey", validKey)
 			.param("requestHash", requestHash)
-			.param("createdAt", now.toString())
+			.param("createdAt", OffsetDateTime.ofInstant(now, ZoneOffset.UTC))
 			.update();
 
 		if (inserted == 1) {
@@ -98,9 +111,19 @@ public class IdempotencyService {
 		if (!existing.requestHash().equals(requestHash)) {
 			throw new BusinessException(ApiErrorCode.IDEMPOTENCY_KEY_REUSED, ApiErrorMessages.IDEMPOTENCY_KEY_REUSED);
 		}
+		if (existing.resourceId() == null) {
+			throw new IllegalStateException(
+				"Idempotency key already committed with null resource_id for command " + commandName
+					+ "; callers must invoke recordResourceId() before committing"
+			);
+		}
 		return new IdempotencyOutcome.Replayed(existing.resourceId());
 	}
 
+	/**
+	 * Records the created/affected {@code resourceId} on a claimed {@code idempotency_key} row
+	 * inside the same transaction as {@link #claim}.
+	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void recordResourceId(UUID claimId, UUID resourceId) {
 		Objects.requireNonNull(claimId, "claimId");
@@ -120,8 +143,25 @@ public class IdempotencyService {
 		}
 	}
 
+	/**
+	 * Deletes expired {@code idempotency_key} records created strictly before {@code cutoff}.
+	 * Intended to be invoked by Story 0.11 scheduled cleanup jobs using the configured TTL.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int deleteExpiredBefore(Instant cutoff) {
+		Objects.requireNonNull(cutoff, "cutoff");
+		return jdbcClient.sql("""
+			DELETE FROM idempotency_key
+			WHERE created_at < :cutoff
+			""")
+			.param("cutoff", OffsetDateTime.ofInstant(cutoff, ZoneOffset.UTC))
+			.update();
+	}
+
 	private String hashPayload(Object requestPayload) {
-		byte[] canonicalBytes = jsonMapper.writeValueAsBytes(requestPayload);
+		byte[] canonicalBytes = jsonMapper.writer()
+			.with(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+			.writeValueAsBytes(requestPayload);
 		try {
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");
 			return HEX_FORMAT.formatHex(digest.digest(canonicalBytes));

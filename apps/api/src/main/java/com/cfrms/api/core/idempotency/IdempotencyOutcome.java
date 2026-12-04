@@ -20,5 +20,9 @@ public sealed interface IdempotencyOutcome permits IdempotencyOutcome.Claimed, I
 	}
 
 	record Replayed(UUID resourceId) implements IdempotencyOutcome {
+
+		public Replayed {
+			Objects.requireNonNull(resourceId, "resourceId");
+		}
 	}
 }

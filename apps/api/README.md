@@ -254,9 +254,9 @@ GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workf
 
 Core transactional primitives for domain modules:
 
-- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState` + sample commands), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
+- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState`; epic commands are added by each epic), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
 - `core/history`: `HistoryService` writing typed `HistoryEventPayload` entries into append-only `history_event` (updates/deletes blocked by PostgreSQL trigger `trg_history_event_append_only`).
-- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, replaying identical requests and rejecting payload mismatches with HTTP 409 `IDEMPOTENCY_KEY_REUSED`.
+- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, deterministic payload hashing, replay (`resource_id` required before commit), HTTP 409 `IDEMPOTENCY_KEY_REUSED`, and `deleteExpiredBefore(Instant)` for Story 0.11 TTL cleanup.
 
 Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.md`](LIFECYCLE.md).
 

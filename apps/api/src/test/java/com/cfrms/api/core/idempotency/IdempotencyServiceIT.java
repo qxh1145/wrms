@@ -8,7 +8,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -28,14 +34,22 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.IllegalTransactionStateException;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.lifecycle.SampleLifecycleCommands;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @ActiveProfiles("test")
-@Import({ TestcontainersConfiguration.class, IdempotencyProbeController.class, IdempotencyProbeUseCase.class })
+@Import({
+	TestcontainersConfiguration.class,
+	SampleLifecycleCommands.class,
+	IdempotencyProbeController.class,
+	IdempotencyProbeUseCase.class
+})
 @SpringBootTest
 @AutoConfigureMockMvc
 class IdempotencyServiceIT {
@@ -54,6 +68,9 @@ class IdempotencyServiceIT {
 
 	@Autowired
 	private JsonMapper jsonMapper;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	@AfterEach
 	void cleanup() {
@@ -179,6 +196,93 @@ class IdempotencyServiceIT {
 	}
 
 	@Test
+	void mapPayloadsWithDifferentKeyInsertionOrderHashIdentically() {
+		UUID accountId = UUID.randomUUID();
+		String key = "idem-map-order-" + UUID.randomUUID();
+		UUID resourceId = UUID.randomUUID();
+
+		Map<String, Object> firstMap = new LinkedHashMap<>();
+		firstMap.put("zeta", "1");
+		firstMap.put("alpha", "2");
+
+		Map<String, Object> reorderedMap = new LinkedHashMap<>();
+		reorderedMap.put("alpha", "2");
+		reorderedMap.put("zeta", "1");
+
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+		tx.executeWithoutResult(status -> {
+			IdempotencyOutcome outcome = idempotencyService.claim(accountId, "MAP_CMD", key, firstMap);
+			assertThat(outcome).isInstanceOf(IdempotencyOutcome.Claimed.class);
+			idempotencyService.recordResourceId(((IdempotencyOutcome.Claimed) outcome).claimId(), resourceId);
+		});
+
+		IdempotencyOutcome replayed = tx.execute(status ->
+			idempotencyService.claim(accountId, "MAP_CMD", key, reorderedMap)
+		);
+		assertThat(replayed).isEqualTo(new IdempotencyOutcome.Replayed(resourceId));
+	}
+
+	@Test
+	void replayThrowsIfClaimWasCommittedWithoutResourceId() {
+		UUID accountId = UUID.randomUUID();
+		String key = "idem-null-resource-" + UUID.randomUUID();
+
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+		tx.executeWithoutResult(status -> {
+			IdempotencyOutcome outcome = idempotencyService.claim(accountId, "MISSING_REC", key, "same");
+			assertThat(outcome).isInstanceOf(IdempotencyOutcome.Claimed.class);
+			// Intentionally omit recordResourceId() before committing to simulate caller bug.
+		});
+
+		assertThatThrownBy(() -> tx.executeWithoutResult(status ->
+			idempotencyService.claim(accountId, "MISSING_REC", key, "same")
+		))
+			.isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining("null resource_id");
+	}
+
+	@Test
+	void deleteExpiredBeforeRemovesOnlyKeysOlderThanCutoff() {
+		UUID accountId = UUID.randomUUID();
+		Instant now = Instant.now();
+		Instant cutoff = now.minus(24, ChronoUnit.HOURS);
+
+		UUID oldId = UUID.randomUUID();
+		UUID freshId = UUID.randomUUID();
+
+		jdbcClient.sql("""
+			INSERT INTO idempotency_key (id, account_id, command_name, idempotency_key, request_hash, resource_id, created_at)
+			VALUES (:id, :accountId, 'TTL_CMD', :key, 'hash', :resId, :createdAt)
+			""")
+			.param("id", oldId)
+			.param("accountId", accountId)
+			.param("key", "old-key")
+			.param("resId", UUID.randomUUID())
+			.param("createdAt", OffsetDateTime.ofInstant(cutoff.minusSeconds(60), ZoneOffset.UTC))
+			.update();
+
+		jdbcClient.sql("""
+			INSERT INTO idempotency_key (id, account_id, command_name, idempotency_key, request_hash, resource_id, created_at)
+			VALUES (:id, :accountId, 'TTL_CMD', :key, 'hash', :resId, :createdAt)
+			""")
+			.param("id", freshId)
+			.param("accountId", accountId)
+			.param("key", "fresh-key")
+			.param("resId", UUID.randomUUID())
+			.param("createdAt", OffsetDateTime.ofInstant(cutoff.plusSeconds(60), ZoneOffset.UTC))
+			.update();
+
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+		Integer deleted = tx.execute(status -> idempotencyService.deleteExpiredBefore(cutoff));
+		assertThat(deleted).isEqualTo(1);
+
+		List<UUID> remainingIds = jdbcClient.sql("SELECT id FROM idempotency_key")
+			.query(UUID.class)
+			.list();
+		assertThat(remainingIds).containsExactly(freshId);
+	}
+
+	@Test
 	void concurrentDuplicateRequestsCreateOnlyOneGroupAndReturnSameId() throws Exception {
 		UUID accountId = UUID.randomUUID();
 		String key = "idem-concurrent-" + UUID.randomUUID();
@@ -216,6 +320,8 @@ class IdempotencyServiceIT {
 		assertThatThrownBy(() -> idempotencyService.claim(id, "CMD", "key-1", "payload"))
 			.isInstanceOf(IllegalTransactionStateException.class);
 		assertThatThrownBy(() -> idempotencyService.recordResourceId(id, id))
+			.isInstanceOf(IllegalTransactionStateException.class);
+		assertThatThrownBy(() -> idempotencyService.deleteExpiredBefore(Instant.now()))
 			.isInstanceOf(IllegalTransactionStateException.class);
 	}
 

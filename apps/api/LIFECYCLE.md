@@ -118,20 +118,19 @@ public class ExampleSubmitUseCase {
         UUID claimId = ((IdempotencyOutcome.Claimed) outcome).claimId();
 
         // 2. Gọi đúng một lệnh lifecycle (hoặc assertGroupState nếu chỉ ghi bảng module)
-        ReportGroupSnapshot group = lifecycleCommands.createSampleGroup(
-            LifecycleActor.user(accountId, "RESIDENT"),
-            null
-        );
+        // Ví dụ: ReportGroupSnapshot group = lifecycleCommands.submitReport(actor, input);
 
         // 3. Ghi vào bảng riêng của module (sau lệnh lifecycle)
         // ...
 
-        // 4. Lưu resourceId cho lần gửi lại sau
-        idempotencyService.recordResourceId(claimId, group.id());
-        return group.id();
+        // 4. BẮT BUỘC lưu resourceId trước khi commit giao dịch để lần gửi lại nhận đúng đối tượng
+        // idempotencyService.recordResourceId(claimId, group.id());
+        // return group.id();
     }
 }
 ```
+
+> **Lưu ý dọn khóa hết hạn (TTL):** Bảng `idempotency_key` có chỉ mục trên `created_at` và hàm `IdempotencyService.deleteExpiredBefore(Instant cutoff)` (`MANDATORY`). Tác vụ nền dọn khóa định kỳ theo TTL trong `setting` sẽ được nối ở Story 0.11 (`jobs/`).
 
 ### 4.2 Trong `core/lifecycle` (khi viết lệnh mới)
 

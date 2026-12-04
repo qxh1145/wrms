@@ -8,6 +8,8 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.verify;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -34,12 +37,16 @@ import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.BusinessException;
 
-@Import(TestcontainersConfiguration.class)
+@ActiveProfiles("test")
+@Import({ TestcontainersConfiguration.class, SampleLifecycleCommands.class })
 @SpringBootTest
 class LifecycleFrameworkIT {
 
 	@Autowired
 	private LifecycleCommands lifecycleCommands;
+
+	@Autowired
+	private SampleLifecycleCommands sampleLifecycleCommands;
 
 	@Autowired
 	private PlatformTransactionManager transactionManager;
@@ -74,7 +81,7 @@ class LifecycleFrameworkIT {
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
 			Future<ReportGroupSnapshot> tx1 = executor.submit(() -> txTemplate.execute(status -> {
-				ReportGroupSnapshot updated = lifecycleCommands.transitionSampleGroup(
+				ReportGroupSnapshot updated = sampleLifecycleCommands.transitionSampleGroup(
 					actor, groupId, ReportGroupStatus.RECEIVED
 				);
 				tx1LockedAndFlushed.countDown();
@@ -87,7 +94,7 @@ class LifecycleFrameworkIT {
 			// TX2 runs while TX1 holds the row lock; it must block until TX1 commits and then
 			// read RECEIVED (not stale SUBMITTED), allowing RECEIVED -> IN_PROGRESS.
 			Future<ReportGroupSnapshot> tx2 = executor.submit(() -> txTemplate.execute(status ->
-				lifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.IN_PROGRESS)
+				sampleLifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.IN_PROGRESS)
 			));
 
 			Thread.sleep(250);
@@ -113,7 +120,7 @@ class LifecycleFrameworkIT {
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
 			Future<ReportGroupSnapshot> tx1 = executor.submit(() -> txTemplate.execute(status -> {
-				ReportGroupSnapshot updated = lifecycleCommands.transitionSampleGroup(
+				ReportGroupSnapshot updated = sampleLifecycleCommands.transitionSampleGroup(
 					actor, groupId, ReportGroupStatus.RECEIVED
 				);
 				tx1LockedAndFlushed.countDown();
@@ -127,7 +134,7 @@ class LifecycleFrameworkIT {
 			Future<Throwable> tx2Failure = executor.submit(() -> {
 				try {
 					txTemplate.executeWithoutResult(status ->
-						lifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.REJECTED)
+						sampleLifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.REJECTED)
 					);
 					return null;
 				}
@@ -165,7 +172,7 @@ class LifecycleFrameworkIT {
 
 		// Passing (higherId, lowerId) must still return snapshots locked in [lowerId, higherId] order.
 		List<ReportGroupSnapshot> locked = txTemplate.execute(status ->
-			lifecycleCommands.lockAndTouchSampleGroupPair(actor, higherId, lowerId)
+			sampleLifecycleCommands.lockAndTouchSampleGroupPair(actor, higherId, lowerId)
 		);
 		assertThat(locked).extracting(ReportGroupSnapshot::id).containsExactly(lowerId, higherId);
 
@@ -177,14 +184,14 @@ class LifecycleFrameworkIT {
 				ready.countDown();
 				awaitLatch(start);
 				return txTemplate.execute(s ->
-					lifecycleCommands.lockAndTouchSampleGroupPair(actor, lowerId, higherId)
+					sampleLifecycleCommands.lockAndTouchSampleGroupPair(actor, lowerId, higherId)
 				);
 			});
 			Future<List<ReportGroupSnapshot>> f2 = executor.submit(() -> {
 				ready.countDown();
 				awaitLatch(start);
 				return txTemplate.execute(s ->
-					lifecycleCommands.lockAndTouchSampleGroupPair(actor, higherId, lowerId)
+					sampleLifecycleCommands.lockAndTouchSampleGroupPair(actor, higherId, lowerId)
 				);
 			});
 			assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
@@ -202,30 +209,30 @@ class LifecycleFrameworkIT {
 		UUID groupId = UUID.randomUUID();
 		createdGroupIds.add(groupId);
 
-		txTemplate.executeWithoutResult(status -> lifecycleCommands.createSampleGroup(actor, groupId));
+		txTemplate.executeWithoutResult(status -> sampleLifecycleCommands.createSampleGroup(actor, groupId));
 		verify(groupSettler, atLeastOnce()).settleGroup(any(), eq(ReportGroupStatus.SUBMITTED), eq(actor));
 
 		txTemplate.executeWithoutResult(status ->
-			lifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.RECEIVED)
+			sampleLifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.RECEIVED)
 		);
 		verify(groupSettler, atLeastOnce()).settleGroup(any(), eq(ReportGroupStatus.SUBMITTED), eq(actor));
 	}
 
 	@Test
-	void assertGroupStateChecksAllowedStatesMergedAndNotFound() {
+	void assertGroupStateChecksAllowedStatesMergedNotFoundAndReportIdUnsupported() {
 		UUID groupId = createCommittedGroup();
 		UUID mergedTargetId = createCommittedGroup();
 		UUID mergedSourceId = UUID.randomUUID();
 		createdGroupIds.add(mergedSourceId);
 
-		Instant now = Instant.now();
+		OffsetDateTime now = OffsetDateTime.ofInstant(Instant.now(), ZoneOffset.UTC);
 		jdbcClient.sql("""
 			INSERT INTO report_group (id, status, merged_into_id, created_at, updated_at)
-			VALUES (:id, 'MERGED', :targetId, CAST(:now AS timestamptz), CAST(:now AS timestamptz))
+			VALUES (:id, 'MERGED', :targetId, :now, :now)
 			""")
 			.param("id", mergedSourceId)
 			.param("targetId", mergedTargetId)
-			.param("now", now.toString())
+			.param("now", now)
 			.update();
 
 		LifecycleActor actor = LifecycleActor.user(UUID.randomUUID(), "WARD_OFFICER");
@@ -254,6 +261,11 @@ class LifecycleFrameworkIT {
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> assertThat(((BusinessException) ex).getCode()).isEqualTo(ApiErrorCode.NOT_FOUND));
+
+		assertThatThrownBy(() -> txTemplate.executeWithoutResult(status ->
+			lifecycleCommands.assertGroupState(actor, GroupLookupTarget.byReportId(UUID.randomUUID()), Set.of(ReportGroupStatus.SUBMITTED))
+		))
+			.isInstanceOf(UnsupportedOperationException.class);
 	}
 
 	@Test
@@ -261,11 +273,11 @@ class LifecycleFrameworkIT {
 		LifecycleActor actor = LifecycleActor.system();
 		UUID groupId = UUID.randomUUID();
 
-		assertThatThrownBy(() -> lifecycleCommands.createSampleGroup(actor, groupId))
+		assertThatThrownBy(() -> sampleLifecycleCommands.createSampleGroup(actor, groupId))
 			.isInstanceOf(IllegalTransactionStateException.class);
 		assertThatThrownBy(() -> lifecycleCommands.assertGroupState(actor, groupId, Set.of(ReportGroupStatus.SUBMITTED)))
 			.isInstanceOf(IllegalTransactionStateException.class);
-		assertThatThrownBy(() -> lifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.RECEIVED))
+		assertThatThrownBy(() -> sampleLifecycleCommands.transitionSampleGroup(actor, groupId, ReportGroupStatus.RECEIVED))
 			.isInstanceOf(IllegalTransactionStateException.class);
 	}
 
@@ -274,7 +286,7 @@ class LifecycleFrameworkIT {
 		createdGroupIds.add(groupId);
 		TransactionTemplate txTemplate = new TransactionTemplate(transactionManager);
 		txTemplate.executeWithoutResult(status ->
-			lifecycleCommands.createSampleGroup(LifecycleActor.user(UUID.randomUUID(), "RESIDENT"), groupId)
+			sampleLifecycleCommands.createSampleGroup(LifecycleActor.user(UUID.randomUUID(), "RESIDENT"), groupId)
 		);
 		return groupId;
 	}
