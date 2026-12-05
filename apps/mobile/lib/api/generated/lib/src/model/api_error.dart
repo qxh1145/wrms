@@ -34,6 +34,7 @@ class ApiError {
     name: r'code',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: ApiErrorCode.unknownDefaultOpenApi,
   )
 
 

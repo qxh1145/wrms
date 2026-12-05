@@ -42,7 +42,9 @@ enum ApiErrorCode {
   @JsonValue(r'TOO_MANY_REQUESTS')
   TOO_MANY_REQUESTS(r'TOO_MANY_REQUESTS'),
   @JsonValue(r'INTERNAL_ERROR')
-  INTERNAL_ERROR(r'INTERNAL_ERROR');
+  INTERNAL_ERROR(r'INTERNAL_ERROR'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const ApiErrorCode(this.value);
 

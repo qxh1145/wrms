@@ -1,7 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { dartDioAdditionalProperties } from './dart-client-props.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const input = path.join(root, 'contracts', 'openapi.json');
@@ -25,7 +27,7 @@ const args = [
   'dart-dio',
   '-o',
   output,
-  '--additional-properties=pubName=cfrms_api,pubLibrary=cfrms_api.api,serializationLibrary=json_serializable,legacyDiscriminatorBehavior=false',
+  `--additional-properties=${dartDioAdditionalProperties}`,
   '--skip-validate-spec',
 ];
 
@@ -39,5 +41,13 @@ const result = spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', arg
 if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
+
+// Story 0.14: Flutter 3.50 / Dart 3.14 — bump SDK so build_runner + json_serializable work.
+const pubspecPath = path.join(output, 'pubspec.yaml');
+const pubspec = readFileSync(pubspecPath, 'utf8').replace(
+  /sdk:\s*['"]?>=?3\.[0-9.]+ <4\.0\.0['"]?/,
+  "sdk: '^3.14.0'",
+);
+writeFileSync(pubspecPath, pubspec);
 
 console.log(`generate:dart-client OK — wrote ${path.relative(root, output)}`);

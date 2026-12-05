@@ -10,7 +10,9 @@ enum HealthStatus {
   @JsonValue(r'UP')
   UP(r'UP'),
   @JsonValue(r'DOWN')
-  DOWN(r'DOWN');
+  DOWN(r'DOWN'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const HealthStatus(this.value);
 

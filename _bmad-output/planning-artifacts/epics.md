@@ -1122,6 +1122,12 @@ tôi muốn một vỏ Flutter có sẵn lớp gọi API, lưu token an toàn v�
 **When** gọi hàm với một ảnh
 **Then** hàm gửi `POST /uploads` dạng multipart, một file mỗi request, kèm header của vỏ, và trả `uploadId`
 
+**Given** vỏ có lớp camera, GPS và nén ảnh (A4)
+**When** gọi lớp đó để chụp một ảnh
+**Then** ảnh được chụp trong app (không chọn từ thư viện), gắn tọa độ GPS và thời điểm lúc chụp, rồi nén về tối đa 2 MB trước khi trả về cho lớp trên
+**And** lớp này không dùng API chỉ có ở Android trong mã nghiệp vụ
+**And** màn hình chụp và luồng nộp Minh chứng thuộc Story 8.1; story này chỉ cung cấp lớp để Story 8.1 gọi
+
 **Given** một pull request sửa `apps/mobile`
 **When** CI chạy
 **Then** CI chạy `flutter analyze`, `flutter test`, và kiểm client Dart khớp `contracts/openapi.json`
@@ -1133,7 +1139,7 @@ tôi muốn một vỏ Flutter có sẵn lớp gọi API, lưu token an toàn v�
 **Then** thấy liên kết "Mã nguồn (AGPL-3.0)" mở `sourceUrl`, kèm mã commit đang chạy
 **And** liên kết và commit đọc từ `/config`, không viết cứng trong client
 
-**Yêu cầu:** AD-1, AD-5, AD-10, AD-19, AD-23 (quy tắc 2); NFR-7; A1 đến A7; R2; M6 (cần dự án Firebase và file cấu hình Android của nó để lấy token FCM). Android trước; không dùng API chỉ có ở Android trong mã nghiệp vụ. Cần: Story 0.6 (client Dart), Story 0.7 (phiên thử), Story 0.9 (tiêu chí 426; `sourceUrl`, `commit`).
+**Yêu cầu:** AD-1, AD-5, AD-10, AD-14 (nén 2 MB), AD-19, AD-23 (quy tắc 2); NFR-7, NFR-10; A1 đến A7; R2; M6 (cần dự án Firebase và file cấu hình Android của nó để lấy token FCM). Android trước; không dùng API chỉ có ở Android trong mã nghiệp vụ. Cần: Story 0.6 (client Dart), Story 0.7 (phiên thử — `POST /auth/dev-session` cho `TASK_ASSIGNEE` đã có trong backend), Story 0.9 (tiêu chí 426; `sourceUrl`, `commit`).
 **Cần chốt:** `applicationId` của app Android chưa ghi ở tài liệu nào. Nhóm chốt cùng lúc đăng ký app trên Firebase (M6), vì hai giá trị phải trùng nhau; story không tự đặt.
 
 ### Story 0.15: Khung AI Module và hợp đồng giữa backend với AI
@@ -4266,7 +4272,7 @@ tôi muốn chụp ảnh sau xử lý ngay trong app và nộp làm Minh chứng
 **Then** backend trả 404
 **And** nếu tôi là thành viên Nhóm xử lý nhưng không phải Trưởng nhóm (khi có Story 6.6) thì backend trả 403
 
-**Yêu cầu:** FR-29; FR-34, FR-35, FR-62 (Mốc đã xử lý); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (nén 2 MB); A4. Tầng: Lõi. Cần: Story 7.5 (Nhiệm vụ ở Accepted) và màn hình chi tiết của Story 7.2; `Idempotency-Key` từ Story 0.8; vỏ app mobile và camera từ Story 0.14; `/uploads`, `/files` và bảng `image` (đã có cột nguồn, thời điểm chụp, tọa độ) từ Story 0.10; nhánh Returned kiểm được sau story trả lại Nhiệm vụ của epic này. Loại thông báo "Minh chứng được nộp" (`EVIDENCE_SUBMITTED`) thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Không gồm: chặn nộp khi Nhiệm vụ ở On Hold (Epic 12).
+**Yêu cầu:** FR-29; FR-34, FR-35, FR-62 (Mốc đã xử lý); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (nén 2 MB); A4. Tầng: Lõi. Cần: Story 7.5 (Nhiệm vụ ở Accepted) và màn hình chi tiết của Story 7.2; `Idempotency-Key` từ Story 0.8; vỏ app mobile và lớp camera/GPS/nén ảnh từ Story 0.14 (story này làm màn hình chụp và luồng nộp); `/uploads`, `/files` và bảng `image` (đã có cột nguồn, thời điểm chụp, tọa độ) từ Story 0.10; nhánh Returned kiểm được sau story trả lại Nhiệm vụ của epic này. Loại thông báo "Minh chứng được nộp" (`EVIDENCE_SUBMITTED`) thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Không gồm: chặn nộp khi Nhiệm vụ ở On Hold (Epic 12).
 
 ### Story 8.2: Giữ bản nháp Minh chứng và nộp lại khi mất mạng
 
