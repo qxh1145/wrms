@@ -16,14 +16,15 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import com.cfrms.api.core.db.ReadOnlyTransactionFilter;
 import com.cfrms.api.core.error.ApiAccessDeniedHandler;
 import com.cfrms.api.core.error.ApiAuthenticationEntryPoint;
+import com.cfrms.api.core.settings.MobileAppVersionFilter;
 
 /**
  * Global security configuration enforcing server-side sessions, role-prefix guard,
  * read-only WARD_LEADER enforcement, and default-deny for unmapped routes (AD-2, AD-3,
  * AD-4, AD-5, AD-27 rule 5).
  * <p>
- * Ordering: {@link SessionAuthenticationFilter} → {@link AuthorizationFilter} →
- * {@link ReadOnlyTransactionFilter} → DispatcherServlet.
+ * Ordering: {@link SessionAuthenticationFilter} → {@link MobileAppVersionFilter} →
+ * {@link AuthorizationFilter} → {@link ReadOnlyTransactionFilter} → DispatcherServlet.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -48,6 +49,7 @@ public class SecurityConfiguration {
 			ApiAuthenticationEntryPoint authenticationEntryPoint,
 			ApiAccessDeniedHandler accessDeniedHandler,
 			SessionAuthenticationFilter sessionAuthenticationFilter,
+			MobileAppVersionFilter mobileAppVersionFilter,
 			ReadOnlyTransactionFilter readOnlyTransactionFilter) throws Exception {
 		http
 			.csrf(AbstractHttpConfigurer::disable)
@@ -86,6 +88,7 @@ public class SecurityConfiguration {
 				.authenticationEntryPoint(authenticationEntryPoint)
 				.accessDeniedHandler(accessDeniedHandler))
 			.addFilterBefore(sessionAuthenticationFilter, AuthorizationFilter.class)
+			.addFilterBefore(mobileAppVersionFilter, AuthorizationFilter.class)
 			.addFilterAfter(readOnlyTransactionFilter, AuthorizationFilter.class);
 		return http.build();
 	}

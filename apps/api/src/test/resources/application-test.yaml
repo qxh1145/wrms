@@ -4,3 +4,7 @@
 springdoc:
   api-docs:
     enabled: true
+
+cfrms:
+  deployment:
+    source-url: https://github.com/cfrms/wrms

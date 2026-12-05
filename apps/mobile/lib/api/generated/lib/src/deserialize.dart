@@ -1,5 +1,10 @@
 import 'package:cfrms_api/src/model/api_error.dart';
 import 'package:cfrms_api/src/model/api_error_field.dart';
+import 'package:cfrms_api/src/model/boundary_feature.dart';
+import 'package:cfrms_api/src/model/boundary_feature_collection.dart';
+import 'package:cfrms_api/src/model/boundary_geometry.dart';
+import 'package:cfrms_api/src/model/boundary_properties.dart';
+import 'package:cfrms_api/src/model/config_projection_response.dart';
 import 'package:cfrms_api/src/model/health_response.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
@@ -27,6 +32,16 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'ApiErrorField':
           return ApiErrorField.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryFeature':
+          return BoundaryFeature.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryFeatureCollection':
+          return BoundaryFeatureCollection.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryGeometry':
+          return BoundaryGeometry.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryProperties':
+          return BoundaryProperties.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConfigProjectionResponse':
+          return ConfigProjectionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthResponse':
           return HealthResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthStatus':

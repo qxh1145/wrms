@@ -7,10 +7,110 @@
  */
 import type {
   ApiError,
+  ConfigProjectionResponse,
   HealthResponse
 } from './models';
 
 import { customInstance } from '../http-adapter';
+
+export type getConfigResponse200 = {
+  data: ConfigProjectionResponse
+  status: 200
+}
+
+export type getConfigResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getConfigResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getConfigResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getConfigResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getConfigResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getConfigResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getConfigResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getConfigResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getConfigResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getConfigResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getConfigResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getConfigResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getConfigResponseSuccess = (getConfigResponse200) & {
+  headers: Headers;
+};
+export type getConfigResponseError = (getConfigResponse400 | getConfigResponse401 | getConfigResponse403 | getConfigResponse404 | getConfigResponse405 | getConfigResponse406 | getConfigResponse409 | getConfigResponse413 | getConfigResponse415 | getConfigResponse426 | getConfigResponse429 | getConfigResponse500) & {
+  headers: Headers;
+};
+
+export type getConfigResponse = (getConfigResponseSuccess | getConfigResponseError)
+
+export const getGetConfigUrl = () => {
+
+
+
+
+  return `/api/v1/config`
+}
+
+/**
+ * Returns role-scoped non-secret configuration, deployment metadata, and ward boundary GeoJSON.
+ * @summary Client configuration projection
+ */
+export const getConfig = async ( options?: Parameters<typeof customInstance>[1]): Promise<getConfigResponse> => {
+
+  return customInstance<getConfigResponse>(getGetConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 
 export type healthResponse200 = {
   data: HealthResponse

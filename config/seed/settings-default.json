@@ -1,0 +1,52 @@
+[
+  {
+    "key": "min_mobile_app_version",
+    "valueType": "STRING",
+    "value": "1.0.0"
+  },
+  {
+    "key": "default_processing_working_days",
+    "valueType": "INTEGER",
+    "value": "10"
+  },
+  {
+    "key": "night_window_start",
+    "valueType": "STRING",
+    "value": "22:00"
+  },
+  {
+    "key": "night_window_end",
+    "valueType": "STRING",
+    "value": "06:00"
+  },
+  {
+    "key": "duplicate_radius_meters",
+    "valueType": "INTEGER",
+    "value": "100"
+  },
+  {
+    "key": "max_photos_per_report",
+    "valueType": "INTEGER",
+    "value": "5"
+  },
+  {
+    "key": "max_upload_size_mb",
+    "valueType": "INTEGER",
+    "value": "10"
+  },
+  {
+    "key": "retention_years",
+    "valueType": "INTEGER",
+    "value": "5"
+  },
+  {
+    "key": "holidays",
+    "valueType": "JSON",
+    "value": "[\"2026-01-01\",\"2026-04-30\",\"2026-05-01\",\"2026-09-02\"]"
+  },
+  {
+    "key": "webhook_signing_secret",
+    "valueType": "STRING",
+    "value": ""
+  }
+]
