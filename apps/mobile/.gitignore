@@ -1,0 +1,39 @@
+# FVM: pin via .fvmrc; do not commit local SDK link
+.fvm/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# json_serializable outputs for path package (CI runs build_runner)
+lib/api/generated/**/*.g.dart
+lib/api/generated/.dart_tool/
+
+# Android
+**/android/**/gradle-wrapper.jar
+**/android/.gradle
+**/android/captures/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+*.jks
+*.keystore
+
+# Firebase local config (team supplies after M6 registration)
+android/app/google-services.json
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Misc
+.DS_Store
+*.log
+README.md.story06backup

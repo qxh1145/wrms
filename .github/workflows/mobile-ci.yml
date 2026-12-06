@@ -1,0 +1,92 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/mobile/**'
+      - 'contracts/openapi.json'
+      - '.github/workflows/mobile-ci.yml'
+      - 'package.json'
+      - 'scripts/**'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/mobile/**'
+      - 'contracts/openapi.json'
+      - '.github/workflows/mobile-ci.yml'
+      - 'package.json'
+      - 'scripts/**'
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mobile:
+    name: Flutter analyze, test, APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+          cache: true
+
+      - name: Set up pnpm (Dart client drift check)
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Dart client matches contracts/openapi.json
+        working-directory: .
+        run: pnpm check:dart-client
+
+      - name: Require committed pubspec.lock
+        run: test -f pubspec.lock
+
+      - name: Flutter pub get (enforce lockfile)
+        run: flutter pub get --enforce-lockfile
+
+      - name: Generate json_serializable for path package cfrms_api
+        working-directory: apps/mobile/lib/api/generated
+        run: |
+          dart pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Flutter analyze
+        run: flutter analyze
+
+      - name: Flutter test
+        run: flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrms-android-apk
+          path: apps/mobile/build/app/outputs/flutter-apk/app-release.apk

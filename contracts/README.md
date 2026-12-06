@@ -57,7 +57,7 @@ Both generators read **this** `contracts/openapi.json` only:
 | Client | Tool (pinned) | Output |
 | --- | --- | --- |
 | TypeScript (`packages/api-client`) | orval **8.47.0**, pnpm **12.18.0** | `packages/api-client/src/generated` |
-| Dart (Flutter mobile) | OpenAPI Generator **7.28.0**, generator `dart-dio` | `apps/mobile/lib/api/generated` |
+| Dart (Flutter mobile) | OpenAPI Generator **7.28.0**, generator `dart-dio`, `enumUnknownDefaultCase=true` (AD-1 quy tắc 6) | `apps/mobile/lib/api/generated` |
 
 ```bash
 pnpm generate:clients

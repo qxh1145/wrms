@@ -1,8 +1,36 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, existsSync, readdirSync, readFileSync, statSync, mkdirSync } from 'node:fs';
+import {
+  mkdtempSync,
+  rmSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  statSync,
+  mkdirSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { dartDioAdditionalProperties } from './dart-client-props.mjs';
+
+function patchGeneratedPubspec(dir) {
+  const pubspecPath = path.join(dir, 'pubspec.yaml');
+  const pubspec = readFileSync(pubspecPath, 'utf8').replace(
+    /sdk:\s*['"]?>=?3\.[0-9.]+ <4\.0\.0['"]?/,
+    "sdk: '^3.14.0'",
+  );
+  writeFileSync(pubspecPath, pubspec);
+}
+
+function shouldCompare(rel) {
+  if (rel.endsWith('.g.dart')) return false;
+  if (rel === 'pubspec.lock') return false;
+  if (rel === '.gitignore') return false;
+  if (rel.startsWith('.dart_tool/')) return false;
+  return true;
+}
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const input = path.join(root, 'contracts', 'openapi.json');
@@ -53,7 +81,7 @@ const args = [
   'dart-dio',
   '-o',
   freshDir,
-  '--additional-properties=pubName=cfrms_api,pubLibrary=cfrms_api.api,serializationLibrary=json_serializable,legacyDiscriminatorBehavior=false',
+  `--additional-properties=${dartDioAdditionalProperties}`,
   '--skip-validate-spec',
 ];
 
@@ -66,8 +94,10 @@ if (generate.status !== 0) {
   fail(`Dart regenerate failed:\n${generate.stdout}\n${generate.stderr}`);
 }
 
-const committed = listFiles(committedDir);
-const fresh = listFiles(freshDir);
+patchGeneratedPubspec(freshDir);
+
+const committed = listFiles(committedDir).filter(shouldCompare);
+const fresh = listFiles(freshDir).filter(shouldCompare);
 if (committed.join('\n') !== fresh.join('\n')) {
   fail(
     `Generated Dart file set drifted.\nCommitted:\n${committed.join('\n')}\nFresh:\n${fresh.join('\n')}`,

@@ -31,6 +31,7 @@ class HealthResponse {
     name: r'db',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: HealthStatus.unknownDefaultOpenApi,
   )
 
 
@@ -43,6 +44,7 @@ class HealthResponse {
     name: r'status',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: HealthStatus.unknownDefaultOpenApi,
   )
 
 
