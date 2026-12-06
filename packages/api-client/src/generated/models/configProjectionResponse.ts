@@ -14,13 +14,13 @@ export interface ConfigProjectionResponse {
   boundary: BoundaryFeatureCollection;
   commit: string;
   /** @nullable */
-  compensatoryWorkdays?: (string | null)[] | null;
+  compensatoryWorkdays?: string[] | null;
   /** @nullable */
   defaultProcessingWorkingDays?: number | null;
   /** @nullable */
   duplicateRadiusMeters?: number | null;
   /** @nullable */
-  holidays?: (string | null)[] | null;
+  holidays?: string[] | null;
   maxPhotosPerReport: number;
   maxUploadSizeMb: number;
   /** @nullable */

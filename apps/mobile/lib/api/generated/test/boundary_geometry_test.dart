@@ -8,7 +8,7 @@ void main() {
 
   group(BoundaryGeometry, () {
     // GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)
-    // List<Object> coordinates
+    // List<List<List<Object>>> coordinates
     test('to test the property `coordinates`', () async {
       // TODO
     });

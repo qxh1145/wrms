@@ -158,6 +158,40 @@ class SettingsStartupAndSeedIT {
 			);
 			assertThatThrownBy(this::bootMinimalContext)
 				.hasStackTraceContaining(SettingKey.MAX_UPLOAD_SIZE_MB.key());
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalUploadMb, SettingKey.MAX_UPLOAD_SIZE_MB.key()
+			);
+
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '22:00:00' WHERE key = ?",
+				SettingKey.NIGHT_WINDOW_START.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining(SettingKey.NIGHT_WINDOW_START.key());
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '22:00' WHERE key = ?",
+				SettingKey.NIGHT_WINDOW_START.key()
+			);
+
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '[\"2026-01-01\",\"2026-01-01\"]' WHERE key = ?",
+				SettingKey.HOLIDAYS.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining("Duplicate ISO date");
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalHolidays, SettingKey.HOLIDAYS.key()
+			);
+
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '[\"2026-01-01\"]' WHERE key = ?",
+				SettingKey.COMPENSATORY_WORKDAYS.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining(SettingKey.HOLIDAYS.key())
+				.hasStackTraceContaining(SettingKey.COMPENSATORY_WORKDAYS.key());
 		}
 		finally {
 			jdbcTemplate.update(
@@ -171,6 +205,14 @@ class SettingsStartupAndSeedIT {
 			jdbcTemplate.update(
 				"UPDATE setting SET value = ? WHERE key = ?",
 				originalUploadMb, SettingKey.MAX_UPLOAD_SIZE_MB.key()
+			);
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '22:00' WHERE key = ?",
+				SettingKey.NIGHT_WINDOW_START.key()
+			);
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '[\"2026-08-22\"]' WHERE key = ?",
+				SettingKey.COMPENSATORY_WORKDAYS.key()
 			);
 		}
 	}

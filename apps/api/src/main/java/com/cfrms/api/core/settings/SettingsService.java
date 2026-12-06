@@ -5,6 +5,8 @@ import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -33,6 +35,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class SettingsService {
 
 	private static final String DEFAULT_SEED_RESOURCE = "config/seed/settings-default.json";
+	private static final DateTimeFormatter STRICT_TIME_FORMATTER =
+		DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
 	private final SettingRepository settingRepository;
 	private final HistoryService historyService;
@@ -66,7 +70,14 @@ public class SettingsService {
 
 		List<SeedEntry> defaults = loadSeedEntries();
 		List<SettingEntity> missingEntities = new ArrayList<>();
+		Set<String> seedKeys = new HashSet<>(defaults.size());
 		for (SeedEntry entry : defaults) {
+			if (entry == null || entry.key() == null) {
+				throw new IllegalStateException("Malformed entry in seed file: " + DEFAULT_SEED_RESOURCE);
+			}
+			if (!seedKeys.add(entry.key())) {
+				throw new IllegalStateException("Duplicate setting key in seed file: " + entry.key());
+			}
 			SettingKey settingKey = SettingKey.fromKey(entry.key())
 				.orElseThrow(() -> new IllegalStateException("Unknown setting key in seed file: " + entry.key()));
 			validateSettingValue(settingKey, entry.valueType(), entry.value());
@@ -78,6 +89,14 @@ public class SettingsService {
 					clock.instant()
 				));
 				effectiveValues.put(settingKey, entry.value());
+			}
+		}
+
+		for (SettingKey requiredKey : SettingKey.values()) {
+			if (!effectiveValues.containsKey(requiredKey)) {
+				throw new IllegalStateException(
+					"Missing required setting '" + requiredKey.key() + "' in both database and seed file"
+				);
 			}
 		}
 
@@ -111,7 +130,7 @@ public class SettingsService {
 	}
 
 	public int getInt(SettingKey key) {
-		return Integer.parseInt(getString(key));
+		return Integer.parseInt(getString(key).trim());
 	}
 
 	public List<LocalDate> getHolidays(Map<SettingKey, String> snapshot) {
@@ -165,7 +184,7 @@ public class SettingsService {
 
 	private static void parseTime(SettingKey key, String value) {
 		try {
-			LocalTime.parse(value.trim());
+			LocalTime.parse(value.trim(), STRICT_TIME_FORMATTER);
 		}
 		catch (RuntimeException ex) {
 			throw new IllegalStateException(
@@ -194,12 +213,14 @@ public class SettingsService {
 			throw new IllegalStateException("Setting '" + key.key() + "' must not deserialize to null");
 		}
 		List<LocalDate> parsed = new ArrayList<>(rawDates.size());
+		Set<LocalDate> seen = new HashSet<>(rawDates.size());
 		for (String rawDate : rawDates) {
 			if (rawDate == null) {
 				throw new IllegalStateException("Setting '" + key.key() + "' must not contain null date entries");
 			}
+			LocalDate date;
 			try {
-				parsed.add(LocalDate.parse(rawDate));
+				date = LocalDate.parse(rawDate);
 			}
 			catch (RuntimeException ex) {
 				throw new IllegalStateException(
@@ -207,6 +228,12 @@ public class SettingsService {
 					ex
 				);
 			}
+			if (!seen.add(date)) {
+				throw new IllegalStateException(
+					"Duplicate ISO date '" + date + "' in setting '" + key.key() + "'"
+				);
+			}
+			parsed.add(date);
 		}
 		return List.copyOf(parsed);
 	}
@@ -229,8 +256,12 @@ public class SettingsService {
 	private List<SeedEntry> loadSeedEntries() {
 		ClassPathResource resource = new ClassPathResource(DEFAULT_SEED_RESOURCE);
 		try (InputStream in = resource.getInputStream()) {
-			return jsonMapper.readValue(in, new TypeReference<List<SeedEntry>>() {
+			List<SeedEntry> entries = jsonMapper.readValue(in, new TypeReference<List<SeedEntry>>() {
 			});
+			if (entries == null) {
+				throw new IllegalStateException("Seed settings file must not be null: " + DEFAULT_SEED_RESOURCE);
+			}
+			return entries;
 		}
 		catch (IOException ex) {
 			throw new IllegalStateException("Failed to load seed settings from " + DEFAULT_SEED_RESOURCE, ex);

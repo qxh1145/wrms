@@ -79,6 +79,7 @@ public class OpenApiConfiguration {
 			}
 			openApi.getComponents().addSchemas("ApiErrorCode", apiErrorCodeSchema());
 			ensureApiErrorFieldsNullable(openApi.getComponents());
+			ensureBoundaryGeometryCoordinatesSchema(openApi.getComponents());
 
 			if (openApi.getPaths() != null) {
 				openApi.getPaths().values().forEach(pathItem -> pathItem.readOperations().forEach(operation -> {
@@ -116,6 +117,26 @@ public class OpenApiConfiguration {
 			if (fieldsSchema.getItems() == null) {
 				fieldsSchema.setItems(new Schema<>().$ref("#/components/schemas/" + API_ERROR_FIELD_SCHEMA));
 			}
+		}
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void ensureBoundaryGeometryCoordinatesSchema(Components components) {
+		Schema boundaryGeometry = components.getSchemas() != null
+			? components.getSchemas().get("BoundaryGeometry")
+			: null;
+		if (boundaryGeometry == null || boundaryGeometry.getProperties() == null) {
+			return;
+		}
+		Object coordinates = boundaryGeometry.getProperties().get("coordinates");
+		if (coordinates instanceof Schema<?> coordsSchema) {
+			Schema<?> innerArray = new Schema<>().type("array");
+			innerArray.setItems(new Schema<>());
+			Schema<?> nestedArray = new Schema<>().type("array")
+				.description("GeoJSON ring (Polygon) or polygon (MultiPolygon) coordinate array");
+			nestedArray.setItems(innerArray);
+			coordsSchema.setType("array");
+			coordsSchema.setItems(nestedArray);
 		}
 	}
 

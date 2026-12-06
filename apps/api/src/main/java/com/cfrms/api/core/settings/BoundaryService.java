@@ -141,9 +141,12 @@ public class BoundaryService {
 	}
 
 	private Geometry toMultiPolygon(List<?> rawPolys) {
+		if (rawPolys.isEmpty()) {
+			throw new IllegalStateException("MultiPolygon must contain at least one polygon");
+		}
 		Polygon[] polygons = new Polygon[rawPolys.size()];
 		for (int i = 0; i < rawPolys.size(); i++) {
-			polygons[i] = toPolygon((List<?>) rawPolys.get(i));
+			polygons[i] = toPolygon(asList(rawPolys.get(i), "MultiPolygon polygon element"));
 		}
 		return geometryFactory.createMultiPolygon(polygons);
 	}
@@ -152,10 +155,10 @@ public class BoundaryService {
 		if (rawRings.isEmpty()) {
 			throw new IllegalStateException("Polygon must have an exterior ring");
 		}
-		LinearRing shell = toLinearRing((List<?>) rawRings.getFirst());
+		LinearRing shell = toLinearRing(asList(rawRings.getFirst(), "Polygon exterior ring"));
 		LinearRing[] holes = new LinearRing[rawRings.size() - 1];
 		for (int i = 1; i < rawRings.size(); i++) {
-			holes[i - 1] = toLinearRing((List<?>) rawRings.get(i));
+			holes[i - 1] = toLinearRing(asList(rawRings.get(i), "Polygon hole ring"));
 		}
 		return geometryFactory.createPolygon(shell, holes);
 	}
@@ -163,12 +166,30 @@ public class BoundaryService {
 	private LinearRing toLinearRing(List<?> rawPoints) {
 		Coordinate[] coords = new Coordinate[rawPoints.size()];
 		for (int i = 0; i < rawPoints.size(); i++) {
-			List<?> pt = (List<?>) rawPoints.get(i);
-			double lng = ((Number) pt.get(0)).doubleValue();
-			double lat = ((Number) pt.get(1)).doubleValue();
+			List<?> pt = asList(rawPoints.get(i), "GeoJSON coordinate point");
+			if (pt.size() < 2 || !(pt.get(0) instanceof Number lngNum) || !(pt.get(1) instanceof Number latNum)) {
+				throw new IllegalStateException("GeoJSON coordinate point must contain numeric [lng, lat]");
+			}
+			double lng = lngNum.doubleValue();
+			double lat = latNum.doubleValue();
+			if (!Double.isFinite(lng) || !Double.isFinite(lat)) {
+				throw new IllegalStateException("GeoJSON coordinate point must contain finite numbers");
+			}
 			coords[i] = new Coordinate(lng, lat);
 		}
-		return geometryFactory.createLinearRing(coords);
+		try {
+			return geometryFactory.createLinearRing(coords);
+		}
+		catch (IllegalArgumentException ex) {
+			throw new IllegalStateException("Malformed GeoJSON linear ring", ex);
+		}
+	}
+
+	private static List<?> asList(Object value, String label) {
+		if (!(value instanceof List<?> list)) {
+			throw new IllegalStateException("Expected array for " + label + " in boundary GeoJSON");
+		}
+		return list;
 	}
 
 	private static InputStream loadDefaultResource() {

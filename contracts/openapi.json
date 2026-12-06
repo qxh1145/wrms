@@ -78,8 +78,12 @@
           "coordinates" : {
             "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
             "items" : {
-              "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
-              "type" : "object"
+              "description" : "GeoJSON ring (Polygon) or polygon (MultiPolygon) coordinate array",
+              "items" : {
+                "items" : { },
+                "type" : "array"
+              },
+              "type" : "array"
             },
             "type" : "array"
           },
@@ -116,7 +120,6 @@
           "compensatoryWorkdays" : {
             "items" : {
               "format" : "date",
-              "nullable" : true,
               "type" : "string"
             },
             "nullable" : true,
@@ -135,7 +138,6 @@
           "holidays" : {
             "items" : {
               "format" : "date",
-              "nullable" : true,
               "type" : "string"
             },
             "nullable" : true,

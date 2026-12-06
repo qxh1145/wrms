@@ -96,4 +96,39 @@ class BoundaryServiceUnitTest {
 		)).isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("Overlapping boundary polygons");
 	}
+
+	@Test
+	void rejectsEmptyMultiPolygonAndMalformedCoordinatesWithIllegalStateException() {
+		String emptyMultiPolygon = """
+			{
+			  "type": "FeatureCollection",
+			  "features": [
+			    {"type":"Feature","properties":{"areaCode":"HOA_CHAU","name":"A"},"geometry":{"type":"MultiPolygon","coordinates":[]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_PHUOC","name":"B"},"geometry":{"type":"Polygon","coordinates":[[[3,0],[5,0],[5,2],[3,2],[3,0]]]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_XUAN","name":"C"},"geometry":{"type":"Polygon","coordinates":[[[6,0],[8,0],[8,2],[6,2],[6,0]]]}}
+			  ]
+			}
+			""";
+		assertThatThrownBy(() -> new BoundaryService(
+			jsonMapper,
+			new ByteArrayInputStream(emptyMultiPolygon.getBytes(StandardCharsets.UTF_8))
+		)).isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining("MultiPolygon must contain at least one polygon");
+
+		String malformedCoord = """
+			{
+			  "type": "FeatureCollection",
+			  "features": [
+			    {"type":"Feature","properties":{"areaCode":"HOA_CHAU","name":"A"},"geometry":{"type":"Polygon","coordinates":[[[0],[2,0],[2,2],[0,2],[0,0]]]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_PHUOC","name":"B"},"geometry":{"type":"Polygon","coordinates":[[[3,0],[5,0],[5,2],[3,2],[3,0]]]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_XUAN","name":"C"},"geometry":{"type":"Polygon","coordinates":[[[6,0],[8,0],[8,2],[6,2],[6,0]]]}}
+			  ]
+			}
+			""";
+		assertThatThrownBy(() -> new BoundaryService(
+			jsonMapper,
+			new ByteArrayInputStream(malformedCoord.getBytes(StandardCharsets.UTF_8))
+		)).isInstanceOf(IllegalStateException.class)
+			.hasMessageContaining("numeric [lng, lat]");
+	}
 }

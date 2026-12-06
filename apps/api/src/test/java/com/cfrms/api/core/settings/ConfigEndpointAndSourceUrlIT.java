@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -80,10 +81,10 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.maxUploadSizeMb").value(10))
 			.andExpect(jsonPath("$.boundary.type").value("FeatureCollection"))
 			.andExpect(jsonPath("$.boundary.features", hasSize(3)))
-			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
-			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
-			.andExpect(jsonPath("$.duplicateRadiusMeters").doesNotExist())
-			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.minMobileAppVersion").value(nullValue()))
+			.andExpect(jsonPath("$.nightWindowStart").value(nullValue()))
+			.andExpect(jsonPath("$.duplicateRadiusMeters").value(nullValue()))
+			.andExpect(jsonPath("$.retentionYears").value(nullValue()))
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -95,8 +96,8 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"))
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
-			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
-			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.nightWindowStart").value(nullValue()))
+			.andExpect(jsonPath("$.retentionYears").value(nullValue()))
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -113,8 +114,26 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.duplicateRadiusMeters").value(100))
 			.andExpect(jsonPath("$.holidays", hasSize(greaterThan(20))))
 			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
-			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
-			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.minMobileAppVersion").value(nullValue()))
+			.andExpect(jsonPath("$.retentionYears").value(nullValue()))
+			.andReturn();
+
+		assertNoSecretsLeaked(result.getResponse().getContentAsString());
+	}
+
+	@Test
+	void wardLeaderProjectionIncludesOperationalSettingsWithoutRetentionYears() throws Exception {
+		MvcResult result = mockMvc.perform(authenticatedGet(Role.WARD_LEADER))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.role").value("WARD_LEADER"))
+			.andExpect(jsonPath("$.defaultProcessingWorkingDays").value(10))
+			.andExpect(jsonPath("$.nightWindowStart").value("22:00"))
+			.andExpect(jsonPath("$.nightWindowEnd").value("06:00"))
+			.andExpect(jsonPath("$.duplicateRadiusMeters").value(100))
+			.andExpect(jsonPath("$.holidays", hasSize(greaterThan(20))))
+			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
+			.andExpect(jsonPath("$.minMobileAppVersion").value(nullValue()))
+			.andExpect(jsonPath("$.retentionYears").value(nullValue()))
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());

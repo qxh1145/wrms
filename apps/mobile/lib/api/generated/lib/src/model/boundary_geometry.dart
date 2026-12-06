@@ -34,7 +34,7 @@ class BoundaryGeometry {
   )
 
 
-  final List<Object> coordinates;
+  final List<List<List<Object>>> coordinates;
 
 
 

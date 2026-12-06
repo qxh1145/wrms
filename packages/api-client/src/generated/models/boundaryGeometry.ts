@@ -5,7 +5,6 @@
  * Handed-off HTTP contract generated from apps/api (Story 0.6 / AD-1).
  * OpenAPI spec version: v1
  */
-import type { BoundaryGeometryCoordinatesItem } from './boundaryGeometryCoordinatesItem';
 import type { BoundaryGeometryType } from './boundaryGeometryType';
 
 /**
@@ -13,6 +12,6 @@ import type { BoundaryGeometryType } from './boundaryGeometryType';
  */
 export interface BoundaryGeometry {
   /** GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon) */
-  coordinates: BoundaryGeometryCoordinatesItem[];
+  coordinates: unknown[][][];
   type: BoundaryGeometryType;
 }

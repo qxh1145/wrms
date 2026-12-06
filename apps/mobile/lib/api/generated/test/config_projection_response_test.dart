@@ -17,7 +17,7 @@ void main() {
       // TODO
     });
 
-    // List<DateTime?> compensatoryWorkdays
+    // List<DateTime> compensatoryWorkdays
     test('to test the property `compensatoryWorkdays`', () async {
       // TODO
     });
@@ -32,7 +32,7 @@ void main() {
       // TODO
     });
 
-    // List<DateTime?> holidays
+    // List<DateTime> holidays
     test('to test the property `holidays`', () async {
       // TODO
     });

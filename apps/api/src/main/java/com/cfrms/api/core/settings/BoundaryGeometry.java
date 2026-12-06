@@ -2,6 +2,7 @@ package com.cfrms.api.core.settings;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -11,7 +12,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record BoundaryGeometry(
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = { "Polygon", "MultiPolygon" })
 		String type,
-		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, type = "array",
-			description = "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)")
+		@ArraySchema(
+			arraySchema = @Schema(
+				requiredMode = Schema.RequiredMode.REQUIRED,
+				description = "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)"
+			),
+			schema = @Schema(type = "array", description = "GeoJSON ring or polygon coordinate array")
+		)
 		List<?> coordinates) {
 }

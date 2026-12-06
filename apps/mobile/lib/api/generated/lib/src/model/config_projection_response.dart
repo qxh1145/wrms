@@ -84,7 +84,7 @@ class ConfigProjectionResponse {
   )
 
 
-  final List<DateTime?>? compensatoryWorkdays;
+  final List<DateTime>? compensatoryWorkdays;
 
 
 
@@ -120,7 +120,7 @@ class ConfigProjectionResponse {
   )
 
 
-  final List<DateTime?>? holidays;
+  final List<DateTime>? holidays;
 
 
 

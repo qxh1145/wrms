@@ -69,8 +69,8 @@ public class ConfigController {
 		Role role = actor.role();
 		Map<SettingKey, String> settings = settingsService.snapshot();
 
-		int maxPhotosPerReport = Integer.parseInt(requireValue(settings, SettingKey.MAX_PHOTOS_PER_REPORT));
-		int maxUploadSizeMb = Integer.parseInt(requireValue(settings, SettingKey.MAX_UPLOAD_SIZE_MB));
+		int maxPhotosPerReport = parseIntSetting(settings, SettingKey.MAX_PHOTOS_PER_REPORT);
+		int maxUploadSizeMb = parseIntSetting(settings, SettingKey.MAX_UPLOAD_SIZE_MB);
 
 		String minMobileAppVersion = (role == Role.TASK_ASSIGNEE || role == Role.ADMIN)
 			? requireValue(settings, SettingKey.MIN_MOBILE_APP_VERSION)
@@ -78,12 +78,12 @@ public class ConfigController {
 
 		boolean isOfficerOrAdmin = role == Role.WARD_OFFICER || role == Role.WARD_LEADER || role == Role.ADMIN;
 		Integer defaultProcessingWorkingDays = isOfficerOrAdmin
-			? Integer.parseInt(requireValue(settings, SettingKey.DEFAULT_PROCESSING_WORKING_DAYS))
+			? parseIntSetting(settings, SettingKey.DEFAULT_PROCESSING_WORKING_DAYS)
 			: null;
 		String nightWindowStart = isOfficerOrAdmin ? requireValue(settings, SettingKey.NIGHT_WINDOW_START) : null;
 		String nightWindowEnd = isOfficerOrAdmin ? requireValue(settings, SettingKey.NIGHT_WINDOW_END) : null;
 		Integer duplicateRadiusMeters = isOfficerOrAdmin
-			? Integer.parseInt(requireValue(settings, SettingKey.DUPLICATE_RADIUS_METERS))
+			? parseIntSetting(settings, SettingKey.DUPLICATE_RADIUS_METERS)
 			: null;
 		List<LocalDate> holidays = isOfficerOrAdmin ? settingsService.getHolidays(settings) : null;
 		List<LocalDate> compensatoryWorkdays = isOfficerOrAdmin
@@ -91,7 +91,7 @@ public class ConfigController {
 			: null;
 
 		Integer retentionYears = role == Role.ADMIN
-			? Integer.parseInt(requireValue(settings, SettingKey.RETENTION_YEARS))
+			? parseIntSetting(settings, SettingKey.RETENTION_YEARS)
 			: null;
 
 		return new ConfigProjectionResponse(
@@ -111,6 +111,10 @@ public class ConfigController {
 			retentionYears,
 			boundaryService.boundaryGeoJson()
 		);
+	}
+
+	private static int parseIntSetting(Map<SettingKey, String> settings, SettingKey key) {
+		return Integer.parseInt(requireValue(settings, key).trim());
 	}
 
 	private static String requireValue(Map<SettingKey, String> settings, SettingKey key) {
