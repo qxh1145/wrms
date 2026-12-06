@@ -15,6 +15,12 @@ public enum SettingKey {
 	DUPLICATE_RADIUS_METERS("duplicate_radius_meters", SettingValueType.INTEGER),
 	MAX_PHOTOS_PER_REPORT("max_photos_per_report", SettingValueType.INTEGER),
 	MAX_UPLOAD_SIZE_MB("max_upload_size_mb", SettingValueType.INTEGER),
+	MAX_IMAGE_PIXELS("max_image_pixels", SettingValueType.INTEGER),
+	UPLOAD_DAILY_LIMIT("upload_daily_limit", SettingValueType.INTEGER),
+	UPLOAD_DAILY_QUOTA_MB("upload_daily_quota_mb", SettingValueType.INTEGER),
+	SIGNED_URL_TTL_SECONDS("signed_url_ttl_seconds", SettingValueType.INTEGER),
+	REVEAL_SIGNED_URL_TTL_SECONDS("reveal_signed_url_ttl_seconds", SettingValueType.INTEGER),
+	UNATTACHED_UPLOAD_TTL_HOURS("unattached_upload_ttl_hours", SettingValueType.INTEGER),
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	HOLIDAYS("holidays", SettingValueType.JSON),
 	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON);

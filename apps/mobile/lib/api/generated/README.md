@@ -66,7 +66,9 @@ All URIs are relative to *http://localhost*
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
+[*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
+[*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
 ## Documentation For Models
@@ -81,6 +83,7 @@ Class | Method | HTTP request | Description
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
+ - [UploadResponse](doc/UploadResponse.md)
 
 
 ## Documentation For Authorization

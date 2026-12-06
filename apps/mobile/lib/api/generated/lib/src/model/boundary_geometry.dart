@@ -43,6 +43,7 @@ class BoundaryGeometry {
     name: r'type',
     required: true,
     includeIfNull: false,
+  unknownEnumValue: BoundaryGeometryTypeEnum.unknownDefaultOpenApi,
   )
 
 
@@ -77,7 +78,9 @@ enum BoundaryGeometryTypeEnum {
 @JsonValue(r'Polygon')
 polygon(r'Polygon'),
 @JsonValue(r'MultiPolygon')
-multiPolygon(r'MultiPolygon');
+multiPolygon(r'MultiPolygon'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const BoundaryGeometryTypeEnum(this.value);
 

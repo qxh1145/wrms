@@ -25,6 +25,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -102,6 +105,20 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex) {
 		List<ApiErrorField> fields = List.of(new ApiErrorField(ex.getParameterName(), ApiErrorMessages.MISSING_PARAMETER));
 		return writer.toResponseEntity(ApiErrorCode.VALIDATION_FAILED, ApiErrorMessages.VALIDATION_FAILED, fields);
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException ex) {
+		List<ApiErrorField> fields = List.of(new ApiErrorField(ex.getRequestPartName(), ApiErrorMessages.MISSING_PARAMETER));
+		return writer.toResponseEntity(ApiErrorCode.VALIDATION_FAILED, ApiErrorMessages.VALIDATION_FAILED, fields);
+	}
+
+	@ExceptionHandler(MultipartException.class)
+	public ResponseEntity<ApiError> handleMultipart(MultipartException ex) {
+		if (ex instanceof MaxUploadSizeExceededException || ex.getCause() instanceof MaxUploadSizeExceededException) {
+			return writer.toResponseEntity(ApiErrorCode.PAYLOAD_TOO_LARGE, ApiErrorMessages.PAYLOAD_TOO_LARGE);
+		}
+		return writer.toResponseEntity(ApiErrorCode.MALFORMED_REQUEST, ApiErrorMessages.MALFORMED_REQUEST);
 	}
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)

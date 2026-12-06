@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.context.request.async.DeferredResult;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -50,6 +51,14 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(post("/upload"))
 			.andExpect(status().is(413))
 			.andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
+
+		mockMvc.perform(post("/upload-wrapped-size"))
+			.andExpect(status().is(413))
+			.andExpect(jsonPath("$.code").value("PAYLOAD_TOO_LARGE"));
+
+		mockMvc.perform(post("/upload-malformed"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
 	}
 
 	@Test
@@ -92,6 +101,16 @@ class GlobalExceptionHandlerTest {
 		@PostMapping("/upload")
 		void upload() {
 			throw new MaxUploadSizeExceededException(1024);
+		}
+
+		@PostMapping("/upload-wrapped-size")
+		void uploadWrappedSize() {
+			throw new MultipartException("Wrapped size limit", new MaxUploadSizeExceededException(1024));
+		}
+
+		@PostMapping("/upload-malformed")
+		void uploadMalformed() {
+			throw new MultipartException("Malformed multipart boundary");
 		}
 
 		@GetMapping("/converted/{id}")

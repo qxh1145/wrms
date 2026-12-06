@@ -69,7 +69,7 @@ public class ReadOnlyProbeControllers {
 			"count", support.countRows());
 	}
 
-	@GetMapping("/api/v1/files/{id}")
+	@GetMapping("/api/v1/files/__test/{id}")
 	public Map<String, Object> filesProbe(@PathVariable("id") String id, HttpServletRequest request) {
 		return statusBody(request);
 	}
