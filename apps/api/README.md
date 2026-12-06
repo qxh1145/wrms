@@ -181,16 +181,16 @@ Future wiring:
 
 Not PostgreSQL `lock_timeout` and not Hikari acquisition timeout. No retries/circuit-breakers in Story 0.4.
 
-## Temporary security (`core.auth`)
+## Server-side sessions, prefix guard, and row scope (`core.auth`, `core.scope`)
 
-`TemporarySecurityConfiguration` (replace in Story 0.7):
+Story 0.7 replaces `TemporarySecurityConfiguration` with `SecurityConfiguration`, `SessionAuthenticationFilter`, `SessionService`, and `core/scope`:
 
-- Anonymous: `GET /api/v1/health`, `/error`
-- Other routes: authenticated (401 `ApiError` when anonymous)
-- CSRF cookie token repository enabled
-- `ReadOnlyTransactionFilter` registered **once** with `addFilterAfter(..., AuthorizationFilter.class)` in the security chain; a **disabled** `FilterRegistrationBean` blocks Boot’s automatic servlet-container registration (AD-27 rule 5)
-
-Story 0.7 must insert the session filter **before** the read-only filter (AD-27 rule 5).
+- **Tables:** minimal `"user"` (`id`, `role`, `locked_at`, `zalo_id` with partial unique index `uq_user_zalo_id`, owned by `modules/accounts`) and `session` (`token_hash` SHA-256 hex, `client_type`, `last_active_at`, `expires_at`, owned by `core/auth`). Plain tokens are never stored in DB.
+- **Transport & CSRF protection:** Web (`ADMIN`, `WARD_OFFICER`, `WARD_LEADER`) uses `HttpOnly`, `Secure`, `SameSite=Strict` cookie (`cfrms_session`) and requires `X-Client: web` on non-GET requests; Mini App (`RESIDENT`) and mobile (`TASK_ASSIGNEE`) use `Authorization: Bearer`. Platform mismatch returns `403 WRONG_PLATFORM` with the expected platform name.
+- **Filter order (AD-27 rule 5):** `SessionAuthenticationFilter` (short read-write transaction for `last_active_at`) → `AuthorizationFilter` → `ReadOnlyTransactionFilter`. Both filters have servlet-container auto-registration disabled.
+- **Prefix guard & default deny:** permits `/api/v1/health` (GET/HEAD), `/api/v1/auth/**`, `/api/v1/files/**` (GET/HEAD); restricts `/resident/**`, `/assignee/**`, `/officer/**` (with `/officer/queue` restricted to `WARD_LEADER` and non-GET/HEAD under `/officer` returning `403` for `WARD_LEADER`), `/admin/**` (`403` for `WARD_LEADER`), `/me/**`, `/config/**`, `/uploads/**`; denies everything else.
+- **Row scope (`core/scope`):** `RowScope` + `ScopedJdbcReader` produce parameterized SQL predicates by prefix/role and translate out-of-scope or missing IDs to `404 NOT_FOUND`. `AbstractScopeIntegrationTest` provides the reusable test template.
+- **Local dev sessions:** `POST /api/v1/auth/dev-session` (`@Profile("local")` only, absent outside `local`) creates a synthetic user if missing and returns a Web cookie or Bearer token for shell testing before Epic 1 login exists.
 
 ## GET/HEAD read-only transactions (`core.db`)
 
@@ -243,21 +243,43 @@ Repository-level CI scripts (run from repo root):
 ```bash
 bash scripts/ci/check-license.sh
 bash scripts/ci/check-migrations.sh
+bash scripts/ci/check-boundary.sh
 ```
 
 GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workflows/backend-ci.yml) defines two required checks for branch protection on `main` and `develop`:
 
-- `Repository Checks (AGPL-3.0 & Migrations)`
+- `Repository Checks (AGPL-3.0 & Migrations)` (also checks `config/boundary.geojson` and `config/seed/` parity)
 - `Backend Build & Tests`
 
-## What Story 0.4 / 0.5 do **not** implement
+## Lifecycle, history, and idempotency framework (Story 0.8)
 
-| Story | Deferred work |
+Core transactional primitives for domain modules:
+
+- `core/lifecycle`: `StateTransitionTables` (all three PRD §4.1 state machines), `LifecycleCommands` (`assertGroupState`; epic commands are added by each epic), `LifecycleActor` (`Role` enum + `AuthenticatedActor` adapter), pessimistic row-locking (`lockGroups` in ascending UUID order), and `settleGroup` hook.
+- `core/history`: `HistoryService` writing typed `HistoryEventPayload` entries into append-only `history_event` (updates/deletes blocked by PostgreSQL trigger `trg_history_event_append_only`).
+- `core/idempotency`: `IdempotencyService` claiming `Idempotency-Key` values via `INSERT ... ON CONFLICT DO NOTHING` first in the use-case transaction, deterministic payload hashing, replay (`resource_id` required before commit), HTTP 409 `IDEMPOTENCY_KEY_REUSED`, and `IdempotencyCleanupJob` + `IdempotencyCleanupUseCase` purging keys older than `cfrms.idempotency.ttl` (default `7d`) under `JobAdvisoryLock.IDEMPOTENCY_CLEANUP`.
+- `core/calendar`: single authoritative UTC `Clock` bean (`ClockConfiguration`).
+
+Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.md`](LIFECYCLE.md).
+
+## Settings, working calendar, boundary GeoJSON, and mobile 426 gate (Story 0.9)
+
+- `core/settings`: Flyway `setting` table + `SettingKey` enum (startup fails on unknown keys, mismatched types, or invalid setting values); missing-only startup seeding from `config/seed/settings-default.json` recording `CONFIG` `SYSTEM` events via `core/history` without overwriting Admin edits; `GET /api/v1/config` returning role-scoped projections, `sourceUrl`, git `commit`, and `config/boundary.geojson` (with zero secrets); `cfrms.deployment.source-url` and `cfrms.deployment.signing-secret` required outside `local` profile.
+- `core/settings.BoundaryService`: JTS `1.20.0` containment check over `HOA_CHAU`, `HOA_PHUOC`, and `HOA_XUAN` polygons/`MultiPolygon`s (built from OpenStreetMap ODbL 1.0 relations; deterministic alphabetical edge tie-break `HOA_CHAU` < `HOA_PHUOC` < `HOA_XUAN`).
+- `core/settings.MobileAppVersionFilter`: enforces `min_mobile_app_version` (default `0.1.0`) against `X-App-Version` for mobile callers (rejecting missing, invalid, or outdated headers with HTTP `426 APP_VERSION_TOO_OLD` on all routes except `/api/v1/health` and `/api/v1/files/**`).
+- `core/calendar.WorkingDayCalendar`: working-day arithmetic in `Asia/Ho_Chi_Minh`, skipping configured `holidays` and weekends while respecting Saturday/Sunday `compensatory_workdays`.
+
+## What Stories 0.4, 0.5, 0.6, 0.7, 0.8, and 0.9 implement and defer
+
+| Story | Status / Scope |
 | --- | --- |
-| 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
-| 0.7 | Sessions, real authn/authz, role guards, scope, `X-Client` / version gates |
+| 0.4–0.5 | Done: PostgreSQL/Flyway foundation, error contract, read-only TX filter, ArchUnit & CI |
+| 0.6 | Done: OpenAPI generation, `contracts/openapi.json`, generated TS & Dart clients |
+| 0.7 | Done: sessions, prefix guard, `WRONG_PLATFORM`, `core/scope`, `dev-session` |
+| 0.8 | Done: `core/lifecycle`, `core/history`, `core/idempotency` |
+| 0.9 | Done: `setting` seed, `WorkingDayCalendar`, `BoundaryService`, `/config`, `sourceUrl`/`commit`, `426 APP_VERSION_TOO_OLD` |
 | later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
 
 ## Current status
 
-Story 0.4 foundation + Story 0.5 backend architecture tests (ArchUnit), migration & AGPL-3.0 `LICENSE` scripts, and GitHub Actions CI workflow.
+Story 0.4–0.5 + Story 0.6 OpenAPI/contracts + Story 0.7 auth/scope + Story 0.8 lifecycle/history/idempotency + Story 0.9 settings/calendar/boundary.

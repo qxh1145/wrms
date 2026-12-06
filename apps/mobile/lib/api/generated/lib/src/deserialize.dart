@@ -1,0 +1,78 @@
+import 'package:cfrms_api/src/model/api_error.dart';
+import 'package:cfrms_api/src/model/api_error_field.dart';
+import 'package:cfrms_api/src/model/boundary_feature.dart';
+import 'package:cfrms_api/src/model/boundary_feature_collection.dart';
+import 'package:cfrms_api/src/model/boundary_geometry.dart';
+import 'package:cfrms_api/src/model/boundary_properties.dart';
+import 'package:cfrms_api/src/model/config_projection_response.dart';
+import 'package:cfrms_api/src/model/health_response.dart';
+import 'package:cfrms_api/src/model/upload_response.dart';
+
+final _regList = RegExp(r'^List<(.*)>$');
+final _regSet = RegExp(r'^Set<(.*)>$');
+final _regMap = RegExp(r'^Map<String,(.*)>$');
+
+  ReturnType deserialize<ReturnType, BaseType>(dynamic value, String targetType, {bool growable= true}) {
+      switch (targetType) {
+        case 'String':
+          return '$value' as ReturnType;
+        case 'int':
+          return (value is int ? value : int.parse('$value')) as ReturnType;
+        case 'bool':
+          if (value is bool) {
+            return value as ReturnType;
+          }
+          final valueString = '$value'.toLowerCase();
+          return (valueString == 'true' || valueString == '1') as ReturnType;
+        case 'double':
+          return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'ApiError':
+          return ApiError.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ApiErrorCode':
+          
+          
+        case 'ApiErrorField':
+          return ApiErrorField.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryFeature':
+          return BoundaryFeature.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryFeatureCollection':
+          return BoundaryFeatureCollection.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryGeometry':
+          return BoundaryGeometry.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BoundaryProperties':
+          return BoundaryProperties.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConfigProjectionResponse':
+          return ConfigProjectionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthResponse':
+          return HealthResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HealthStatus':
+          
+          
+        case 'UploadResponse':
+          return UploadResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        default:
+          RegExpMatch? match;
+
+          if (value is List && (match = _regList.firstMatch(targetType)) != null) {
+            targetType = match![1]!; // ignore: parameter_assignments
+            return value
+              .map<BaseType>((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable))
+              .toList(growable: growable) as ReturnType;
+          }
+          if (value is Set && (match = _regSet.firstMatch(targetType)) != null) {
+            targetType = match![1]!; // ignore: parameter_assignments
+            return value
+              .map<BaseType>((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable))
+              .toSet() as ReturnType;
+          }
+          if (value is Map && (match = _regMap.firstMatch(targetType)) != null) {
+            targetType = match![1]!.trim(); // ignore: parameter_assignments
+            return Map<String, BaseType>.fromIterables(
+              value.keys as Iterable<String>,
+              value.values.map((dynamic v) => deserialize<BaseType, BaseType>(v, targetType, growable: growable)),
+            ) as ReturnType;
+          }
+          break;
+    }
+    throw Exception('Cannot deserialize');
+  }

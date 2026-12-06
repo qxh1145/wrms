@@ -1,0 +1,6 @@
+cfrms:
+  deployment:
+    source-url: https://github.com/cfrms/wrms
+    signing-secret: test-only-signing-secret
+  storage:
+    root-dir: ${java.io.tmpdir}/cfrms-test-uploads

@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 import com.cfrms.api.core.json.JsonProbeControllers;
@@ -37,6 +38,7 @@ import com.cfrms.api.core.health.AiHealthProbe;
 @ActiveProfiles("test")
 @Import({
 	TestcontainersConfiguration.class,
+	TestProbeSecurityConfiguration.class,
 	ReadOnlyProbeControllers.class,
 	ReadOnlyProbeSupport.class,
 	ErrorProbeControllers.class,
@@ -137,7 +139,7 @@ class ReadOnlyTransactionFilterIT {
 
 	@Test
 	void filesRouteIsExcludedFromReadOnlyWrapper() throws Exception {
-		mockMvc.perform(get("/api/v1/files/test-id").with(user("tester")))
+		mockMvc.perform(get("/api/v1/files/__test/test-id").with(user("tester")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.filterActive").value(false))
 			.andExpect(jsonPath("$.transactionReadOnly").value("off"));

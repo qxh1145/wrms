@@ -6,6 +6,8 @@ import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
  * Test-only endpoints for Phase 5 read-only transaction proofs.
  */
 @Profile("test")
+@Hidden
 @RestController
 public class ReadOnlyProbeControllers {
 
@@ -66,7 +69,7 @@ public class ReadOnlyProbeControllers {
 			"count", support.countRows());
 	}
 
-	@GetMapping("/api/v1/files/{id}")
+	@GetMapping("/api/v1/files/__test/{id}")
 	public Map<String, Object> filesProbe(@PathVariable("id") String id, HttpServletRequest request) {
 		return statusBody(request);
 	}

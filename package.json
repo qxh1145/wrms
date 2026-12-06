@@ -1,0 +1,19 @@
+{
+  "name": "wrms",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "generate:api-client": "pnpm --filter @cfrms/api-client generate",
+    "generate:dart-client": "node scripts/contracts/generate-dart-client.mjs",
+    "generate:clients": "pnpm generate:api-client && pnpm generate:dart-client",
+    "check:api-client": "pnpm --filter @cfrms/api-client check",
+    "check:dart-client": "node scripts/contracts/check-dart-client.mjs",
+    "check:clients": "pnpm check:api-client && pnpm check:dart-client",
+    "typecheck:api-client": "pnpm --filter @cfrms/api-client typecheck",
+    "test:api-client": "pnpm --filter @cfrms/api-client test"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "2.25.2",
+    "typescript": "5.9.3"
+  }
+}

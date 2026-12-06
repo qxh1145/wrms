@@ -186,7 +186,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 
 ### Mobile
 
-> **Trạng thái.** Phần Mobile chưa dựng được tới khi các câu chặn build MB1–MB5 và MB24 có câu trả lời. `status: final` ở frontmatter áp cho cả ba bề mặt. Với Mobile, `final` chỉ có nghĩa là spine đủ để dựng Figma (bốn màn có mock, § Tham chiếu hình), không có nghĩa mọi câu hỏi đã có câu trả lời.
+> **Trạng thái.** Phần Mobile chưa dựng được tới khi các câu chặn build MB1–MB5 và MB24 có câu trả lời. `status: final` ở frontmatter áp cho cả ba bề mặt. Với Mobile, `final` chỉ có nghĩa là spine đủ để dựng Figma (cả 14 màn có mock HTML, § Tham chiếu hình; bốn mock duyệt 23/11, mười mock còn lại vẽ 28/11 chưa duyệt), không có nghĩa mọi câu hỏi đã có câu trả lời.
 
 - **Thuật ngữ và quy ước của tiểu mục Mobile.**
   - Mã màn Mobile-1 đến Mobile-14: bảng màn ở Information Architecture (Mobile-n là màn F-n của `.working/flutter-proposal.md`, khác với mâu thuẫn F-n của source-digest-flutter). MB1 đến MB28: Open Questions. W-n (W6, W12): Open Questions của phần Web. Component `mobile-*`: hành vi ở Component Patterns, hình ở `DESIGN.md` § Components cùng tên. Id chuỗi `mobile.*`: Copy Deck. Sổ giả định A20 đến A49: `DESIGN.md`.
@@ -326,7 +326,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 
 ### Mobile
 
-14 màn, đánh số Mobile-1 đến Mobile-14. Bốn màn tab nằm trên `mobile-tab-bar`; mọi màn khác xếp chồng lên trên và **ẩn thanh tab**, như Mini App. Khung chung từ trên xuống: `top-bar`, `mobile-hazard-band` (khi có), nội dung cuộn, `mobile-action-bar` cố định ở đáy (khi có); dải đỏ nằm ngoài vùng cuộn. Hình: § Tham chiếu hình; mười màn không có mock chỉ có bảng màn dưới đây (memlog 23/11).
+14 màn, đánh số Mobile-1 đến Mobile-14. Bốn màn tab nằm trên `mobile-tab-bar`; mọi màn khác xếp chồng lên trên và **ẩn thanh tab**, như Mini App. Khung chung từ trên xuống: `top-bar`, `mobile-hazard-band` (khi có), nội dung cuộn, `mobile-action-bar` cố định ở đáy (khi có); dải đỏ nằm ngoài vùng cuộn. Hình: § Tham chiếu hình; cả 14 màn có mock HTML (bốn mock duyệt 23/11; mười mock còn lại vẽ 28/11, chưa duyệt).
 
 **Thanh tab** (`mobile.tab.labels`): Cần xử lý · Nhiệm vụ · Thông báo · Hồ sơ. Tiêu đề màn của tab thứ hai là "Tất cả Nhiệm vụ" (memlog 23/11; MB10 đã giải quyết). Mở app khi phiên còn thì vào Cần xử lý. Huy hiệu số chỉ ở tab Thông báo (Story 9.6); Cần xử lý không có huy hiệu `[ASSUMPTION]` (Sổ giả định A23).
 
@@ -2068,7 +2068,7 @@ Khung thiết kế 1366 × 768 (W-Mật độ). Ant Design 6 bật CSS variables
 
 ### Mobile
 
-Một bề mặt: điện thoại Android. Thiết kế cho chiều dọc, không khóa hướng màn (memlog 23/11 `(override)`: C-1 đổi theo WCAG 1.3.4). Xoay ngang dùng cùng bố cục một cột có cuộn, rộng tối đa 600dp, căn giữa; khung nhìn thấp dưới 480dp thì chỉ `top-bar` và `mobile-hazard-band` cố định, `mobile-action-bar` về cuối nội dung; máy ảnh giữ khung ngắm theo hướng máy, hàng nút ở cạnh ngắn `[ASSUMPTION]` (Sổ giả định A36). Kiểm hướng ngang khi dựng. Khung thiết kế 360dp; kiểm reflow ở 320dp; không bố cục máy tính bảng (C-1). Chữ co theo cỡ chữ hệ thống (Accessibility Floor). Bốn mock chỉ vẽ khung dọc 360dp (§ Tham chiếu hình); kiểm 320dp, cỡ chữ 200% và màn ngang khi dựng Figma (MB23).
+Một bề mặt: điện thoại Android. Thiết kế cho chiều dọc, không khóa hướng màn (memlog 23/11 `(override)`: C-1 đổi theo WCAG 1.3.4). Xoay ngang dùng cùng bố cục một cột có cuộn, rộng tối đa 600dp, căn giữa; khung nhìn thấp dưới 480dp thì chỉ `top-bar` và `mobile-hazard-band` cố định, `mobile-action-bar` về cuối nội dung; máy ảnh giữ khung ngắm theo hướng máy, hàng nút ở cạnh ngắn `[ASSUMPTION]` (Sổ giả định A36). Kiểm hướng ngang khi dựng. Khung thiết kế 360dp; kiểm reflow ở 320dp; không bố cục máy tính bảng (C-1). Chữ co theo cỡ chữ hệ thống (Accessibility Floor). Các mock Mobile chỉ vẽ khung dọc 360dp (§ Tham chiếu hình); kiểm 320dp, cỡ chữ 200% và màn ngang khi dựng Figma (MB23).
 
 | Ràng buộc | Ảnh hưởng UX | Nguồn |
 | --- | --- | --- |

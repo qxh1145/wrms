@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
+
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Test-only JSON probe endpoints (profile {@code test}).
  */
 @Profile("test")
+@Hidden
 @RestController
 @RequestMapping("/api/v1/__test/json")
 public class JsonProbeControllers {

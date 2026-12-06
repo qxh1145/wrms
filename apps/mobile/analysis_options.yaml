@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - lib/api/generated/**
+  errors:
+    # Generated / transitional Flutter 3.50 material_ui migration infos stay non-fatal
+    # only when they appear outside exclude; treat infos as info.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    prefer_initializing_formals: false
