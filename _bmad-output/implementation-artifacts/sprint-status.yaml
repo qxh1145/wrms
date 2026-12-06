@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 21:33
-last_updated: 12-06-2026 01:45
+last_updated: 12-06-2026 12:00
 project: DATN
 project_key: NOKEY
 tracking_system: file-system
@@ -38,19 +38,19 @@ development_status:
   epic-0: in-progress
   0-1-kiểm-chứng-đăng-nhập-zalo-trên-bản-development: done
   0-2-kiểm-chứng-ảnh-số-điện-thoại-vị-trí-và-exif-trong-mini-app: done
-  0-3-kiểm-chứng-bản-đồ-workspace-và-bản-nháp-trong-mini-app: review
-  0-4-khung-backend-chạy-được-với-postgresql: backlog
-  0-5-test-kiến-trúc-và-ci-của-backend: review
-  0-6-hợp-đồng-api-sinh-từ-backend-cho-ba-client: backlog
-  0-7-phiên-phía-server-guard-theo-tiền-tố-và-phạm-vi-dòng: backlog
-  0-8-khung-core-lifecycle-lịch-sử-và-idempotency: review
-  0-9-cấu-hình-dữ-liệu-mặc-định-lịch-làm-việc-và-file-ranh-giới: backlog
-  0-10-tải-ảnh-lên-và-tải-ảnh-xuống-có-chữ-ký: backlog
-  0-11-khung-thông-báo-tác-vụ-nền-và-đẩy-fcm: backlog
+  0-3-kiểm-chứng-bản-đồ-workspace-và-bản-nháp-trong-mini-app: done
+  0-4-khung-backend-chạy-được-với-postgresql: done
+  0-5-test-kiến-trúc-và-ci-của-backend: done
+  0-6-hợp-đồng-api-sinh-từ-backend-cho-ba-client: done
+  0-7-phiên-phía-server-guard-theo-tiền-tố-và-phạm-vi-dòng: done
+  0-8-khung-core-lifecycle-lịch-sử-và-idempotency: done
+  0-9-cấu-hình-dữ-liệu-mặc-định-lịch-làm-việc-và-file-ranh-giới: review
+  0-10-tải-ảnh-lên-và-tải-ảnh-xuống-có-chữ-ký: in-progress
+  0-11-khung-thông-báo-tác-vụ-nền-và-đẩy-fcm: in-progress
   0-12-vỏ-web-cho-cán-bộ-phường-lãnh-đạo-và-admin: backlog
-  0-13-vỏ-zalo-mini-app-cho-người-dân: backlog
+  0-13-vỏ-zalo-mini-app-cho-người-dân: in-progress
   0-14-vỏ-app-mobile-flutter-cho-cán-bộ-phòng-ban: review
-  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: backlog
+  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: review
   0-16-môi-trường-demo-triển-khai-và-sao-lưu: backlog
   0-17-dữ-liệu-mẫu-và-tài-khoản-đóng-vai-cho-buổi-bảo-vệ: backlog
   epic-0-retrospective: optional
