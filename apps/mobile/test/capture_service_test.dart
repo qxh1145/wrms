@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:camera/camera.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wrms/shell/capture/capture_service.dart';
 import 'package:wrms/shell/capture/captured_image.dart';
@@ -74,6 +75,79 @@ class _FixedClock implements CaptureClock {
 }
 
 void main() {
+  test('fitWithinMax keeps both edges inside the max box', () {
+    // Regression: plugin min(scaleW, scaleH) would yield 2560×1920 for this input.
+    final fitted = fitWithinMax(
+      srcWidth: 4000,
+      srcHeight: 3000,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    );
+    expect(fitted.width, 1920);
+    expect(fitted.height, 1440);
+  });
+
+  test('fitWithinMax does not upscale small images', () {
+    final fitted = fitWithinMax(
+      srcWidth: 800,
+      srcHeight: 600,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    );
+    expect(fitted.width, 800);
+    expect(fitted.height, 600);
+  });
+
+  test('FlutterImageCompressorPort passes fitted minWidth/minHeight to plugin', () async {
+    var sawMinWidth = 0;
+    var sawMinHeight = 0;
+    final port = FlutterImageCompressorPort(
+      decodeSize: (_) async => (width: 4000, height: 3000),
+      compress: (
+        input, {
+        required minWidth,
+        required minHeight,
+        required quality,
+      }) async {
+        sawMinWidth = minWidth;
+        sawMinHeight = minHeight;
+        return Uint8List(64);
+      },
+    );
+
+    await port.compressToJpeg(
+      Uint8List(16),
+      quality: 85,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    );
+
+    expect(sawMinWidth, 1920);
+    expect(sawMinHeight, 1440);
+  });
+
+  test('cameraPermissionMessage explains denied camera access', () {
+    expect(
+      cameraPermissionMessage(
+        CameraException('CameraAccessDenied', 'denied'),
+      ),
+      contains('quyền camera'),
+    );
+  });
+
+  test('FlutterCameraCapturePort without controller refuses headless capture', () async {
+    await expectLater(
+      const FlutterCameraCapturePort().takePicture(),
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          contains('xem trước'),
+        ),
+      ),
+    );
+  });
+
   test('capture takes photo in-app, stamps time before GPS wait, and stays under 2 MB', () async {
     final temp = await Directory.systemTemp.createTemp('wrms_cap_');
     addTearDown(() async {

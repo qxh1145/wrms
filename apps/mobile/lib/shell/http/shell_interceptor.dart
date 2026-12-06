@@ -49,7 +49,11 @@ class ShellInterceptor extends Interceptor {
       }
     }
     if (response != null && response.statusCode == 401) {
-      onUnauthenticated?.call();
+      // Soft loads (e.g. About → GET /config) must not wipe a stored session.
+      final skip = err.requestOptions.extra['skipUnauthenticated'] == true;
+      if (!skip) {
+        onUnauthenticated?.call();
+      }
     }
 
     if (body != null) {

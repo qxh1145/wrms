@@ -88,8 +88,12 @@ class ShellScope {
       captureService: CaptureService(),
       configSource: configSource ??
           HttpAppConfigSource(() async {
-            final response =
-                await api.dio.get<Map<String, dynamic>>('/api/v1/config');
+            final response = await api.dio.get<Map<String, dynamic>>(
+              '/api/v1/config',
+              options: Options(
+                extra: const {'skipUnauthenticated': true},
+              ),
+            );
             return response.data ?? const <String, dynamic>{};
           }),
       devSessionClient: DevSessionClient(dio: api.dio, sessionStore: sessionStore),
