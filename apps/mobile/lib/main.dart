@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'shell/app_version.dart';
-import 'shell/config/app_config.dart';
 import 'shell/session/secure_session_store.dart';
 import 'shell/shell_scope.dart';
 
@@ -28,14 +27,12 @@ Future<void> main() async {
     ),
   );
 
+  // Use ShellScope's default HttpAppConfigSource so GET /config keeps
+  // skipUnauthenticated: true (401 must not wipe the stored session).
   final scope = ShellScope.create(
     baseUrl: kDefaultApiBaseUrl,
     sessionStore: sessionStore,
     dio: dio,
-    configSource: HttpAppConfigSource(() async {
-      final response = await dio.get<Map<String, dynamic>>('/api/v1/config');
-      return response.data ?? const <String, dynamic>{};
-    }),
     onUnauthenticated: () => unawaited(sessionStore.clear()),
   );
 

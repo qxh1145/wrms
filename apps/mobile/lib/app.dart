@@ -21,7 +21,8 @@ class WrmsApp extends StatelessWidget {
             title: 'WRMS',
             theme: ThemeData(
               useMaterial3: true,
-              colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3B6D11)),
+              colorScheme:
+                  ColorScheme.fromSeed(seedColor: const Color(0xFF3B6D11)),
             ),
             builder: (context, child) {
               if (scope.forceUpdate.isBlocked) {
@@ -32,7 +33,10 @@ class WrmsApp extends StatelessWidget {
               }
               return child ?? const SizedBox.shrink();
             },
-            home: ShellHomeScreen(configSource: scope.configSource),
+            home: ShellHomeScreen(
+              configSource: scope.configSource,
+              sessionStore: scope.sessionStore,
+            ),
           );
         },
       ),
