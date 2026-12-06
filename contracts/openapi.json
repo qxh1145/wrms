@@ -182,6 +182,9 @@
       "HealthResponse" : {
         "description" : "Operational health payload",
         "properties" : {
+          "ai" : {
+            "$ref" : "#/components/schemas/HealthStatus"
+          },
           "db" : {
             "$ref" : "#/components/schemas/HealthStatus"
           },
@@ -189,7 +192,7 @@
             "$ref" : "#/components/schemas/HealthStatus"
           }
         },
-        "required" : [ "db", "status" ],
+        "required" : [ "ai", "db", "status" ],
         "type" : "object"
       },
       "HealthStatus" : {

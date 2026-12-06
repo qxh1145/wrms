@@ -58,6 +58,8 @@ server:
 
 # Outbound HTTP (AD-27 rule 11). Not lock_timeout / Hikari connection-timeout.
 cfrms:
+  ai:
+    base-url: ${CFRMS_AI_BASE_URL:http://localhost:8000}
   http:
     connect-timeout: 5s
     read-timeout: 10s

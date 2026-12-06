@@ -1,0 +1,10 @@
+{
+  "modelVersion": "mock-ai-1.0",
+  "processingTimeMs": 12,
+  "images": [],
+  "report": {
+    "suggestedPriority": null,
+    "wasteTypes": [],
+    "targetGroups": []
+  }
+}

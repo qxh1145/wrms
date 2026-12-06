@@ -26,9 +26,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class HealthController {
 
 	private final DatabaseHealthProbe databaseHealthProbe;
+	private final AiHealthProbe aiHealthProbe;
 
-	public HealthController(DatabaseHealthProbe databaseHealthProbe) {
+	public HealthController(DatabaseHealthProbe databaseHealthProbe, AiHealthProbe aiHealthProbe) {
 		this.databaseHealthProbe = databaseHealthProbe;
+		this.aiHealthProbe = aiHealthProbe;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -46,9 +48,11 @@ public class HealthController {
 	})
 	public ResponseEntity<HealthResponse> health() {
 		boolean dbUp = databaseHealthProbe.isAvailable();
+		boolean aiUp = aiHealthProbe.isAvailable();
 		HealthStatus db = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
-		HealthStatus status = db;
+		HealthStatus ai = aiUp ? HealthStatus.UP : HealthStatus.DOWN;
+		HealthStatus status = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
 		HttpStatus httpStatus = dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db));
+		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db, ai));
 	}
 }

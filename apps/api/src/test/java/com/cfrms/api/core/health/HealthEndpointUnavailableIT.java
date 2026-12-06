@@ -26,16 +26,33 @@ class HealthEndpointUnavailableIT {
 	@MockitoBean
 	private DatabaseHealthProbe databaseHealthProbe;
 
+	@MockitoBean
+	private AiHealthProbe aiHealthProbe;
+
 	@Test
 	void healthReturnsServiceUnavailableWhenDatabaseProbeFails() throws Exception {
 		when(databaseHealthProbe.isAvailable()).thenReturn(false);
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
 
 		mockMvc.perform(get("/api/v1/health"))
 			.andExpect(status().isServiceUnavailable())
 			.andExpect(jsonPath("$.status").value("DOWN"))
 			.andExpect(jsonPath("$.db").value("DOWN"))
+			.andExpect(jsonPath("$.ai").value("UP"))
 			.andExpect(jsonPath("$.jdbcUrl").doesNotExist())
 			.andExpect(jsonPath("$.exception").doesNotExist())
 			.andExpect(jsonPath("$.trace").doesNotExist());
+	}
+
+	@Test
+	void healthRemainsAvailableWhenAiProbeFails() throws Exception {
+		when(databaseHealthProbe.isAvailable()).thenReturn(true);
+		when(aiHealthProbe.isAvailable()).thenReturn(false);
+
+		mockMvc.perform(get("/api/v1/health"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("UP"))
+			.andExpect(jsonPath("$.db").value("UP"))
+			.andExpect(jsonPath("$.ai").value("DOWN"));
 	}
 }

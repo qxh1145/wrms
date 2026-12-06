@@ -5,7 +5,9 @@ Handed-off contracts for CFRMS (WRMS).
 | Path | Role |
 | --- | --- |
 | `openapi.json` | HTTP API contract generated from `apps/api` (Story 0.6 / AD-1). **Committed; do not edit by hand.** |
-| `ai-fixtures/` | JSON fixtures for the backend ↔ AI Module contract (later stories). |
+| `ai-fixtures/` | JSON fixtures for the backend ↔ AI Module contract. |
+
+Các fixture AI hiện dùng chung cho test Pydantic của `services/ai` và test Jackson strict của `apps/api/integrations/ai`. Khi thay schema, sửa fixture và cả hai lớp phía backend/module trong cùng pull request.
 
 ## OpenAPI (`openapi.json`)
 
