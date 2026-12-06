@@ -1,3 +1,6 @@
+from datetime import datetime
+from uuid import UUID
+
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict
 
@@ -22,32 +25,32 @@ class Thresholds(StrictModel):
 
 
 class ImageInput(StrictModel):
-    imageId: str
+    imageId: UUID
     signedUrl: str
     fingerprint: str
     fingerprintVersion: str
 
 
 class Fingerprint(StrictModel):
-    imageId: str
+    imageId: UUID
     fingerprint: str
     fingerprintVersion: str
 
 
 class ComparisonGroup(StrictModel):
-    groupId: str
-    categoryId: str
+    groupId: UUID
+    categoryId: UUID
     latitude: float
     longitude: float
-    occurredAt: str
+    occurredAt: datetime
     fingerprints: list[Fingerprint]
 
 
 class AnalyzeRequest(StrictModel):
-    reportId: str
-    categoryId: str
+    reportId: UUID
+    categoryId: UUID
     areaCode: str
-    occurredAt: str
+    occurredAt: datetime
     scope: Scope
     thresholds: Thresholds
     images: list[ImageInput]
@@ -70,14 +73,14 @@ class FingerprintResult(StrictModel):
 
 
 class ImageResult(StrictModel):
-    imageId: str
+    imageId: UUID
     filter: FilterResult
     labels: list[ImageLabel]
     fingerprint: FingerprintResult
 
 
 class TargetGroup(StrictModel):
-    groupId: str
+    groupId: UUID
     score: float
 
 

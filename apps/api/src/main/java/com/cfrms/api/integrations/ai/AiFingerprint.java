@@ -1,4 +1,6 @@
 package com.cfrms.api.integrations.ai;
 
-public record AiFingerprint(String imageId, String fingerprint, String fingerprintVersion) {
+import java.util.UUID;
+
+public record AiFingerprint(UUID imageId, String fingerprint, String fingerprintVersion) {
 }

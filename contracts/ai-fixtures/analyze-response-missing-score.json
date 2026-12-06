@@ -1,0 +1,32 @@
+{
+  "modelVersion": "mock-ai-1.0",
+  "processingTimeMs": 42,
+  "images": [
+    {
+      "imageId": "30000000-0000-4000-8000-000000000001",
+      "filter": {
+        "invalid": false,
+        "reason": null
+      },
+      "labels": [
+        {
+          "name": "waste",
+          "confidence": 0.920
+        }
+      ],
+      "fingerprint": {
+        "value": "fixture-fingerprint-v1",
+        "version": "mock-1"
+      }
+    }
+  ],
+  "report": {
+    "suggestedPriority": "HIGH",
+    "wasteTypes": ["construction_waste"],
+    "targetGroups": [
+      {
+        "groupId": "40000000-0000-4000-8000-000000000001"
+      }
+    ]
+  }
+}

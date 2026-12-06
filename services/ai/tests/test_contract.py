@@ -34,11 +34,9 @@ def test_valid_request_fixture_matches_response(client):
     AnalyzeResponse.model_validate(response.json())
 
     body = response.json()
-    assert body["modelVersion"]
-    assert body["processingTimeMs"] >= 1
-    assert len(body["report"]["targetGroups"]) <= 1
-    assert body["images"][0]["filter"]["invalid"] is False
-    assert body["images"][0]["fingerprint"]["version"] == "mock-1"
+    expected = load("analyze-response.json")
+    expected["processingTimeMs"] = body["processingTimeMs"]
+    assert body == expected
 
 
 def test_extra_request_field_is_rejected():
@@ -49,6 +47,26 @@ def test_extra_request_field_is_rejected():
 def test_extra_response_field_is_rejected():
     with pytest.raises(ValidationError):
         AnalyzeResponse.model_validate(load("analyze-response-extra-field.json"))
+
+
+def test_nested_extra_response_field_is_rejected():
+    with pytest.raises(ValidationError):
+        AnalyzeResponse.model_validate(load("analyze-response-nested-extra-field.json"))
+
+
+@pytest.mark.parametrize(
+    ("fixture_name", "model"),
+    [
+        ("analyze-request-missing-threshold.json", AnalyzeRequest),
+        ("analyze-response-missing-processing-time.json", AnalyzeResponse),
+        ("analyze-response-missing-invalid.json", AnalyzeResponse),
+        ("analyze-response-missing-confidence.json", AnalyzeResponse),
+        ("analyze-response-missing-score.json", AnalyzeResponse),
+    ],
+)
+def test_missing_required_fields_are_rejected(fixture_name, model):
+    with pytest.raises(ValidationError):
+        model.model_validate(load(fixture_name))
 
 
 def test_empty_target_group_fixture():

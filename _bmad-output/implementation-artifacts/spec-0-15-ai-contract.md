@@ -68,11 +68,13 @@ context:
 
 - FastAPI/Pydantic 2 skeleton uses a mock pipeline; no real CLIP or YOLO inference is enabled.
 - The Java integration contract is split into top-level records to satisfy the repository DTO architecture rules.
-- Backend health now reports `db` and `ai` and returns 503 when either probe is down.
+- Backend health reports `db` and `ai`; overall status/HTTP status follow the database, while the AI substatus is refreshed by a background probe every 10 seconds and does not block `/health`.
 - Local Compose exposes port 8080 for API and 5432 only for loopback PostgreSQL; AI has only `expose: 8000` and no host port mapping.
-- Verified: 49 backend unit/ArchUnit tests passed, 65 backend integration tests passed, 5 Python AI fixture/HTTP tests passed.
+- This revision: 11 Python AI fixture/HTTP tests passed; locked production dependencies resolve successfully. Backend tests and Docker image build remain unverified in this environment because Maven exits during CLI startup with a logger `NullPointerException` and the Docker daemon is unavailable. Compose configuration validation passed.
 
 ## Spec Change Log
+
+- 2026-12-06: Health behavior is clarified to keep AI availability diagnostic rather than gating backend availability, in line with PRD FR-12; the AI probe refreshes every 10 seconds outside the health request.
 
 ## Review Triage Log
 
@@ -83,8 +85,8 @@ Tên field do fixture quyết định. Epic 3 sửa request/response bằng thay
 ## Verification
 
 **Commands:**
-- `uv run --project services/ai pytest services/ai/tests -q` -- expected: tất cả test fixture/Pydantic/FastAPI pass.
+- `uv sync --locked --all-groups` followed by `uv run --locked pytest tests -q` in `services/ai` -- expected: tất cả test fixture/Pydantic/FastAPI pass.
 - `./mvnw -B --no-transfer-progress clean verify` trong `apps/api` -- expected: backend build và fixture strict pass.
 - `docker compose --env-file deploy/.env -f deploy/compose.local.yaml up -d --build` -- expected: backend, PostgreSQL và AI khởi động.
-- `curl.exe -i http://localhost:8080/api/v1/health` -- expected: HTTP 200/503 theo probe, JSON có `db` và `ai`.
-- `docker compose ... config` -- expected: service `ai` không có phần `ports`.
+- `curl.exe -i http://localhost:8080/api/v1/health` -- expected: HTTP 200 khi DB UP, kể cả khi AI DOWN; JSON có `db` và `ai`.
+- `docker compose --file deploy/compose.local.yaml config --quiet` -- expected: service `ai` không có phần `ports`.

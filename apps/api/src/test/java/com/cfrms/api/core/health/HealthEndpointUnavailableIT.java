@@ -45,13 +45,13 @@ class HealthEndpointUnavailableIT {
 	}
 
 	@Test
-	void healthReturnsServiceUnavailableWhenAiProbeFails() throws Exception {
+	void healthRemainsAvailableWhenAiProbeFails() throws Exception {
 		when(databaseHealthProbe.isAvailable()).thenReturn(true);
 		when(aiHealthProbe.isAvailable()).thenReturn(false);
 
 		mockMvc.perform(get("/api/v1/health"))
-			.andExpect(status().isServiceUnavailable())
-			.andExpect(jsonPath("$.status").value("DOWN"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("UP"))
 			.andExpect(jsonPath("$.db").value("UP"))
 			.andExpect(jsonPath("$.ai").value("DOWN"));
 	}

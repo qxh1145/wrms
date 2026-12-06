@@ -15,5 +15,6 @@ MODELS.md   # license model và dataset
 Chạy test:
 
 ```bash
-uv run --project services/ai --with pytest --with fastapi --with pydantic --with httpx pytest services/ai/tests -q
+uv sync --locked --all-groups
+uv run --locked pytest tests -q
 ```

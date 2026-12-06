@@ -1,0 +1,40 @@
+{
+  "reportId": "10000000-0000-4000-8000-000000000001",
+  "categoryId": "20000000-0000-4000-8000-000000000001",
+  "areaCode": "HOA_XUAN",
+  "occurredAt": "2026-12-03T14:30:00Z",
+  "scope": {
+    "wasteRecognition": true,
+    "hazardAndMedicalLabels": true
+  },
+  "thresholds": {
+    "invalidImage": 0.500,
+    "duplicateImage": 0.850,
+    "wasteType": 0.600,
+    "hazard": 0.750
+  },
+  "images": [
+    {
+      "imageId": "30000000-0000-4000-8000-000000000001",
+      "signedUrl": "https://ai.invalid/files/30000000-0000-4000-8000-000000000001?signature=fixture",
+      "fingerprint": "fixture-fingerprint-v1",
+      "fingerprintVersion": "mock-1"
+    }
+  ],
+  "comparisonGroups": [
+    {
+      "groupId": "40000000-0000-4000-8000-000000000001",
+      "categoryId": "20000000-0000-4000-8000-000000000001",
+      "latitude": 16.052,
+      "longitude": 108.231,
+      "occurredAt": "2026-12-02T08:00:00Z",
+      "fingerprints": [
+        {
+          "imageId": "30000000-0000-4000-8000-000000000099",
+          "fingerprint": "comparison-fingerprint-v1",
+          "fingerprintVersion": "mock-1"
+        }
+      ]
+    }
+  ]
+}

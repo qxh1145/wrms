@@ -1,4 +1,6 @@
 package com.cfrms.api.integrations.ai;
 
-public record AiTargetGroup(String groupId, double score) {
+import java.util.UUID;
+
+public record AiTargetGroup(UUID groupId, double score) {
 }

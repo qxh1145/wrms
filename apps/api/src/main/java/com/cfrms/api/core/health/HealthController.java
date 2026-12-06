@@ -27,8 +27,8 @@ public class HealthController {
 		boolean aiUp = aiHealthProbe.isAvailable();
 		HealthStatus db = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
 		HealthStatus ai = aiUp ? HealthStatus.UP : HealthStatus.DOWN;
-		HealthStatus status = dbUp && aiUp ? HealthStatus.UP : HealthStatus.DOWN;
-		HttpStatus httpStatus = dbUp && aiUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
+		HealthStatus status = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
+		HttpStatus httpStatus = dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
 		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db, ai));
 	}
 }
