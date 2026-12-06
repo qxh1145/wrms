@@ -25,6 +25,7 @@ class BoundaryGeometry {
     required  this.type,
   });
 
+      /// GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)
   @JsonKey(
     
     name: r'coordinates',
@@ -33,7 +34,7 @@ class BoundaryGeometry {
   )
 
 
-  final List<List<List<double>>> coordinates;
+  final List<Object> coordinates;
 
 
 
@@ -45,7 +46,7 @@ class BoundaryGeometry {
   )
 
 
-  final String type;
+  final BoundaryGeometryTypeEnum type;
 
 
 
@@ -71,4 +72,19 @@ class BoundaryGeometry {
   }
 
 }
+
+enum BoundaryGeometryTypeEnum {
+@JsonValue(r'Polygon')
+polygon(r'Polygon'),
+@JsonValue(r'MultiPolygon')
+multiPolygon(r'MultiPolygon');
+
+const BoundaryGeometryTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

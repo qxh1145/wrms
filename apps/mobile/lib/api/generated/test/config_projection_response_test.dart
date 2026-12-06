@@ -17,6 +17,11 @@ void main() {
       // TODO
     });
 
+    // List<DateTime?> compensatoryWorkdays
+    test('to test the property `compensatoryWorkdays`', () async {
+      // TODO
+    });
+
     // int defaultProcessingWorkingDays
     test('to test the property `defaultProcessingWorkingDays`', () async {
       // TODO

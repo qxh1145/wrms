@@ -7,7 +7,8 @@ void main() {
   // TODO add properties to the entity
 
   group(BoundaryGeometry, () {
-    // List<List<List<double>>> coordinates
+    // GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)
+    // List<Object> coordinates
     test('to test the property `coordinates`', () async {
       // TODO
     });

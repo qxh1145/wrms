@@ -26,6 +26,7 @@ public record ConfigProjectionResponse(
 		@Schema(nullable = true) String nightWindowEnd,
 		@Schema(nullable = true) Integer duplicateRadiusMeters,
 		@Schema(nullable = true) List<LocalDate> holidays,
+		@Schema(nullable = true) List<LocalDate> compensatoryWorkdays,
 		@Schema(nullable = true) Integer retentionYears,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED) BoundaryFeatureCollection boundary) {
 }

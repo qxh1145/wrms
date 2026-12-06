@@ -140,7 +140,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + assigneeSession.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"));
 	}
@@ -181,7 +182,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 	}
@@ -230,7 +232,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/resident/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + residentSession.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("WRONG_PLATFORM"))
 			.andExpect(jsonPath("$.message").value(ClientType.MINI_APP.wrongPlatformMessage()));

@@ -264,10 +264,10 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 
 ## Settings, working calendar, boundary GeoJSON, and mobile 426 gate (Story 0.9)
 
-- `core/settings`: Flyway `setting` table + `SettingKey` enum (unknown DB keys fail startup); missing-only startup seeding from `config/seed/settings-default.json` recording `CONFIG` `SYSTEM` events via `core/history` without overwriting Admin edits; `GET /api/v1/config` returning role-scoped projections, `sourceUrl`, git `commit`, and `config/boundary.geojson` (with zero secrets); `cfrms.deployment.source-url` required outside `local` profile.
-- `core/settings.BoundaryService`: JTS `1.20.0` containment check over `HOA_CHAU`, `HOA_PHUOC`, and `HOA_XUAN` polygons (built from OpenStreetMap ODbL 1.0 relations; deterministic alphabetical edge tie-break `HOA_CHAU` < `HOA_PHUOC` < `HOA_XUAN`).
-- `core/settings.MobileAppVersionFilter`: enforces `min_mobile_app_version` against `X-App-Version` with HTTP `426 APP_VERSION_TOO_OLD` on all routes except `/api/v1/health` and `/api/v1/files/**`.
-- `core/calendar.WorkingDayCalendar`: working-day arithmetic in `Asia/Ho_Chi_Minh`, skipping weekends and configured `holidays`.
+- `core/settings`: Flyway `setting` table + `SettingKey` enum (startup fails on unknown keys, mismatched types, or invalid setting values); missing-only startup seeding from `config/seed/settings-default.json` recording `CONFIG` `SYSTEM` events via `core/history` without overwriting Admin edits; `GET /api/v1/config` returning role-scoped projections, `sourceUrl`, git `commit`, and `config/boundary.geojson` (with zero secrets); `cfrms.deployment.source-url` and `cfrms.deployment.signing-secret` required outside `local` profile.
+- `core/settings.BoundaryService`: JTS `1.20.0` containment check over `HOA_CHAU`, `HOA_PHUOC`, and `HOA_XUAN` polygons/`MultiPolygon`s (built from OpenStreetMap ODbL 1.0 relations; deterministic alphabetical edge tie-break `HOA_CHAU` < `HOA_PHUOC` < `HOA_XUAN`).
+- `core/settings.MobileAppVersionFilter`: enforces `min_mobile_app_version` (default `0.1.0`) against `X-App-Version` for mobile callers (rejecting missing, invalid, or outdated headers with HTTP `426 APP_VERSION_TOO_OLD` on all routes except `/api/v1/health` and `/api/v1/files/**`).
+- `core/calendar.WorkingDayCalendar`: working-day arithmetic in `Asia/Ho_Chi_Minh`, skipping configured `holidays` and weekends while respecting Saturday/Sunday `compensatory_workdays`.
 
 ## What Stories 0.4, 0.5, 0.6, 0.7, 0.8, and 0.9 implement and defer
 

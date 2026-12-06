@@ -86,6 +86,9 @@ public class ConfigController {
 			? Integer.parseInt(requireValue(settings, SettingKey.DUPLICATE_RADIUS_METERS))
 			: null;
 		List<LocalDate> holidays = isOfficerOrAdmin ? settingsService.getHolidays(settings) : null;
+		List<LocalDate> compensatoryWorkdays = isOfficerOrAdmin
+			? settingsService.getCompensatoryWorkdays(settings)
+			: null;
 
 		Integer retentionYears = role == Role.ADMIN
 			? Integer.parseInt(requireValue(settings, SettingKey.RETENTION_YEARS))
@@ -104,6 +107,7 @@ public class ConfigController {
 			nightWindowEnd,
 			duplicateRadiusMeters,
 			holidays,
+			compensatoryWorkdays,
 			retentionYears,
 			boundaryService.boundaryGeoJson()
 		);

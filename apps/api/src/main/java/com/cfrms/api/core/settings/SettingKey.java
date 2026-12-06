@@ -3,8 +3,8 @@ package com.cfrms.api.core.settings;
 import java.util.Optional;
 
 /**
- * Exhaustive compile-time catalog of allowed {@code setting} keys (AD-16 rule 1).
- * Startup fails if the database contains any key missing from this enum.
+ * Exhaustive compile-time catalog of allowed non-secret {@code setting} keys (AD-16 rule 1).
+ * Startup fails if the database contains any key missing from this enum or any invalid value.
  */
 public enum SettingKey {
 
@@ -17,7 +17,7 @@ public enum SettingKey {
 	MAX_UPLOAD_SIZE_MB("max_upload_size_mb", SettingValueType.INTEGER),
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	HOLIDAYS("holidays", SettingValueType.JSON),
-	WEBHOOK_SIGNING_SECRET("webhook_signing_secret", SettingValueType.STRING);
+	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON);
 
 	private final String key;
 	private final SettingValueType valueType;

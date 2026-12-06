@@ -73,22 +73,18 @@
         "type" : "object"
       },
       "BoundaryGeometry" : {
-        "description" : "GeoJSON Polygon geometry coordinates",
+        "description" : "GeoJSON Polygon or MultiPolygon geometry coordinates",
         "properties" : {
           "coordinates" : {
+            "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
             "items" : {
-              "items" : {
-                "items" : {
-                  "format" : "double",
-                  "type" : "number"
-                },
-                "type" : "array"
-              },
-              "type" : "array"
+              "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
+              "type" : "object"
             },
             "type" : "array"
           },
           "type" : {
+            "enum" : [ "Polygon", "MultiPolygon" ],
             "type" : "string"
           }
         },
@@ -116,6 +112,15 @@
           },
           "commit" : {
             "type" : "string"
+          },
+          "compensatoryWorkdays" : {
+            "items" : {
+              "format" : "date",
+              "nullable" : true,
+              "type" : "string"
+            },
+            "nullable" : true,
+            "type" : "array"
           },
           "defaultProcessingWorkingDays" : {
             "format" : "int32",

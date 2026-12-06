@@ -3,8 +3,10 @@ package com.cfrms.api.core.settings;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.InputStream;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -20,8 +22,8 @@ class SettingKeyAndVersionTest {
 	void comparesSemanticVersionsNumerically() {
 		SemverVersion v10 = SemverVersion.parse("1.10.0").orElseThrow();
 		SemverVersion v2 = SemverVersion.parse("1.2.9").orElseThrow();
-		SemverVersion min = SemverVersion.parse("1.0.0").orElseThrow();
-		SemverVersion older = SemverVersion.parse("0.9.9").orElseThrow();
+		SemverVersion min = SemverVersion.parse("0.1.0").orElseThrow();
+		SemverVersion older = SemverVersion.parse("0.0.9").orElseThrow();
 
 		assertThat(v10).isGreaterThan(v2);
 		assertThat(v2).isGreaterThan(min);
@@ -32,16 +34,26 @@ class SettingKeyAndVersionTest {
 	}
 
 	@Test
-	void everySeedSettingMatchesAnEnumConstantAndValueType() throws Exception {
+	void everySeedSettingMatchesAnEnumConstantAndContainsNoSecrets() throws Exception {
 		ClassPathResource resource = new ClassPathResource("config/seed/settings-default.json");
 		try (InputStream in = resource.getInputStream()) {
 			List<Map<String, String>> rows = jsonMapper.readValue(in, new TypeReference<>() {
 			});
 			assertThat(rows).hasSize(SettingKey.values().length);
 			for (Map<String, String> row : rows) {
-				SettingKey key = SettingKey.fromKey(row.get("key")).orElseThrow();
+				String keyName = row.get("key");
+				assertThat(keyName).doesNotContain("secret").doesNotContain("password");
+				SettingKey key = SettingKey.fromKey(keyName).orElseThrow();
 				assertThat(SettingValueType.valueOf(row.get("valueType"))).isEqualTo(key.valueType());
 			}
+			Map<String, String> byKey = rows.stream()
+				.collect(Collectors.toMap(r -> r.get("key"), r -> r.get("value")));
+			assertThat(byKey.get("min_mobile_app_version")).isEqualTo("0.1.0");
+			List<LocalDate> holidays = jsonMapper.readValue(byKey.get("holidays"), new TypeReference<List<String>>() {
+			}).stream().map(LocalDate::parse).toList();
+			assertThat(holidays).anyMatch(d -> d.getYear() == 2026).anyMatch(d -> d.getYear() == 2027);
+			assertThat(holidays).contains(LocalDate.of(2026, 2, 16), LocalDate.of(2026, 4, 27), LocalDate.of(2027, 2, 8));
+			assertThat(byKey.get("compensatory_workdays")).contains("2026-08-22");
 		}
 	}
 }

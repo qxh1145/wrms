@@ -49,9 +49,13 @@ public abstract class AbstractScopeIntegrationTest {
 				.cookie(new Cookie(authProperties.cookieName(), session.rawToken()))
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, ClientType.WEB.wireValue()));
 		}
-		return mockMvc.perform(get(uri)
+		var builder = get(uri)
 			.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
-			.header(SessionAuthenticationFilter.CLIENT_HEADER, session.clientType().wireValue()));
+			.header(SessionAuthenticationFilter.CLIENT_HEADER, session.clientType().wireValue());
+		if (session.clientType() == ClientType.MOBILE) {
+			builder.header("X-App-Version", "0.1.0");
+		}
+		return mockMvc.perform(builder);
 	}
 
 	protected void assertOutOfScopeGetReturns404(String itemUri, CreatedSession session) throws Exception {

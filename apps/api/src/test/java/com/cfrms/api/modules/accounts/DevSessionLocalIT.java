@@ -129,7 +129,8 @@ class DevSessionLocalIT {
 
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + assigneeToken)
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"));
 	}

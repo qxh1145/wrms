@@ -14,6 +14,8 @@ export interface ConfigProjectionResponse {
   boundary: BoundaryFeatureCollection;
   commit: string;
   /** @nullable */
+  compensatoryWorkdays?: (string | null)[] | null;
+  /** @nullable */
   defaultProcessingWorkingDays?: number | null;
   /** @nullable */
   duplicateRadiusMeters?: number | null;

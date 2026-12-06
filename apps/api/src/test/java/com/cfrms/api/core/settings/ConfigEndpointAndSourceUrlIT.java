@@ -2,6 +2,7 @@ package com.cfrms.api.core.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,7 +22,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -31,6 +31,7 @@ import com.cfrms.api.ApiApplication;
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.auth.AuthProbeSupport;
 import com.cfrms.api.core.auth.AuthProperties;
+import com.cfrms.api.core.auth.ClientType;
 import com.cfrms.api.core.auth.CreatedSession;
 import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.auth.SessionAuthenticationFilter;
@@ -53,18 +54,11 @@ class ConfigEndpointAndSourceUrlIT {
 	private AuthProperties authProperties;
 
 	@Autowired
-	private JdbcTemplate jdbcTemplate;
-
-	@Autowired
 	private JdbcConnectionDetails jdbcConnectionDetails;
 
 	@BeforeEach
-	void cleanAuthAndSeedSecret() {
+	void cleanAuth() {
 		authProbeSupport.cleanAuthTables();
-		jdbcTemplate.update(
-			"UPDATE setting SET value = 'super-secret-value-never-exposed' WHERE key = ?",
-			SettingKey.WEBHOOK_SIGNING_SECRET.key()
-		);
 	}
 
 	@Test
@@ -100,7 +94,7 @@ class ConfigEndpointAndSourceUrlIT {
 		MvcResult result = mockMvc.perform(authenticatedGet(Role.TASK_ASSIGNEE))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"))
-			.andExpect(jsonPath("$.minMobileAppVersion").value("1.0.0"))
+			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
 			.andReturn();
@@ -117,7 +111,8 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.nightWindowStart").value("22:00"))
 			.andExpect(jsonPath("$.nightWindowEnd").value("06:00"))
 			.andExpect(jsonPath("$.duplicateRadiusMeters").value(100))
-			.andExpect(jsonPath("$.holidays", hasSize(4)))
+			.andExpect(jsonPath("$.holidays", hasSize(greaterThan(20))))
+			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
 			.andReturn();
@@ -130,7 +125,7 @@ class ConfigEndpointAndSourceUrlIT {
 		MvcResult result = mockMvc.perform(authenticatedGet(Role.ADMIN))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("ADMIN"))
-			.andExpect(jsonPath("$.minMobileAppVersion").value("1.0.0"))
+			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.defaultProcessingWorkingDays").value(10))
 			.andExpect(jsonPath("$.retentionYears").value(5))
 			.andReturn();
@@ -146,13 +141,14 @@ class ConfigEndpointAndSourceUrlIT {
 	}
 
 	@Test
-	void failsStartupOutsideLocalWhenSourceUrlIsMissingButAllowsLocalWithoutSourceUrl() {
+	void failsStartupOutsideLocalWhenSourceUrlOrSigningSecretIsMissingButAllowsLocalWithoutThem() {
 		assertThatThrownBy(() -> {
 			try (ConfigurableApplicationContext ignored = new SpringApplicationBuilder(ApiApplication.class)
 				.web(WebApplicationType.NONE)
 				.profiles("prod")
 				.run(
 					"--cfrms.deployment.source-url=",
+					"--cfrms.deployment.signing-secret=prod-secret-value",
 					"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
 					"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
 					"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
@@ -163,11 +159,29 @@ class ConfigEndpointAndSourceUrlIT {
 		})
 			.hasStackTraceContaining("source-url");
 
+		assertThatThrownBy(() -> {
+			try (ConfigurableApplicationContext ignored = new SpringApplicationBuilder(ApiApplication.class)
+				.web(WebApplicationType.NONE)
+				.profiles("prod")
+				.run(
+					"--cfrms.deployment.source-url=https://github.com/cfrms/wrms",
+					"--cfrms.deployment.signing-secret=",
+					"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
+					"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
+					"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
+					"--spring.flyway.out-of-order=true"
+				)) {
+				// expected failure
+			}
+		})
+			.hasStackTraceContaining("signing-secret");
+
 		try (ConfigurableApplicationContext localCtx = new SpringApplicationBuilder(ApiApplication.class)
 			.web(WebApplicationType.NONE)
 			.profiles("local")
 			.run(
 				"--cfrms.deployment.source-url=",
+				"--cfrms.deployment.signing-secret=",
 				"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
 				"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
 				"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
@@ -188,12 +202,16 @@ class ConfigEndpointAndSourceUrlIT {
 		else {
 			builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken());
 		}
+		if (role.expectedClientType() == ClientType.MOBILE) {
+			builder.header(MobileAppVersionFilter.APP_VERSION_HEADER, "0.1.0");
+		}
 		return builder;
 	}
 
 	private static void assertNoSecretsLeaked(String rawJson) {
-		assertThat(rawJson).doesNotContain("super-secret-value-never-exposed");
-		assertThat(rawJson).doesNotContain("webhookSigningSecret");
+		assertThat(rawJson).doesNotContain("test-only-signing-secret");
+		assertThat(rawJson).doesNotContain("signingSecret");
+		assertThat(rawJson).doesNotContain("signing_secret");
 		assertThat(rawJson).doesNotContain("webhook_signing_secret");
 	}
 }

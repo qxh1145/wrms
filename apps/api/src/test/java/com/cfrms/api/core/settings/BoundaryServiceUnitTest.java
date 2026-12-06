@@ -57,6 +57,28 @@ class BoundaryServiceUnitTest {
 	}
 
 	@Test
+	void supportsMultiPolygonGeoJsonGeometriesEndToEnd() {
+		String multiPolygonGeoJson = """
+			{
+			  "type": "FeatureCollection",
+			  "features": [
+			    {"type":"Feature","properties":{"areaCode":"HOA_CHAU","name":"A"},"geometry":{"type":"MultiPolygon","coordinates":[[[[0,0],[2,0],[2,2],[0,2],[0,0]]],[[[10,10],[12,10],[12,12],[10,12],[10,10]]]]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_PHUOC","name":"B"},"geometry":{"type":"Polygon","coordinates":[[[3,0],[5,0],[5,2],[3,2],[3,0]]]}},
+			    {"type":"Feature","properties":{"areaCode":"HOA_XUAN","name":"C"},"geometry":{"type":"Polygon","coordinates":[[[6,0],[8,0],[8,2],[6,2],[6,0]]]}}
+			  ]
+			}
+			""";
+		BoundaryService service = new BoundaryService(
+			jsonMapper,
+			new ByteArrayInputStream(multiPolygonGeoJson.getBytes(StandardCharsets.UTF_8))
+		);
+		assertThat(service.findArea(1.0, 1.0)).contains(AreaCode.HOA_CHAU);
+		assertThat(service.findArea(11.0, 11.0)).contains(AreaCode.HOA_CHAU);
+		assertThat(service.findArea(1.0, 4.0)).contains(AreaCode.HOA_PHUOC);
+		assertThat(service.findArea(20.0, 20.0)).isEmpty();
+	}
+
+	@Test
 	void rejectsOverlappingPolygonsInBoundaryGeoJson() {
 		String overlappingGeoJson = """
 			{

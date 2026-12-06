@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **boundary** | [**BoundaryFeatureCollection**](BoundaryFeatureCollection.md) |  | 
 **commit** | **String** |  | 
+**compensatoryWorkdays** | [**List&lt;DateTime?&gt;**](DateTime.md) |  | [optional] 
 **defaultProcessingWorkingDays** | **int** |  | [optional] 
 **duplicateRadiusMeters** | **int** |  | [optional] 
 **holidays** | [**List&lt;DateTime?&gt;**](DateTime.md) |  | [optional] 

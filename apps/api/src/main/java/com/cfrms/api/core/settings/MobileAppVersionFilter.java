@@ -23,9 +23,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Enforces {@code SettingKey.MIN_MOBILE_APP_VERSION} for mobile requests carrying
- * {@code X-App-Version} on all routes except {@code /api/v1/health} and
- * {@code /api/v1/files/**} (AD-1 rule 6).
+ * Enforces {@code SettingKey.MIN_MOBILE_APP_VERSION} for mobile requests (identified by
+ * {@code X-Client: mobile}, an authenticated {@link ClientType#MOBILE} session, or a
+ * supplied {@code X-App-Version} header without a non-mobile client declaration) on all
+ * routes except {@code /api/v1/health} and {@code /api/v1/files/**} (AD-1 rule 6).
+ * Missing or invalid {@code X-App-Version} from mobile callers is rejected with HTTP 426.
  */
 @Component
 public class MobileAppVersionFilter extends OncePerRequestFilter {
@@ -64,7 +66,7 @@ public class MobileAppVersionFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
 			FilterChain filterChain) throws ServletException, IOException {
 		String rawVersion = request.getHeader(APP_VERSION_HEADER);
-		if (rawVersion == null || !isMobileRequest(request)) {
+		if (!isMobileRequest(request, rawVersion)) {
 			filterChain.doFilter(request, response);
 			return;
 		}
@@ -87,7 +89,7 @@ public class MobileAppVersionFilter extends OncePerRequestFilter {
 		filterChain.doFilter(request, response);
 	}
 
-	private static boolean isMobileRequest(HttpServletRequest request) {
+	private static boolean isMobileRequest(HttpServletRequest request, String rawVersionHeader) {
 		String clientHeader = request.getHeader(CLIENT_HEADER);
 		if (clientHeader != null && !clientHeader.isBlank()) {
 			return ClientType.fromWireValue(clientHeader.trim())
@@ -98,7 +100,7 @@ public class MobileAppVersionFilter extends OncePerRequestFilter {
 		if (auth != null && auth.getPrincipal() instanceof AuthenticatedActor actor) {
 			return actor.clientType() == ClientType.MOBILE;
 		}
-		return true;
+		return rawVersionHeader != null;
 	}
 
 	private static String pathWithinApplication(HttpServletRequest request) {

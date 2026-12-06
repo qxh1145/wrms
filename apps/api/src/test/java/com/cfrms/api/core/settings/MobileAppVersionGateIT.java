@@ -2,6 +2,7 @@ package com.cfrms.api.core.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +19,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -70,7 +72,7 @@ class MobileAppVersionGateIT {
 	@AfterEach
 	void restoreDefaultMinVersion() {
 		jdbcTemplate.update(
-			"UPDATE setting SET value = '1.0.0' WHERE key = ?",
+			"UPDATE setting SET value = '0.1.0' WHERE key = ?",
 			SettingKey.MIN_MOBILE_APP_VERSION.key()
 		);
 	}
@@ -92,11 +94,37 @@ class MobileAppVersionGateIT {
 	}
 
 	@Test
-	void rejectsOutdatedMobileVersionWith426OnProtectedRoutesButAllowsHealthAndFiles() throws Exception {
+	void rejectsMissingInvalidOrOutdatedMobileVersionWith426WhileKeepingHealthAndFilesExempt() throws Exception {
 		UUID assigneeId = authProbeSupport.insertUser(Role.TASK_ASSIGNEE);
 		CreatedSession session = authProbeSupport.createSession(assigneeId, Role.TASK_ASSIGNEE);
 
-		// Outdated version against business and config routes -> 426 APP_VERSION_TOO_OLD
+		// Missing X-App-Version on mobile requests must NOT bypass the 426 gate
+		mockMvc.perform(get("/api/v1/assignee/__test-guard")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
+				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile"))
+			.andExpect(status().is(426))
+			.andExpect(jsonPath("$.code").value("APP_VERSION_TOO_OLD"));
+
+		mockMvc.perform(get("/api/v1/assignee/__test-guard")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken()))
+			.andExpect(status().is(426))
+			.andExpect(jsonPath("$.code").value("APP_VERSION_TOO_OLD"));
+
+		mockMvc.perform(post("/api/v1/auth/dev-session")
+				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"role\":\"TASK_ASSIGNEE\"}"))
+			.andExpect(status().is(426))
+			.andExpect(jsonPath("$.code").value("APP_VERSION_TOO_OLD"));
+
+		// Invalid or outdated version -> 426 APP_VERSION_TOO_OLD
+		mockMvc.perform(get("/api/v1/assignee/__test-guard")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
+				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile")
+				.header(MobileAppVersionFilter.APP_VERSION_HEADER, "invalid"))
+			.andExpect(status().is(426))
+			.andExpect(jsonPath("$.code").value("APP_VERSION_TOO_OLD"));
+
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
 				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile")
@@ -107,14 +135,18 @@ class MobileAppVersionGateIT {
 		mockMvc.perform(get("/api/v1/config")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
 				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile")
-				.header(MobileAppVersionFilter.APP_VERSION_HEADER, "1.0.0"))
+				.header(MobileAppVersionFilter.APP_VERSION_HEADER, "0.1.0"))
 			.andExpect(status().is(426))
 			.andExpect(jsonPath("$.code").value("APP_VERSION_TOO_OLD"));
 
-		// Exempt routes (/health and /files/**) must NOT trigger 426 even with outdated version
+		// Exempt routes (/health and /files/**) must NOT trigger 426 even without or with outdated version
 		mockMvc.perform(get("/api/v1/health")
 				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile")
 				.header(MobileAppVersionFilter.APP_VERSION_HEADER, "0.1.0"))
+			.andExpect(status().isOk());
+
+		mockMvc.perform(get("/api/v1/health")
+				.header(MobileAppVersionFilter.CLIENT_HEADER, "mobile"))
 			.andExpect(status().isOk());
 
 		int filesStatus = mockMvc.perform(get("/api/v1/files/report-1.jpg")

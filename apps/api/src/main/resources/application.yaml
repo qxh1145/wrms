@@ -67,6 +67,7 @@ cfrms:
   deployment:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
+    signing-secret: ${CFRMS_SIGNING_SECRET:}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

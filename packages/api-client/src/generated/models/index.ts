@@ -12,6 +12,8 @@ export * from './apiErrorField';
 export * from './boundaryFeature';
 export * from './boundaryFeatureCollection';
 export * from './boundaryGeometry';
+export * from './boundaryGeometryCoordinatesItem';
+export * from './boundaryGeometryType';
 export * from './boundaryProperties';
 export * from './configProjectionResponse';
 export * from './healthResponse';

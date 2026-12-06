@@ -101,7 +101,7 @@ class SettingsStartupAndSeedIT {
 		}
 		finally {
 			jdbcTemplate.update(
-				"UPDATE setting SET value = '1.0.0' WHERE key = ?",
+				"UPDATE setting SET value = '0.1.0' WHERE key = ?",
 				SettingKey.MIN_MOBILE_APP_VERSION.key()
 			);
 		}
@@ -115,23 +115,77 @@ class SettingsStartupAndSeedIT {
 			unknownKey
 		);
 		try {
-			assertThatThrownBy(() -> {
-				try (ConfigurableApplicationContext ignored = new SpringApplicationBuilder(ApiApplication.class)
-					.web(WebApplicationType.NONE)
-					.profiles("local")
-					.run(
-						"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
-						"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
-						"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
-						"--spring.flyway.out-of-order=true"
-					)) {
-					// should fail during SettingsStartupRunner before completing startup
-				}
-			})
+			assertThatThrownBy(this::bootMinimalContext)
 				.hasStackTraceContaining(unknownKey);
 		}
 		finally {
 			jdbcTemplate.update("DELETE FROM setting WHERE key = ?", unknownKey);
+		}
+	}
+
+	@Test
+	void failsStartupWhenDatabaseSettingValuesHaveInvalidFormats() {
+		String originalVersion = settingsService.getString(SettingKey.MIN_MOBILE_APP_VERSION);
+		String originalHolidays = settingsService.getString(SettingKey.HOLIDAYS);
+		String originalUploadMb = settingsService.getString(SettingKey.MAX_UPLOAD_SIZE_MB);
+
+		try {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = 'not-semver' WHERE key = ?",
+				SettingKey.MIN_MOBILE_APP_VERSION.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining(SettingKey.MIN_MOBILE_APP_VERSION.key());
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalVersion, SettingKey.MIN_MOBILE_APP_VERSION.key()
+			);
+
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '{bad-json' WHERE key = ?",
+				SettingKey.HOLIDAYS.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining(SettingKey.HOLIDAYS.key());
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalHolidays, SettingKey.HOLIDAYS.key()
+			);
+
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '-5' WHERE key = ?",
+				SettingKey.MAX_UPLOAD_SIZE_MB.key()
+			);
+			assertThatThrownBy(this::bootMinimalContext)
+				.hasStackTraceContaining(SettingKey.MAX_UPLOAD_SIZE_MB.key());
+		}
+		finally {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalVersion, SettingKey.MIN_MOBILE_APP_VERSION.key()
+			);
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalHolidays, SettingKey.HOLIDAYS.key()
+			);
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalUploadMb, SettingKey.MAX_UPLOAD_SIZE_MB.key()
+			);
+		}
+	}
+
+	private void bootMinimalContext() {
+		try (ConfigurableApplicationContext ignored = new SpringApplicationBuilder(ApiApplication.class)
+			.web(WebApplicationType.NONE)
+			.profiles("local")
+			.run(
+				"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
+				"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
+				"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
+				"--spring.flyway.out-of-order=true"
+			)) {
+			// should fail during SettingsStartupRunner
 		}
 	}
 }

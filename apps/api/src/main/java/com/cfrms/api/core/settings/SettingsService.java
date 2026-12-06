@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -25,7 +26,8 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Runtime settings loader, startup seed synchronizer, and typed accessor (AD-16).
+ * Runtime settings loader, startup seed synchronizer, strict value validator, and typed
+ * accessor (AD-16).
  */
 @Service
 public class SettingsService {
@@ -51,13 +53,15 @@ public class SettingsService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int synchronizeAndVerifyAtStartup() {
 		List<SettingEntity> existing = settingRepository.findAll();
+		Map<SettingKey, String> effectiveValues = new EnumMap<>(SettingKey.class);
 		Set<String> existingKeys = new HashSet<>(existing.size());
 		for (SettingEntity entity : existing) {
 			String key = entity.getKey();
-			if (SettingKey.fromKey(key).isEmpty()) {
-				throw new IllegalStateException("Unknown setting key found in database: " + key);
-			}
+			SettingKey settingKey = SettingKey.fromKey(key)
+				.orElseThrow(() -> new IllegalStateException("Unknown setting key found in database: " + key));
+			validateSettingValue(settingKey, entity.getValueType(), entity.getValue());
 			existingKeys.add(key);
+			effectiveValues.put(settingKey, entity.getValue());
 		}
 
 		List<SeedEntry> defaults = loadSeedEntries();
@@ -65,9 +69,7 @@ public class SettingsService {
 		for (SeedEntry entry : defaults) {
 			SettingKey settingKey = SettingKey.fromKey(entry.key())
 				.orElseThrow(() -> new IllegalStateException("Unknown setting key in seed file: " + entry.key()));
-			if (settingKey.valueType() != entry.valueType()) {
-				throw new IllegalStateException("Mismatched valueType for seed setting key: " + entry.key());
-			}
+			validateSettingValue(settingKey, entry.valueType(), entry.value());
 			if (!existingKeys.contains(entry.key())) {
 				missingEntities.add(new SettingEntity(
 					entry.key(),
@@ -75,8 +77,11 @@ public class SettingsService {
 					entry.valueType(),
 					clock.instant()
 				));
+				effectiveValues.put(settingKey, entry.value());
 			}
 		}
+
+		validateCrossKeyInvariants(effectiveValues);
 
 		if (!missingEntities.isEmpty()) {
 			settingRepository.saveAll(missingEntities);
@@ -110,13 +115,115 @@ public class SettingsService {
 	}
 
 	public List<LocalDate> getHolidays(Map<SettingKey, String> snapshot) {
-		String rawJson = snapshot.get(SettingKey.HOLIDAYS);
-		if (rawJson == null || rawJson.isBlank()) {
-			return List.of();
+		return parseDateArray(SettingKey.HOLIDAYS, snapshot.get(SettingKey.HOLIDAYS));
+	}
+
+	public List<LocalDate> getCompensatoryWorkdays(Map<SettingKey, String> snapshot) {
+		return parseDateArray(SettingKey.COMPENSATORY_WORKDAYS, snapshot.get(SettingKey.COMPENSATORY_WORKDAYS));
+	}
+
+	private void validateSettingValue(SettingKey key, SettingValueType actualType, String value) {
+		if (key.valueType() != actualType) {
+			throw new IllegalStateException(
+				"Mismatched valueType for setting '" + key.key() + "': expected " + key.valueType() + ", got " + actualType
+			);
 		}
-		List<String> rawDates = jsonMapper.readValue(rawJson, new TypeReference<List<String>>() {
-		});
-		return rawDates.stream().map(LocalDate::parse).toList();
+		if (value == null) {
+			throw new IllegalStateException("Null value for setting '" + key.key() + "'");
+		}
+		switch (key) {
+			case MIN_MOBILE_APP_VERSION -> SemverVersion.parse(value)
+				.orElseThrow(() -> new IllegalStateException(
+					"Invalid semver value for setting '" + key.key() + "': " + value
+				));
+			case DEFAULT_PROCESSING_WORKING_DAYS,
+				DUPLICATE_RADIUS_METERS,
+				MAX_PHOTOS_PER_REPORT,
+				MAX_UPLOAD_SIZE_MB,
+				RETENTION_YEARS -> parsePositiveInt(key, value);
+			case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> parseTime(key, value);
+			case HOLIDAYS, COMPENSATORY_WORKDAYS -> parseDateArray(key, value);
+		}
+	}
+
+	private static void parsePositiveInt(SettingKey key, String value) {
+		try {
+			int parsed = Integer.parseInt(value.trim());
+			if (parsed <= 0) {
+				throw new IllegalStateException(
+					"Setting '" + key.key() + "' must be a positive integer, got: " + value
+				);
+			}
+		}
+		catch (NumberFormatException ex) {
+			throw new IllegalStateException(
+				"Invalid integer value for setting '" + key.key() + "': " + value,
+				ex
+			);
+		}
+	}
+
+	private static void parseTime(SettingKey key, String value) {
+		try {
+			LocalTime.parse(value.trim());
+		}
+		catch (RuntimeException ex) {
+			throw new IllegalStateException(
+				"Invalid HH:mm time value for setting '" + key.key() + "': " + value,
+				ex
+			);
+		}
+	}
+
+	private List<LocalDate> parseDateArray(SettingKey key, String rawJson) {
+		if (rawJson == null || rawJson.isBlank()) {
+			throw new IllegalStateException("Setting '" + key.key() + "' must be a JSON array of ISO dates");
+		}
+		List<String> rawDates;
+		try {
+			rawDates = jsonMapper.readValue(rawJson, new TypeReference<List<String>>() {
+			});
+		}
+		catch (RuntimeException ex) {
+			throw new IllegalStateException(
+				"Invalid JSON date array for setting '" + key.key() + "': " + rawJson,
+				ex
+			);
+		}
+		if (rawDates == null) {
+			throw new IllegalStateException("Setting '" + key.key() + "' must not deserialize to null");
+		}
+		List<LocalDate> parsed = new ArrayList<>(rawDates.size());
+		for (String rawDate : rawDates) {
+			if (rawDate == null) {
+				throw new IllegalStateException("Setting '" + key.key() + "' must not contain null date entries");
+			}
+			try {
+				parsed.add(LocalDate.parse(rawDate));
+			}
+			catch (RuntimeException ex) {
+				throw new IllegalStateException(
+					"Invalid ISO date '" + rawDate + "' in setting '" + key.key() + "'",
+					ex
+				);
+			}
+		}
+		return List.copyOf(parsed);
+	}
+
+	private void validateCrossKeyInvariants(Map<SettingKey, String> effectiveValues) {
+		if (effectiveValues.containsKey(SettingKey.HOLIDAYS)
+			&& effectiveValues.containsKey(SettingKey.COMPENSATORY_WORKDAYS)) {
+			Set<LocalDate> holidays = Set.copyOf(getHolidays(effectiveValues));
+			for (LocalDate workday : getCompensatoryWorkdays(effectiveValues)) {
+				if (holidays.contains(workday)) {
+					throw new IllegalStateException(
+						"Date " + workday + " cannot appear in both '" + SettingKey.HOLIDAYS.key()
+							+ "' and '" + SettingKey.COMPENSATORY_WORKDAYS.key() + "'"
+					);
+				}
+			}
+		}
 	}
 
 	private List<SeedEntry> loadSeedEntries() {

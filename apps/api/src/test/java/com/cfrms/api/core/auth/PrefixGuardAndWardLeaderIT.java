@@ -126,8 +126,12 @@ class PrefixGuardAndWardLeaderIT {
 				.cookie(new Cookie(authProperties.cookieName(), session.rawToken()))
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, ClientType.WEB.wireValue());
 		}
-		return builder
+		builder
 			.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
 			.header(SessionAuthenticationFilter.CLIENT_HEADER, session.clientType().wireValue());
+		if (session.clientType() == ClientType.MOBILE) {
+			builder.header("X-App-Version", "0.1.0");
+		}
+		return builder;
 	}
 }

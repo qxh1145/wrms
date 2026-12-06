@@ -8,8 +8,9 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 /**
- * Exposes validated deployment metadata ({@code sourceUrl}, {@code commit}) for startup
- * enforcement and {@code GET /api/v1/config} (AD-23 rule 2).
+ * Exposes validated non-secret deployment metadata ({@code sourceUrl}, {@code commit}) for
+ * startup enforcement and {@code GET /api/v1/config} (AD-23 rule 2), and verifies deployment
+ * signing secrets are configured outside {@code local}.
  */
 @Service
 public class DeploymentMetadataService {
@@ -30,10 +31,17 @@ public class DeploymentMetadataService {
 	}
 
 	public void validateRequiredOutsideLocal() {
-		if (!isLocalProfileActive() && sourceUrl().isBlank()) {
-			throw new IllegalStateException(
-				"Missing required deployment config 'cfrms.deployment.source-url' (CFRMS_SOURCE_URL) outside local profile."
-			);
+		if (!isLocalProfileActive()) {
+			if (sourceUrl().isBlank()) {
+				throw new IllegalStateException(
+					"Missing required deployment config 'cfrms.deployment.source-url' (CFRMS_SOURCE_URL) outside local profile."
+				);
+			}
+			if (properties.signingSecret().isBlank()) {
+				throw new IllegalStateException(
+					"Missing required deployment secret 'cfrms.deployment.signing-secret' (CFRMS_SIGNING_SECRET) outside local profile."
+				);
+			}
 		}
 	}
 

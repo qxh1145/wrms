@@ -25,6 +25,8 @@ class ConfigProjectionResponse {
 
     required  this.commit,
 
+     this.compensatoryWorkdays,
+
      this.defaultProcessingWorkingDays,
 
      this.duplicateRadiusMeters,
@@ -71,6 +73,18 @@ class ConfigProjectionResponse {
 
 
   final String commit;
+
+
+
+  @JsonKey(
+    
+    name: r'compensatoryWorkdays',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<DateTime?>? compensatoryWorkdays;
 
 
 
@@ -224,6 +238,7 @@ class ConfigProjectionResponse {
     bool operator ==(Object other) => identical(this, other) || other is ConfigProjectionResponse &&
       other.boundary == boundary &&
       other.commit == commit &&
+      other.compensatoryWorkdays == compensatoryWorkdays &&
       other.defaultProcessingWorkingDays == defaultProcessingWorkingDays &&
       other.duplicateRadiusMeters == duplicateRadiusMeters &&
       other.holidays == holidays &&
@@ -241,6 +256,7 @@ class ConfigProjectionResponse {
     int get hashCode =>
         boundary.hashCode +
         commit.hashCode +
+        (compensatoryWorkdays == null ? 0 : compensatoryWorkdays.hashCode) +
         (defaultProcessingWorkingDays == null ? 0 : defaultProcessingWorkingDays.hashCode) +
         (duplicateRadiusMeters == null ? 0 : duplicateRadiusMeters.hashCode) +
         (holidays == null ? 0 : holidays.hashCode) +
