@@ -9,11 +9,17 @@ export 'package:cfrms_api/src/auth/bearer_auth.dart';
 export 'package:cfrms_api/src/auth/oauth.dart';
 
 
+export 'package:cfrms_api/src/api/config_api.dart';
 export 'package:cfrms_api/src/api/health_api.dart';
 
 export 'package:cfrms_api/src/model/api_error.dart';
 export 'package:cfrms_api/src/model/api_error_code.dart';
 export 'package:cfrms_api/src/model/api_error_field.dart';
+export 'package:cfrms_api/src/model/boundary_feature.dart';
+export 'package:cfrms_api/src/model/boundary_feature_collection.dart';
+export 'package:cfrms_api/src/model/boundary_geometry.dart';
+export 'package:cfrms_api/src/model/boundary_properties.dart';
+export 'package:cfrms_api/src/model/config_projection_response.dart';
 export 'package:cfrms_api/src/model/health_response.dart';
 export 'package:cfrms_api/src/model/health_status.dart';
 

@@ -48,13 +48,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getHealthApi();
+final api = CfrmsApi().getConfigApi();
 
 try {
-    final response = await api.health();
+    final response = await api.getConfig();
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling HealthApi->health: $e\n");
+    print("Exception when calling ConfigApi->getConfig: $e\n");
 }
 
 ```
@@ -65,6 +65,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
 
 
@@ -73,6 +74,11 @@ Class | Method | HTTP request | Description
  - [ApiError](doc/ApiError.md)
  - [ApiErrorCode](doc/ApiErrorCode.md)
  - [ApiErrorField](doc/ApiErrorField.md)
+ - [BoundaryFeature](doc/BoundaryFeature.md)
+ - [BoundaryFeatureCollection](doc/BoundaryFeatureCollection.md)
+ - [BoundaryGeometry](doc/BoundaryGeometry.md)
+ - [BoundaryProperties](doc/BoundaryProperties.md)
+ - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
 

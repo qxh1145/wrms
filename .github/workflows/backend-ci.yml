@@ -29,6 +29,9 @@ jobs:
       - name: Check Flyway migration filenames
         run: bash scripts/ci/check-migrations.sh
 
+      - name: Check boundary GeoJSON and settings seed parity
+        run: bash scripts/ci/check-boundary.sh
+
   backend-verify:
     name: Backend Build & Tests
     runs-on: ubuntu-latest

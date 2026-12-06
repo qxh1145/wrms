@@ -7,6 +7,7 @@ import 'package:cfrms_api/src/auth/api_key_auth.dart';
 import 'package:cfrms_api/src/auth/basic_auth.dart';
 import 'package:cfrms_api/src/auth/bearer_auth.dart';
 import 'package:cfrms_api/src/auth/oauth.dart';
+import 'package:cfrms_api/src/api/config_api.dart';
 import 'package:cfrms_api/src/api/health_api.dart';
 
 class CfrmsApi {
@@ -98,6 +99,12 @@ class CfrmsApi {
     if (this.dio.interceptors.any((i) => i is ApiKeyAuthInterceptor)) {
       (this.dio.interceptors.firstWhere((element) => element is ApiKeyAuthInterceptor) as ApiKeyAuthInterceptor).apiKeys.remove(name);
     }
+  }
+
+  /// Get ConfigApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ConfigApi getConfigApi() {
+    return ConfigApi(dio);
   }
 
   /// Get HealthApi instance, base route and serializer can be overridden by a given but be careful,

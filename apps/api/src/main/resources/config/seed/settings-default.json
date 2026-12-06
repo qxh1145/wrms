@@ -1,0 +1,52 @@
+[
+  {
+    "key": "min_mobile_app_version",
+    "valueType": "STRING",
+    "value": "0.1.0"
+  },
+  {
+    "key": "default_processing_working_days",
+    "valueType": "INTEGER",
+    "value": "10"
+  },
+  {
+    "key": "night_window_start",
+    "valueType": "STRING",
+    "value": "22:00"
+  },
+  {
+    "key": "night_window_end",
+    "valueType": "STRING",
+    "value": "06:00"
+  },
+  {
+    "key": "duplicate_radius_meters",
+    "valueType": "INTEGER",
+    "value": "100"
+  },
+  {
+    "key": "max_photos_per_report",
+    "valueType": "INTEGER",
+    "value": "5"
+  },
+  {
+    "key": "max_upload_size_mb",
+    "valueType": "INTEGER",
+    "value": "10"
+  },
+  {
+    "key": "retention_years",
+    "valueType": "INTEGER",
+    "value": "5"
+  },
+  {
+    "key": "holidays",
+    "valueType": "JSON",
+    "value": "[\"2026-01-01\",\"2026-02-16\",\"2026-02-17\",\"2026-02-18\",\"2026-02-19\",\"2026-02-20\",\"2026-04-26\",\"2026-04-27\",\"2026-04-30\",\"2026-05-01\",\"2026-08-31\",\"2026-09-01\",\"2026-09-02\",\"2027-01-01\",\"2027-02-04\",\"2027-02-05\",\"2027-02-06\",\"2027-02-07\",\"2027-02-08\",\"2027-02-09\",\"2027-02-10\",\"2027-04-16\",\"2027-04-30\",\"2027-05-01\",\"2027-05-03\",\"2027-07-27\",\"2027-09-02\",\"2027-09-03\",\"2027-11-24\"]"
+  },
+  {
+    "key": "compensatory_workdays",
+    "valueType": "JSON",
+    "value": "[\"2026-08-22\"]"
+  }
+]

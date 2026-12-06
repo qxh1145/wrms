@@ -40,6 +40,145 @@
         "required" : [ "field", "message" ],
         "type" : "object"
       },
+      "BoundaryFeature" : {
+        "description" : "Single GeoJSON area boundary feature",
+        "properties" : {
+          "geometry" : {
+            "$ref" : "#/components/schemas/BoundaryGeometry"
+          },
+          "properties" : {
+            "$ref" : "#/components/schemas/BoundaryProperties"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "geometry", "properties", "type" ],
+        "type" : "object"
+      },
+      "BoundaryFeatureCollection" : {
+        "description" : "GeoJSON FeatureCollection of the three ward areas",
+        "properties" : {
+          "features" : {
+            "items" : {
+              "$ref" : "#/components/schemas/BoundaryFeature"
+            },
+            "type" : "array"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "features", "type" ],
+        "type" : "object"
+      },
+      "BoundaryGeometry" : {
+        "description" : "GeoJSON Polygon or MultiPolygon geometry coordinates",
+        "properties" : {
+          "coordinates" : {
+            "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
+            "items" : {
+              "description" : "GeoJSON coordinate rings (3D array for Polygon, 4D array for MultiPolygon)",
+              "type" : "object"
+            },
+            "type" : "array"
+          },
+          "type" : {
+            "enum" : [ "Polygon", "MultiPolygon" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "coordinates", "type" ],
+        "type" : "object"
+      },
+      "BoundaryProperties" : {
+        "description" : "Ward area metadata attached to each GeoJSON boundary feature",
+        "properties" : {
+          "areaCode" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "areaCode", "name" ],
+        "type" : "object"
+      },
+      "ConfigProjectionResponse" : {
+        "description" : "Role-scoped client configuration projection",
+        "properties" : {
+          "boundary" : {
+            "$ref" : "#/components/schemas/BoundaryFeatureCollection"
+          },
+          "commit" : {
+            "type" : "string"
+          },
+          "compensatoryWorkdays" : {
+            "items" : {
+              "format" : "date",
+              "nullable" : true,
+              "type" : "string"
+            },
+            "nullable" : true,
+            "type" : "array"
+          },
+          "defaultProcessingWorkingDays" : {
+            "format" : "int32",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "duplicateRadiusMeters" : {
+            "format" : "int32",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "holidays" : {
+            "items" : {
+              "format" : "date",
+              "nullable" : true,
+              "type" : "string"
+            },
+            "nullable" : true,
+            "type" : "array"
+          },
+          "maxPhotosPerReport" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "maxUploadSizeMb" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minMobileAppVersion" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "nightWindowEnd" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "nightWindowStart" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "retentionYears" : {
+            "format" : "int32",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "sourceUrl" : {
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "boundary", "commit", "maxPhotosPerReport", "maxUploadSizeMb", "role", "sourceUrl", "timezone" ],
+        "type" : "object"
+      },
       "HealthResponse" : {
         "description" : "Operational health payload",
         "properties" : {
@@ -67,6 +206,146 @@
   },
   "openapi" : "3.0.3",
   "paths" : {
+    "/api/v1/config" : {
+      "get" : {
+        "description" : "Returns role-scoped non-secret configuration, deployment metadata, and ward boundary GeoJSON.",
+        "operationId" : "getConfig",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConfigProjectionResponse"
+                }
+              }
+            },
+            "description" : "Configuration projection for caller role"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 403"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Client configuration projection",
+        "tags" : [ "Config" ]
+      }
+    },
     "/api/v1/health" : {
       "get" : {
         "description" : "Anonymous readiness probe. HTTP 503 keeps a HealthResponse body when the database is down.",

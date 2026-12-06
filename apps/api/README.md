@@ -243,11 +243,12 @@ Repository-level CI scripts (run from repo root):
 ```bash
 bash scripts/ci/check-license.sh
 bash scripts/ci/check-migrations.sh
+bash scripts/ci/check-boundary.sh
 ```
 
 GitHub Actions workflow [`.github/workflows/backend-ci.yml`](../../.github/workflows/backend-ci.yml) defines two required checks for branch protection on `main` and `develop`:
 
-- `Repository Checks (AGPL-3.0 & Migrations)`
+- `Repository Checks (AGPL-3.0 & Migrations)` (also checks `config/boundary.geojson` and `config/seed/` parity)
 - `Backend Build & Tests`
 
 ## Lifecycle, history, and idempotency framework (Story 0.8)
@@ -261,14 +262,24 @@ Core transactional primitives for domain modules:
 
 Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.md`](LIFECYCLE.md).
 
-## What Stories 0.4, 0.5, 0.7, and 0.8 do **not** implement
+## Settings, working calendar, boundary GeoJSON, and mobile 426 gate (Story 0.9)
 
-| Story | Deferred work |
+- `core/settings`: Flyway `setting` table + `SettingKey` enum (startup fails on unknown keys, mismatched types, or invalid setting values); missing-only startup seeding from `config/seed/settings-default.json` recording `CONFIG` `SYSTEM` events via `core/history` without overwriting Admin edits; `GET /api/v1/config` returning role-scoped projections, `sourceUrl`, git `commit`, and `config/boundary.geojson` (with zero secrets); `cfrms.deployment.source-url` and `cfrms.deployment.signing-secret` required outside `local` profile.
+- `core/settings.BoundaryService`: JTS `1.20.0` containment check over `HOA_CHAU`, `HOA_PHUOC`, and `HOA_XUAN` polygons/`MultiPolygon`s (built from OpenStreetMap ODbL 1.0 relations; deterministic alphabetical edge tie-break `HOA_CHAU` < `HOA_PHUOC` < `HOA_XUAN`).
+- `core/settings.MobileAppVersionFilter`: enforces `min_mobile_app_version` (default `0.1.0`) against `X-App-Version` for mobile callers (rejecting missing, invalid, or outdated headers with HTTP `426 APP_VERSION_TOO_OLD` on all routes except `/api/v1/health` and `/api/v1/files/**`).
+- `core/calendar.WorkingDayCalendar`: working-day arithmetic in `Asia/Ho_Chi_Minh`, skipping configured `holidays` and weekends while respecting Saturday/Sunday `compensatory_workdays`.
+
+## What Stories 0.4, 0.5, 0.6, 0.7, 0.8, and 0.9 implement and defer
+
+| Story | Status / Scope |
 | --- | --- |
-| 0.6 | OpenAPI generation, `contracts/openapi.json`, generated clients |
-| 0.9 | `setting` table + `426 APP_VERSION_TOO_OLD` gate |
+| 0.4–0.5 | Done: PostgreSQL/Flyway foundation, error contract, read-only TX filter, ArchUnit & CI |
+| 0.6 | Done: OpenAPI generation, `contracts/openapi.json`, generated TS & Dart clients |
+| 0.7 | Done: sessions, prefix guard, `WRONG_PLATFORM`, `core/scope`, `dev-session` |
+| 0.8 | Done: `core/lifecycle`, `core/history`, `core/idempotency` |
+| 0.9 | Done: `setting` seed, `WorkingDayCalendar`, `BoundaryService`, `/config`, `sourceUrl`/`commit`, `426 APP_VERSION_TOO_OLD` |
 | later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
 
 ## Current status
 
-Story 0.4 foundation + Story 0.5 ArchUnit tests and CI + Story 0.7 sessions, prefix guard, and row scope + Story 0.8 `core/lifecycle`, `core/history`, and `core/idempotency` framework.
+Story 0.4–0.5 + Story 0.6 OpenAPI/contracts + Story 0.7 auth/scope + Story 0.8 lifecycle/history/idempotency + Story 0.9 settings/calendar/boundary.

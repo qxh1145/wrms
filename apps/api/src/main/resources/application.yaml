@@ -64,6 +64,10 @@ cfrms:
     mini-app-session-ttl: 30d
     mobile-session-ttl: 30d
     touch-interval: 1m
+  deployment:
+    source-url: ${CFRMS_SOURCE_URL:}
+    commit: ${CFRMS_COMMIT:}
+    signing-secret: ${CFRMS_SIGNING_SECRET:}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

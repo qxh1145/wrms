@@ -16,6 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -59,7 +60,8 @@ class SessionAuthenticationFilterIT {
 	private List<FilterRegistrationBean<?>> filterRegistrationBeans;
 
 	@Autowired
-	private List<SecurityFilterChain> securityFilterChains;
+	@Qualifier("securityFilterChain")
+	private SecurityFilterChain securityFilterChain;
 
 	@BeforeEach
 	void clean() {
@@ -74,7 +76,7 @@ class SessionAuthenticationFilterIT {
 			.orElseThrow();
 		assertThat(registration.isEnabled()).isFalse();
 
-		List<Filter> filters = securityFilterChains.getFirst().getFilters();
+		List<Filter> filters = securityFilterChain.getFilters();
 		int sessionIdx = indexOf(filters, SessionAuthenticationFilter.class);
 		int authzIdx = indexOf(filters, AuthorizationFilter.class);
 		int readOnlyIdx = indexOf(filters, ReadOnlyTransactionFilter.class);
@@ -138,7 +140,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + assigneeSession.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"));
 	}
@@ -179,7 +182,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/assignee/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 	}
@@ -228,7 +232,8 @@ class SessionAuthenticationFilterIT {
 
 		mockMvc.perform(get("/api/v1/resident/__test-guard")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + residentSession.rawToken())
-				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile")
+				.header("X-App-Version", "0.1.0"))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("WRONG_PLATFORM"))
 			.andExpect(jsonPath("$.message").value(ClientType.MINI_APP.wrongPlatformMessage()));
