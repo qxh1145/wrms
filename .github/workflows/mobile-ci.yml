@@ -19,6 +19,8 @@ on:
       - 'apps/mobile/**'
       - 'contracts/openapi.json'
       - '.github/workflows/mobile-ci.yml'
+      - 'package.json'
+      - 'scripts/**'
   workflow_dispatch:
 
 concurrency:
@@ -62,8 +64,11 @@ jobs:
         working-directory: .
         run: pnpm check:dart-client
 
-      - name: Flutter pub get
-        run: flutter pub get
+      - name: Require committed pubspec.lock
+        run: test -f pubspec.lock
+
+      - name: Flutter pub get (enforce lockfile)
+        run: flutter pub get --enforce-lockfile
 
       - name: Generate json_serializable for path package cfrms_api
         working-directory: apps/mobile/lib/api/generated
@@ -76,9 +81,6 @@ jobs:
 
       - name: Flutter test
         run: flutter test
-
-      - name: Require committed pubspec.lock
-        run: test -f pubspec.lock
 
       - name: Build release APK
         run: flutter build apk --release

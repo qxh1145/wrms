@@ -15,6 +15,7 @@ Future<String> uploadImage({
   required Dio dio,
   required SessionStore sessionStore,
   required File file,
+  String? idempotencyKey,
   String source = 'CAMERA',
   DateTime? capturedAt,
   double? lat,
@@ -23,7 +24,10 @@ Future<String> uploadImage({
 }) async {
   final token = await sessionStore.readToken();
   final headers = shellHeaders(bearerToken: token);
-  headers['Idempotency-Key'] = const Uuid().v4();
+  headers['Idempotency-Key'] =
+      (idempotencyKey != null && idempotencyKey.trim().isNotEmpty)
+          ? idempotencyKey
+          : const Uuid().v4();
 
   final form = FormData.fromMap({
     fieldName: await MultipartFile.fromFile(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -30,8 +31,19 @@ class CommandQueue {
   Directory? _storageDir;
   final Future<Directory> Function() _documentsDirectory;
   final _uuid = const Uuid();
+  Future<void> _mutex = Future<void>.value();
 
   static const _fileName = 'idempotent_command_queue.json';
+
+  Future<T> _withLock<T>(Future<T> Function() action) {
+    final previous = _mutex;
+    final completer = Completer<void>();
+    _mutex = completer.future;
+    return previous
+        .catchError((_) {})
+        .then((_) => action())
+        .whenComplete(completer.complete);
+  }
 
   Future<Directory> _dir() async {
     if (_storageDir != null) {
@@ -51,7 +63,7 @@ class CommandQueue {
     return File(p.join(dir.path, _fileName));
   }
 
-  Future<List<QueuedCommand>> list() async {
+  Future<List<QueuedCommand>> _readItems() async {
     final file = await _file();
     if (!await file.exists()) {
       return [];
@@ -66,14 +78,35 @@ class CommandQueue {
         .toList();
   }
 
-  Future<void> _save(List<QueuedCommand> items) async {
+  Future<void> _writeItems(List<QueuedCommand> items) async {
     final file = await _file();
     await file.writeAsString(
       jsonEncode(items.map((e) => e.toJson()).toList()),
+      flush: true,
     );
   }
 
+  void _assertJsonEncodable(Object? body) {
+    if (body == null) {
+      return;
+    }
+    try {
+      jsonEncode(body);
+    } on JsonUnsupportedObjectError catch (err) {
+      throw ArgumentError.value(
+        body,
+        'body',
+        'QueuedCommand body must be JSON-encodable '
+            '(got ${err.unsupportedObject?.runtimeType ?? body.runtimeType}).',
+      );
+    }
+  }
+
+  Future<List<QueuedCommand>> list() => _withLock(_readItems);
+
   /// Enqueues a command that failed due to network loss, keeping [idempotencyKey].
+  ///
+  /// [body] must be JSON-encodable (e.g. `FormData` is not supported here).
   Future<QueuedCommand> enqueue({
     required String method,
     required String path,
@@ -81,28 +114,47 @@ class CommandQueue {
     Object? body,
     Map<String, String> headers = const {},
   }) async {
-    final items = await list();
-    final command = QueuedCommand(
-      id: _uuid.v4(),
-      method: method,
-      path: path,
-      idempotencyKey: idempotencyKey,
-      body: body,
-      headers: headers,
-    );
-    items.add(command);
-    await _save(items);
-    return command;
+    _assertJsonEncodable(body);
+    return _withLock(() async {
+      final items = await _readItems();
+      final command = QueuedCommand(
+        id: _uuid.v4(),
+        method: method,
+        path: path,
+        idempotencyKey: idempotencyKey,
+        body: body,
+        headers: headers,
+      );
+      items.add(command);
+      await _writeItems(items);
+      return command;
+    });
+  }
+
+  /// Removes a queued command by [commandId]; returns whether it was present.
+  Future<bool> remove(String commandId) {
+    return _withLock(() async {
+      final items = await _readItems();
+      final before = items.length;
+      items.removeWhere((e) => e.id == commandId);
+      if (items.length == before) {
+        return false;
+      }
+      await _writeItems(items);
+      return true;
+    });
   }
 
   /// Replays a queued command with the **same** Idempotency-Key.
   Future<Response<dynamic>> retry(String commandId) async {
-    final items = await list();
-    final index = items.indexWhere((e) => e.id == commandId);
-    if (index < 0) {
-      throw StateError('Queued command not found: $commandId');
-    }
-    final command = items[index];
+    final command = await _withLock(() async {
+      final items = await _readItems();
+      final index = items.indexWhere((e) => e.id == commandId);
+      if (index < 0) {
+        throw StateError('Queued command not found: $commandId');
+      }
+      return items[index];
+    });
     final token = await _sessionStore.readToken();
     final headers = {
       ...shellHeaders(bearerToken: token),
@@ -116,20 +168,21 @@ class CommandQueue {
         data: command.body,
         options: Options(method: command.method, headers: headers),
       );
-      items.removeAt(index);
-      await _save(items);
+      await remove(command.id);
       return response;
     } on DioException catch (e) {
-      if (_isNetworkFailure(e)) {
-        rethrow;
+      if (!_isNetworkFailure(e) && _isPermanentClientFailure(e)) {
+        // Drop non-retryable business/validation rejections (e.g. 409 INVALID_STATE)
+        // so they do not stay stuck in the queue indefinitely.
+        await remove(command.id);
       }
-      // Non-network failures leave the item for the feature layer to decide
-      // (e.g. INVALID_STATE on cancelled task — Story 8.2).
       rethrow;
     }
   }
 
   /// Convenience: run [send]; on network failure keep the command with [idempotencyKey].
+  ///
+  /// [body] must be JSON-encodable so it can be persisted if the network fails.
   Future<Response<dynamic>> sendOrEnqueue({
     required String method,
     required String path,
@@ -137,6 +190,7 @@ class CommandQueue {
     Object? body,
     Map<String, String> headers = const {},
   }) async {
+    _assertJsonEncodable(body);
     final token = await _sessionStore.readToken();
     final merged = {
       ...shellHeaders(bearerToken: token),
@@ -169,5 +223,18 @@ class CommandQueue {
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.error is SocketException;
+  }
+
+  bool _isPermanentClientFailure(DioException e) {
+    final status = e.response?.statusCode;
+    if (status == null) {
+      return false;
+    }
+    return status >= 400 &&
+        status < 500 &&
+        status != 401 &&
+        status != 408 &&
+        status != 426 &&
+        status != 429;
   }
 }

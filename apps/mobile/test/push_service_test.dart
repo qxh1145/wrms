@@ -37,4 +37,23 @@ void main() {
     router.openRelated(first);
     expect(opened.single.objectId, 'task-1');
   });
+
+  test('openFromPush deduplicates repeated notificationId', () {
+    final opened = <PushMessage>[];
+    final router = NotificationRouter(onOpenRelated: opened.add);
+    final service = PushService(
+      tokenSource: FakePushTokenSource(),
+      registrar: FakeDeviceTokenRegistrar(),
+      router: router,
+    );
+
+    final first = PushMessage(notificationId: 'open-1', objectId: 'task-1');
+    final dup = PushMessage(notificationId: 'open-1', objectId: 'task-1');
+
+    service.openFromPush(first);
+    service.openFromPush(dup);
+
+    expect(opened, hasLength(1));
+    expect(opened.single.objectId, 'task-1');
+  });
 }

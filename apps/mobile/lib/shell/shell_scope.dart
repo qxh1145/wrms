@@ -50,6 +50,7 @@ class ShellScope {
     DeviceTokenRegistrar? deviceTokenRegistrar,
     AppConfigSource? configSource,
     OpenRelatedObject? onOpenRelated,
+    void Function()? onUnauthenticated,
     Dio? dio,
   }) {
     final force = forceUpdate ?? ForceUpdateController();
@@ -67,6 +68,7 @@ class ShellScope {
       baseUrl: baseUrl,
       sessionStore: sessionStore,
       forceUpdate: force,
+      onUnauthenticated: onUnauthenticated,
       dio: sharedDio,
     );
     return ShellScope(
@@ -84,7 +86,12 @@ class ShellScope {
       deviceTokenRegistrar: registrar,
       notificationRouter: router,
       captureService: CaptureService(),
-      configSource: configSource ?? FakeAppConfigSource(),
+      configSource: configSource ??
+          HttpAppConfigSource(() async {
+            final response =
+                await api.dio.get<Map<String, dynamic>>('/api/v1/config');
+            return response.data ?? const <String, dynamic>{};
+          }),
       devSessionClient: DevSessionClient(dio: api.dio, sessionStore: sessionStore),
     );
   }

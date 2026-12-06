@@ -27,7 +27,7 @@ class WrmsApp extends StatelessWidget {
               if (scope.forceUpdate.isBlocked) {
                 return ForceUpdateScreen(
                   message: scope.forceUpdate.message,
-                  installedVersion: kAppVersion,
+                  installedVersion: appVersion,
                 );
               }
               return child ?? const SizedBox.shrink();

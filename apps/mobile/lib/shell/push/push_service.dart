@@ -49,7 +49,7 @@ class PushService {
   }
 
   void openFromPush(PushMessage message) {
-    if (_router.accept(message) || message.notificationId.isNotEmpty) {
+    if (_router.accept(message)) {
       _router.openRelated(message);
     }
   }
