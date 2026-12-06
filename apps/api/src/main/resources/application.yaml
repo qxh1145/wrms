@@ -39,6 +39,10 @@ spring:
     problemdetails:
       enabled: false
     throw-exception-if-no-handler-found: true
+  servlet:
+    multipart:
+      max-file-size: ${CFRMS_MULTIPART_MAX_SIZE:25MB}
+      max-request-size: ${CFRMS_MULTIPART_MAX_SIZE:25MB}
   web:
     resources:
       add-mappings: false
@@ -71,6 +75,9 @@ cfrms:
   idempotency:
     ttl: 7d
     cleanup-interval: 1h
+  storage:
+    root-dir: ${CFRMS_STORAGE_ROOT_DIR:./data/uploads}
+    rate-limit-per-minute: ${CFRMS_UPLOAD_RATE_LIMIT_PER_MINUTE:20}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

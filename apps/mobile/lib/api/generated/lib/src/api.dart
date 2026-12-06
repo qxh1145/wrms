@@ -8,7 +8,9 @@ import 'package:cfrms_api/src/auth/basic_auth.dart';
 import 'package:cfrms_api/src/auth/bearer_auth.dart';
 import 'package:cfrms_api/src/auth/oauth.dart';
 import 'package:cfrms_api/src/api/config_api.dart';
+import 'package:cfrms_api/src/api/files_api.dart';
 import 'package:cfrms_api/src/api/health_api.dart';
+import 'package:cfrms_api/src/api/uploads_api.dart';
 
 class CfrmsApi {
   static const String basePath = r'http://localhost';
@@ -107,9 +109,21 @@ class CfrmsApi {
     return ConfigApi(dio);
   }
 
+  /// Get FilesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  FilesApi getFilesApi() {
+    return FilesApi(dio);
+  }
+
   /// Get HealthApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   HealthApi getHealthApi() {
     return HealthApi(dio);
+  }
+
+  /// Get UploadsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  UploadsApi getUploadsApi() {
+    return UploadsApi(dio);
   }
 }

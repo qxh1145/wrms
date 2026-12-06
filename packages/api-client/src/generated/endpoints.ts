@@ -8,7 +8,11 @@
 import type {
   ApiError,
   ConfigProjectionResponse,
-  HealthResponse
+  DownloadParams,
+  HealthResponse,
+  UploadBody,
+  UploadParams,
+  UploadResponse
 } from './models';
 
 import { customInstance } from '../http-adapter';
@@ -102,6 +106,114 @@ export const getGetConfigUrl = () => {
 export const getConfig = async ( options?: Parameters<typeof customInstance>[1]): Promise<getConfigResponse> => {
 
   return customInstance<getConfigResponse>(getGetConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type downloadResponse200 = {
+  data: Blob
+  status: 200
+}
+
+export type downloadResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type downloadResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type downloadResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type downloadResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type downloadResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type downloadResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type downloadResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type downloadResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type downloadResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type downloadResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type downloadResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type downloadResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type downloadResponseSuccess = (downloadResponse200) & {
+  headers: Headers;
+};
+export type downloadResponseError = (downloadResponse400 | downloadResponse401 | downloadResponse403 | downloadResponse404 | downloadResponse405 | downloadResponse406 | downloadResponse409 | downloadResponse413 | downloadResponse415 | downloadResponse426 | downloadResponse429 | downloadResponse500) & {
+  headers: Headers;
+};
+
+export type downloadResponse = (downloadResponseSuccess | downloadResponseError)
+
+export const getDownloadUrl = (id: string,
+    params: DownloadParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/files/${id}?${stringifiedParams}` : `/api/v1/files/${id}`
+}
+
+/**
+ * Streams an image when the HMAC signature and expiration are valid.
+ * @summary Download signed image
+ */
+export const download = async (id: string,
+    params: DownloadParams, options?: Parameters<typeof customInstance>[1]): Promise<downloadResponse> => {
+
+  return customInstance<downloadResponse>(getDownloadUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -211,6 +323,120 @@ export const health = async ( options?: Parameters<typeof customInstance>[1]): P
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type uploadResponse200 = {
+  data: UploadResponse
+  status: 200
+}
+
+export type uploadResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type uploadResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type uploadResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type uploadResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type uploadResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type uploadResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type uploadResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type uploadResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type uploadResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type uploadResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type uploadResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type uploadResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type uploadResponseSuccess = (uploadResponse200) & {
+  headers: Headers;
+};
+export type uploadResponseError = (uploadResponse400 | uploadResponse401 | uploadResponse403 | uploadResponse404 | uploadResponse405 | uploadResponse406 | uploadResponse409 | uploadResponse413 | uploadResponse415 | uploadResponse426 | uploadResponse429 | uploadResponse500) & {
+  headers: Headers;
+};
+
+export type uploadResponse = (uploadResponseSuccess | uploadResponseError)
+
+export const getUploadUrl = (params?: UploadParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/uploads?${stringifiedParams}` : `/api/v1/uploads`
+}
+
+/**
+ * Validates, re-encodes without metadata, and stores a single image.
+ * @summary Upload an image
+ */
+export const upload = async (uploadBody?: UploadBody,
+    params?: UploadParams, options?: Parameters<typeof customInstance>[1]): Promise<uploadResponse> => {
+    const formData = uploadBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(uploadBody?.file !== undefined) {
+ formData.append(`file`, uploadBody.file);
+ }
+return formData;
+})();
+
+  return customInstance<uploadResponse>(getUploadUrl(params),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
   }
 );}
 

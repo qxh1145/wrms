@@ -35,6 +35,36 @@
     "value": "10"
   },
   {
+    "key": "max_image_pixels",
+    "valueType": "INTEGER",
+    "value": "25000000"
+  },
+  {
+    "key": "upload_daily_limit",
+    "valueType": "INTEGER",
+    "value": "50"
+  },
+  {
+    "key": "upload_daily_quota_mb",
+    "valueType": "INTEGER",
+    "value": "200"
+  },
+  {
+    "key": "signed_url_ttl_seconds",
+    "valueType": "INTEGER",
+    "value": "300"
+  },
+  {
+    "key": "reveal_signed_url_ttl_seconds",
+    "valueType": "INTEGER",
+    "value": "60"
+  },
+  {
+    "key": "unattached_upload_ttl_hours",
+    "valueType": "INTEGER",
+    "value": "72"
+  },
+  {
     "key": "retention_years",
     "valueType": "INTEGER",
     "value": "5"

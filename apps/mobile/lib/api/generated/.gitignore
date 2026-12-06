@@ -39,7 +39,3 @@ pubspec.lock
 
 # Mac
 .DS_Store
-
-# json_serializable / copy_with outputs (Story 0.14: run build_runner locally & in CI)
-*.g.dart
-

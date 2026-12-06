@@ -1,0 +1,264 @@
+package com.cfrms.api.core.storage;
+
+import java.io.IOException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.cfrms.api.core.auth.AuthenticatedActor;
+import com.cfrms.api.core.error.ApiErrorCode;
+import com.cfrms.api.core.error.ApiErrorField;
+import com.cfrms.api.core.error.ApiErrorMessages;
+import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.settings.SettingKey;
+import com.cfrms.api.core.settings.SettingsService;
+
+/**
+ * Single public facade for image uploads, ownership/expiry checks, signed download URLs,
+ * and hidden/purge lifecycle hooks (Story 0.10 / AD-14, AD-15).
+ */
+@Service
+public class StorageService {
+
+	private static final ZoneId QUOTA_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
+	private final ImageRepository imageRepository;
+	private final ImageProcessor imageProcessor;
+	private final LocalDiskBlobStore blobStore;
+	private final SignedFileUrlService signedUrlService;
+	private final UploadRateLimiter rateLimiter;
+	private final SettingsService settingsService;
+	private final JdbcClient jdbcClient;
+	private final Clock clock;
+	private final TransactionTemplate writeTx;
+
+	StorageService(
+			ImageRepository imageRepository,
+			ImageProcessor imageProcessor,
+			LocalDiskBlobStore blobStore,
+			SignedFileUrlService signedUrlService,
+			UploadRateLimiter rateLimiter,
+			SettingsService settingsService,
+			JdbcClient jdbcClient,
+			Clock clock,
+			PlatformTransactionManager transactionManager) {
+		this.imageRepository = imageRepository;
+		this.imageProcessor = imageProcessor;
+		this.blobStore = blobStore;
+		this.signedUrlService = signedUrlService;
+		this.rateLimiter = rateLimiter;
+		this.settingsService = settingsService;
+		this.jdbcClient = jdbcClient;
+		this.clock = clock;
+		this.writeTx = new TransactionTemplate(transactionManager);
+		this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
+		this.writeTx.setReadOnly(false);
+	}
+
+	public UploadResponse upload(
+			AuthenticatedActor actor,
+			MultipartFile file,
+			ImageSource source,
+			Instant capturedAt,
+			Double lat,
+			Double lng) {
+		Objects.requireNonNull(actor, "actor");
+		Objects.requireNonNull(source, "source");
+		rateLimiter.consumeOrThrow(actor.userId());
+
+		long maxUploadBytes = settingsService.getInt(SettingKey.MAX_UPLOAD_SIZE_MB) * 1024L * 1024L;
+		long maxImagePixels = settingsService.getInt(SettingKey.MAX_IMAGE_PIXELS);
+		long dailyLimitCount = settingsService.getInt(SettingKey.UPLOAD_DAILY_LIMIT);
+		long dailyQuotaBytes = settingsService.getInt(SettingKey.UPLOAD_DAILY_QUOTA_MB) * 1024L * 1024L;
+
+		Instant dayStart = clock.instant().atZone(QUOTA_ZONE).toLocalDate().atStartOfDay(QUOTA_ZONE).toInstant();
+		long todayCount = imageRepository.countByUploaderIdAndReceivedAtGreaterThanEqual(actor.userId(), dayStart);
+		if (todayCount >= dailyLimitCount) {
+			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
+		}
+		long todayBytes = imageRepository.sumSizeBytesByUploaderIdAndReceivedAtGreaterThanEqual(actor.userId(), dayStart);
+		if (todayBytes >= dailyQuotaBytes) {
+			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
+		}
+
+		byte[] rawBytes;
+		try {
+			rawBytes = file != null ? file.getBytes() : new byte[0];
+		}
+		catch (IOException ex) {
+			throw new BusinessException(
+				ApiErrorCode.VALIDATION_FAILED,
+				ApiErrorMessages.VALIDATION_FAILED,
+				List.of(new ApiErrorField("file", "Không đọc được dữ liệu file ảnh."))
+			);
+		}
+
+		ImageProcessor.ProcessedImage processed = imageProcessor.process(rawBytes, maxUploadBytes, maxImagePixels);
+		if (todayBytes + processed.bytes().length > dailyQuotaBytes) {
+			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
+		}
+
+		UUID imageId = UUID.randomUUID();
+		String randomKey = UUID.randomUUID().toString();
+		String storageKey = randomKey.substring(0, 2) + "/" + randomKey + "." + processed.extension();
+
+		blobStore.write(storageKey, processed.bytes());
+		try {
+			writeTx.executeWithoutResult(status -> {
+				jdbcClient.sql("SELECT pg_advisory_xact_lock(hashtext(:lockKey))")
+					.param("lockKey", "upload-quota:" + actor.userId())
+					.query(Object.class)
+					.single();
+				long lockedCount = imageRepository.countByUploaderIdAndReceivedAtGreaterThanEqual(actor.userId(), dayStart);
+				long lockedBytes = imageRepository.sumSizeBytesByUploaderIdAndReceivedAtGreaterThanEqual(actor.userId(), dayStart);
+				if (lockedCount >= dailyLimitCount || lockedBytes + processed.bytes().length > dailyQuotaBytes) {
+					throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
+				}
+				Instant receivedAt = clock.instant();
+				ImageEntity entity = new ImageEntity(
+					imageId,
+					storageKey,
+					actor.userId(),
+					source,
+					processed.contentType(),
+					processed.bytes().length,
+					processed.width(),
+					processed.height(),
+					capturedAt,
+					lat,
+					lng,
+					receivedAt
+				);
+				imageRepository.save(entity);
+			});
+		}
+		catch (RuntimeException ex) {
+			try {
+				blobStore.deleteIfExists(storageKey);
+			}
+			catch (RuntimeException cleanupEx) {
+				ex.addSuppressed(cleanupEx);
+			}
+			throw ex;
+		}
+		return new UploadResponse(imageId);
+	}
+
+	/**
+	 * Verifies that {@code uploadId} exists, belongs to {@code callerId}, and has not been
+	 * cleaned (Story 0.10 / AD-14 rule 2).
+	 */
+	public void requireOwnedActiveUpload(UUID uploadId, UUID callerId) {
+		Objects.requireNonNull(uploadId, "uploadId");
+		Objects.requireNonNull(callerId, "callerId");
+		ImageEntity entity = imageRepository.findById(uploadId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		if (!entity.getUploaderId().equals(callerId)) {
+			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
+		}
+		if (entity.getCleanedAt() != null) {
+			throw new BusinessException(ApiErrorCode.UPLOAD_EXPIRED, ApiErrorMessages.UPLOAD_EXPIRED);
+		}
+	}
+
+	public String createSignedUrl(UUID imageId) {
+		return createSignedUrl(imageId, false);
+	}
+
+	public String createRevealSignedUrl(UUID imageId) {
+		return createSignedUrl(imageId, true);
+	}
+
+	private String createSignedUrl(UUID imageId, boolean reveal) {
+		Objects.requireNonNull(imageId, "imageId");
+		ImageEntity entity = imageRepository.findById(imageId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		if (entity.getCleanedAt() != null) {
+			throw new BusinessException(ApiErrorCode.UPLOAD_EXPIRED, ApiErrorMessages.UPLOAD_EXPIRED);
+		}
+		if (entity.getHiddenAt() != null && !reveal) {
+			throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+		}
+		if (entity.getHiddenAt() != null && !reveal) {
+			throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+		}
+		int ttlSeconds = settingsService.getInt(
+			reveal ? SettingKey.REVEAL_SIGNED_URL_TTL_SECONDS : SettingKey.SIGNED_URL_TTL_SECONDS
+		);
+		return signedUrlService.createSignedPath(imageId, reveal, Duration.ofSeconds(ttlSeconds));
+	}
+
+	DownloadableImage loadForDownload(UUID imageId, long expiresEpochSec, boolean reveal, String signature) {
+		if (!signedUrlService.verify(imageId, expiresEpochSec, reveal, signature)) {
+			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
+		}
+		ImageEntity entity = imageRepository.findById(imageId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		if (entity.getCleanedAt() != null) {
+			throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+		}
+		if (entity.getHiddenAt() != null && !reveal) {
+			throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+		}
+		byte[] bytes = blobStore.read(entity.getStorageKey());
+		if (bytes == null) {
+			throw new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND);
+		}
+		return new DownloadableImage(bytes, entity.getContentType());
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void markHidden(UUID imageId, Instant hiddenAt, Instant purgeAfter) {
+		Objects.requireNonNull(imageId, "imageId");
+		Objects.requireNonNull(hiddenAt, "hiddenAt");
+		Objects.requireNonNull(purgeAfter, "purgeAfter");
+		ImageEntity entity = imageRepository.findById(imageId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		if (entity.getCleanedAt() != null) {
+			throw new BusinessException(ApiErrorCode.UPLOAD_EXPIRED, ApiErrorMessages.UPLOAD_EXPIRED);
+		}
+		entity.markHidden(hiddenAt, purgeAfter);
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void markCleaned(UUID imageId, Instant cleanedAt) {
+		Objects.requireNonNull(imageId, "imageId");
+		Objects.requireNonNull(cleanedAt, "cleanedAt");
+		ImageEntity entity = imageRepository.findById(imageId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		if (entity.getCleanedAt() != null) {
+			return;
+		}
+		String storageKey = entity.getStorageKey();
+		entity.markCleaned(cleanedAt);
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCommit() {
+					blobStore.deleteIfExists(storageKey);
+				}
+			});
+		}
+		else {
+			blobStore.deleteIfExists(storageKey);
+		}
+	}
+
+	record DownloadableImage(byte[] bytes, String contentType) {
+	}
+}

@@ -132,7 +132,7 @@ class ReadOnlyTransactionFilterIT {
 
 	@Test
 	void filesRouteIsExcludedFromReadOnlyWrapper() throws Exception {
-		mockMvc.perform(get("/api/v1/files/test-id").with(user("tester")))
+		mockMvc.perform(get("/api/v1/files/__test/test-id").with(user("tester")))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.filterActive").value(false))
 			.andExpect(jsonPath("$.transactionReadOnly").value("off"));
