@@ -31,3 +31,5 @@ __pycache__/
 *.iws
 *.ipr
 node_modules
+**/dist/
+**/coverage/

@@ -16,7 +16,8 @@ Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trườn
 | `config` | Ranh giới Khu vực, dữ liệu seed |
 | `deploy` | Triển khai, sao lưu |
 
-Các thư mục hiện chỉ có README giữ chỗ; chưa có code.
+Các ứng dụng và gói dùng chung được triển khai theo từng Story; xem README trong
+từng thư mục để biết lệnh phát triển và kiểm thử tương ứng.
 
 ## Branch
 

@@ -10,7 +10,10 @@
     "check:dart-client": "node scripts/contracts/check-dart-client.mjs",
     "check:clients": "pnpm check:api-client && pnpm check:dart-client",
     "typecheck:api-client": "pnpm --filter @cfrms/api-client typecheck",
-    "test:api-client": "pnpm --filter @cfrms/api-client test"
+    "test:api-client": "pnpm --filter @cfrms/api-client test",
+    "lint:web": "pnpm --filter @cfrms/web lint",
+    "typecheck:web": "pnpm --filter @cfrms/web typecheck",
+    "test:web": "pnpm --filter @cfrms/web test"
   },
   "devDependencies": {
     "@openapitools/openapi-generator-cli": "2.25.2",
