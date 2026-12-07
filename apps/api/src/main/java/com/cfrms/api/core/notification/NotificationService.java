@@ -1,0 +1,251 @@
+package com.cfrms.api.core.notification;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Sole writer for {@code notification} and {@code device_token} (Story 0.11 / AD-10, AD-27 rule 1).
+ * Every write method requires an active transaction ({@link Propagation#MANDATORY}).
+ */
+@Service
+public class NotificationService {
+
+	private static final Object TX_DEDUP_KEY = new Object();
+
+	private final NotificationRepository notificationRepository;
+	private final DeviceTokenRepository deviceTokenRepository;
+	private final JdbcClient jdbcClient;
+	private final JsonMapper jsonMapper;
+	private final Clock clock;
+
+	NotificationService(
+		NotificationRepository notificationRepository,
+		DeviceTokenRepository deviceTokenRepository,
+		JdbcClient jdbcClient,
+		JsonMapper jsonMapper,
+		Clock clock
+	) {
+		this.notificationRepository = notificationRepository;
+		this.deviceTokenRepository = deviceTokenRepository;
+		this.jdbcClient = jdbcClient;
+		this.jsonMapper = jsonMapper;
+		this.clock = clock;
+	}
+
+	/**
+	 * Enqueues or updates a structured notification row inside the caller's transaction.
+	 * Enforces at most one row per {@code (recipientId, type)} within a single command transaction
+	 * so multi-step transitions carry the final state without emitting duplicate notifications
+	 * (AD-10 rule 1).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public UUID enqueue(UUID recipientId, UUID objectId, NotificationParams params) {
+		Objects.requireNonNull(recipientId, "recipientId");
+		Objects.requireNonNull(objectId, "objectId");
+		Objects.requireNonNull(params, "params");
+
+		String paramsJson = jsonMapper.writeValueAsString(params);
+		DedupKey key = new DedupKey(recipientId, params.type());
+		Map<DedupKey, NotificationEntity> txMap = currentTransactionDedupMap();
+
+		NotificationEntity existing = txMap != null ? txMap.get(key) : null;
+		if (existing != null) {
+			existing.updatePayload(objectId, paramsJson);
+			notificationRepository.save(existing);
+			return existing.getId();
+		}
+
+		UUID id = UUID.randomUUID();
+		NotificationEntity created = new NotificationEntity(
+			id,
+			recipientId,
+			params.type(),
+			objectId,
+			paramsJson,
+			Instant.now(clock)
+		);
+		NotificationEntity saved = notificationRepository.save(created);
+		if (txMap != null) {
+			txMap.put(key, saved);
+		}
+		return saved.getId();
+	}
+
+	/**
+	 * Claims up to {@code limit} unpushed notifications whose recipient currently has at least
+	 * one registered {@code device_token}, marking a temporary claim lease so external FCM
+	 * calls execute outside any database transaction (AD-10 rule 4, AD-13 rule 6).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public List<PendingPushNotification> claimPendingPushBatch(int limit, Duration leaseDuration) {
+		if (limit <= 0) {
+			return List.of();
+		}
+		Objects.requireNonNull(leaseDuration, "leaseDuration");
+
+		Instant now = Instant.now(clock);
+		Instant leaseUntil = now.plus(leaseDuration);
+
+		List<UUID> candidateIds = jdbcClient.sql("""
+			SELECT n.id
+			FROM notification n
+			WHERE n.pushed_at IS NULL
+			  AND (n.push_claimed_until IS NULL OR n.push_claimed_until <= :now)
+			  AND EXISTS (
+			      SELECT 1
+			      FROM device_token dt
+			      WHERE dt.user_id = n.recipient_id
+			  )
+			ORDER BY n.created_at ASC, n.id ASC
+			LIMIT :limit
+			FOR UPDATE OF n SKIP LOCKED
+			""")
+			.param("now", OffsetDateTime.ofInstant(now, ZoneOffset.UTC))
+			.param("limit", limit)
+			.query(UUID.class)
+			.list();
+
+		if (candidateIds.isEmpty()) {
+			return List.of();
+		}
+
+		Map<UUID, NotificationEntity> byId = new HashMap<>();
+		for (NotificationEntity entity : notificationRepository.findAllById(candidateIds)) {
+			byId.put(entity.getId(), entity);
+		}
+
+		Map<UUID, List<String>> tokensByUser = new HashMap<>();
+		List<NotificationEntity> claimedEntities = new ArrayList<>(candidateIds.size());
+		List<PendingPushNotification> batch = new ArrayList<>(candidateIds.size());
+
+		for (UUID id : candidateIds) {
+			NotificationEntity entity = byId.get(id);
+			if (entity == null || entity.getPushedAt() != null) {
+				continue;
+			}
+			List<String> tokens = tokensByUser.computeIfAbsent(
+				entity.getRecipientId(),
+				uid -> deviceTokenRepository.findAllByUserIdOrderByUpdatedAtDesc(uid).stream()
+					.map(DeviceTokenEntity::getToken)
+					.toList()
+			);
+			if (tokens.isEmpty()) {
+				continue;
+			}
+			entity.claimPushUntil(leaseUntil);
+			claimedEntities.add(entity);
+			batch.add(new PendingPushNotification(
+				entity.getId(),
+				entity.getRecipientId(),
+				entity.getType(),
+				entity.getObjectId(),
+				tokens
+			));
+		}
+
+		if (!claimedEntities.isEmpty()) {
+			notificationRepository.saveAll(claimedEntities);
+		}
+		return List.copyOf(batch);
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void markPushed(UUID notificationId, Instant pushedAt) {
+		Objects.requireNonNull(notificationId, "notificationId");
+		Objects.requireNonNull(pushedAt, "pushedAt");
+		notificationRepository.findById(notificationId).ifPresent(entity -> {
+			entity.markPushed(pushedAt);
+			notificationRepository.save(entity);
+		});
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void releasePushClaim(UUID notificationId) {
+		Objects.requireNonNull(notificationId, "notificationId");
+		notificationRepository.findById(notificationId).ifPresent(entity -> {
+			entity.clearPushClaim();
+			notificationRepository.save(entity);
+		});
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public UUID registerDeviceToken(UUID userId, String token) {
+		Objects.requireNonNull(userId, "userId");
+		if (token == null || token.isBlank()) {
+			throw new IllegalArgumentException("token must not be blank");
+		}
+		String trimmed = token.trim();
+		Instant now = Instant.now(clock);
+		return deviceTokenRepository.findByToken(trimmed)
+			.map(existing -> {
+				existing.reassignTo(userId, now);
+				deviceTokenRepository.save(existing);
+				return existing.getId();
+			})
+			.orElseGet(() -> {
+				DeviceTokenEntity created = new DeviceTokenEntity(
+					UUID.randomUUID(),
+					userId,
+					trimmed,
+					now,
+					now
+				);
+				return deviceTokenRepository.save(created).getId();
+			});
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void removeDeviceToken(String token) {
+		if (token == null || token.isBlank()) {
+			return;
+		}
+		deviceTokenRepository.deleteByToken(token.trim());
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public long removeDeviceTokensForUser(UUID userId) {
+		Objects.requireNonNull(userId, "userId");
+		return deviceTokenRepository.deleteByUserId(userId);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Map<DedupKey, NotificationEntity> currentTransactionDedupMap() {
+		if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+			return null;
+		}
+		Object existing = TransactionSynchronizationManager.getResource(TX_DEDUP_KEY);
+		if (existing instanceof Map<?, ?> map) {
+			return (Map<DedupKey, NotificationEntity>) map;
+		}
+		Map<DedupKey, NotificationEntity> created = new HashMap<>();
+		TransactionSynchronizationManager.bindResource(TX_DEDUP_KEY, created);
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+			@Override
+			public void afterCompletion(int status) {
+				TransactionSynchronizationManager.unbindResourceIfPossible(TX_DEDUP_KEY);
+			}
+		});
+		return created;
+	}
+
+	private record DedupKey(UUID recipientId, NotificationType type) {
+	}
+}

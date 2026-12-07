@@ -7,8 +7,19 @@ void main() {
   // TODO add properties to the entity
 
   group(HealthResponse, () {
+    // HealthStatus ai
+    test('to test the property `ai`', () async {
+      // TODO
+    });
+
     // HealthStatus db
     test('to test the property `db`', () async {
+      // TODO
+    });
+
+    // Latest execution record per background job
+    // List<JobHealthSummary> jobs
+    test('to test the property `jobs`', () async {
       // TODO
     });
 

@@ -1,5 +1,6 @@
 package com.cfrms.api.jobs;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Component;
  * {@link SessionCleanupUseCase} without holding a transaction on the scheduled method.
  */
 @Component
+@ConditionalOnProperty(name = "cfrms.jobs.enabled", havingValue = "true", matchIfMissing = true)
 public class SessionCleanupJob {
 
 	private final SessionCleanupUseCase sessionCleanupUseCase;
@@ -16,7 +18,10 @@ public class SessionCleanupJob {
 		this.sessionCleanupUseCase = sessionCleanupUseCase;
 	}
 
-	@Scheduled(fixedDelayString = "${cfrms.auth.cleanup-interval:15m}")
+	@Scheduled(
+		fixedDelayString = "${cfrms.auth.cleanup-interval:15m}",
+		initialDelayString = "${cfrms.jobs.initial-delay:10s}"
+	)
 	public void run() {
 		sessionCleanupUseCase.purgeExpiredSessions();
 	}

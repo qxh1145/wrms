@@ -19,6 +19,8 @@ export * from './configProjectionResponse';
 export * from './downloadParams';
 export * from './healthResponse';
 export * from './healthStatus';
+export * from './jobHealthSummary';
+export * from './jobRunStatus';
 export * from './uploadBody';
 export * from './uploadParams';
 export * from './uploadResponse';

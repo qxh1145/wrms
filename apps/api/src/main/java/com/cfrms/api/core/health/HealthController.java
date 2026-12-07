@@ -1,5 +1,9 @@
 package com.cfrms.api.core.health;
 
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,12 +29,20 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Health")
 public class HealthController {
 
+	private static final Logger log = LoggerFactory.getLogger(HealthController.class);
+
 	private final DatabaseHealthProbe databaseHealthProbe;
 	private final AiHealthProbe aiHealthProbe;
+	private final JobRunHealthProbe jobRunHealthProbe;
 
-	public HealthController(DatabaseHealthProbe databaseHealthProbe, AiHealthProbe aiHealthProbe) {
+	public HealthController(
+		DatabaseHealthProbe databaseHealthProbe,
+		AiHealthProbe aiHealthProbe,
+		JobRunHealthProbe jobRunHealthProbe
+	) {
 		this.databaseHealthProbe = databaseHealthProbe;
 		this.aiHealthProbe = aiHealthProbe;
+		this.jobRunHealthProbe = jobRunHealthProbe;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -49,10 +61,22 @@ public class HealthController {
 	public ResponseEntity<HealthResponse> health() {
 		boolean dbUp = databaseHealthProbe.isAvailable();
 		boolean aiUp = aiHealthProbe.isAvailable();
+		List<JobHealthSummary> jobs = dbUp ? safelyLatestJobRuns() : List.of();
 		HealthStatus db = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
 		HealthStatus ai = aiUp ? HealthStatus.UP : HealthStatus.DOWN;
 		HealthStatus status = dbUp ? HealthStatus.UP : HealthStatus.DOWN;
 		HttpStatus httpStatus = dbUp ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
-		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db, ai));
+		return ResponseEntity.status(httpStatus).body(new HealthResponse(status, db, ai, jobs));
+	}
+
+	private List<JobHealthSummary> safelyLatestJobRuns() {
+		try {
+			List<JobHealthSummary> summaries = jobRunHealthProbe.latestJobRuns();
+			return summaries != null ? List.copyOf(summaries) : List.of();
+		}
+		catch (RuntimeException ex) {
+			log.warn("Failed to read latest job run summaries for health probe: {}", ex.getClass().getSimpleName());
+			return List.of();
+		}
 	}
 }

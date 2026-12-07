@@ -6,7 +6,9 @@ package com.cfrms.api.jobs;
 public enum JobAdvisoryLock {
 
 	SESSION_CLEANUP(7001L),
-	IDEMPOTENCY_CLEANUP(7002L);
+	IDEMPOTENCY_CLEANUP(7002L),
+	UNATTACHED_IMAGE_CLEANUP(7003L),
+	NOTIFICATION_PUSH(7004L);
 
 	private final long lockId;
 

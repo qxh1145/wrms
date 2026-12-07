@@ -83,6 +83,8 @@ Class | Method | HTTP request | Description
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
+ - [JobHealthSummary](doc/JobHealthSummary.md)
+ - [JobRunStatus](doc/JobRunStatus.md)
  - [UploadResponse](doc/UploadResponse.md)
 
 

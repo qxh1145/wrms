@@ -269,7 +269,7 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 - `core/settings.MobileAppVersionFilter`: enforces `min_mobile_app_version` (default `0.1.0`) against `X-App-Version` for mobile callers (rejecting missing, invalid, or outdated headers with HTTP `426 APP_VERSION_TOO_OLD` on all routes except `/api/v1/health` and `/api/v1/files/**`).
 - `core/calendar.WorkingDayCalendar`: working-day arithmetic in `Asia/Ho_Chi_Minh`, skipping configured `holidays` and weekends while respecting Saturday/Sunday `compensatory_workdays`.
 
-## What Stories 0.4, 0.5, 0.6, 0.7, 0.8, and 0.9 implement and defer
+## What Stories 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.10, and 0.11 implement and defer
 
 | Story | Status / Scope |
 | --- | --- |
@@ -278,8 +278,23 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | 0.7 | Done: sessions, prefix guard, `WRONG_PLATFORM`, `core/scope`, `dev-session` |
 | 0.8 | Done: `core/lifecycle`, `core/history`, `core/idempotency` |
 | 0.9 | Done: `setting` seed, `WorkingDayCalendar`, `BoundaryService`, `/config`, `sourceUrl`/`commit`, `426 APP_VERSION_TOO_OLD` |
-| later | Business entities/workflows, real Zalo/FCM/map/AI clients, file storage |
+| 0.10 | Done: `POST /uploads` (re-encode/strip metadata), `GET /files/:id` HMAC download, daily quotas |
+| 0.11 | Done: `core/notification`, `device_token`, `jobs/` (`pg_try_advisory_xact_lock`, `job_run`, `job_batch_limit`), 3-step FCM HTTP v1 push (`integrations/push`), unattached image cleanup, `/health` latest `jobs` |
+| later | Business entities/workflows, real Zalo/map/AI model inference, user notification inbox endpoints |
+
+## Notification framework, background jobs, and manual FCM device check (Story 0.11)
+
+- **`core/notification`:** `NotificationService` writes typed `notification` rows (`type`, `object_id`, typed `params` JSONB, `recipient_id` — no prose) using `@Transactional(propagation = Propagation.MANDATORY)` and deduplicates at most one row per `(recipientId, type)` inside a single command transaction. Also manages `device_token` registration/reassignment/removal.
+- **`jobs/`:** `ScanningJobExecutor` guards each scan with `pg_try_advisory_xact_lock`, limits batches to `setting` key `job_batch_limit` (default `50`), records `job_run` (`SUCCEEDED`/`FAILED`), and runs external calls outside any DB transaction (`claimInTx -> externalStepOutsideTx -> recordInTx`). `GET /api/v1/health` exposes the latest `job_run` summary per job under `jobs`.
+- **FCM HTTP v1 (`integrations/push`):** Enable real delivery via deployment secrets (never committed to Git):
+  - `CFRMS_FCM_ENABLED=true`
+  - `CFRMS_FCM_CREDENTIALS_PATH=/path/to/firebase-service-account.json` (or `CFRMS_FCM_CREDENTIALS_JSON`)
+  - Optional `CFRMS_FCM_PROJECT_ID`
+- **Manual Android verification (R1 item 7 / M6):**
+  1. Obtain a real FCM device token on Android from the Story 0.14 Flutter shell (`FirebaseMessaging.instance.getToken()` once `google-services.json` is configured) or a minimal Android test app attached to the same Firebase project.
+  2. Insert a test `TASK_ASSIGNEE` user, its `device_token` row, and an unpushed `notification` row (`pushed_at IS NULL`) pointing to that user.
+  3. Run `apps/api` with `CFRMS_FCM_ENABLED=true` and `CFRMS_FCM_CREDENTIALS_PATH=...` and verify the Android device receives the push, `notification.pushed_at` is populated only after sending, and an expired/unregistered token is deleted from `device_token`.
 
 ## Current status
 
-Story 0.4–0.5 + Story 0.6 OpenAPI/contracts + Story 0.7 auth/scope + Story 0.8 lifecycle/history/idempotency + Story 0.9 settings/calendar/boundary.
+Story 0.4–0.11 + Story 0.15 AI contract complete on backend.

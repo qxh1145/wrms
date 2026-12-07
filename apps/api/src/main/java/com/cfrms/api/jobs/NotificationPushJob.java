@@ -1,0 +1,27 @@
+package com.cfrms.api.jobs;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+/**
+ * Periodic trigger for {@link NotificationPushUseCase} (AD-10 rule 4, AD-13, AD-27 rule 4).
+ */
+@Component
+@ConditionalOnProperty(name = "cfrms.jobs.enabled", havingValue = "true", matchIfMissing = true)
+public class NotificationPushJob {
+
+	private final NotificationPushUseCase useCase;
+
+	public NotificationPushJob(NotificationPushUseCase useCase) {
+		this.useCase = useCase;
+	}
+
+	@Scheduled(
+		fixedDelayString = "${cfrms.jobs.notification-push-interval:15s}",
+		initialDelayString = "${cfrms.jobs.initial-delay:10s}"
+	)
+	public void run() {
+		useCase.pushPendingNotifications();
+	}
+}
