@@ -8,6 +8,7 @@ import 'package:cfrms_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**ai** | [**HealthStatus**](HealthStatus.md) |  | 
 **db** | [**HealthStatus**](HealthStatus.md) |  | 
 **status** | [**HealthStatus**](HealthStatus.md) |  | 
 

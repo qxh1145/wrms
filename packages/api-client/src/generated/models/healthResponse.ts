@@ -11,6 +11,7 @@ import type { HealthStatus } from './healthStatus';
  * Operational health payload
  */
 export interface HealthResponse {
+  ai: HealthStatus;
   db: HealthStatus;
   status: HealthStatus;
 }

@@ -80,6 +80,8 @@ cfrms:
   storage:
     root-dir: ${CFRMS_STORAGE_ROOT_DIR:./data/uploads}
     rate-limit-per-minute: ${CFRMS_UPLOAD_RATE_LIMIT_PER_MINUTE:20}
+  catalog:
+    pilot-domain-code: ${CFRMS_PILOT_DOMAIN_CODE:RAC_VE_SINH}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

@@ -21,10 +21,25 @@ class HealthResponse {
   /// Returns a new [HealthResponse] instance.
   HealthResponse({
 
+    required  this.ai,
+
     required  this.db,
 
     required  this.status,
   });
+
+  @JsonKey(
+    
+    name: r'ai',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: HealthStatus.unknownDefaultOpenApi,
+  )
+
+
+  final HealthStatus ai;
+
+
 
   @JsonKey(
     
@@ -56,11 +71,13 @@ class HealthResponse {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is HealthResponse &&
+      other.ai == ai &&
       other.db == db &&
       other.status == status;
 
     @override
     int get hashCode =>
+        ai.hashCode +
         db.hashCode +
         status.hashCode;
 

@@ -200,6 +200,62 @@
         "enum" : [ "UP", "DOWN" ],
         "type" : "string"
       },
+      "ResidentCategoriesResponse" : {
+        "description" : "Active domains and categories for resident submission",
+        "properties" : {
+          "domains" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ResidentDomainItem"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "domains" ],
+        "type" : "object"
+      },
+      "ResidentCategoryItem" : {
+        "description" : "Active report category",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ],
+        "type" : "object"
+      },
+      "ResidentDomainItem" : {
+        "description" : "Active domain with its active categories",
+        "properties" : {
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ResidentCategoryItem"
+            },
+            "type" : "array"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pilot" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "categories", "code", "id", "name", "pilot" ],
+        "type" : "object"
+      },
       "UploadResponse" : {
         "description" : "Identifier of the validated and stored image upload",
         "properties" : {
@@ -682,6 +738,146 @@
         },
         "summary" : "Database health",
         "tags" : [ "Health" ]
+      }
+    },
+    "/api/v1/resident/categories" : {
+      "get" : {
+        "description" : "Returns active domains with their active categories and pilot flag.",
+        "operationId" : "getCategories",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidentCategoriesResponse"
+                }
+              }
+            },
+            "description" : "Active catalog"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not a resident"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "List active domains and categories",
+        "tags" : [ "Resident Catalog" ]
       }
     },
     "/api/v1/uploads" : {

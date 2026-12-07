@@ -68,6 +68,7 @@ Class | Method | HTTP request | Description
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
+[*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
@@ -83,6 +84,9 @@ Class | Method | HTTP request | Description
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
+ - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
+ - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
+ - [ResidentDomainItem](doc/ResidentDomainItem.md)
  - [UploadResponse](doc/UploadResponse.md)
 
 
