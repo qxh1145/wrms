@@ -80,6 +80,23 @@ cfrms:
   storage:
     root-dir: ${CFRMS_STORAGE_ROOT_DIR:./data/uploads}
     rate-limit-per-minute: ${CFRMS_UPLOAD_RATE_LIMIT_PER_MINUTE:20}
+  push:
+    fcm:
+      enabled: ${CFRMS_FCM_ENABLED:false}
+      credentials-path: ${CFRMS_FCM_CREDENTIALS_PATH:}
+      credentials-json: ${CFRMS_FCM_CREDENTIALS_JSON:}
+      project-id: ${CFRMS_FCM_PROJECT_ID:}
+  jobs:
+    enabled: ${CFRMS_JOBS_ENABLED:true}
+    initial-delay: ${CFRMS_JOBS_INITIAL_DELAY:10s}
+    notification-push-interval: ${CFRMS_NOTIFICATION_PUSH_INTERVAL:15s}
+    image-cleanup-interval: ${CFRMS_IMAGE_CLEANUP_INTERVAL:1h}
+    push-lease: ${CFRMS_PUSH_LEASE:2m}
+    push-max-age: ${CFRMS_PUSH_MAX_AGE:24h}
+    push-max-attempts: ${CFRMS_PUSH_MAX_ATTEMPTS:5}
+    push-initial-backoff: ${CFRMS_PUSH_INITIAL_BACKOFF:30s}
+    history-retention: ${CFRMS_JOBS_HISTORY_RETENTION:14d}
+    pool-size: ${CFRMS_JOBS_POOL_SIZE:8}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

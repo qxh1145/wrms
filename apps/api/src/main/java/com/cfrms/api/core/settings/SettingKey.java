@@ -21,6 +21,7 @@ public enum SettingKey {
 	SIGNED_URL_TTL_SECONDS("signed_url_ttl_seconds", SettingValueType.INTEGER),
 	REVEAL_SIGNED_URL_TTL_SECONDS("reveal_signed_url_ttl_seconds", SettingValueType.INTEGER),
 	UNATTACHED_UPLOAD_TTL_HOURS("unattached_upload_ttl_hours", SettingValueType.INTEGER),
+	JOB_BATCH_LIMIT("job_batch_limit", SettingValueType.INTEGER),
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	HOLIDAYS("holidays", SettingValueType.JSON),
 	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON);

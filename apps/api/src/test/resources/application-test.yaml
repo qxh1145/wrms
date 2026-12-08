@@ -11,3 +11,5 @@ cfrms:
     signing-secret: test-only-signing-secret
   storage:
     root-dir: ${java.io.tmpdir}/cfrms-test-uploads
+  jobs:
+    enabled: false

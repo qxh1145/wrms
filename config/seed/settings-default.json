@@ -65,6 +65,11 @@
     "value": "72"
   },
   {
+    "key": "job_batch_limit",
+    "valueType": "INTEGER",
+    "value": "50"
+  },
+  {
     "key": "retention_years",
     "valueType": "INTEGER",
     "value": "5"

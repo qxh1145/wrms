@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -233,6 +235,31 @@ public class StorageService {
 			throw new BusinessException(ApiErrorCode.UPLOAD_EXPIRED, ApiErrorMessages.UPLOAD_EXPIRED);
 		}
 		entity.markHidden(hiddenAt, purgeAfter);
+	}
+
+	/**
+	 * Finds up to {@code limit} expired, unattached image IDs whose {@code received_at} is at or
+	 * before {@code cutoff}. At Story 0.11 no entity attachment columns exist yet on {@code image},
+	 * so all uncleaned rows qualify; feature stories adding attachment foreign keys will extend this
+	 * query to exclude attached images (AD-14 rule 2).
+	 */
+	public List<UUID> findExpiredUnattachedUploadIds(Instant cutoff, int limit) {
+		Objects.requireNonNull(cutoff, "cutoff");
+		if (limit <= 0) {
+			return List.of();
+		}
+		return jdbcClient.sql("""
+			SELECT id
+			FROM image
+			WHERE cleaned_at IS NULL
+			  AND received_at <= :cutoff
+			ORDER BY received_at ASC, id ASC
+			LIMIT :limit
+			""")
+			.param("cutoff", OffsetDateTime.ofInstant(cutoff, ZoneOffset.UTC))
+			.param("limit", limit)
+			.query(UUID.class)
+			.list();
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)

@@ -15,6 +15,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,6 +26,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.settings.SettingKey;
 
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
@@ -40,9 +42,14 @@ class IdempotencyCleanupJobIT {
 	@Autowired
 	private PlatformTransactionManager transactionManager;
 
+	@BeforeEach
 	@AfterEach
 	void clean() {
+		jdbcClient.sql("DELETE FROM job_run").update();
 		jdbcClient.sql("DELETE FROM idempotency_key").update();
+		jdbcClient.sql("UPDATE setting SET value = '50' WHERE key = :key")
+			.param("key", SettingKey.JOB_BATCH_LIMIT.key())
+			.update();
 	}
 
 	@Test
@@ -107,6 +114,22 @@ class IdempotencyCleanupJobIT {
 
 		int deletedAfterRelease = idempotencyCleanupUseCase.purgeExpiredKeys();
 		assertThat(deletedAfterRelease).isEqualTo(1);
+	}
+
+	@Test
+	void honorsJobBatchLimitWhenMultipleExpiredKeysExist() {
+		UUID accountId = UUID.randomUUID();
+		Instant expiredAt = Instant.now().minus(8, ChronoUnit.DAYS);
+		insertKey(accountId, "k1", expiredAt);
+		insertKey(accountId, "k2", expiredAt.plusSeconds(1));
+		insertKey(accountId, "k3", expiredAt.plusSeconds(2));
+
+		jdbcClient.sql("UPDATE setting SET value = '2' WHERE key = :key")
+			.param("key", SettingKey.JOB_BATCH_LIMIT.key())
+			.update();
+
+		assertThat(idempotencyCleanupUseCase.purgeExpiredKeys()).isEqualTo(2);
+		assertThat(idempotencyCleanupUseCase.purgeExpiredKeys()).isEqualTo(1);
 	}
 
 	private UUID insertKey(UUID accountId, String key, Instant createdAt) {

@@ -6,6 +6,7 @@ import 'package:cfrms_api/src/model/boundary_geometry.dart';
 import 'package:cfrms_api/src/model/boundary_properties.dart';
 import 'package:cfrms_api/src/model/config_projection_response.dart';
 import 'package:cfrms_api/src/model/health_response.dart';
+import 'package:cfrms_api/src/model/job_health_summary.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
@@ -46,6 +47,11 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'HealthResponse':
           return HealthResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthStatus':
+          
+          
+        case 'JobHealthSummary':
+          return JobHealthSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'JobRunStatus':
           
           
         case 'UploadResponse':

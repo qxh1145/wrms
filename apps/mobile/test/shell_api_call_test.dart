@@ -88,6 +88,8 @@ void main() {
           body: {
             'status': 'UP',
             'db': 'UP',
+            'ai': 'UP',
+            'jobs': <Object>[],
           },
         ),
       );
@@ -109,6 +111,8 @@ void main() {
           body: {
             'status': 'DEGRADED',
             'db': 'UP',
+            'ai': 'UP',
+            'jobs': <Object>[],
           },
         ),
       );

@@ -160,6 +160,15 @@ public class IdempotencyService {
 	}
 
 	/**
+	 * Deletes up to {@code limit} expired {@code idempotency_key} records older than
+	 * {@link IdempotencyProperties#ttl()} (AD-13, AD-19).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int purgeExpiredKeys(int limit) {
+		return deleteExpiredBefore(Instant.now(clock).minus(properties.ttl()), limit);
+	}
+
+	/**
 	 * Deletes expired {@code idempotency_key} records created strictly before {@code cutoff}.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
@@ -170,6 +179,27 @@ public class IdempotencyService {
 			WHERE created_at < :cutoff
 			""")
 			.param("cutoff", OffsetDateTime.ofInstant(cutoff, ZoneOffset.UTC))
+			.update();
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int deleteExpiredBefore(Instant cutoff, int limit) {
+		Objects.requireNonNull(cutoff, "cutoff");
+		if (limit <= 0) {
+			return 0;
+		}
+		return jdbcClient.sql("""
+			DELETE FROM idempotency_key
+			WHERE id IN (
+			    SELECT id
+			    FROM idempotency_key
+			    WHERE created_at < :cutoff
+			    ORDER BY created_at ASC, id ASC
+			    LIMIT :limit
+			)
+			""")
+			.param("cutoff", OffsetDateTime.ofInstant(cutoff, ZoneOffset.UTC))
+			.param("limit", limit)
 			.update();
 	}
 

@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ErrorProbeControllers;
+import com.cfrms.api.jobs.UnattachedImageCleanupUseCase;
 
 import tools.jackson.databind.JsonNode;
 
@@ -53,6 +54,12 @@ class OpenApiFieldNameIT {
 	@Autowired
 	private MockMvc mockMvc;
 
+	@Autowired
+	private org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private UnattachedImageCleanupUseCase unattachedImageCleanupUseCase;
+
 	@BeforeAll
 	static void loadSchemas() throws Exception {
 		assertThat(OpenApiContractIT.CONTRACT_PATH).exists();
@@ -63,14 +70,27 @@ class OpenApiFieldNameIT {
 
 	@Test
 	void healthResponseJsonKeysMatchOpenApiSchema() throws Exception {
-		MvcResult result = mockMvc.perform(get("/api/v1/health"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.status").value("UP"))
-			.andExpect(jsonPath("$.db").value("UP"))
-			.andReturn();
+		jdbcTemplate.update("DELETE FROM job_run");
+		try {
+			unattachedImageCleanupUseCase.cleanExpiredUploads();
+			MvcResult result = mockMvc.perform(get("/api/v1/health"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("UP"))
+				.andExpect(jsonPath("$.db").value("UP"))
+				.andExpect(jsonPath("$.jobs[0].jobName").value("UNATTACHED_IMAGE_CLEANUP"))
+				.andReturn();
 
-		JsonNode body = OpenApiJsonSupport.parse(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
-		assertJsonKeysMatchSchema(body, "HealthResponse");
+			JsonNode body = OpenApiJsonSupport.parse(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+			assertJsonKeysMatchSchema(body, "HealthResponse");
+			assertThat(body.path("jobs").isArray()).isTrue();
+			assertThat(body.path("jobs")).isNotEmpty();
+			for (JsonNode jobSummary : body.path("jobs")) {
+				assertJsonKeysMatchSchema(jobSummary, "JobHealthSummary");
+			}
+		}
+		finally {
+			jdbcTemplate.update("DELETE FROM job_run");
+		}
 	}
 
 	@Test
