@@ -129,3 +129,33 @@ jobs:
 
       - name: Typecheck and unit-test api-client
         run: pnpm typecheck:api-client && pnpm test:api-client
+
+  web-verify:
+    name: Web Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm 12.18.0
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint web
+        run: pnpm lint:web
+
+      - name: Typecheck web
+        run: pnpm typecheck:web
+
+      - name: Test web
+        run: pnpm test:web

@@ -1,0 +1,92 @@
+import {
+  clearHttpAdapter,
+  download,
+  getConfig,
+  registerHttpAdapter,
+} from '@cfrms/api-client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ApiRequestError, unwrapApiResponse } from './errors';
+import {
+  createApiHttpAdapter,
+  createAuthenticatedWebFetch,
+  createIdempotencyKey,
+} from './http';
+
+afterEach(() => {
+  clearHttpAdapter();
+});
+
+describe('web API adapter', () => {
+  it('sends the web client header and redirects after a 401 response', async () => {
+    const calls: Array<{
+      input: RequestInfo | URL;
+      init?: RequestInit;
+    }> = [];
+    const onUnauthorized = vi.fn();
+    const fetchImplementation: typeof fetch = async (input, init) => {
+      calls.push({ input, init });
+      return new Response(
+        JSON.stringify({
+          code: 'UNAUTHENTICATED',
+          message: 'Phiên đăng nhập không hợp lệ.',
+          fields: null,
+        }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+    };
+
+    registerHttpAdapter(
+      createApiHttpAdapter(
+        createAuthenticatedWebFetch(onUnauthorized, fetchImplementation),
+      ),
+    );
+
+    const response = await getConfig();
+
+    expect(response.status).toBe(401);
+    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.input).toBe('/api/v1/config');
+    expect(calls[0]?.init?.credentials).toBe('include');
+    expect(new Headers(calls[0]?.init?.headers).get('X-Client')).toBe('web');
+  });
+
+  it('returns Blob data for binary downloads and handles non-JSON errors safely', async () => {
+    let callCount = 0;
+    const fetchImplementation: typeof fetch = async () => {
+      callCount += 1;
+      if (callCount === 1) {
+        return new Response(new Uint8Array([137, 80, 78, 71]), {
+          status: 200,
+          headers: { 'Content-Type': 'image/png' },
+        });
+      }
+      return new Response('<html>502 Bad Gateway</html>', {
+        status: 502,
+        headers: { 'Content-Type': 'text/html' },
+      });
+    };
+
+    registerHttpAdapter(
+      createApiHttpAdapter(
+        createAuthenticatedWebFetch(() => undefined, fetchImplementation),
+      ),
+    );
+
+    const fileResponse = await download('img-1', { expires: 1, sig: 'abc' });
+    const blob = unwrapApiResponse(fileResponse);
+    expect(Object.prototype.toString.call(blob)).toBe('[object Blob]');
+    expect(blob.size).toBe(4);
+    expect(blob.type).toBe('image/png');
+
+    const errorResponse = await getConfig();
+    expect(() => unwrapApiResponse(errorResponse)).toThrowError(ApiRequestError);
+    expect(createIdempotencyKey()).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+  });
+});
