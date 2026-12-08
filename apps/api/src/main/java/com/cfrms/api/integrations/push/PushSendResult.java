@@ -23,6 +23,10 @@ public record PushSendResult(
 		return new PushSendResult(PushSendStatus.INVALID_TOKEN, null, errorCode);
 	}
 
+	public static PushSendResult permanentError(String errorCode) {
+		return new PushSendResult(PushSendStatus.PERMANENT_ERROR, null, errorCode);
+	}
+
 	public static PushSendResult transientError(String errorCode) {
 		return new PushSendResult(PushSendStatus.TRANSIENT_ERROR, null, errorCode);
 	}

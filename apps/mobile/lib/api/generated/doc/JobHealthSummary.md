@@ -10,7 +10,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **finishedAt** | [**DateTime**](DateTime.md) |  | 
 **jobName** | **String** |  | 
-**processedCount** | **int** |  | 
 **startedAt** | [**DateTime**](DateTime.md) |  | 
 **status** | [**JobRunStatus**](JobRunStatus.md) |  | 
 

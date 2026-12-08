@@ -22,7 +22,7 @@ public class IdempotencyCleanupUseCase {
 	public int purgeExpiredKeys() {
 		JobExecutionResult result = jobExecutor.executeLocked(
 			JobAdvisoryLock.IDEMPOTENCY_CLEANUP,
-			batchLimit -> idempotencyService.purgeExpiredKeys()
+			idempotencyService::purgeExpiredKeys
 		);
 		return result.processedCount();
 	}

@@ -22,7 +22,7 @@ public class SessionCleanupUseCase {
 	public int purgeExpiredSessions() {
 		JobExecutionResult result = jobExecutor.executeLocked(
 			JobAdvisoryLock.SESSION_CLEANUP,
-			batchLimit -> sessionService.purgeExpiredSessions()
+			sessionService::purgeExpiredSessions
 		);
 		return result.processedCount();
 	}

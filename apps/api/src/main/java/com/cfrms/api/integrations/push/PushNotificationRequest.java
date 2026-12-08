@@ -13,6 +13,7 @@ public record PushNotificationRequest(
 	UUID objectId,
 	String title,
 	boolean highPriority,
+	String androidChannelId,
 	String deviceToken
 ) {
 
@@ -24,6 +25,9 @@ public record PushNotificationRequest(
 		Objects.requireNonNull(objectId, "objectId");
 		if (title == null || title.isBlank()) {
 			throw new IllegalArgumentException("title must not be blank");
+		}
+		if (androidChannelId == null || androidChannelId.isBlank()) {
+			throw new IllegalArgumentException("androidChannelId must not be blank");
 		}
 		if (deviceToken == null || deviceToken.isBlank()) {
 			throw new IllegalArgumentException("deviceToken must not be blank");

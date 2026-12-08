@@ -1,14 +1,15 @@
 package com.cfrms.api.jobs;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
  * Periodic trigger for {@link NotificationPushUseCase} (AD-10 rule 4, AD-13, AD-27 rule 4).
+ * Active only when both scheduled jobs and FCM push are enabled.
  */
 @Component
-@ConditionalOnProperty(name = "cfrms.jobs.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnExpression("'${cfrms.jobs.enabled:true}' == 'true' and '${cfrms.push.fcm.enabled:false}' == 'true'")
 public class NotificationPushJob {
 
 	private final NotificationPushUseCase useCase;

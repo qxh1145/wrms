@@ -1,7 +1,10 @@
 package com.cfrms.api.jobs;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
@@ -9,6 +12,7 @@ import java.util.function.ToIntFunction;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -23,19 +27,21 @@ import com.cfrms.api.core.settings.SettingsService;
 /**
  * Shared execution harness for DB-scanning background jobs (Story 0.11 / AD-13 rule 6).
  * Enforces {@code pg_try_advisory_xact_lock}, batch limits from {@link SettingKey#JOB_BATCH_LIMIT},
- * {@code job_run} auditing, and out-of-transaction external calls via short {@link TransactionTemplate}
- * boundaries without {@code REQUIRES_NEW} or {@code noRollbackFor}.
+ * bounded {@code job_run} auditing with retention pruning, and out-of-transaction external calls
+ * via short {@link TransactionTemplate} boundaries without {@code REQUIRES_NEW} or {@code noRollbackFor}.
  */
 @Component
 public class ScanningJobExecutor {
 
 	private static final Logger log = LoggerFactory.getLogger(ScanningJobExecutor.class);
 	private static final int MAX_ERROR_CODE_LENGTH = 120;
+	private static final int RETENTION_PRUNE_BATCH = 500;
 
 	private final JdbcClient jdbcClient;
 	private final JobRunRepository jobRunRepository;
 	private final SettingsService settingsService;
 	private final Clock clock;
+	private final Duration historyRetention;
 	private final TransactionTemplate writeTx;
 
 	ScanningJobExecutor(
@@ -43,12 +49,14 @@ public class ScanningJobExecutor {
 		JobRunRepository jobRunRepository,
 		SettingsService settingsService,
 		Clock clock,
-		PlatformTransactionManager transactionManager
+		PlatformTransactionManager transactionManager,
+		@Value("${cfrms.jobs.history-retention:14d}") Duration historyRetention
 	) {
 		this.jdbcClient = jdbcClient;
 		this.jobRunRepository = jobRunRepository;
 		this.settingsService = settingsService;
 		this.clock = clock;
+		this.historyRetention = historyRetention;
 		this.writeTx = new TransactionTemplate(transactionManager);
 		this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
 		this.writeTx.setReadOnly(false);
@@ -69,7 +77,7 @@ public class ScanningJobExecutor {
 				}
 				int batchLimit = settingsService.getInt(SettingKey.JOB_BATCH_LIMIT);
 				int processed = Math.max(0, workInTx.applyAsInt(batchLimit));
-				saveJobRun(job, startedAt, Instant.now(clock), JobRunStatus.SUCCEEDED, processed, null);
+				saveJobRunAndPruneOld(job, startedAt, Instant.now(clock), JobRunStatus.SUCCEEDED, processed, null);
 				return JobExecutionResult.succeeded(processed);
 			});
 			return result != null ? result : JobExecutionResult.skippedLocked();
@@ -124,7 +132,7 @@ public class ScanningJobExecutor {
 			R externalResult = externalStepOutsideTx.apply(claim.payload());
 			Integer processed = writeTx.execute(status -> {
 				int count = Math.max(0, recordInTx.applyAsInt(externalResult));
-				saveJobRun(job, startedAt, Instant.now(clock), JobRunStatus.SUCCEEDED, count, null);
+				saveJobRunAndPruneOld(job, startedAt, Instant.now(clock), JobRunStatus.SUCCEEDED, count, null);
 				return count;
 			});
 			return JobExecutionResult.succeeded(processed != null ? processed : 0);
@@ -143,7 +151,7 @@ public class ScanningJobExecutor {
 		return Boolean.TRUE.equals(acquired);
 	}
 
-	private void saveJobRun(
+	private void saveJobRunAndPruneOld(
 		JobAdvisoryLock job,
 		Instant startedAt,
 		Instant finishedAt,
@@ -152,8 +160,9 @@ public class ScanningJobExecutor {
 		String errorCode
 	) {
 		Instant effectiveFinished = finishedAt.isBefore(startedAt) ? startedAt : finishedAt;
+		UUID savedId = UUID.randomUUID();
 		JobRunEntity entity = new JobRunEntity(
-			UUID.randomUUID(),
+			savedId,
 			job,
 			startedAt,
 			effectiveFinished,
@@ -162,6 +171,25 @@ public class ScanningJobExecutor {
 			errorCode
 		);
 		jobRunRepository.save(entity);
+
+		Instant retentionCutoff = effectiveFinished.minus(historyRetention);
+		jdbcClient.sql("""
+			DELETE FROM job_run
+			WHERE id IN (
+			    SELECT id
+			    FROM job_run
+			    WHERE job_name = :jobName
+			      AND id <> :keepId
+			      AND started_at < :cutoff
+			    ORDER BY started_at ASC, id ASC
+			    LIMIT :limit
+			)
+			""")
+			.param("jobName", job.name())
+			.param("keepId", savedId)
+			.param("cutoff", OffsetDateTime.ofInstant(retentionCutoff, ZoneOffset.UTC))
+			.param("limit", RETENTION_PRUNE_BATCH)
+			.update();
 	}
 
 	private void recordFailureSafely(JobAdvisoryLock job, Instant startedAt, RuntimeException ex) {
@@ -173,7 +201,7 @@ public class ScanningJobExecutor {
 		try {
 			final String safeErrorCode = errorCode;
 			writeTx.executeWithoutResult(status ->
-				saveJobRun(job, startedAt, Instant.now(clock), JobRunStatus.FAILED, 0, safeErrorCode)
+				saveJobRunAndPruneOld(job, startedAt, Instant.now(clock), JobRunStatus.FAILED, 0, safeErrorCode)
 			);
 		}
 		catch (RuntimeException recordEx) {

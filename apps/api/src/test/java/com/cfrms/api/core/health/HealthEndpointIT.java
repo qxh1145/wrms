@@ -88,7 +88,7 @@ class HealthEndpointIT {
 				.andExpect(jsonPath("$.jobs[0].status").value("SUCCEEDED"))
 				.andExpect(jsonPath("$.jobs[0].startedAt").isString())
 				.andExpect(jsonPath("$.jobs[0].finishedAt").isString())
-				.andExpect(jsonPath("$.jobs[0].processedCount").value(0))
+				.andExpect(jsonPath("$.jobs[0].processedCount").doesNotExist())
 				.andExpect(jsonPath("$.jobs[1].jobName").value("UNATTACHED_IMAGE_CLEANUP"))
 				.andExpect(jsonPath("$.jobs[1].status").value("SUCCEEDED"));
 		}

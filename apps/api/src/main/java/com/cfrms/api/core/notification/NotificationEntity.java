@@ -51,6 +51,15 @@ class NotificationEntity {
 	@Column(name = "push_claimed_until")
 	private Instant pushClaimedUntil;
 
+	@Column(name = "push_attempts", nullable = false)
+	private int pushAttempts;
+
+	@Column(name = "next_push_attempt_at")
+	private Instant nextPushAttemptAt;
+
+	@Column(name = "push_abandoned_at")
+	private Instant pushAbandonedAt;
+
 	protected NotificationEntity() {
 	}
 
@@ -68,6 +77,7 @@ class NotificationEntity {
 		this.objectId = objectId;
 		this.params = params;
 		this.createdAt = createdAt;
+		this.pushAttempts = 0;
 	}
 
 	UUID getId() {
@@ -106,6 +116,18 @@ class NotificationEntity {
 		return pushClaimedUntil;
 	}
 
+	int getPushAttempts() {
+		return pushAttempts;
+	}
+
+	Instant getNextPushAttemptAt() {
+		return nextPushAttemptAt;
+	}
+
+	Instant getPushAbandonedAt() {
+		return pushAbandonedAt;
+	}
+
 	void updatePayload(UUID objectId, String params) {
 		this.objectId = objectId;
 		this.params = params;
@@ -120,9 +142,25 @@ class NotificationEntity {
 			this.pushedAt = pushedAt;
 		}
 		this.pushClaimedUntil = null;
+		this.nextPushAttemptAt = null;
 	}
 
 	void clearPushClaim() {
+		this.pushClaimedUntil = null;
+	}
+
+	void recordRetryablePushFailure(Instant nextAttemptAt) {
+		this.pushAttempts += 1;
+		this.nextPushAttemptAt = nextAttemptAt;
+		this.pushClaimedUntil = null;
+	}
+
+	void abandonPush(Instant abandonedAt) {
+		this.pushAttempts += 1;
+		if (this.pushAbandonedAt == null) {
+			this.pushAbandonedAt = abandonedAt;
+		}
+		this.nextPushAttemptAt = null;
 		this.pushClaimedUntil = null;
 	}
 }

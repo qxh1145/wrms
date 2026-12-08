@@ -6,5 +6,6 @@ package com.cfrms.api.integrations.push;
 public enum PushSendStatus {
 	SENT,
 	INVALID_TOKEN,
+	PERMANENT_ERROR,
 	TRANSIENT_ERROR
 }

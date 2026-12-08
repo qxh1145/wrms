@@ -44,9 +44,17 @@ class NotificationParamsTest {
 		assertThat(NotificationType.TASK_ON_HOLD.isHighPriorityPush()).isTrue();
 		assertThat(NotificationType.TASK_ON_HOLD.defaultPushTitle())
 			.isEqualTo("Dừng xử lý, không tiếp xúc chất thải, rời hiện trường");
+		assertThat(NotificationType.TASK_ON_HOLD.androidChannelId())
+			.isEqualTo(NotificationType.CHANNEL_HAZARD_URGENT);
 
 		assertThat(NotificationType.TASK_ASSIGNED.isHighPriorityPush()).isFalse();
+		assertThat(NotificationType.TASK_ASSIGNED.androidChannelId())
+			.isEqualTo(NotificationType.CHANNEL_TASK_DEFAULT);
 		assertThat(NotificationType.REPORT_STATUS_CHANGED.isHighPriorityPush()).isFalse();
+		assertThat(NotificationType.REPORT_STATUS_CHANGED.androidChannelId())
+			.isEqualTo(NotificationType.CHANNEL_TASK_DEFAULT);
 		assertThat(NotificationType.SYSTEM_TEST.isHighPriorityPush()).isFalse();
+		assertThat(NotificationType.SYSTEM_TEST.androidChannelId())
+			.isEqualTo(NotificationType.CHANNEL_TASK_DEFAULT);
 	}
 }

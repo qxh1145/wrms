@@ -12,7 +12,6 @@ public record JobHealthSummary(
 	@Schema(requiredMode = Schema.RequiredMode.REQUIRED) String jobName,
 	@Schema(requiredMode = Schema.RequiredMode.REQUIRED, enumAsRef = true) JobRunStatus status,
 	@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant startedAt,
-	@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant finishedAt,
-	@Schema(requiredMode = Schema.RequiredMode.REQUIRED) int processedCount
+	@Schema(requiredMode = Schema.RequiredMode.REQUIRED) Instant finishedAt
 ) {
 }

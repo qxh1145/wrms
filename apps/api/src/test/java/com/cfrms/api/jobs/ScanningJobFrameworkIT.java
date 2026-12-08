@@ -3,8 +3,13 @@ package com.cfrms.api.jobs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -24,6 +29,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.health.JobHealthSummary;
+import com.cfrms.api.core.health.JobRunHealthProbe;
 import com.cfrms.api.core.health.JobRunStatus;
 import com.cfrms.api.core.settings.SettingKey;
 
@@ -34,6 +41,9 @@ class ScanningJobFrameworkIT {
 
 	@Autowired
 	private ScanningJobExecutor scanningJobExecutor;
+
+	@Autowired
+	private JobRunHealthProbe jobRunHealthProbe;
 
 	@Autowired
 	private JdbcClient jdbcClient;
@@ -154,5 +164,33 @@ class ScanningJobFrameworkIT {
 		assertThat(row.get("status")).isEqualTo("FAILED");
 		assertThat(row.get("processed_count")).isEqualTo(0);
 		assertThat(row.get("error_code")).isEqualTo("IllegalStateException");
+	}
+
+	@Test
+	void prunesExpiredJobRunHistoryWhileRetainingLatestRunAndQueriesViaLateralProbe() {
+		Instant oldStart = Instant.now().minus(15, ChronoUnit.DAYS);
+		Instant oldFinish = oldStart.plusSeconds(2);
+		jdbcClient.sql("""
+			INSERT INTO job_run (id, job_name, started_at, finished_at, status, processed_count, error_code)
+			VALUES (:id, 'UNATTACHED_IMAGE_CLEANUP', :startedAt, :finishedAt, 'SUCCEEDED', 4, NULL)
+			""")
+			.param("id", UUID.randomUUID())
+			.param("startedAt", OffsetDateTime.ofInstant(oldStart, ZoneOffset.UTC))
+			.param("finishedAt", OffsetDateTime.ofInstant(oldFinish, ZoneOffset.UTC))
+			.update();
+
+		scanningJobExecutor.executeLocked(JobAdvisoryLock.UNATTACHED_IMAGE_CLEANUP, limit -> 1);
+
+		Integer rowCount = jdbcClient.sql(
+			"SELECT COUNT(*) FROM job_run WHERE job_name = 'UNATTACHED_IMAGE_CLEANUP'"
+		).query(Integer.class).single();
+		assertThat(rowCount).isEqualTo(1);
+
+		List<JobHealthSummary> summaries = jobRunHealthProbe.latestJobRuns();
+		assertThat(summaries)
+			.extracting(JobHealthSummary::jobName)
+			.containsExactly("UNATTACHED_IMAGE_CLEANUP");
+		assertThat(summaries.getFirst().status()).isEqualTo(JobRunStatus.SUCCEEDED);
+		assertThat(summaries.getFirst().startedAt()).isAfter(oldStart);
 	}
 }

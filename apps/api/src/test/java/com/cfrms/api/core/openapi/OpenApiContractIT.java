@@ -69,7 +69,8 @@ class OpenApiContractIT {
 		assertThat(schemas.path("HealthResponse").path("required").toString())
 			.contains("status").contains("db").contains("ai").contains("jobs");
 		assertThat(schemas.path("JobHealthSummary").path("required").toString())
-			.contains("jobName").contains("status").contains("startedAt").contains("finishedAt").contains("processedCount");
+			.contains("jobName").contains("status").contains("startedAt").contains("finishedAt");
+		assertThat(schemas.path("JobHealthSummary").path("properties").has("processedCount")).isFalse();
 		assertThat(schemas.path("ApiError").path("required").toString()).contains("code").contains("message");
 		JsonNode fields = schemas.path("ApiError").path("properties").path("fields");
 		assertThat(fields.path("type").asString()).isEqualTo("array");

@@ -1,4 +1,6 @@
 -- Story 0.11: Notification ledger, FCM device tokens, and background job execution logs (AD-10, AD-13).
+-- ON DELETE RESTRICT on recipient_id / user_id is intentional: accounts use locked_at instead of
+-- hard deletion (AD-5 / FR-2), matching session(user_id).
 
 CREATE TABLE notification (
     id uuid PRIMARY KEY,
@@ -9,7 +11,10 @@ CREATE TABLE notification (
     created_at timestamptz NOT NULL,
     read_at timestamptz NULL,
     pushed_at timestamptz NULL,
-    push_claimed_until timestamptz NULL
+    push_claimed_until timestamptz NULL,
+    push_attempts int NOT NULL DEFAULT 0 CHECK (push_attempts >= 0),
+    next_push_attempt_at timestamptz NULL,
+    push_abandoned_at timestamptz NULL
 );
 
 CREATE INDEX idx_notification_recipient_created_at
@@ -17,7 +22,7 @@ CREATE INDEX idx_notification_recipient_created_at
 
 CREATE INDEX idx_notification_pending_push
     ON notification (created_at ASC, id ASC)
-    WHERE pushed_at IS NULL;
+    WHERE pushed_at IS NULL AND push_abandoned_at IS NULL;
 
 CREATE TABLE device_token (
     id uuid PRIMARY KEY,

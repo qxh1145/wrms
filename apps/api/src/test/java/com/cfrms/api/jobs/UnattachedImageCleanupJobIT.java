@@ -15,6 +15,7 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -170,6 +171,56 @@ class UnattachedImageCleanupJobIT {
 			.single();
 		assertThat(totalCleaned).isEqualTo(3);
 		assertThat(List.of(upload1, upload2, upload3)).hasSize(3);
+	}
+
+	/**
+	 * Schema guard against silent data loss: Story 0.11 treats all uncleaned rows in {@code image}
+	 * as unattached because no attachment foreign key exists yet. If any future story adds an
+	 * attachment column to {@code image} or creates a foreign key referencing {@code image(id)},
+	 * this test fails until {@link StorageService#findExpiredUnattachedUploadIds} excludes attached images.
+	 */
+	@Test
+	void imageSchemaHasNoUncheckedAttachmentColumnsOrIncomingForeignKeys() {
+		List<String> columns = jdbcClient.sql("""
+			SELECT column_name
+			FROM information_schema.columns
+			WHERE table_schema = 'public'
+			  AND table_name = 'image'
+			ORDER BY ordinal_position
+			""")
+			.query(String.class)
+			.list();
+
+		assertThat(columns)
+			.as("New columns on `image` must be reviewed and excluded from unattached cleanup if they represent attachments")
+			.containsExactlyInAnyOrderElementsOf(Set.of(
+				"id", "storage_key", "uploader_id", "source", "content_type",
+				"size_bytes", "width", "height", "captured_at", "lat", "lng",
+				"received_at", "hidden_at", "purge_after", "cleaned_at"
+			));
+
+		List<String> incomingFks = jdbcClient.sql("""
+			SELECT tc.table_name || '.' || kcu.column_name
+			FROM information_schema.table_constraints tc
+			JOIN information_schema.referential_constraints rc
+			  ON tc.constraint_schema = rc.constraint_schema
+			 AND tc.constraint_name = rc.constraint_name
+			JOIN information_schema.constraint_column_usage ccu
+			  ON rc.unique_constraint_schema = ccu.constraint_schema
+			 AND rc.unique_constraint_name = ccu.constraint_name
+			JOIN information_schema.key_column_usage kcu
+			  ON tc.constraint_schema = kcu.constraint_schema
+			 AND tc.constraint_name = kcu.constraint_name
+			WHERE tc.constraint_type = 'FOREIGN KEY'
+			  AND ccu.table_schema = 'public'
+			  AND ccu.table_name = 'image'
+			""")
+			.query(String.class)
+			.list();
+
+		assertThat(incomingFks)
+			.as("Any table referencing `image(id)` requires updating StorageService.findExpiredUnattachedUploadIds to filter out attached images")
+			.isEmpty();
 	}
 
 	private UUID uploadSamplePng(AuthenticatedActor actor, String filename) throws Exception {

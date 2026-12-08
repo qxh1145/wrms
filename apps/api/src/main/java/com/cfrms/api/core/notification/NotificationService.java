@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,6 +30,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class NotificationService {
 
 	private static final Object TX_DEDUP_KEY = new Object();
+	private static final Duration DEFAULT_PUSH_MAX_AGE = Duration.ofHours(24);
+	private static final Duration MAX_PUSH_BACKOFF = Duration.ofHours(1);
 
 	private final NotificationRepository notificationRepository;
 	private final DeviceTokenRepository deviceTokenRepository;
@@ -89,35 +92,51 @@ public class NotificationService {
 		return saved.getId();
 	}
 
-	/**
-	 * Claims up to {@code limit} unpushed notifications whose recipient currently has at least
-	 * one registered {@code device_token}, marking a temporary claim lease so external FCM
-	 * calls execute outside any database transaction (AD-10 rule 4, AD-13 rule 6).
-	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public List<PendingPushNotification> claimPendingPushBatch(int limit, Duration leaseDuration) {
+		return claimPendingPushBatch(limit, leaseDuration, DEFAULT_PUSH_MAX_AGE);
+	}
+
+	/**
+	 * Claims up to {@code limit} unpushed, non-abandoned notifications younger than {@code maxAge}
+	 * whose retry backoff has elapsed and whose recipient has at least one registered
+	 * {@code device_token}, marking a microsecond-aligned claim lease so external FCM calls
+	 * execute outside any database transaction (AD-10 rule 4, AD-13 rule 6).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public List<PendingPushNotification> claimPendingPushBatch(
+		int limit,
+		Duration leaseDuration,
+		Duration maxAge
+	) {
 		if (limit <= 0) {
 			return List.of();
 		}
 		Objects.requireNonNull(leaseDuration, "leaseDuration");
+		Objects.requireNonNull(maxAge, "maxAge");
 
-		Instant now = Instant.now(clock);
-		Instant leaseUntil = now.plus(leaseDuration);
+		Instant now = Instant.now(clock).truncatedTo(ChronoUnit.MICROS);
+		Instant leaseUntil = now.plus(leaseDuration).truncatedTo(ChronoUnit.MICROS);
+		Instant minCreatedAt = now.minus(maxAge);
 
 		List<UUID> candidateIds = jdbcClient.sql("""
 			SELECT n.id
 			FROM notification n
 			WHERE n.pushed_at IS NULL
+			  AND n.push_abandoned_at IS NULL
+			  AND n.created_at >= :minCreatedAt
 			  AND (n.push_claimed_until IS NULL OR n.push_claimed_until <= :now)
+			  AND (n.next_push_attempt_at IS NULL OR n.next_push_attempt_at <= :now)
 			  AND EXISTS (
 			      SELECT 1
 			      FROM device_token dt
 			      WHERE dt.user_id = n.recipient_id
 			  )
-			ORDER BY n.created_at ASC, n.id ASC
+			ORDER BY COALESCE(n.next_push_attempt_at, n.created_at) ASC, n.created_at ASC, n.id ASC
 			LIMIT :limit
 			FOR UPDATE OF n SKIP LOCKED
 			""")
+			.param("minCreatedAt", OffsetDateTime.ofInstant(minCreatedAt, ZoneOffset.UTC))
 			.param("now", OffsetDateTime.ofInstant(now, ZoneOffset.UTC))
 			.param("limit", limit)
 			.query(UUID.class)
@@ -138,7 +157,7 @@ public class NotificationService {
 
 		for (UUID id : candidateIds) {
 			NotificationEntity entity = byId.get(id);
-			if (entity == null || entity.getPushedAt() != null) {
+			if (entity == null || entity.getPushedAt() != null || entity.getPushAbandonedAt() != null) {
 				continue;
 			}
 			List<String> tokens = tokensByUser.computeIfAbsent(
@@ -157,7 +176,9 @@ public class NotificationService {
 				entity.getRecipientId(),
 				entity.getType(),
 				entity.getObjectId(),
-				tokens
+				tokens,
+				entity.getPushAttempts(),
+				leaseUntil
 			));
 		}
 
@@ -169,12 +190,80 @@ public class NotificationService {
 
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void markPushed(UUID notificationId, Instant pushedAt) {
+		markPushedIfLeaseMatches(notificationId, pushedAt, null);
+	}
+
+	/**
+	 * Marks {@code pushedAt} only if the notification is still unpushed and, when
+	 * {@code expectedClaimedUntil} is provided, still holds that claim lease.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public boolean markPushedIfLeaseMatches(UUID notificationId, Instant pushedAt, Instant expectedClaimedUntil) {
 		Objects.requireNonNull(notificationId, "notificationId");
 		Objects.requireNonNull(pushedAt, "pushedAt");
-		notificationRepository.findById(notificationId).ifPresent(entity -> {
-			entity.markPushed(pushedAt);
-			notificationRepository.save(entity);
-		});
+		NotificationEntity entity = notificationRepository.findById(notificationId).orElse(null);
+		if (entity == null || entity.getPushedAt() != null) {
+			return false;
+		}
+		if (!leaseMatches(entity, expectedClaimedUntil)) {
+			return false;
+		}
+		entity.markPushed(pushedAt);
+		notificationRepository.save(entity);
+		return true;
+	}
+
+	/**
+	 * Schedules the next retry with capped exponential backoff or abandons push delivery once
+	 * {@code maxAttempts} is reached, keeping the in-app notification row intact.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void recordPushRetryOrAbandon(
+		UUID notificationId,
+		Instant expectedClaimedUntil,
+		int maxAttempts,
+		Duration initialBackoff,
+		Instant now
+	) {
+		Objects.requireNonNull(notificationId, "notificationId");
+		Objects.requireNonNull(initialBackoff, "initialBackoff");
+		Objects.requireNonNull(now, "now");
+		NotificationEntity entity = notificationRepository.findById(notificationId).orElse(null);
+		if (entity == null || entity.getPushedAt() != null || entity.getPushAbandonedAt() != null) {
+			return;
+		}
+		if (!leaseMatches(entity, expectedClaimedUntil)) {
+			return;
+		}
+		int effectiveMaxAttempts = Math.max(1, maxAttempts);
+		int attemptAfterFailure = entity.getPushAttempts() + 1;
+		if (attemptAfterFailure >= effectiveMaxAttempts) {
+			entity.abandonPush(now);
+		}
+		else {
+			long multiplier = 1L << Math.min(entity.getPushAttempts(), 10);
+			Duration delay = initialBackoff.multipliedBy(multiplier);
+			if (delay.compareTo(MAX_PUSH_BACKOFF) > 0) {
+				delay = MAX_PUSH_BACKOFF;
+			}
+			entity.recordRetryablePushFailure(now.plus(delay));
+		}
+		notificationRepository.save(entity);
+	}
+
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void abandonPush(UUID notificationId, Instant expectedClaimedUntil, Instant abandonedAt) {
+		Objects.requireNonNull(notificationId, "notificationId");
+		Objects.requireNonNull(abandonedAt, "abandonedAt");
+		NotificationEntity entity = notificationRepository.findById(notificationId).orElse(null);
+		if (entity == null || entity.getPushedAt() != null || entity.getPushAbandonedAt() != null) {
+			return;
+		}
+		if (!leaseMatches(entity, expectedClaimedUntil)) {
+			return;
+		}
+		entity.abandonPush(abandonedAt);
+		notificationRepository.save(entity);
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)
@@ -224,6 +313,15 @@ public class NotificationService {
 	public long removeDeviceTokensForUser(UUID userId) {
 		Objects.requireNonNull(userId, "userId");
 		return deviceTokenRepository.deleteByUserId(userId);
+	}
+
+	private static boolean leaseMatches(NotificationEntity entity, Instant expectedClaimedUntil) {
+		if (expectedClaimedUntil == null) {
+			return true;
+		}
+		Instant actual = entity.getPushClaimedUntil();
+		return actual != null
+			&& actual.truncatedTo(ChronoUnit.MICROS).equals(expectedClaimedUntil.truncatedTo(ChronoUnit.MICROS));
 	}
 
 	@SuppressWarnings("unchecked")

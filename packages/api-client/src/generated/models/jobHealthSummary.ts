@@ -13,7 +13,6 @@ import type { JobRunStatus } from './jobRunStatus';
 export interface JobHealthSummary {
   finishedAt: string;
   jobName: string;
-  processedCount: number;
   startedAt: string;
   status: JobRunStatus;
 }

@@ -7,17 +7,22 @@ package com.cfrms.api.core.notification;
  */
 public enum NotificationType {
 
-	REPORT_STATUS_CHANGED("Cập nhật trạng thái phản ánh", false),
-	TASK_ASSIGNED("Nhiệm vụ mới", false),
-	TASK_ON_HOLD("Dừng xử lý, không tiếp xúc chất thải, rời hiện trường", true),
-	SYSTEM_TEST("Thông báo hệ thống", false);
+	REPORT_STATUS_CHANGED("Cập nhật trạng thái phản ánh", false, NotificationType.CHANNEL_TASK_DEFAULT),
+	TASK_ASSIGNED("Nhiệm vụ mới", false, NotificationType.CHANNEL_TASK_DEFAULT),
+	TASK_ON_HOLD("Dừng xử lý, không tiếp xúc chất thải, rời hiện trường", true, NotificationType.CHANNEL_HAZARD_URGENT),
+	SYSTEM_TEST("Thông báo hệ thống", false, NotificationType.CHANNEL_TASK_DEFAULT);
+
+	public static final String CHANNEL_HAZARD_URGENT = "wrms_hazard_urgent";
+	public static final String CHANNEL_TASK_DEFAULT = "wrms_task_default";
 
 	private final String defaultPushTitle;
 	private final boolean highPriorityPush;
+	private final String androidChannelId;
 
-	NotificationType(String defaultPushTitle, boolean highPriorityPush) {
+	NotificationType(String defaultPushTitle, boolean highPriorityPush, String androidChannelId) {
 		this.defaultPushTitle = defaultPushTitle;
 		this.highPriorityPush = highPriorityPush;
+		this.androidChannelId = androidChannelId;
 	}
 
 	/**
@@ -32,5 +37,13 @@ public enum NotificationType {
 	 */
 	public boolean isHighPriorityPush() {
 		return highPriorityPush;
+	}
+
+	/**
+	 * Android notification channel ID allowing urgent hazard alerts to bypass default channel
+	 * muting (Story 0.11 / Mobile UX).
+	 */
+	public String androidChannelId() {
+		return androidChannelId;
 	}
 }

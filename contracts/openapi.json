@@ -217,10 +217,6 @@
           "jobName" : {
             "type" : "string"
           },
-          "processedCount" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
           "startedAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -229,7 +225,7 @@
             "$ref" : "#/components/schemas/JobRunStatus"
           }
         },
-        "required" : [ "finishedAt", "jobName", "processedCount", "startedAt", "status" ],
+        "required" : [ "finishedAt", "jobName", "startedAt", "status" ],
         "type" : "object"
       },
       "JobRunStatus" : {

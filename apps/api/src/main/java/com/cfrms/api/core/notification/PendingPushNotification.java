@@ -1,5 +1,6 @@
 package com.cfrms.api.core.notification;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -13,7 +14,9 @@ public record PendingPushNotification(
 	UUID recipientId,
 	NotificationType type,
 	UUID objectId,
-	List<String> deviceTokens
+	List<String> deviceTokens,
+	int pushAttempts,
+	Instant claimedUntil
 ) {
 
 	public PendingPushNotification {
@@ -22,5 +25,6 @@ public record PendingPushNotification(
 		Objects.requireNonNull(type, "type");
 		Objects.requireNonNull(objectId, "objectId");
 		deviceTokens = deviceTokens == null ? List.of() : List.copyOf(deviceTokens);
+		Objects.requireNonNull(claimedUntil, "claimedUntil");
 	}
 }

@@ -25,8 +25,6 @@ class JobHealthSummary {
 
     required  this.jobName,
 
-    required  this.processedCount,
-
     required  this.startedAt,
 
     required  this.status,
@@ -53,18 +51,6 @@ class JobHealthSummary {
 
 
   final String jobName;
-
-
-
-  @JsonKey(
-    
-    name: r'processedCount',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int processedCount;
 
 
 
@@ -99,7 +85,6 @@ class JobHealthSummary {
     bool operator ==(Object other) => identical(this, other) || other is JobHealthSummary &&
       other.finishedAt == finishedAt &&
       other.jobName == jobName &&
-      other.processedCount == processedCount &&
       other.startedAt == startedAt &&
       other.status == status;
 
@@ -107,7 +92,6 @@ class JobHealthSummary {
     int get hashCode =>
         finishedAt.hashCode +
         jobName.hashCode +
-        processedCount.hashCode +
         startedAt.hashCode +
         status.hashCode;
 

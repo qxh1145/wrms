@@ -17,11 +17,6 @@ void main() {
       // TODO
     });
 
-    // int processedCount
-    test('to test the property `processedCount`', () async {
-      // TODO
-    });
-
     // DateTime startedAt
     test('to test the property `startedAt`', () async {
       // TODO
