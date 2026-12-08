@@ -64,8 +64,13 @@ class OpenApiContractIT {
 		assertThat(root.path("openapi").asString()).isEqualTo("3.0.3");
 		JsonNode schemas = root.path("components").path("schemas");
 		assertThat(schemas.path("HealthStatus").path("enum").isArray()).isTrue();
+		assertThat(schemas.path("JobRunStatus").path("enum").isArray()).isTrue();
 		assertThat(schemas.path("ApiErrorCode").path("enum").isArray()).isTrue();
-		assertThat(schemas.path("HealthResponse").path("required").toString()).contains("status").contains("db");
+		assertThat(schemas.path("HealthResponse").path("required").toString())
+			.contains("status").contains("db").contains("ai").contains("jobs");
+		assertThat(schemas.path("JobHealthSummary").path("required").toString())
+			.contains("jobName").contains("status").contains("startedAt").contains("finishedAt");
+		assertThat(schemas.path("JobHealthSummary").path("properties").has("processedCount")).isFalse();
 		assertThat(schemas.path("ApiError").path("required").toString()).contains("code").contains("message");
 		JsonNode fields = schemas.path("ApiError").path("properties").path("fields");
 		assertThat(fields.path("type").asString()).isEqualTo("array");

@@ -25,6 +25,8 @@ export 'package:cfrms_api/src/model/boundary_properties.dart';
 export 'package:cfrms_api/src/model/config_projection_response.dart';
 export 'package:cfrms_api/src/model/health_response.dart';
 export 'package:cfrms_api/src/model/health_status.dart';
+export 'package:cfrms_api/src/model/job_health_summary.dart';
+export 'package:cfrms_api/src/model/job_run_status.dart';
 export 'package:cfrms_api/src/model/resident_categories_response.dart';
 export 'package:cfrms_api/src/model/resident_category_item.dart';
 export 'package:cfrms_api/src/model/resident_domain_item.dart';

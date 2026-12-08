@@ -6,11 +6,14 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.UUID;
 
 import org.springframework.http.ResponseCookie;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,11 +32,18 @@ public class SessionService {
 	private static final HexFormat HEX_FORMAT = HexFormat.of();
 
 	private final SessionRepository sessionRepository;
+	private final JdbcClient jdbcClient;
 	private final AuthProperties properties;
 	private final Clock clock;
 
-	SessionService(SessionRepository sessionRepository, AuthProperties properties, Clock clock) {
+	SessionService(
+		SessionRepository sessionRepository,
+		JdbcClient jdbcClient,
+		AuthProperties properties,
+		Clock clock
+	) {
 		this.sessionRepository = sessionRepository;
+		this.jdbcClient = jdbcClient;
 		this.properties = properties;
 		this.clock = clock;
 	}
@@ -81,6 +91,29 @@ public class SessionService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int purgeExpiredSessions() {
 		return sessionRepository.deleteExpiredSessions(Instant.now(clock));
+	}
+
+	/**
+	 * Deletes up to {@code limit} expired sessions inside the caller's active transaction (AD-13).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int purgeExpiredSessions(int limit) {
+		if (limit <= 0) {
+			return 0;
+		}
+		return jdbcClient.sql("""
+			DELETE FROM session
+			WHERE id IN (
+			    SELECT id
+			    FROM session
+			    WHERE expires_at <= :now OR max_expires_at <= :now
+			    ORDER BY expires_at ASC, id ASC
+			    LIMIT :limit
+			)
+			""")
+			.param("now", OffsetDateTime.ofInstant(Instant.now(clock), ZoneOffset.UTC))
+			.param("limit", limit)
+			.update();
 	}
 
 	/**

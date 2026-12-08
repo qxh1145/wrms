@@ -16,6 +16,8 @@ doc/FilesApi.md
 doc/HealthApi.md
 doc/HealthResponse.md
 doc/HealthStatus.md
+doc/JobHealthSummary.md
+doc/JobRunStatus.md
 doc/ResidentCatalogApi.md
 doc/ResidentCategoriesResponse.md
 doc/ResidentCategoryItem.md
@@ -45,6 +47,8 @@ lib/src/model/boundary_properties.dart
 lib/src/model/config_projection_response.dart
 lib/src/model/health_response.dart
 lib/src/model/health_status.dart
+lib/src/model/job_health_summary.dart
+lib/src/model/job_run_status.dart
 lib/src/model/resident_categories_response.dart
 lib/src/model/resident_category_item.dart
 lib/src/model/resident_domain_item.dart
@@ -63,6 +67,8 @@ test/files_api_test.dart
 test/health_api_test.dart
 test/health_response_test.dart
 test/health_status_test.dart
+test/job_health_summary_test.dart
+test/job_run_status_test.dart
 test/resident_catalog_api_test.dart
 test/resident_categories_response_test.dart
 test/resident_category_item_test.dart

@@ -84,6 +84,8 @@ Class | Method | HTTP request | Description
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
+ - [JobHealthSummary](doc/JobHealthSummary.md)
+ - [JobRunStatus](doc/JobRunStatus.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)

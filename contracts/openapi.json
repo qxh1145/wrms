@@ -188,16 +188,49 @@
           "db" : {
             "$ref" : "#/components/schemas/HealthStatus"
           },
+          "jobs" : {
+            "description" : "Latest execution record per background job",
+            "items" : {
+              "$ref" : "#/components/schemas/JobHealthSummary"
+            },
+            "type" : "array"
+          },
           "status" : {
             "$ref" : "#/components/schemas/HealthStatus"
           }
         },
-        "required" : [ "ai", "db", "status" ],
+        "required" : [ "ai", "db", "jobs", "status" ],
         "type" : "object"
       },
       "HealthStatus" : {
         "description" : "Coarse health indicator",
         "enum" : [ "UP", "DOWN" ],
+        "type" : "string"
+      },
+      "JobHealthSummary" : {
+        "description" : "Latest execution record of a background job",
+        "properties" : {
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "jobName" : {
+            "type" : "string"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/JobRunStatus"
+          }
+        },
+        "required" : [ "finishedAt", "jobName", "startedAt", "status" ],
+        "type" : "object"
+      },
+      "JobRunStatus" : {
+        "description" : "Execution outcome of a background job run",
+        "enum" : [ "SUCCEEDED", "FAILED" ],
         "type" : "string"
       },
       "ResidentCategoriesResponse" : {

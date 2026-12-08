@@ -20,6 +20,8 @@ import static org.mockito.Mockito.when;
 
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.db.ReadOnlyTransactionFilter;
+import com.cfrms.api.jobs.IdempotencyCleanupUseCase;
+import com.cfrms.api.jobs.UnattachedImageCleanupUseCase;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -41,6 +43,7 @@ class HealthEndpointIT {
 			.andExpect(jsonPath("$.status").value("UP"))
 			.andExpect(jsonPath("$.db").value("UP"))
 			.andExpect(jsonPath("$.ai").value("UP"))
+			.andExpect(jsonPath("$.jobs").isArray())
 			.andExpect(jsonPath("$.jdbcUrl").doesNotExist())
 			.andExpect(jsonPath("$.host").doesNotExist())
 			.andExpect(jsonPath("$.message").doesNotExist())
@@ -63,6 +66,34 @@ class HealthEndpointIT {
 		when(aiHealthProbe.isAvailable()).thenReturn(true);
 		mockMvc.perform(get("/api/v1/health"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.db").value("UP"));
+			.andExpect(jsonPath("$.db").value("UP"))
+			.andExpect(jsonPath("$.jobs").isArray());
+	}
+
+	@Test
+	void healthIncludesLatestRunPerJobOnly(@Autowired org.springframework.jdbc.core.JdbcTemplate jdbcTemplate,
+			@Autowired UnattachedImageCleanupUseCase unattachedImageCleanupUseCase,
+			@Autowired IdempotencyCleanupUseCase idempotencyCleanupUseCase) throws Exception {
+		when(aiHealthProbe.isAvailable()).thenReturn(true);
+		jdbcTemplate.update("DELETE FROM job_run");
+		try {
+			unattachedImageCleanupUseCase.cleanExpiredUploads();
+			unattachedImageCleanupUseCase.cleanExpiredUploads();
+			idempotencyCleanupUseCase.purgeExpiredKeys();
+
+			mockMvc.perform(get("/api/v1/health"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.jobs.length()").value(2))
+				.andExpect(jsonPath("$.jobs[0].jobName").value("IDEMPOTENCY_CLEANUP"))
+				.andExpect(jsonPath("$.jobs[0].status").value("SUCCEEDED"))
+				.andExpect(jsonPath("$.jobs[0].startedAt").isString())
+				.andExpect(jsonPath("$.jobs[0].finishedAt").isString())
+				.andExpect(jsonPath("$.jobs[0].processedCount").doesNotExist())
+				.andExpect(jsonPath("$.jobs[1].jobName").value("UNATTACHED_IMAGE_CLEANUP"))
+				.andExpect(jsonPath("$.jobs[1].status").value("SUCCEEDED"));
+		}
+		finally {
+			jdbcTemplate.update("DELETE FROM job_run");
+		}
 	}
 }

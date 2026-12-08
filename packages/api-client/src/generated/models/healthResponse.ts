@@ -6,6 +6,7 @@
  * OpenAPI spec version: v1
  */
 import type { HealthStatus } from './healthStatus';
+import type { JobHealthSummary } from './jobHealthSummary';
 
 /**
  * Operational health payload
@@ -13,5 +14,7 @@ import type { HealthStatus } from './healthStatus';
 export interface HealthResponse {
   ai: HealthStatus;
   db: HealthStatus;
+  /** Latest execution record per background job */
+  jobs: JobHealthSummary[];
   status: HealthStatus;
 }

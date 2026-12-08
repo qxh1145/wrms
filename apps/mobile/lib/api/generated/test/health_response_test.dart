@@ -17,6 +17,12 @@ void main() {
       // TODO
     });
 
+    // Latest execution record per background job
+    // List<JobHealthSummary> jobs
+    test('to test the property `jobs`', () async {
+      // TODO
+    });
+
     // HealthStatus status
     test('to test the property `status`', () async {
       // TODO
