@@ -97,6 +97,8 @@ cfrms:
     push-initial-backoff: ${CFRMS_PUSH_INITIAL_BACKOFF:30s}
     history-retention: ${CFRMS_JOBS_HISTORY_RETENTION:14d}
     pool-size: ${CFRMS_JOBS_POOL_SIZE:8}
+  catalog:
+    pilot-domain-code: ${CFRMS_PILOT_DOMAIN_CODE:RAC_VE_SINH}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

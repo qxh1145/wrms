@@ -6,8 +6,10 @@ SOURCE_NOTES_FILE="${2:-config/boundary-source.md}"
 SEED_FILE="${3:-config/seed/settings-default.json}"
 API_RESOURCE_BOUNDARY="apps/api/src/main/resources/config/boundary.geojson"
 API_RESOURCE_SEED="apps/api/src/main/resources/config/seed/settings-default.json"
+CATALOG_SEED_FILE="${4:-config/seed/catalog-default.json}"
+API_RESOURCE_CATALOG_SEED="apps/api/src/main/resources/config/seed/catalog-default.json"
 
-for required in "$BOUNDARY_FILE" "$SOURCE_NOTES_FILE" "$SEED_FILE" "$API_RESOURCE_BOUNDARY" "$API_RESOURCE_SEED"; do
+for required in "$BOUNDARY_FILE" "$SOURCE_NOTES_FILE" "$SEED_FILE" "$API_RESOURCE_BOUNDARY" "$API_RESOURCE_SEED" "$CATALOG_SEED_FILE" "$API_RESOURCE_CATALOG_SEED"; do
   if [[ ! -f "$required" ]]; then
     echo "ERROR: Missing required config artifact '$required'." >&2
     exit 1
@@ -24,6 +26,11 @@ if ! cmp -s "$SEED_FILE" "$API_RESOURCE_SEED"; then
   exit 1
 fi
 
+if ! cmp -s "$CATALOG_SEED_FILE" "$API_RESOURCE_CATALOG_SEED"; then
+  echo "ERROR: '$API_RESOURCE_CATALOG_SEED' differs from '$CATALOG_SEED_FILE'." >&2
+  exit 1
+fi
+
 if command -v python3 >/dev/null 2>&1; then
   PYTHON_BIN="python3"
 elif command -v python >/dev/null 2>&1; then
@@ -33,13 +40,14 @@ else
   exit 1
 fi
 
-"$PYTHON_BIN" - "$BOUNDARY_FILE" "$SEED_FILE" <<'PY'
+"$PYTHON_BIN" - "$BOUNDARY_FILE" "$SEED_FILE" "$CATALOG_SEED_FILE" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 boundary_path = Path(sys.argv[1])
 seed_path = Path(sys.argv[2])
+catalog_seed_path = Path(sys.argv[3])
 
 doc = json.loads(boundary_path.read_text(encoding="utf-8"))
 if doc.get("type") != "FeatureCollection":
@@ -169,4 +177,24 @@ if len(keys) != len(set(keys)):
     raise SystemExit("ERROR: duplicate keys in seed file")
 
 print(f"OK: Verified boundary GeoJSON ({len(features)} areas: {sorted(seen_codes)}) and seed defaults ({len(seed)} keys).")
+
+catalog = json.loads(catalog_seed_path.read_text(encoding="utf-8"))
+domains = catalog.get("domains") or []
+categories = catalog.get("categories") or []
+units = catalog.get("units") or []
+if len(domains) != 5 or len(categories) != 16 or len(units) != 5:
+    raise SystemExit(f"ERROR: catalog-default.json must have 5 domains, 16 categories, 5 units; got {len(domains)}, {len(categories)}, {len(units)}")
+domain_codes = [d.get("code") for d in domains]
+category_codes = [c.get("code") for c in categories]
+unit_codes = [u.get("code") for u in units]
+if any(not isinstance(c, str) or not c.strip() for c in domain_codes + category_codes + unit_codes):
+    raise SystemExit("ERROR: catalog-default.json contains blank code")
+if len(domain_codes) != len(set(domain_codes)) or len(category_codes) != len(set(category_codes)) or len(unit_codes) != len(set(unit_codes)):
+    raise SystemExit("ERROR: catalog-default.json contains duplicate codes")
+if any(c.get("domainCode") not in set(domain_codes) for c in categories):
+    raise SystemExit("ERROR: catalog-default.json contains category with unknown domainCode")
+unit_modes = {u["code"]: u["mode"] for u in units}
+if unit_modes != {"KTHTDT": "IN_SYSTEM", "VHXH": "IN_SYSTEM", "TTCU": "IN_SYSTEM", "TYT": "IN_SYSTEM", "CA": "EXTERNAL"}:
+    raise SystemExit(f"ERROR: unexpected units/modes in catalog-default.json: {unit_modes}")
+print("OK: Verified catalog seed defaults (5 domains, 16 categories, 5 units).")
 PY

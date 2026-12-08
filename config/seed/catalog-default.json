@@ -1,0 +1,138 @@
+{
+  "domains": [
+    {
+      "code": "RAC_VE_SINH",
+      "name": "Rác và vệ sinh môi trường"
+    },
+    {
+      "code": "O_NHIEM_NUOC",
+      "name": "Ô nhiễm nguồn nước"
+    },
+    {
+      "code": "KHONG_KHI_MUI",
+      "name": "Không khí và mùi hôi"
+    },
+    {
+      "code": "TIENG_ON",
+      "name": "Tiếng ồn"
+    },
+    {
+      "code": "THOAT_NUOC",
+      "name": "Thoát nước và vệ sinh khu dân cư"
+    }
+  ],
+  "categories": [
+    {
+      "code": "RAC_TON_DONG",
+      "domainCode": "RAC_VE_SINH",
+      "name": "Rác tồn đọng"
+    },
+    {
+      "code": "DO_RAC_XA_BAN",
+      "domainCode": "RAC_VE_SINH",
+      "name": "Đổ rác, xà bần trái phép"
+    },
+    {
+      "code": "DIEM_TAP_KET_QUA_TAI",
+      "domainCode": "RAC_VE_SINH",
+      "name": "Điểm tập kết rác quá tải"
+    },
+    {
+      "code": "XAC_DONG_VAT",
+      "domainCode": "RAC_VE_SINH",
+      "name": "Xác động vật"
+    },
+    {
+      "code": "NUOC_THAI_KENH_MUONG",
+      "domainCode": "O_NHIEM_NUOC",
+      "name": "Nước thải xả ra kênh, mương"
+    },
+    {
+      "code": "NUOC_SONG_HO_CA_CHET",
+      "domainCode": "O_NHIEM_NUOC",
+      "name": "Nước sông, hồ đổi màu, cá chết"
+    },
+    {
+      "code": "NUOC_SINH_HOAT_LA",
+      "domainCode": "O_NHIEM_NUOC",
+      "name": "Nước sinh hoạt có mùi, màu lạ"
+    },
+    {
+      "code": "DOT_RAC_DOT_ROM",
+      "domainCode": "KHONG_KHI_MUI",
+      "name": "Đốt rác, đốt rơm"
+    },
+    {
+      "code": "KHOI_BUI_SAN_XUAT",
+      "domainCode": "KHONG_KHI_MUI",
+      "name": "Khói, bụi từ cơ sở sản xuất"
+    },
+    {
+      "code": "MUI_HOI_CHAN_NUOI_BAI_RAC",
+      "domainCode": "KHONG_KHI_MUI",
+      "name": "Mùi hôi từ chăn nuôi, bãi rác"
+    },
+    {
+      "code": "KARAOKE_LOA_KEO",
+      "domainCode": "TIENG_ON",
+      "name": "Karaoke, loa kéo"
+    },
+    {
+      "code": "CONG_TRINH_XAY_DUNG",
+      "domainCode": "TIENG_ON",
+      "name": "Công trình xây dựng"
+    },
+    {
+      "code": "CO_SO_SAN_XUAT_KINH_DOANH",
+      "domainCode": "TIENG_ON",
+      "name": "Cơ sở sản xuất, kinh doanh"
+    },
+    {
+      "code": "CONG_MUONG_TAC",
+      "domainCode": "THOAT_NUOC",
+      "name": "Cống, mương tắc"
+    },
+    {
+      "code": "NGAP_DONG_SAU_MUA",
+      "domainCode": "THOAT_NUOC",
+      "name": "Ngập đọng sau mưa"
+    },
+    {
+      "code": "NAP_CONG_HONG_MAT",
+      "domainCode": "THOAT_NUOC",
+      "name": "Nắp cống hỏng, mất"
+    }
+  ],
+  "units": [
+    {
+      "code": "KTHTDT",
+      "name": "Phòng Kinh tế, Hạ tầng và Đô thị",
+      "unitType": "SPECIALIZED_DEPARTMENT",
+      "mode": "IN_SYSTEM"
+    },
+    {
+      "code": "VHXH",
+      "name": "Phòng Văn hóa - Xã hội",
+      "unitType": "SPECIALIZED_DEPARTMENT",
+      "mode": "IN_SYSTEM"
+    },
+    {
+      "code": "TTCU",
+      "name": "Trung tâm Cung ứng dịch vụ sự nghiệp công",
+      "unitType": "PUBLIC_SERVICE_UNIT",
+      "mode": "IN_SYSTEM"
+    },
+    {
+      "code": "TYT",
+      "name": "Trạm Y tế phường",
+      "unitType": "PUBLIC_SERVICE_UNIT",
+      "mode": "IN_SYSTEM"
+    },
+    {
+      "code": "CA",
+      "name": "Công an phường",
+      "unitType": "EXTERNAL_AGENCY",
+      "mode": "EXTERNAL"
+    }
+  ]
+}

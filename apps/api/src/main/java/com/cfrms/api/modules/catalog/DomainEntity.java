@@ -1,0 +1,59 @@
+package com.cfrms.api.modules.catalog;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "domain")
+class DomainEntity {
+
+	@Id
+	private UUID id;
+
+	@Column(name = "code", nullable = false, unique = true)
+	private String code;
+
+	@Column(name = "name", nullable = false)
+	private String name;
+
+	@Column(name = "hidden_at")
+	private Instant hiddenAt;
+
+	@Column(name = "created_at", nullable = false)
+	private Instant createdAt;
+
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt;
+
+	protected DomainEntity() {
+	}
+
+	DomainEntity(UUID id, String code, String name, Instant now) {
+		this.id = id;
+		this.code = code;
+		this.name = name;
+		this.createdAt = now;
+		this.updatedAt = now;
+	}
+
+	UUID getId() {
+		return id;
+	}
+
+	String getCode() {
+		return code;
+	}
+
+	String getName() {
+		return name;
+	}
+
+	Instant getHiddenAt() {
+		return hiddenAt;
+	}
+}

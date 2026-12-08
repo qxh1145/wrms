@@ -10,6 +10,7 @@ import type {
   ConfigProjectionResponse,
   DownloadParams,
   HealthResponse,
+  ResidentCategoriesResponse,
   UploadBody,
   UploadParams,
   UploadResponse
@@ -318,6 +319,105 @@ export const getHealthUrl = () => {
 export const health = async ( options?: Parameters<typeof customInstance>[1]): Promise<healthResponse> => {
 
   return customInstance<healthResponse>(getHealthUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getCategoriesResponse200 = {
+  data: ResidentCategoriesResponse
+  status: 200
+}
+
+export type getCategoriesResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getCategoriesResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getCategoriesResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getCategoriesResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getCategoriesResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getCategoriesResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getCategoriesResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getCategoriesResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getCategoriesResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getCategoriesResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getCategoriesResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getCategoriesResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getCategoriesResponseSuccess = (getCategoriesResponse200) & {
+  headers: Headers;
+};
+export type getCategoriesResponseError = (getCategoriesResponse400 | getCategoriesResponse401 | getCategoriesResponse403 | getCategoriesResponse404 | getCategoriesResponse405 | getCategoriesResponse406 | getCategoriesResponse409 | getCategoriesResponse413 | getCategoriesResponse415 | getCategoriesResponse426 | getCategoriesResponse429 | getCategoriesResponse500) & {
+  headers: Headers;
+};
+
+export type getCategoriesResponse = (getCategoriesResponseSuccess | getCategoriesResponseError)
+
+export const getGetCategoriesUrl = () => {
+
+
+
+
+  return `/api/v1/resident/categories`
+}
+
+/**
+ * Returns active domains with their active categories and pilot flag.
+ * @summary List active domains and categories
+ */
+export const getCategories = async ( options?: Parameters<typeof customInstance>[1]): Promise<getCategoriesResponse> => {
+
+  return customInstance<getCategoriesResponse>(getGetCategoriesUrl(),
   {
     ...options,
     method: 'GET'
