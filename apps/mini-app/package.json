@@ -1,0 +1,39 @@
+{
+  "name": "@cfrms/mini-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "zmp start",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "typecheck": "tsc -p jsconfig.json --noEmit",
+    "check:zmp-imports": "node scripts/check-zmp-sdk-imports.mjs",
+    "size": "node scripts/size.mjs",
+    "test:unit": "tsx --test src/queue/command-queue.test.mjs src/draft/draft-store.test.mjs",
+    "test:local-http": "tsx --test src/http/adapter.local.test.mjs src/about/about.local.test.mjs src/upload/upload-image.local.test.mjs",
+    "test": "pnpm test:unit"
+  },
+  "dependencies": {
+    "@cfrms/api-client": "workspace:*",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "zmp-sdk": "2.53.4",
+    "zmp-ui": "1.11.15-2"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@types/react": "18.3.27",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "eslint": "9.39.1",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.0.1",
+    "globals": "16.5.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21",
+    "zmp-vite-plugin": "1.1.6"
+  }
+}

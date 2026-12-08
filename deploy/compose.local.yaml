@@ -44,6 +44,8 @@ services:
       CFRMS_DB_LOCK_TIMEOUT: ${CFRMS_DB_LOCK_TIMEOUT:-5s}
       CFRMS_AI_BASE_URL: http://ai:8000
       SERVER_PORT: ${CFRMS_API_PORT:-8080}
+      # USER cfrms không ghi được /app; dùng /tmp cho upload local (Story 0.13).
+      CFRMS_STORAGE_ROOT_DIR: /tmp/cfrms-uploads
     ports:
       - "${CFRMS_API_PORT:-8080}:${CFRMS_API_PORT:-8080}"
     depends_on:

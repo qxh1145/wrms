@@ -1,0 +1,72 @@
+name: Mini App CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/mini-app/**'
+      - 'packages/api-client/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - '.github/workflows/mini-app-ci.yml'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'apps/mini-app/**'
+      - 'packages/api-client/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - '.github/workflows/mini-app-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: mini-app-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mini-app:
+    name: Lint, typecheck, test, build, size
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm 12.18.0
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint Mini App
+        run: pnpm --filter @cfrms/mini-app lint
+
+      - name: Typecheck Mini App
+        run: pnpm --filter @cfrms/mini-app typecheck
+
+      - name: Check zmp-sdk imports stay under src/zalo
+        run: pnpm --filter @cfrms/mini-app check:zmp-imports
+
+      - name: Unit tests (queue; no remote deploy)
+        run: pnpm --filter @cfrms/mini-app test:unit
+
+      - name: Build Mini App
+        run: pnpm --filter @cfrms/mini-app build
+
+      - name: Enforce www/ size limits (<10 MB total, <3 MB / file)
+        run: pnpm --filter @cfrms/mini-app size
+
+      # No deploy step — Mini App Development is manual (quota).
