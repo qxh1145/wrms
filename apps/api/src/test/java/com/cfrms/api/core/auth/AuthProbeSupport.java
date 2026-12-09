@@ -95,6 +95,7 @@ public class AuthProbeSupport {
 
 	public void cleanAuthTables() {
 		jdbcTemplate.update("DELETE FROM session");
+		jdbcTemplate.update("DELETE FROM credential");
 		jdbcTemplate.update("DELETE FROM \"user\"");
 	}
 }

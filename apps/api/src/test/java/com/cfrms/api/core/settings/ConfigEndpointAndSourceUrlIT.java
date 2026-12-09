@@ -149,6 +149,8 @@ class ConfigEndpointAndSourceUrlIT {
 				.run(
 					"--cfrms.deployment.source-url=",
 					"--cfrms.deployment.signing-secret=prod-secret-value",
+					"--cfrms.accounts.initial-admin.username=config-test-admin",
+					"--cfrms.accounts.initial-admin.password=config-test-only-fixture",
 					"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
 					"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
 					"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
@@ -166,6 +168,8 @@ class ConfigEndpointAndSourceUrlIT {
 				.run(
 					"--cfrms.deployment.source-url=https://github.com/cfrms/wrms",
 					"--cfrms.deployment.signing-secret=",
+					"--cfrms.accounts.initial-admin.username=config-test-admin",
+					"--cfrms.accounts.initial-admin.password=config-test-only-fixture",
 					"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
 					"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
 					"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),
@@ -182,6 +186,8 @@ class ConfigEndpointAndSourceUrlIT {
 			.run(
 				"--cfrms.deployment.source-url=",
 				"--cfrms.deployment.signing-secret=",
+				"--cfrms.accounts.initial-admin.username=config-test-admin",
+				"--cfrms.accounts.initial-admin.password=config-test-only-fixture",
 				"--spring.datasource.url=" + jdbcConnectionDetails.getJdbcUrl(),
 				"--spring.datasource.username=" + jdbcConnectionDetails.getUsername(),
 				"--spring.datasource.password=" + jdbcConnectionDetails.getPassword(),

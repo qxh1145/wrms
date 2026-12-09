@@ -114,6 +114,12 @@
 			<artifactId>firebase-admin</artifactId>
 			<version>9.11.0</version>
 		</dependency>
+		<!-- Story 1.2 / Stack: BouncyCastle required by Spring Security Argon2PasswordEncoder (NFR-5, AD-8). -->
+		<dependency>
+			<groupId>org.bouncycastle</groupId>
+			<artifactId>bcprov-jdk18on</artifactId>
+			<version>1.86</version>
+		</dependency>
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit</artifactId>

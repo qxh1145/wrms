@@ -280,7 +280,15 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | 0.9 | Done: `setting` seed, `WorkingDayCalendar`, `BoundaryService`, `/config`, `sourceUrl`/`commit`, `426 APP_VERSION_TOO_OLD` |
 | 0.10 | Done: `POST /uploads` (re-encode/strip metadata), `GET /files/:id` HMAC download, daily quotas |
 | 0.11 | Done: `core/notification`, `device_token`, `jobs/` (`pg_try_advisory_xact_lock`, `job_run`, `job_batch_limit`), 3-step FCM HTTP v1 push (`integrations/push`), unattached image cleanup, `/health` latest `jobs` |
-| later | Business entities/workflows, real Zalo/map/AI model inference, user notification inbox endpoints |
+| 1.2 | Done: initial `ADMIN` bootstrap (`modules/accounts` + `core/auth` `credential` Argon2id), idempotent on restart, fail-fast missing deployment config |
+| later | Business entities/workflows, staff web login/password change (Story 1.3), real Zalo/map/AI model inference, user notification inbox endpoints |
+
+## Initial Admin bootstrap (Story 1.2)
+
+- **Tables:** Flyway adds `username` (nullable, case-insensitive partial unique index `uq_user_username_lower`) and `full_name` to `"user"` (`modules/accounts`), and creates `credential` (`core/auth`, `user_id` FK `ON DELETE RESTRICT`, `password_hash`, `must_change_password`, `failed_attempts`, `locked_until`).
+- **Bootstrap rule:** On startup, `InitialAdminStartupRunner` calls `BootstrapInitialAdminUseCase` under a PostgreSQL transaction advisory lock (`pg_advisory_xact_lock`). When no `ADMIN` account exists in `"user"`, it creates the first `ADMIN`, hashes the initial password with Spring Security `Argon2PasswordEncoder` (Argon2id via BouncyCastle), sets `must_change_password = true`, and records an `ACCOUNT` history event (`INITIAL_ADMIN_CREATED`) with actor `SYSTEM`.
+- **Idempotency & fail-fast:** When at least one `ADMIN` already exists, startup does nothing and resets no passwords. When no `ADMIN` exists and deployment config is missing, startup aborts and names the missing keys (`cfrms.accounts.initial-admin.username` / `CFRMS_INITIAL_ADMIN_USERNAME`, `cfrms.accounts.initial-admin.password` / `CFRMS_INITIAL_ADMIN_PASSWORD`). Initial passwords are never logged, recorded in `history_event`, or committed to the repository.
+- **Deployment env vars:** `CFRMS_INITIAL_ADMIN_USERNAME`, `CFRMS_INITIAL_ADMIN_PASSWORD`, optional `CFRMS_INITIAL_ADMIN_FULL_NAME` (defaults to `Quản trị viên hệ thống`).
 
 ## Notification framework, background jobs, and manual FCM device check (Story 0.11)
 
