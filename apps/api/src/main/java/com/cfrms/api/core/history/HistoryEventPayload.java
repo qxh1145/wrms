@@ -12,7 +12,8 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.GroupCreatedPayload,
 	HistoryEventPayload.GroupStateChangedPayload,
 	HistoryEventPayload.ConfigSeededPayload,
-	HistoryEventPayload.AccountActionPayload {
+	HistoryEventPayload.AccountActionPayload,
+	HistoryEventPayload.InitialAdminCreatedPayload {
 
 	HistoryEventType eventType();
 
@@ -72,6 +73,25 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.ACCOUNT_ACTION;
+		}
+	}
+
+	record InitialAdminCreatedPayload(
+		UUID targetUserId,
+		String username,
+		String role,
+		boolean mustChangePassword
+	) implements HistoryEventPayload {
+
+		public InitialAdminCreatedPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+			Objects.requireNonNull(username, "username");
+			Objects.requireNonNull(role, "role");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.INITIAL_ADMIN_CREATED;
 		}
 	}
 }

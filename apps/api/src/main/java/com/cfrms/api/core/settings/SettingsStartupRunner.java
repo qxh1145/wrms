@@ -2,6 +2,8 @@ package com.cfrms.api.core.settings;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -13,6 +15,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code core} classes cannot open {@code REQUIRED} transactions via {@code @Transactional}.
  */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class SettingsStartupRunner implements ApplicationRunner {
 
 	private final DeploymentMetadataService deploymentMetadataService;

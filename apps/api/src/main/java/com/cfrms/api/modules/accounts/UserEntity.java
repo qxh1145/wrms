@@ -34,14 +34,26 @@ class UserEntity {
 	@Column(name = "zalo_id")
 	private String zaloId;
 
+	@Column(name = "username")
+	private String username;
+
+	@Column(name = "full_name")
+	private String fullName;
+
 	protected UserEntity() {
 	}
 
 	UserEntity(UUID id, Role role, Instant lockedAt, String zaloId) {
+		this(id, role, lockedAt, zaloId, null, null);
+	}
+
+	UserEntity(UUID id, Role role, Instant lockedAt, String zaloId, String username, String fullName) {
 		this.id = id;
 		this.role = role;
 		this.lockedAt = lockedAt;
 		this.zaloId = zaloId;
+		this.username = username;
+		this.fullName = fullName;
 	}
 
 	UUID getId() {
@@ -58,6 +70,14 @@ class UserEntity {
 
 	String getZaloId() {
 		return zaloId;
+	}
+
+	String getUsername() {
+		return username;
+	}
+
+	String getFullName() {
+		return fullName;
 	}
 
 	void lockAt(Instant lockedAt) {
