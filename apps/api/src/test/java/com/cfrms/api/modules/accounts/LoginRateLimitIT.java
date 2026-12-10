@@ -170,4 +170,70 @@ class LoginRateLimitIT {
 			loginRateLimiter.clear();
 		}
 	}
+
+	@Test
+	void groupsIpv6AddressesWithinSamePrefix64IntoSingleBucket() throws Exception {
+		authProbeSupport.insertStaffUser(
+			Role.WARD_OFFICER, "ratelimit.ipv6", "Cán bộ IPv6", TEST_CREDENTIAL, false
+		);
+		String originalLimit = settingsService.getString(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE);
+
+		try {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '2' WHERE key = ?",
+				SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE.key()
+			);
+
+			mockMvc.perform(post("/api/v1/auth/login")
+					.with(req -> {
+						req.setRemoteAddr("172.18.0.2");
+						return req;
+					})
+					.header("X-Forwarded-For", "2001:db8:1234:5678::1")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(loginJson("ratelimit.ipv6", WRONG_CREDENTIAL)))
+				.andExpect(status().isUnauthorized());
+
+			mockMvc.perform(post("/api/v1/auth/login")
+					.with(req -> {
+						req.setRemoteAddr("172.18.0.2");
+						return req;
+					})
+					.header("X-Forwarded-For", "2001:db8:1234:5678::2")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(loginJson("ratelimit.ipv6", WRONG_CREDENTIAL)))
+				.andExpect(status().isUnauthorized());
+
+			// Third IPv6 address inside the same /64 shares the bucket and is rate-limited.
+			mockMvc.perform(post("/api/v1/auth/login")
+					.with(req -> {
+						req.setRemoteAddr("172.18.0.2");
+						return req;
+					})
+					.header("X-Forwarded-For", "2001:db8:1234:5678:dead:beef::3")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(loginJson("ratelimit.ipv6", TEST_CREDENTIAL)))
+				.andExpect(status().isTooManyRequests())
+				.andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+
+			// Address in a different /64 is tracked separately and still allowed.
+			mockMvc.perform(post("/api/v1/auth/login")
+					.with(req -> {
+						req.setRemoteAddr("172.18.0.2");
+						return req;
+					})
+					.header("X-Forwarded-For", "2001:db8:1234:5679::1")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(loginJson("ratelimit.ipv6", TEST_CREDENTIAL)))
+				.andExpect(status().isOk());
+		}
+		finally {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalLimit,
+				SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE.key()
+			);
+			loginRateLimiter.clear();
+		}
+	}
 }

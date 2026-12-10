@@ -111,7 +111,7 @@ _responseData = rawData == null ? null : deserialize<MeResponse, MeResponse>(raw
   }
 
   /// Web logout
-  /// Deletes the active server-side session and clears the session cookie.
+  /// Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
   ///
   /// Parameters:
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation

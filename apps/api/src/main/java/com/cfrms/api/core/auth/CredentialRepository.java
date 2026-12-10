@@ -1,14 +1,23 @@
 package com.cfrms.api.core.auth;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import jakarta.persistence.LockModeType;
+
 interface CredentialRepository extends JpaRepository<CredentialEntity, UUID> {
+
+	/** Row-locks the credential ({@code SELECT ... FOR UPDATE}) to serialize concurrent login attempts. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT c FROM CredentialEntity c WHERE c.userId = :userId")
+	Optional<CredentialEntity> findByUserIdForUpdate(@Param("userId") UUID userId);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query(value = """

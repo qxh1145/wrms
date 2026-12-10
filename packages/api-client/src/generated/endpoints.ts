@@ -217,7 +217,7 @@ export const getLogoutUrl = () => {
 }
 
 /**
- * Deletes the active server-side session and clears the session cookie.
+ * Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
  * @summary Web logout
  */
 export const logout = async ( options?: Parameters<typeof customInstance>[1]): Promise<logoutResponse> => {
@@ -726,7 +726,7 @@ export const getChangePasswordUrl = () => {
 }
 
 /**
- * Validates current password, updates Argon2id hash, clears must_change_password, and revokes other sessions.
+ * Validates current password (counting wrong current passwords against the lockout counter), updates Argon2id hash, clears must_change_password, revokes other sessions, and rotates the current web session cookie.
  * @summary Change password
  */
 export const changePassword = async (changePasswordRequest: ChangePasswordRequest, options?: Parameters<typeof customInstance>[1]): Promise<changePasswordResponse> => {

@@ -1,6 +1,8 @@
 package com.cfrms.api.core.auth;
 
+import java.net.Inet6Address;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -59,6 +61,31 @@ public class ClientIpResolver {
 
 		// If every forwarded hop is itself a trusted proxy, never trust leftmost client-supplied hops.
 		return remoteAddress.getHostAddress();
+	}
+
+	/**
+	 * Rate-limit bucket key for the caller: the resolved client IP, with IPv6 addresses collapsed
+	 * to their /64 prefix so one subscriber's address range cannot mint unlimited buckets.
+	 */
+	public String resolveRateLimitKey(HttpServletRequest request) {
+		return toRateLimitKey(resolve(request));
+	}
+
+	static String toRateLimitKey(String ip) {
+		InetAddress address = parseIpLiteral(ip);
+		if (!(address instanceof Inet6Address)) {
+			return ip;
+		}
+		byte[] bytes = address.getAddress();
+		for (int i = 8; i < bytes.length; i++) {
+			bytes[i] = 0;
+		}
+		try {
+			return InetAddress.getByAddress(bytes).getHostAddress() + "/64";
+		}
+		catch (UnknownHostException ex) {
+			return ip;
+		}
 	}
 
 	private boolean isTrustedProxy(InetAddress address) {

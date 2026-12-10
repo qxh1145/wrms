@@ -150,14 +150,11 @@ public class AuthProbeSupport {
 	}
 
 	public void cleanAuthTables() {
+		jdbcTemplate.update("DELETE FROM notification");
+		jdbcTemplate.update("DELETE FROM device_token");
+		jdbcTemplate.update("DELETE FROM image");
 		jdbcTemplate.update("DELETE FROM session");
-		jdbcTemplate.update("""
-			DELETE FROM credential c
-			WHERE NOT EXISTS (SELECT 1 FROM image i WHERE i.uploader_id = c.user_id)
-			""");
-		jdbcTemplate.update("""
-			DELETE FROM "user" u
-			WHERE NOT EXISTS (SELECT 1 FROM image i WHERE i.uploader_id = u.id)
-			""");
+		jdbcTemplate.update("DELETE FROM credential");
+		jdbcTemplate.update("DELETE FROM \"user\"");
 	}
 }

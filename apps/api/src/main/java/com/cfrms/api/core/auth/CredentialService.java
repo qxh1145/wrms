@@ -37,14 +37,27 @@ public class CredentialService {
 
 	public Optional<CredentialSnapshot> findCredential(UUID userId) {
 		Objects.requireNonNull(userId, "userId");
-		return credentialRepository.findById(userId)
-			.map(entity -> new CredentialSnapshot(
-				entity.getUserId(),
-				entity.getPasswordHash(),
-				entity.isMustChangePassword(),
-				entity.getFailedAttempts(),
-				entity.getLockedUntil()
-			));
+		return credentialRepository.findById(userId).map(CredentialService::toSnapshot);
+	}
+
+	/**
+	 * Reads the credential with a row lock ({@code SELECT ... FOR UPDATE}) inside the caller's
+	 * transaction so concurrent attempts for one account are serialized.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public Optional<CredentialSnapshot> findCredentialForUpdate(UUID userId) {
+		Objects.requireNonNull(userId, "userId");
+		return credentialRepository.findByUserIdForUpdate(userId).map(CredentialService::toSnapshot);
+	}
+
+	private static CredentialSnapshot toSnapshot(CredentialEntity entity) {
+		return new CredentialSnapshot(
+			entity.getUserId(),
+			entity.getPasswordHash(),
+			entity.isMustChangePassword(),
+			entity.getFailedAttempts(),
+			entity.getLockedUntil()
+		);
 	}
 
 	public boolean matchesPassword(String rawPassword, String passwordHash) {

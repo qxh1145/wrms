@@ -3,9 +3,11 @@ package com.cfrms.api.modules.accounts;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -14,10 +16,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.auth.AuthProbeSupport;
@@ -139,12 +143,24 @@ class PasswordChangeAndGateIT {
 
 		Cookie currentCookie = new Cookie(authProperties.cookieName(), currentSession.rawToken());
 
-		mockMvc.perform(post("/api/v1/me/password")
+		MvcResult firstChangeResult = mockMvc.perform(post("/api/v1/me/password")
 				.cookie(currentCookie)
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(changePasswordJson(INITIAL_FIXTURE, UPDATED_FIXTURE)))
-			.andExpect(status().isNoContent());
+			.andExpect(status().isNoContent())
+			.andExpect(header().exists(HttpHeaders.SET_COOKIE))
+			.andReturn();
+
+		String firstSetCookie = firstChangeResult.getResponse().getHeader(HttpHeaders.SET_COOKIE);
+		assertThat(firstSetCookie)
+			.contains(authProperties.cookieName() + "=")
+			.contains("HttpOnly")
+			.contains("Secure")
+			.contains("SameSite=Strict");
+		Cookie rotatedCookie = firstChangeResult.getResponse().getCookie(authProperties.cookieName());
+		assertThat(rotatedCookie).isNotNull();
+		assertThat(rotatedCookie.getValue()).isNotBlank().isNotEqualTo(currentSession.rawToken());
 
 		String storedHash = authProbeSupport.getPasswordHash(officerId);
 		assertThat(storedHash).startsWith("$argon2id$");
@@ -152,32 +168,47 @@ class PasswordChangeAndGateIT {
 		assertThat(passwordEncoder.matches(INITIAL_FIXTURE, storedHash)).isFalse();
 		assertThat(authProbeSupport.isMustChangePassword(officerId)).isFalse();
 
-		// Current session remains valid; own other sessions are deleted; another user's session stays intact.
+		// Current session row stays active under a rotated token; own other sessions are deleted;
+		// another user's session stays intact; previous token is rejected.
 		assertThat(authProbeSupport.sessionExists(currentSession.sessionId())).isTrue();
 		assertThat(authProbeSupport.sessionExists(otherSession1.sessionId())).isFalse();
 		assertThat(authProbeSupport.sessionExists(otherSession2.sessionId())).isFalse();
 		assertThat(authProbeSupport.sessionExists(bystanderSession.sessionId())).isTrue();
 
 		mockMvc.perform(get("/api/v1/me").cookie(currentCookie))
+			.andExpect(status().isUnauthorized())
+			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+
+		mockMvc.perform(get("/api/v1/me").cookie(rotatedCookie))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.mustChangePassword").value(false));
 
-		mockMvc.perform(get("/api/v1/officer/__test-guard").cookie(currentCookie))
+		mockMvc.perform(get("/api/v1/officer/__test-guard").cookie(rotatedCookie))
 			.andExpect(status().isOk());
 
 		mockMvc.perform(get("/api/v1/me")
 				.cookie(new Cookie(authProperties.cookieName(), otherSession1.rawToken())))
 			.andExpect(status().isUnauthorized());
 
-		// Voluntary subsequent password change (when mustChangePassword is already false) works identically.
-		mockMvc.perform(post("/api/v1/me/password")
-				.cookie(currentCookie)
+		// Voluntary subsequent password change (when mustChangePassword is already false) works and rotates again.
+		MvcResult secondChangeResult = mockMvc.perform(post("/api/v1/me/password")
+				.cookie(rotatedCookie)
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(changePasswordJson(UPDATED_FIXTURE, THIRD_FIXTURE)))
-			.andExpect(status().isNoContent());
+			.andExpect(status().isNoContent())
+			.andExpect(header().exists(HttpHeaders.SET_COOKIE))
+			.andReturn();
+		Cookie secondRotatedCookie = secondChangeResult.getResponse().getCookie(authProperties.cookieName());
+		assertThat(secondRotatedCookie).isNotNull();
+		assertThat(secondRotatedCookie.getValue()).isNotBlank().isNotEqualTo(rotatedCookie.getValue());
 		assertThat(passwordEncoder.matches(THIRD_FIXTURE, authProbeSupport.getPasswordHash(officerId))).isTrue();
 		assertThat(authProbeSupport.isMustChangePassword(officerId)).isFalse();
+
+		mockMvc.perform(get("/api/v1/me").cookie(rotatedCookie))
+			.andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/api/v1/me").cookie(secondRotatedCookie))
+			.andExpect(status().isOk());
 
 		// Old password no longer logs in; latest password succeeds.
 		mockMvc.perform(post("/api/v1/auth/login")
@@ -245,5 +276,49 @@ class PasswordChangeAndGateIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(changePasswordJson(INITIAL_FIXTURE, "abcdefgh")))
 			.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void repeatedWrongCurrentPasswordLocksAccountWith429() throws Exception {
+		UUID officerId = authProbeSupport.insertStaffUser(
+			Role.WARD_OFFICER, "guess.officer", "Cán bộ Đoán MK", INITIAL_FIXTURE, false
+		);
+		CreatedSession session = authProbeSupport.createSession(officerId, Role.WARD_OFFICER);
+		Cookie cookie = new Cookie(authProperties.cookieName(), session.rawToken());
+		String hashBefore = authProbeSupport.getPasswordHash(officerId);
+
+		for (int attempt = 1; attempt <= 5; attempt++) {
+			mockMvc.perform(post("/api/v1/me/password")
+					.cookie(cookie)
+					.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(changePasswordJson(WRONG_FIXTURE + "-" + attempt, UPDATED_FIXTURE)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+				.andExpect(jsonPath("$.fields[0].field").value("currentPassword"));
+		}
+
+		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(5);
+		assertThat(authProbeSupport.getLockedUntil(officerId)).isAfter(Instant.now());
+
+		// 6th attempt is rejected with 429 LOGIN_LOCKED even with the correct current password.
+		mockMvc.perform(post("/api/v1/me/password")
+				.cookie(cookie)
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(changePasswordJson(INITIAL_FIXTURE, UPDATED_FIXTURE)))
+			.andExpect(status().isTooManyRequests())
+			.andExpect(jsonPath("$.code").value("LOGIN_LOCKED"))
+			.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+
+		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(5);
+		assertThat(authProbeSupport.getPasswordHash(officerId)).isEqualTo(hashBefore);
+
+		// Login is also locked for the same 15-minute lockout window.
+		mockMvc.perform(post("/api/v1/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(loginJson("guess.officer", INITIAL_FIXTURE)))
+			.andExpect(status().isTooManyRequests())
+			.andExpect(jsonPath("$.code").value("LOGIN_LOCKED"));
 	}
 }

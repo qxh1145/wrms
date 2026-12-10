@@ -84,8 +84,8 @@ public class AuthController {
 		@Valid @RequestBody LoginRequest request,
 		HttpServletRequest httpRequest
 	) {
-		String clientIp = clientIpResolver.resolve(httpRequest);
-		loginRateLimiter.consumeOrThrow(clientIp);
+		String rateLimitKey = clientIpResolver.resolveRateLimitKey(httpRequest);
+		loginRateLimiter.consumeOrThrow(rateLimitKey);
 
 		WebLoginUseCase.Outcome outcome = webLoginUseCase.authenticate(request);
 		return switch (outcome) {
@@ -118,22 +118,18 @@ public class AuthController {
 	@Operation(
 		operationId = "logout",
 		summary = "Web logout",
-		description = "Deletes the active server-side session and clears the session cookie."
+		description = "Idempotent logout: deletes the active server-side session if present and always clears the web session cookie."
 	)
 	@ApiResponses({
-		@ApiResponse(responseCode = "204", description = "Logged out"),
-		@ApiResponse(responseCode = "401", description = "Unauthenticated caller",
-			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "204", description = "Logged out and session cookie cleared"),
 		@ApiResponse(responseCode = "403", description = "Missing X-Client header or forbidden",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
 	public ResponseEntity<Void> logout(@AuthenticationPrincipal AuthenticatedActor actor) {
-		if (actor == null) {
-			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		if (actor != null) {
+			webLogoutUseCase.logout(actor);
 		}
-		webLogoutUseCase.logout(actor);
 		return ResponseEntity.noContent()
 			.header(HttpHeaders.SET_COOKIE, sessionService.buildClearedWebSessionCookie().toString())
 			.build();

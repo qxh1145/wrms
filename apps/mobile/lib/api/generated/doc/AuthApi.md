@@ -61,7 +61,7 @@ No authorization required
 
 Web logout
 
-Deletes the active server-side session and clears the session cookie.
+Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
 
 ### Example
 ```dart

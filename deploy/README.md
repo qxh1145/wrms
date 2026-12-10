@@ -42,8 +42,11 @@ cp deploy/.env.example deploy/.env
 | `CFRMS_DB_PASSWORD` | `cfrms_local_dev_only` | Local-only placeholder; not a production secret |
 | `CFRMS_DB_HOST_PORT` | `5432` | Published on **127.0.0.1 only** for host tools |
 | `CFRMS_DB_LOCK_TIMEOUT` | `5s` | PostgreSQL `lock_timeout` on each JDBC connection |
+| `CFRMS_TRUSTED_PROXY_CIDRS` | `127.0.0.1/32,::1/128` | Comma-separated CIDRs trusted to supply `X-Forwarded-For` for login rate limiting |
 
 The API reaches PostgreSQL at hostname `postgres` (Compose DNS), not `localhost`.
+
+> **Reverse proxy note:** `CFRMS_TRUSTED_PROXY_CIDRS` defaults to loopback only. When the API runs behind Caddy, Nginx, or another reverse proxy container on a Docker Compose network, `remoteAddr` is the proxy's container IP (typically `172.x.x.x`). Add that proxy subnet or container CIDR (for example `127.0.0.1/32,::1/128,172.16.0.0/12`) to `CFRMS_TRUSTED_PROXY_CIDRS` so `X-Forwarded-For` resolves the real client IP instead of sharing one rate-limit bucket across every user.
 
 ### Start from a fresh clone
 

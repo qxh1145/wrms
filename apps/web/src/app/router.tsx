@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Result, Space, Spin } from 'antd';
 import { Navigate, createBrowserRouter, useNavigate } from 'react-router';
@@ -31,6 +32,18 @@ export function RoleAwareApp() {
     queryFn: fetchClientConfig,
     enabled: canLoadWorkspace,
   });
+
+  const isConfigPasswordChangeRequired =
+    configQuery.isError &&
+    configQuery.error instanceof ApiRequestError &&
+    configQuery.error.status === 403 &&
+    configQuery.error.apiError?.code === 'PASSWORD_CHANGE_REQUIRED';
+
+  useEffect(() => {
+    if (isConfigPasswordChangeRequired) {
+      void queryClient.invalidateQueries({ queryKey: ['me'] });
+    }
+  }, [isConfigPasswordChangeRequired, queryClient]);
 
   async function handleLogout() {
     try {
@@ -124,6 +137,13 @@ export function RoleAwareApp() {
       configQuery.error.status === 401
     ) {
       return <Navigate to="/login" replace />;
+    }
+    if (isConfigPasswordChangeRequired) {
+      return (
+        <main className="loading-page" aria-label="Đang cập nhật phiên làm việc">
+          <Spin size="large" />
+        </main>
+      );
     }
     return (
       <main className="error-page">

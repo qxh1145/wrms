@@ -101,4 +101,30 @@ class ClientIpResolverTest {
 			.isInstanceOf(IllegalArgumentException.class)
 			.hasMessageContaining("10.0.0.0/99");
 	}
+
+	@Test
+	void collapsesIpv6ToPrefix64ForRateLimitWhileKeepingIpv4Exact() {
+		MockHttpServletRequest v6First = new MockHttpServletRequest();
+		v6First.setRemoteAddr("172.18.0.2");
+		v6First.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "2001:db8:abcd:1234::1");
+
+		MockHttpServletRequest v6Second = new MockHttpServletRequest();
+		v6Second.setRemoteAddr("172.18.0.2");
+		v6Second.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "2001:db8:abcd:1234:ffff:ffff:ffff:ffff");
+
+		MockHttpServletRequest v6OtherPrefix = new MockHttpServletRequest();
+		v6OtherPrefix.setRemoteAddr("172.18.0.2");
+		v6OtherPrefix.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "2001:db8:abcd:1235::1");
+
+		MockHttpServletRequest v4Request = new MockHttpServletRequest();
+		v4Request.setRemoteAddr("172.18.0.2");
+		v4Request.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "203.0.113.42");
+
+		assertThat(resolver.resolveRateLimitKey(v6First))
+			.isEqualTo(resolver.resolveRateLimitKey(v6Second))
+			.isEqualTo("2001:db8:abcd:1234:0:0:0:0/64");
+		assertThat(resolver.resolveRateLimitKey(v6OtherPrefix))
+			.isEqualTo("2001:db8:abcd:1235:0:0:0:0/64");
+		assertThat(resolver.resolveRateLimitKey(v4Request)).isEqualTo("203.0.113.42");
+	}
 }

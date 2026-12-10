@@ -163,7 +163,17 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 					SecurityContextHolder.clearContext();
 				}
 			}
-			case AuthOutcome.Rejected rejected -> reject(response, rejected.code(), rejected.message());
+			case AuthOutcome.Rejected rejected -> {
+				// Logout is idempotent: an unknown/expired session still reaches the controller
+				// (permitAll) so it can answer 204 and clear the cookie.
+				if (rejected.code() == ApiErrorCode.UNAUTHENTICATED && LOGOUT_PATH.matches(requestPath)) {
+					SecurityContextHolder.clearContext();
+					filterChain.doFilter(request, response);
+				}
+				else {
+					reject(response, rejected.code(), rejected.message());
+				}
+			}
 		}
 	}
 

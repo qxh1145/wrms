@@ -24,7 +24,7 @@ class SessionEntity {
 	@Column(name = "user_id", nullable = false, updatable = false)
 	private UUID userId;
 
-	@Column(name = "token_hash", nullable = false, unique = true, updatable = false)
+	@Column(name = "token_hash", nullable = false, unique = true)
 	private String tokenHash;
 
 	@Convert(converter = ClientTypeConverter.class)
@@ -93,5 +93,9 @@ class SessionEntity {
 	void touch(Instant activeAt, Instant newExpiresAt) {
 		this.lastActiveAt = activeAt;
 		this.expiresAt = newExpiresAt;
+	}
+
+	void rotateToken(String newTokenHash) {
+		this.tokenHash = newTokenHash;
 	}
 }

@@ -186,4 +186,32 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       await screen.findByText('Màn hình đăng nhập'),
     ).toBeInTheDocument();
   });
+
+  it('refreshes /me and switches to ChangePasswordPage when /config returns 403 PASSWORD_CHANGE_REQUIRED', async () => {
+    const activeAdmin = {
+      id: '33333333-3333-3333-3333-333333333333',
+      username: 'admin',
+      fullName: 'Quản trị viên',
+      role: 'ADMIN' as const,
+      mustChangePassword: false,
+    };
+
+    mockedFetchMe
+      .mockResolvedValueOnce(activeAdmin)
+      .mockResolvedValueOnce({ ...activeAdmin, mustChangePassword: true });
+    mockedFetchClientConfig.mockRejectedValueOnce(
+      new ApiRequestError(403, {
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Tài khoản phải đổi mật khẩu trước khi tiếp tục.',
+      }),
+    );
+
+    renderRoleAwareApp();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Đổi mật khẩu' }),
+    ).toBeInTheDocument();
+    expect(mockedFetchMe).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

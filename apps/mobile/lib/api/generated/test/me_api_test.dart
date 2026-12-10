@@ -9,7 +9,7 @@ void main() {
   group(MeApi, () {
     // Change password
     //
-    // Validates current password, updates Argon2id hash, clears must_change_password, and revokes other sessions.
+    // Validates current password (counting wrong current passwords against the lockout counter), updates Argon2id hash, clears must_change_password, revokes other sessions, and rotates the current web session cookie.
     //
     //Future changePassword(ChangePasswordRequest changePasswordRequest) async
     test('test changePassword', () async {

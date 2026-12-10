@@ -529,11 +529,11 @@
     },
     "/api/v1/auth/logout" : {
       "post" : {
-        "description" : "Deletes the active server-side session and clears the session cookie.",
+        "description" : "Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.",
         "operationId" : "logout",
         "responses" : {
           "204" : {
-            "description" : "Logged out"
+            "description" : "Logged out and session cookie cleared"
           },
           "400" : {
             "content" : {
@@ -553,7 +553,7 @@
                 }
               }
             },
-            "description" : "Unauthenticated caller"
+            "description" : "ApiError for HTTP 401"
           },
           "403" : {
             "content" : {
@@ -1266,7 +1266,7 @@
     },
     "/api/v1/me/password" : {
       "post" : {
-        "description" : "Validates current password, updates Argon2id hash, clears must_change_password, and revokes other sessions.",
+        "description" : "Validates current password (counting wrong current passwords against the lockout counter), updates Argon2id hash, clears must_change_password, revokes other sessions, and rotates the current web session cookie.",
         "operationId" : "changePassword",
         "requestBody" : {
           "content" : {
@@ -1280,7 +1280,7 @@
         },
         "responses" : {
           "204" : {
-            "description" : "Password updated"
+            "description" : "Password updated and web session cookie rotated"
           },
           "400" : {
             "content" : {
@@ -1390,7 +1390,7 @@
                 }
               }
             },
-            "description" : "ApiError for HTTP 429"
+            "description" : "Login temporarily locked after repeated wrong passwords"
           },
           "500" : {
             "content" : {

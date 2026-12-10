@@ -9,8 +9,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -147,13 +153,18 @@ class WebAuthLoginLogoutIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(officerId.toString()));
 
-		// Unauthenticated GET /me and POST /logout return 401.
+		// Unauthenticated GET /me returns 401; idempotent POST /logout returns 204 and clears cookie.
 		mockMvc.perform(get("/api/v1/me"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
-		mockMvc.perform(post("/api/v1/auth/logout").header(SessionAuthenticationFilter.CLIENT_HEADER, "web"))
-			.andExpect(status().isUnauthorized())
-			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+		MvcResult anonLogout = mockMvc.perform(post("/api/v1/auth/logout")
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web"))
+			.andExpect(status().isNoContent())
+			.andExpect(header().exists(HttpHeaders.SET_COOKIE))
+			.andReturn();
+		assertThat(anonLogout.getResponse().getHeader(HttpHeaders.SET_COOKIE))
+			.contains(authProperties.cookieName() + "=")
+			.contains("Max-Age=0");
 	}
 
 	@Test
@@ -368,5 +379,63 @@ class WebAuthLoginLogoutIT {
 		mockMvc.perform(get("/api/v1/me").cookie(cookie))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+
+		// Calling logout again with an already-deleted/expired session cookie stays idempotent (204 + clear cookie).
+		MvcResult repeatLogout = mockMvc.perform(post("/api/v1/auth/logout")
+				.cookie(cookie)
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web"))
+			.andExpect(status().isNoContent())
+			.andExpect(header().exists(HttpHeaders.SET_COOKIE))
+			.andReturn();
+		assertThat(repeatLogout.getResponse().getHeader(HttpHeaders.SET_COOKIE))
+			.contains(authProperties.cookieName() + "=")
+			.contains("Max-Age=0");
+	}
+
+	@Test
+	void concurrentWrongPasswordsSerializeViaRowLockAndLockAtExactlyFiveAttempts() throws Exception {
+		UUID officerId = authProbeSupport.insertStaffUser(
+			Role.WARD_OFFICER, "concurrent.lockout", "Cán bộ Concurrent", TEST_CREDENTIAL, false
+		);
+
+		int totalThreads = 8;
+		CountDownLatch readyLatch = new CountDownLatch(totalThreads);
+		CountDownLatch startLatch = new CountDownLatch(1);
+		List<Integer> statuses = new ArrayList<>();
+
+		try (ExecutorService pool = Executors.newFixedThreadPool(totalThreads)) {
+			List<Future<Integer>> futures = new ArrayList<>();
+			for (int i = 0; i < totalThreads; i++) {
+				final String payload = loginJson("concurrent.lockout", WRONG_CREDENTIAL + "-" + i);
+				futures.add(pool.submit(() -> {
+					readyLatch.countDown();
+					if (!startLatch.await(10, TimeUnit.SECONDS)) {
+						throw new IllegalStateException("Timed out waiting to start concurrent login burst");
+					}
+					return mockMvc.perform(post("/api/v1/auth/login")
+							.contentType(MediaType.APPLICATION_JSON)
+							.content(payload))
+						.andReturn()
+						.getResponse()
+						.getStatus();
+				}));
+			}
+
+			assertThat(readyLatch.await(10, TimeUnit.SECONDS)).isTrue();
+			startLatch.countDown();
+
+			for (Future<Integer> future : futures) {
+				statuses.add(future.get(30, TimeUnit.SECONDS));
+			}
+		}
+
+		long unauthorizedCount = statuses.stream().filter(s -> s == 401).count();
+		long lockedCount = statuses.stream().filter(s -> s == 429).count();
+		assertThat(statuses).hasSize(totalThreads);
+		assertThat(unauthorizedCount).isEqualTo(5);
+		assertThat(lockedCount).isEqualTo(3);
+		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(5);
+		assertThat(authProbeSupport.getLockedUntil(officerId)).isAfter(Instant.now());
+		assertThat(authProbeSupport.countAllSessions()).isZero();
 	}
 }

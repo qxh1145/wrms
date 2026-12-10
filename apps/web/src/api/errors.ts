@@ -1,6 +1,7 @@
 import type { ApiError, ApiErrorField } from '@cfrms/api-client';
 
-export type ApiErrorInfo = Pick<ApiError, 'message' | 'fields'>;
+export type ApiErrorInfo = Pick<ApiError, 'message' | 'fields'> &
+  Partial<Pick<ApiError, 'code'>>;
 type ApiErrorFieldInfo = Pick<ApiErrorField, 'field' | 'message'>;
 
 export class ApiRequestError extends Error {
@@ -29,6 +30,10 @@ function isApiErrorField(value: unknown): value is ApiErrorFieldInfo {
 
 export function isApiErrorInfo(value: unknown): value is ApiErrorInfo {
   if (!isRecord(value) || typeof value.message !== 'string') {
+    return false;
+  }
+
+  if (value.code !== undefined && typeof value.code !== 'string') {
     return false;
   }
 

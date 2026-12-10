@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cfrms.api.core.error.ApiErrorCode;
+import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
 
 /**
@@ -142,6 +143,22 @@ public class SessionService {
 		Objects.requireNonNull(userId, "userId");
 		Objects.requireNonNull(keepSessionId, "keepSessionId");
 		return sessionRepository.deleteOtherSessionsForUser(userId, keepSessionId);
+	}
+
+	/**
+	 * Replaces the secret token of an existing session (same row, same expiry) and returns the new
+	 * raw token, invalidating the previous one. Used after a password change to avoid keeping a
+	 * credential-era token alive (session fixation hardening).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public String rotateSessionToken(UUID sessionId) {
+		Objects.requireNonNull(sessionId, "sessionId");
+		SessionEntity session = sessionRepository.findById(sessionId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED));
+		String rawToken = generateRawToken();
+		session.rotateToken(hashToken(rawToken));
+		sessionRepository.save(session);
+		return rawToken;
 	}
 
 	public ResponseCookie buildWebSessionCookie(String rawToken) {
