@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { changePassword } from '../api/auth';
-import { ApiRequestError } from '../api/errors';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
 import { ChangePasswordPage } from './ChangePasswordPage';
 
 vi.mock('../api/auth', () => ({
@@ -141,5 +141,39 @@ describe('ChangePasswordPage', () => {
     await waitFor(() => {
       expect(onLogout).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('distinguishes ApiNetworkError from unexpected coding TypeError bugs on submit', async () => {
+    mockedChangePassword.mockRejectedValueOnce(
+      new ApiNetworkError(new TypeError('Failed to fetch')),
+    );
+    mockedChangePassword.mockRejectedValueOnce(
+      new TypeError('Cannot read properties of undefined'),
+    );
+
+    render(<ChangePasswordPage onPasswordChanged={vi.fn()} onLogout={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu hiện tại'), {
+      target: { value: 'test-only-old-fixture' },
+    });
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới'), {
+      target: { value: 'test-only-updated-fixture' },
+    });
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: 'test-only-updated-fixture' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    const secondAlert = await screen.findByRole('alert');
+    expect(secondAlert).toHaveTextContent(
+      'Không thể đổi mật khẩu. Vui lòng thử lại.',
+    );
+    expect(secondAlert).not.toHaveTextContent('Không thể kết nối đến máy chủ');
   });
 });

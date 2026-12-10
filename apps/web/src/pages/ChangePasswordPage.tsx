@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { changePassword } from '../api/auth';
-import { ApiRequestError } from '../api/errors';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
 
 interface ChangePasswordPageProps {
   onPasswordChanged: () => void | Promise<void>;
@@ -22,10 +22,7 @@ function resolveGeneralErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     return error.apiError?.message ?? error.message;
   }
-  if (error instanceof TypeError) {
-    return 'Không thể kết nối đến máy chủ. Vui lòng thử lại.';
-  }
-  if (error instanceof Error && error.message) {
+  if (error instanceof ApiNetworkError) {
     return error.message;
   }
   return 'Không thể đổi mật khẩu. Vui lòng thử lại.';
@@ -126,7 +123,6 @@ export function ChangePasswordPage({
     setPendingFocus(null);
     try {
       await changePassword({ currentPassword, newPassword });
-      await onPasswordChanged();
     } catch (error: unknown) {
       if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
         const serverFieldErrors: FieldErrors = {};
@@ -148,6 +144,14 @@ export function ChangePasswordPage({
       } else {
         setGeneralError(resolveGeneralErrorMessage(error));
       }
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      await onPasswordChanged();
+    } catch {
+      // Post-change cache invalidation errors must not be reported as a password-change failure.
     } finally {
       setSubmitting(false);
     }
