@@ -73,8 +73,11 @@ public class ClientIpResolver {
 
 	static String toRateLimitKey(String ip) {
 		InetAddress address = parseIpLiteral(ip);
+		if (address == null) {
+			return (ip == null || ip.isBlank()) ? "unknown" : ip.trim();
+		}
 		if (!(address instanceof Inet6Address)) {
-			return ip;
+			return address.getHostAddress();
 		}
 		byte[] bytes = address.getAddress();
 		for (int i = 8; i < bytes.length; i++) {

@@ -7,7 +7,7 @@ import {
 } from '@cfrms/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiRequestError, unwrapApiResponse } from './errors';
+import { ApiRequestError, isApiErrorInfo, unwrapApiResponse } from './errors';
 import {
   createApiHttpAdapter,
   createAuthenticatedWebFetch,
@@ -116,5 +116,35 @@ describe('web API adapter', () => {
     expect(createIdempotencyKey()).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
     );
+  });
+
+  it('preserves string ApiError code and validates optional code shapes', () => {
+    expect(
+      isApiErrorInfo({
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Cần đổi mật khẩu.',
+        fields: null,
+      }),
+    ).toBe(true);
+    expect(isApiErrorInfo({ message: 'Lỗi chung' })).toBe(true);
+    expect(isApiErrorInfo({ code: 123, message: 'Không hợp lệ' })).toBe(false);
+    expect(isApiErrorInfo({ code: null, message: 'Không hợp lệ' })).toBe(false);
+
+    try {
+      unwrapApiResponse({
+        status: 403,
+        data: {
+          code: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'Tài khoản phải đổi mật khẩu.',
+          fields: null,
+        },
+      });
+      throw new Error('Expected unwrapApiResponse to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiRequestError);
+      const apiErr = error as ApiRequestError;
+      expect(apiErr.status).toBe(403);
+      expect(apiErr.apiError?.code).toBe('PASSWORD_CHANGE_REQUIRED');
+    }
   });
 });

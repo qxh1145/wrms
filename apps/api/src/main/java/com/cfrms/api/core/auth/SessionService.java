@@ -146,18 +146,28 @@ public class SessionService {
 	}
 
 	/**
-	 * Replaces the secret token of an existing session (same row, same expiry) and returns the new
-	 * raw token, invalidating the previous one. Used after a password change to avoid keeping a
-	 * credential-era token alive (session fixation hardening).
+	 * Verifies inside the caller's active transaction that {@code sessionId} still exists.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void requireSessionExists(UUID sessionId) {
+		Objects.requireNonNull(sessionId, "sessionId");
+		if (!sessionRepository.existsById(sessionId)) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+	}
+
+	/**
+	 * Replaces the secret token of an existing session (same row, same expiry) using a column-only
+	 * update that never overwrites concurrent sliding-expiry touches, and returns the new raw token.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public String rotateSessionToken(UUID sessionId) {
 		Objects.requireNonNull(sessionId, "sessionId");
-		SessionEntity session = sessionRepository.findById(sessionId)
-			.orElseThrow(() -> new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED));
 		String rawToken = generateRawToken();
-		session.rotateToken(hashToken(rawToken));
-		sessionRepository.save(session);
+		int updated = sessionRepository.updateTokenHash(sessionId, hashToken(rawToken));
+		if (updated != 1) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
 		return rawToken;
 	}
 

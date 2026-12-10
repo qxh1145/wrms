@@ -1,10 +1,13 @@
 package com.cfrms.api.core.auth;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.stereotype.Component;
 
@@ -29,6 +32,7 @@ public class LoginRateLimiter {
 
 	private final SettingsService settingsService;
 	private final ConcurrentHashMap<String, BucketEntry> buckets = new ConcurrentHashMap<>();
+	private final AtomicBoolean evicting = new AtomicBoolean(false);
 
 	public LoginRateLimiter(SettingsService settingsService) {
 		this.settingsService = settingsService;
@@ -64,17 +68,31 @@ public class LoginRateLimiter {
 	}
 
 	private void evictIdleOrOldest(long nowNanos) {
-		buckets.entrySet().removeIf(entry -> (nowNanos - entry.getValue().lastSeenNanos) >= IDLE_EVICTION_NANOS);
-		if (buckets.size() < MAX_TRACKED_IPS) {
+		if (!evicting.compareAndSet(false, true)) {
 			return;
 		}
-		int toRemove = Math.max(1, buckets.size() - MAX_TRACKED_IPS + (MAX_TRACKED_IPS / 10));
-		buckets.entrySet().stream()
-			.sorted(Comparator.comparingLong(entry -> entry.getValue().lastSeenNanos))
-			.limit(toRemove)
-			.map(Map.Entry::getKey)
-			.toList()
-			.forEach(buckets::remove);
+		try {
+			buckets.entrySet().removeIf(entry -> (nowNanos - entry.getValue().lastSeenNanos) >= IDLE_EVICTION_NANOS);
+			if (buckets.size() < MAX_TRACKED_IPS) {
+				return;
+			}
+			List<BucketSnapshot> snapshots = new ArrayList<>(buckets.size());
+			for (Map.Entry<String, BucketEntry> entry : buckets.entrySet()) {
+				snapshots.add(new BucketSnapshot(entry.getKey(), entry.getValue().lastSeenNanos));
+			}
+			int toRemove = Math.max(1, snapshots.size() - MAX_TRACKED_IPS + (MAX_TRACKED_IPS / 10));
+			snapshots.sort(Comparator.comparingLong(BucketSnapshot::lastSeenNanos));
+			int limit = Math.min(toRemove, snapshots.size());
+			for (int i = 0; i < limit; i++) {
+				buckets.remove(snapshots.get(i).key());
+			}
+		}
+		finally {
+			evicting.set(false);
+		}
+	}
+
+	private record BucketSnapshot(String key, long lastSeenNanos) {
 	}
 
 	private static Bucket newBucket(int capacityPerMinute) {

@@ -89,13 +89,4 @@ class SessionEntity {
 	Instant getMaxExpiresAt() {
 		return maxExpiresAt;
 	}
-
-	void touch(Instant activeAt, Instant newExpiresAt) {
-		this.lastActiveAt = activeAt;
-		this.expiresAt = newExpiresAt;
-	}
-
-	void rotateToken(String newTokenHash) {
-		this.tokenHash = newTokenHash;
-	}
 }

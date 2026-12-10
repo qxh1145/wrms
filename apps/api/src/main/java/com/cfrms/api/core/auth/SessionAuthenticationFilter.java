@@ -104,10 +104,24 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
 			FilterChain filterChain) throws ServletException, IOException {
+		PathContainer requestPath = PathContainer.parsePath(normalize(pathWithinApplication(request)));
 		String cookieToken = extractCookieToken(request);
 		String bearerToken = extractBearerToken(request);
 
 		if (cookieToken == null && bearerToken == null) {
+			// Idempotent POST /api/v1/auth/logout emits Set-Cookie Max-Age=0 even without a cookie,
+			// so require a valid X-Client header to prevent cross-site simple POST logout CSRF.
+			if (LOGOUT_PATH.matches(requestPath) && HttpMethod.POST.matches(request.getMethod())) {
+				String headerValue = request.getHeader(CLIENT_HEADER);
+				if (headerValue == null || headerValue.isBlank()) {
+					reject(response, ApiErrorCode.FORBIDDEN, "Thiếu header X-Client cho yêu cầu từ web.");
+					return;
+				}
+				if (ClientType.fromWireValue(headerValue).isEmpty()) {
+					reject(response, ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
+					return;
+				}
+			}
 			filterChain.doFilter(request, response);
 			return;
 		}
@@ -137,7 +151,6 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			}
 		}
 
-		PathContainer requestPath = PathContainer.parsePath(normalize(pathWithinApplication(request)));
 		boolean allowedDuringPasswordChange = isAllowedDuringForcedPasswordChange(request.getMethod(), requestPath);
 		AuthOutcome outcome = authenticateAndTouch(
 			rawToken,
@@ -164,9 +177,11 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 				}
 			}
 			case AuthOutcome.Rejected rejected -> {
-				// Logout is idempotent: an unknown/expired session still reaches the controller
-				// (permitAll) so it can answer 204 and clear the cookie.
-				if (rejected.code() == ApiErrorCode.UNAUTHENTICATED && LOGOUT_PATH.matches(requestPath)) {
+				// Logout is idempotent: an unknown/expired session on POST still reaches the
+				// controller (permitAll) so it can answer 204 and clear the cookie.
+				if (rejected.code() == ApiErrorCode.UNAUTHENTICATED
+						&& LOGOUT_PATH.matches(requestPath)
+						&& HttpMethod.POST.matches(request.getMethod())) {
 					SecurityContextHolder.clearContext();
 					filterChain.doFilter(request, response);
 				}
@@ -229,8 +244,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 				else {
 					nextExpiry = session.getExpiresAt();
 				}
-				session.touch(now, nextExpiry);
-				sessionRepository.save(session);
+				sessionRepository.touchIfTokenMatches(session.getId(), tokenHash, now, nextExpiry);
 			}
 
 			return new AuthOutcome.Authenticated(

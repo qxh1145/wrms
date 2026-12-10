@@ -68,11 +68,21 @@ public class CredentialService {
 	}
 
 	/**
-	 * Performs a constant-cost dummy Argon2 check when the username does not exist so valid
-	 * and invalid usernames exhibit comparable login latency.
+	 * Performs a constant-cost dummy Argon2 check when the username does not exist or when the
+	 * credential is in temporary lockout so latency stays comparable.
 	 */
 	public void verifyDummyPassword(String rawPassword) {
 		passwordEncoder.matches(rawPassword == null ? "" : rawPassword, dummyPasswordHash);
+	}
+
+	/**
+	 * Encodes {@code rawPassword} with Argon2id outside a database transaction.
+	 */
+	public String encodePassword(String rawPassword) {
+		if (rawPassword == null || rawPassword.isBlank()) {
+			throw new IllegalArgumentException("rawPassword must not be null or blank");
+		}
+		return passwordEncoder.encode(rawPassword);
 	}
 
 	/**
@@ -134,19 +144,31 @@ public class CredentialService {
 	}
 
 	/**
+	 * Persists a pre-encoded Argon2id {@code preEncodedHash}, clears {@code must_change_password},
+	 * and resets failed-attempt counters inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void updatePasswordHashAndClearMustChange(UUID userId, String preEncodedHash) {
+		Objects.requireNonNull(userId, "userId");
+		if (preEncodedHash == null || preEncodedHash.isBlank()) {
+			throw new IllegalArgumentException("preEncodedHash must not be null or blank");
+		}
+		int updated = credentialRepository.updatePasswordAndClearMustChange(
+			userId,
+			preEncodedHash,
+			Instant.now(clock)
+		);
+		if (updated != 1) {
+			throw new IllegalStateException("Expected credential row for user " + userId + ", updated=" + updated);
+		}
+	}
+
+	/**
 	 * Encodes {@code newRawPassword} with Argon2id, clears {@code must_change_password}, and
 	 * resets failed-attempt counters inside the caller's active transaction.
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void updatePasswordAndClearMustChange(UUID userId, String newRawPassword) {
-		Objects.requireNonNull(userId, "userId");
-		if (newRawPassword == null || newRawPassword.isBlank()) {
-			throw new IllegalArgumentException("newRawPassword must not be null or blank");
-		}
-		String newHash = passwordEncoder.encode(newRawPassword);
-		int updated = credentialRepository.updatePasswordAndClearMustChange(userId, newHash, Instant.now(clock));
-		if (updated != 1) {
-			throw new IllegalStateException("Expected credential row for user " + userId + ", updated=" + updated);
-		}
+		updatePasswordHashAndClearMustChange(userId, encodePassword(newRawPassword));
 	}
 }

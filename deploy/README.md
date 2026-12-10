@@ -46,7 +46,7 @@ cp deploy/.env.example deploy/.env
 
 The API reaches PostgreSQL at hostname `postgres` (Compose DNS), not `localhost`.
 
-> **Reverse proxy note:** `CFRMS_TRUSTED_PROXY_CIDRS` defaults to loopback only. When the API runs behind Caddy, Nginx, or another reverse proxy container on a Docker Compose network, `remoteAddr` is the proxy's container IP (typically `172.x.x.x`). Add that proxy subnet or container CIDR (for example `127.0.0.1/32,::1/128,172.16.0.0/12`) to `CFRMS_TRUSTED_PROXY_CIDRS` so `X-Forwarded-For` resolves the real client IP instead of sharing one rate-limit bucket across every user.
+> **Reverse proxy note:** `CFRMS_TRUSTED_PROXY_CIDRS` defaults to loopback only (`127.0.0.1/32,::1/128`). When the API runs behind Caddy, Nginx, or another reverse proxy container on a Docker Compose network, `remoteAddr` is the proxy container's IP. Configure only the reverse proxy's specific `/32` IP or a dedicated narrow proxy-only Docker subnet (avoid broad ranges such as `172.16.0.0/12`, and keep the API port bound to loopback or internal-only rather than `0.0.0.0`) so `X-Forwarded-For` resolves the real client IP safely without allowing header spoofing. Set an empty value to disable forwarding-header trust completely.
 
 ### Start from a fresh clone
 

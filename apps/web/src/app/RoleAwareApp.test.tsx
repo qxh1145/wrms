@@ -196,9 +196,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       mustChangePassword: false,
     };
 
+    let resolveRefetch!: (value: typeof activeAdmin) => void;
+    const deferredRefetch = new Promise<typeof activeAdmin>((resolve) => {
+      resolveRefetch = resolve;
+    });
+
     mockedFetchMe
       .mockResolvedValueOnce(activeAdmin)
-      .mockResolvedValueOnce({ ...activeAdmin, mustChangePassword: true });
+      .mockImplementationOnce(() => deferredRefetch);
     mockedFetchClientConfig.mockRejectedValueOnce(
       new ApiRequestError(403, {
         code: 'PASSWORD_CHANGE_REQUIRED',
@@ -209,9 +214,76 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
     renderRoleAwareApp();
 
     expect(
+      await screen.findByLabelText('Đang cập nhật phiên làm việc'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    resolveRefetch({ ...activeAdmin, mustChangePassword: true });
+
+    expect(
       await screen.findByRole('heading', { name: 'Đổi mật khẩu' }),
     ).toBeInTheDocument();
     expect(mockedFetchMe).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows ApiErrorPanel without refetching /me when /config fails with 403 FORBIDDEN', async () => {
+    mockedFetchMe.mockResolvedValueOnce({
+      id: '44444444-4444-4444-4444-444444444444',
+      username: 'admin',
+      fullName: 'Quản trị viên',
+      role: 'ADMIN',
+      mustChangePassword: false,
+    });
+    mockedFetchClientConfig.mockRejectedValueOnce(
+      new ApiRequestError(403, {
+        code: 'FORBIDDEN',
+        message: 'Bạn không có quyền truy cập cấu hình.',
+      }),
+    );
+
+    renderRoleAwareApp();
+
+    expect(
+      await screen.findByText('Bạn không có quyền truy cập cấu hình.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Đăng xuất' }),
+    ).toBeInTheDocument();
+    expect(mockedFetchMe).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to ApiErrorPanel instead of spinning forever when /me still has mustChangePassword false', async () => {
+    const activeAdmin = {
+      id: '55555555-5555-5555-5555-555555555555',
+      username: 'admin',
+      fullName: 'Quản trị viên',
+      role: 'ADMIN' as const,
+      mustChangePassword: false,
+    };
+
+    mockedFetchMe
+      .mockResolvedValueOnce(activeAdmin)
+      .mockResolvedValueOnce(activeAdmin);
+    mockedFetchClientConfig.mockRejectedValueOnce(
+      new ApiRequestError(403, {
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Tài khoản phải đổi mật khẩu trước khi tiếp tục.',
+      }),
+    );
+
+    renderRoleAwareApp();
+
+    expect(
+      await screen.findByText(
+        'Tài khoản phải đổi mật khẩu trước khi tiếp tục.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Đăng xuất' }),
+    ).toBeInTheDocument();
+    expect(mockedFetchMe).toHaveBeenCalledTimes(2);
   });
 });

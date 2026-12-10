@@ -18,6 +18,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import org.springframework.test.web.servlet.MvcResult;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -153,10 +155,15 @@ class WebAuthLoginLogoutIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.id").value(officerId.toString()));
 
-		// Unauthenticated GET /me returns 401; idempotent POST /logout returns 204 and clears cookie.
+		// Unauthenticated GET /me returns 401; idempotent POST /logout with X-Client returns 204 and clears cookie,
+		// while POST /logout without X-Client is rejected with 403 and emits no Set-Cookie (logout CSRF guard).
 		mockMvc.perform(get("/api/v1/me"))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+		mockMvc.perform(post("/api/v1/auth/logout"))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("FORBIDDEN"))
+			.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
 		MvcResult anonLogout = mockMvc.perform(post("/api/v1/auth/logout")
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web"))
 			.andExpect(status().isNoContent())
@@ -352,10 +359,17 @@ class WebAuthLoginLogoutIT {
 		CreatedSession session = authProbeSupport.createSession(adminId, Role.ADMIN);
 		Cookie cookie = new Cookie(authProperties.cookieName(), session.rawToken());
 
-		// Missing X-Client header on web POST logout is blocked by CSRF guard.
+		// Missing X-Client header or mismatched X-Client on web POST logout is blocked without clearing/deleting session.
 		mockMvc.perform(post("/api/v1/auth/logout").cookie(cookie))
 			.andExpect(status().isForbidden())
-			.andExpect(jsonPath("$.code").value("FORBIDDEN"));
+			.andExpect(jsonPath("$.code").value("FORBIDDEN"))
+			.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+		mockMvc.perform(post("/api/v1/auth/logout")
+				.cookie(cookie)
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "mobile"))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("WRONG_PLATFORM"))
+			.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
 		assertThat(authProbeSupport.sessionExists(session.sessionId())).isTrue();
 
 		// Valid logout deletes session row and returns Max-Age=0 cookie.
@@ -398,13 +412,16 @@ class WebAuthLoginLogoutIT {
 			Role.WARD_OFFICER, "concurrent.lockout", "Cán bộ Concurrent", TEST_CREDENTIAL, false
 		);
 
+		record LoginOutcome(int status, String code) {
+		}
+
 		int totalThreads = 8;
 		CountDownLatch readyLatch = new CountDownLatch(totalThreads);
 		CountDownLatch startLatch = new CountDownLatch(1);
-		List<Integer> statuses = new ArrayList<>();
+		List<LoginOutcome> outcomes = new ArrayList<>();
 
 		try (ExecutorService pool = Executors.newFixedThreadPool(totalThreads)) {
-			List<Future<Integer>> futures = new ArrayList<>();
+			List<Future<LoginOutcome>> futures = new ArrayList<>();
 			for (int i = 0; i < totalThreads; i++) {
 				final String payload = loginJson("concurrent.lockout", WRONG_CREDENTIAL + "-" + i);
 				futures.add(pool.submit(() -> {
@@ -412,26 +429,33 @@ class WebAuthLoginLogoutIT {
 					if (!startLatch.await(10, TimeUnit.SECONDS)) {
 						throw new IllegalStateException("Timed out waiting to start concurrent login burst");
 					}
-					return mockMvc.perform(post("/api/v1/auth/login")
+					MvcResult result = mockMvc.perform(post("/api/v1/auth/login")
 							.contentType(MediaType.APPLICATION_JSON)
 							.content(payload))
-						.andReturn()
-						.getResponse()
-						.getStatus();
+						.andReturn();
+					int status = result.getResponse().getStatus();
+					String code = jsonMapper.readTree(result.getResponse().getContentAsString())
+						.path("code")
+						.asString();
+					return new LoginOutcome(status, code);
 				}));
 			}
 
 			assertThat(readyLatch.await(10, TimeUnit.SECONDS)).isTrue();
 			startLatch.countDown();
 
-			for (Future<Integer> future : futures) {
-				statuses.add(future.get(30, TimeUnit.SECONDS));
+			for (Future<LoginOutcome> future : futures) {
+				outcomes.add(future.get(30, TimeUnit.SECONDS));
 			}
 		}
 
-		long unauthorizedCount = statuses.stream().filter(s -> s == 401).count();
-		long lockedCount = statuses.stream().filter(s -> s == 429).count();
-		assertThat(statuses).hasSize(totalThreads);
+		long unauthorizedCount = outcomes.stream()
+			.filter(o -> o.status() == 401 && "UNAUTHENTICATED".equals(o.code()))
+			.count();
+		long lockedCount = outcomes.stream()
+			.filter(o -> o.status() == 429 && "LOGIN_LOCKED".equals(o.code()))
+			.count();
+		assertThat(outcomes).hasSize(totalThreads);
 		assertThat(unauthorizedCount).isEqualTo(5);
 		assertThat(lockedCount).isEqualTo(3);
 		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(5);

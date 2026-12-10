@@ -126,5 +126,11 @@ class ClientIpResolverTest {
 		assertThat(resolver.resolveRateLimitKey(v6OtherPrefix))
 			.isEqualTo("2001:db8:abcd:1235:0:0:0:0/64");
 		assertThat(resolver.resolveRateLimitKey(v4Request)).isEqualTo("203.0.113.42");
+
+		MockHttpServletRequest blankRequest = new MockHttpServletRequest();
+		blankRequest.setRemoteAddr("   ");
+		assertThat(resolver.resolveRateLimitKey(blankRequest)).isEqualTo("unknown");
+		assertThat(ClientIpResolver.toRateLimitKey(null)).isEqualTo("unknown");
+		assertThat(ClientIpResolver.toRateLimitKey("::ffff:203.0.113.1")).isEqualTo("203.0.113.1");
 	}
 }

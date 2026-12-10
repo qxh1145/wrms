@@ -55,7 +55,7 @@ public class WebLoginCommitUseCase {
 			return new WebLoginUseCase.Outcome.LoginLocked();
 		}
 
-		if (passwordMatches && !credential.passwordHash().equals(verifiedPasswordHash)) {
+		if (!credential.passwordHash().equals(verifiedPasswordHash)) {
 			return new WebLoginUseCase.Outcome.InvalidCredentials();
 		}
 

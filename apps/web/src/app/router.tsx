@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Result, Space, Spin } from 'antd';
 import { Navigate, createBrowserRouter, useNavigate } from 'react-router';
@@ -39,11 +39,39 @@ export function RoleAwareApp() {
     configQuery.error.status === 403 &&
     configQuery.error.apiError?.code === 'PASSWORD_CHANGE_REQUIRED';
 
+  const [reconciledConfigErrorAt, setReconciledConfigErrorAt] = useState<
+    number | null
+  >(null);
+
   useEffect(() => {
-    if (isConfigPasswordChangeRequired) {
-      void queryClient.invalidateQueries({ queryKey: ['me'] });
+    if (
+      !isConfigPasswordChangeRequired ||
+      reconciledConfigErrorAt === configQuery.errorUpdatedAt
+    ) {
+      return;
     }
-  }, [isConfigPasswordChangeRequired, queryClient]);
+    const targetErrorAt = configQuery.errorUpdatedAt;
+    let cancelled = false;
+    void queryClient.invalidateQueries({ queryKey: ['me'] }).finally(() => {
+      if (!cancelled) {
+        setReconciledConfigErrorAt(targetErrorAt);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isConfigPasswordChangeRequired,
+    reconciledConfigErrorAt,
+    configQuery.errorUpdatedAt,
+    queryClient,
+  ]);
+
+  const showPasswordGateReconcilingSpinner =
+    isConfigPasswordChangeRequired &&
+    (meQuery.isFetching ||
+      configQuery.isFetching ||
+      reconciledConfigErrorAt !== configQuery.errorUpdatedAt);
 
   async function handleLogout() {
     try {
@@ -51,6 +79,7 @@ export function RoleAwareApp() {
     } catch {
       // Clear client session state even if server session already expired.
     } finally {
+      await queryClient.cancelQueries();
       queryClient.clear();
       void navigate('/login', { replace: true });
     }
@@ -61,6 +90,7 @@ export function RoleAwareApp() {
       current ? { ...current, mustChangePassword: false } : current,
     );
     void queryClient.invalidateQueries({ queryKey: ['me'] });
+    void queryClient.invalidateQueries({ queryKey: ['client-config'] });
   }
 
   if (meQuery.isPending) {
@@ -138,7 +168,7 @@ export function RoleAwareApp() {
     ) {
       return <Navigate to="/login" replace />;
     }
-    if (isConfigPasswordChangeRequired) {
+    if (showPasswordGateReconcilingSpinner) {
       return (
         <main className="loading-page" aria-label="Đang cập nhật phiên làm việc">
           <Spin size="large" />

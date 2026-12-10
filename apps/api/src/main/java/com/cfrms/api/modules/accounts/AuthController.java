@@ -30,7 +30,7 @@ import jakarta.validation.Valid;
 
 /**
  * Web authentication endpoints: login with IP rate limiting and session cookie issuance, and
- * authenticated logout (Story 1.3, AD-5, AD-14, AD-22).
+ * idempotent logout (Story 1.3, AD-5, AD-14, AD-22).
  */
 @RestController
 @RequestMapping("/api/v1/auth")
