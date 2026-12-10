@@ -61,6 +61,17 @@ export function createIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
+function isLoginRequest(input: RequestInfo | URL): boolean {
+  const rawUrl =
+    typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.pathname
+        : input.url;
+  const pathname = rawUrl.split('?')[0].replace(/\/+$/, '');
+  return pathname.endsWith('/api/v1/auth/login');
+}
+
 export function createAuthenticatedWebFetch(
   onUnauthorized: () => void,
   fetchImplementation: typeof fetch = fetch,
@@ -75,7 +86,7 @@ export function createAuthenticatedWebFetch(
       headers,
     });
 
-    if (response.status === 401) {
+    if (response.status === 401 && !isLoginRequest(input)) {
       onUnauthorized();
     }
 

@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.http.ResponseCookie;
@@ -130,6 +131,17 @@ public class SessionService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void revokeAllForUser(UUID userId) {
 		sessionRepository.deleteByUserId(userId);
+	}
+
+	/**
+	 * Deletes every other session belonging to {@code userId}, keeping {@code keepSessionId}
+	 * active inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int revokeOtherSessions(UUID userId, UUID keepSessionId) {
+		Objects.requireNonNull(userId, "userId");
+		Objects.requireNonNull(keepSessionId, "keepSessionId");
+		return sessionRepository.deleteOtherSessionsForUser(userId, keepSessionId);
 	}
 
 	public ResponseCookie buildWebSessionCookie(String rawToken) {

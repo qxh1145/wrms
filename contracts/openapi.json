@@ -24,7 +24,7 @@
       },
       "ApiErrorCode" : {
         "description" : "Technical API error code",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "INVALID_STATE", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "TOO_MANY_REQUESTS", "INTERNAL_ERROR" ],
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "INVALID_STATE", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ApiErrorField" : {
@@ -102,6 +102,25 @@
           }
         },
         "required" : [ "areaCode", "name" ],
+        "type" : "object"
+      },
+      "ChangePasswordRequest" : {
+        "description" : "Password change request payload",
+        "properties" : {
+          "currentPassword" : {
+            "description" : "Current password",
+            "maxLength" : 256,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "newPassword" : {
+            "description" : "New password (at least 8 characters, distinct from current)",
+            "maxLength" : 256,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "currentPassword", "newPassword" ],
         "type" : "object"
       },
       "ConfigProjectionResponse" : {
@@ -233,6 +252,50 @@
         "enum" : [ "SUCCEEDED", "FAILED" ],
         "type" : "string"
       },
+      "LoginRequest" : {
+        "description" : "Web username and password login request",
+        "properties" : {
+          "password" : {
+            "description" : "Account password",
+            "maxLength" : 256,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "username" : {
+            "description" : "Account username",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "password", "username" ],
+        "type" : "object"
+      },
+      "MeResponse" : {
+        "description" : "Authenticated account summary",
+        "properties" : {
+          "fullName" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mustChangePassword" : {
+            "type" : "boolean"
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/Role"
+          },
+          "username" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id", "mustChangePassword", "role", "username" ],
+        "type" : "object"
+      },
       "ResidentCategoriesResponse" : {
         "description" : "Active domains and categories for resident submission",
         "properties" : {
@@ -289,6 +352,11 @@
         "required" : [ "categories", "code", "id", "name", "pilot" ],
         "type" : "object"
       },
+      "Role" : {
+        "description" : "Fixed system role",
+        "enum" : [ "RESIDENT", "TASK_ASSIGNEE", "WARD_OFFICER", "WARD_LEADER", "ADMIN" ],
+        "type" : "string"
+      },
       "UploadResponse" : {
         "description" : "Identifier of the validated and stored image upload",
         "properties" : {
@@ -309,6 +377,289 @@
   },
   "openapi" : "3.0.3",
   "paths" : {
+    "/api/v1/auth/login" : {
+      "post" : {
+        "description" : "Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.",
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "Login succeeded and session cookie issued"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Invalid username or password"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Account locked or wrong platform"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Rate limit exceeded or login temporarily locked"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Web login",
+        "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/auth/logout" : {
+      "post" : {
+        "description" : "Deletes the active server-side session and clears the session cookie.",
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "Logged out"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Missing X-Client header or forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Web logout",
+        "tags" : [ "Auth" ]
+      }
+    },
     "/api/v1/config" : {
       "get" : {
         "description" : "Returns role-scoped non-secret configuration, deployment metadata, and ward boundary GeoJSON.",
@@ -771,6 +1122,289 @@
         },
         "summary" : "Database health",
         "tags" : [ "Health" ]
+      }
+    },
+    "/api/v1/me" : {
+      "get" : {
+        "description" : "Returns identity, role, and forced password-change flag for the active session.",
+        "operationId" : "getMe",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "Authenticated account profile"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 403"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Get current account",
+        "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/password" : {
+      "post" : {
+        "description" : "Validates current password, updates Argon2id hash, clears must_change_password, and revokes other sessions.",
+        "operationId" : "changePassword",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Password updated"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Current password invalid or new password fails rules"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 403"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Change password",
+        "tags" : [ "Me" ]
       }
     },
     "/api/v1/resident/categories" : {

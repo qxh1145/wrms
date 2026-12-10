@@ -2,6 +2,7 @@ import {
   clearHttpAdapter,
   download,
   getConfig,
+  login,
   registerHttpAdapter,
 } from '@cfrms/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +54,33 @@ describe('web API adapter', () => {
     expect(calls[0]?.input).toBe('/api/v1/config');
     expect(calls[0]?.init?.credentials).toBe('include');
     expect(new Headers(calls[0]?.init?.headers).get('X-Client')).toBe('web');
+  });
+
+  it('does not invoke onUnauthorized on 401 from /api/v1/auth/login', async () => {
+    const onUnauthorized = vi.fn();
+    const fetchImplementation: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          code: 'UNAUTHENTICATED',
+          message: 'Tên đăng nhập hoặc mật khẩu không đúng.',
+          fields: null,
+        }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+
+    registerHttpAdapter(
+      createApiHttpAdapter(
+        createAuthenticatedWebFetch(onUnauthorized, fetchImplementation),
+      ),
+    );
+
+    const response = await login({ username: 'admin', password: 'wrong' });
+
+    expect(response.status).toBe(401);
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('returns Blob data for binary downloads and handles non-JSON errors safely', async () => {

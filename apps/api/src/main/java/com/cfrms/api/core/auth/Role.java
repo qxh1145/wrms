@@ -1,8 +1,11 @@
 package com.cfrms.api.core.auth;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Fixed system roles (PRD §4, Consistency Conventions).
  */
+@Schema(name = "Role", description = "Fixed system role")
 public enum Role {
 
 	RESIDENT(ClientType.MINI_APP),

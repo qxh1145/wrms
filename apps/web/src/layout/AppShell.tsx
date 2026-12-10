@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Drawer, Layout, Menu, type MenuProps } from 'antd';
+import type { MeResponse } from '@cfrms/api-client';
 import { Link, Outlet, matchPath, useLocation, useNavigate } from 'react-router';
 
 import type { WebRole, WebScreen } from '../app/roles';
@@ -8,6 +9,8 @@ import { webRoleLabels } from '../app/roles';
 interface AppShellProps {
   role: WebRole;
   screens: readonly WebScreen[];
+  user?: Pick<MeResponse, 'fullName' | 'username'>;
+  onLogout?: () => void | Promise<void>;
 }
 
 function toScreenPath(path: string): string {
@@ -62,10 +65,25 @@ function NotificationSlot({ role }: { role: WebRole }) {
   );
 }
 
-export function AppShell({ role, screens }: AppShellProps) {
+export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const displayName = user?.fullName?.trim() || user?.username?.trim() || null;
+
+  async function handleLogoutClick() {
+    if (!onLogout || loggingOut) {
+      return;
+    }
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   const menuScreens = screens.filter((screen) => screen.inMenu !== false);
   const menuItems: MenuProps['items'] = [
@@ -135,7 +153,22 @@ export function AppShell({ role, screens }: AppShellProps) {
               <h1>{pageTitle}</h1>
               <span>{webRoleLabels[role]}</span>
             </div>
-            <NotificationSlot role={role} />
+            <div className="header-actions">
+              <NotificationSlot role={role} />
+              {displayName ? (
+                <span className="header-user">{displayName}</span>
+              ) : null}
+              {onLogout ? (
+                <Button
+                  onClick={() => {
+                    void handleLogoutClick();
+                  }}
+                  loading={loggingOut}
+                >
+                  Đăng xuất
+                </Button>
+              ) : null}
+            </div>
           </Layout.Header>
           <Layout.Content className="web-content">
             <main id="main-content">

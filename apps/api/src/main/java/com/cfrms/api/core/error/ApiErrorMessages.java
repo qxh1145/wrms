@@ -9,8 +9,11 @@ public final class ApiErrorMessages {
 	public static final String VALIDATION_FAILED = "Dữ liệu gửi lên không hợp lệ.";
 	public static final String MALFORMED_REQUEST = "Nội dung yêu cầu không đọc được.";
 	public static final String UNAUTHENTICATED = "Bạn chưa đăng nhập.";
+	public static final String INVALID_CREDENTIALS = "Tên đăng nhập hoặc mật khẩu không đúng.";
 	public static final String FORBIDDEN = "Bạn không có quyền thực hiện thao tác này.";
 	public static final String WRONG_PLATFORM = "Tài khoản không dùng được trên nền tảng này.";
+	public static final String ACCOUNT_LOCKED = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
+	public static final String PASSWORD_CHANGE_REQUIRED = "Tài khoản cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống.";
 	public static final String NOT_FOUND = "Không tìm thấy tài nguyên yêu cầu.";
 	public static final String METHOD_NOT_ALLOWED = "Phương thức HTTP không được hỗ trợ cho đường dẫn này.";
 	public static final String NOT_ACCEPTABLE = "Máy chủ không thể trả về định dạng được chấp nhận.";
@@ -22,6 +25,7 @@ public final class ApiErrorMessages {
 	public static final String UNSUPPORTED_MEDIA_TYPE = "Kiểu nội dung không được hỗ trợ.";
 	public static final String PAYLOAD_TOO_LARGE = "Dung lượng yêu cầu vượt quá giới hạn cho phép.";
 	public static final String APP_VERSION_TOO_OLD = "Phiên bản ứng dụng đã cũ. Vui lòng cập nhật.";
+	public static final String LOGIN_LOCKED = "Đăng nhập sai 5 lần liên tiếp. Thử lại sau 15 phút.";
 	public static final String TOO_MANY_REQUESTS = "Quá nhiều yêu cầu. Vui lòng thử lại sau.";
 	public static final String INTERNAL_ERROR = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.";
 	public static final String MISSING_PARAMETER = "Thiếu tham số bắt buộc.";
@@ -39,6 +43,8 @@ public final class ApiErrorMessages {
 			case UNAUTHENTICATED -> UNAUTHENTICATED;
 			case FORBIDDEN -> FORBIDDEN;
 			case WRONG_PLATFORM -> WRONG_PLATFORM;
+			case ACCOUNT_LOCKED -> ACCOUNT_LOCKED;
+			case PASSWORD_CHANGE_REQUIRED -> PASSWORD_CHANGE_REQUIRED;
 			case NOT_FOUND -> NOT_FOUND;
 			case METHOD_NOT_ALLOWED -> METHOD_NOT_ALLOWED;
 			case NOT_ACCEPTABLE -> NOT_ACCEPTABLE;
@@ -50,6 +56,7 @@ public final class ApiErrorMessages {
 			case UNSUPPORTED_MEDIA_TYPE -> UNSUPPORTED_MEDIA_TYPE;
 			case PAYLOAD_TOO_LARGE -> PAYLOAD_TOO_LARGE;
 			case APP_VERSION_TOO_OLD -> APP_VERSION_TOO_OLD;
+			case LOGIN_LOCKED -> LOGIN_LOCKED;
 			case TOO_MANY_REQUESTS -> TOO_MANY_REQUESTS;
 			case CLIENT_ERROR -> CLIENT_ERROR;
 			case INTERNAL_ERROR -> INTERNAL_ERROR;

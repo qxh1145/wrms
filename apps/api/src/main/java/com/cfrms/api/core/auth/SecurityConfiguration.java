@@ -60,6 +60,7 @@ public class SecurityConfiguration {
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
 				.requestMatchers(HttpMethod.HEAD, "/api/v1/health").permitAll()
+				.requestMatchers("/api/v1/auth/logout").authenticated()
 				.requestMatchers("/api/v1/auth/**").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/v1/files/**").permitAll()
 				.requestMatchers(HttpMethod.HEAD, "/api/v1/files/**").permitAll()

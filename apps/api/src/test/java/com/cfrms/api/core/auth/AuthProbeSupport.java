@@ -19,12 +19,14 @@ public class AuthProbeSupport {
 	private final JdbcTemplate jdbcTemplate;
 	private final TransactionTemplate transactionTemplate;
 	private final SessionService sessionService;
+	private final CredentialService credentialService;
 
 	public AuthProbeSupport(JdbcTemplate jdbcTemplate, PlatformTransactionManager transactionManager,
-			SessionService sessionService) {
+			SessionService sessionService, CredentialService credentialService) {
 		this.jdbcTemplate = jdbcTemplate;
 		this.transactionTemplate = new TransactionTemplate(transactionManager);
 		this.sessionService = sessionService;
+		this.credentialService = credentialService;
 	}
 
 	public UUID insertUser(Role role) {
@@ -38,6 +40,19 @@ public class AuthProbeSupport {
 			id, role.name(), zaloId
 		);
 		return id;
+	}
+
+	public UUID insertStaffUser(Role role, String username, String fullName, String rawPassword,
+			boolean mustChangePassword) {
+		UUID id = UUID.randomUUID();
+		return transactionTemplate.execute(status -> {
+			jdbcTemplate.update(
+				"INSERT INTO \"user\" (id, role, locked_at, zalo_id, username, full_name) VALUES (?, ?, NULL, NULL, ?, ?)",
+				id, role.name(), username, fullName
+			);
+			credentialService.createPasswordCredential(id, rawPassword, mustChangePassword);
+			return id;
+		});
 	}
 
 	public CreatedSession createSession(UUID userId, Role role) {
@@ -93,9 +108,56 @@ public class AuthProbeSupport {
 		return jdbcTemplate.queryForObject("SELECT token_hash FROM session WHERE id = ?", String.class, sessionId);
 	}
 
+	public int countSessionsForUser(UUID userId) {
+		Integer count = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM session WHERE user_id = ?", Integer.class, userId);
+		return count != null ? count : 0;
+	}
+
+	public int countAllSessions() {
+		Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM session", Integer.class);
+		return count != null ? count : 0;
+	}
+
+	public int getFailedAttempts(UUID userId) {
+		Integer value = jdbcTemplate.queryForObject(
+			"SELECT failed_attempts FROM credential WHERE user_id = ?", Integer.class, userId);
+		return value != null ? value : 0;
+	}
+
+	public Instant getLockedUntil(UUID userId) {
+		OffsetDateTime value = jdbcTemplate.queryForObject(
+			"SELECT locked_until FROM credential WHERE user_id = ?", OffsetDateTime.class, userId);
+		return value != null ? value.toInstant() : null;
+	}
+
+	public void setLockedUntil(UUID userId, Instant lockedUntil) {
+		OffsetDateTime value = lockedUntil != null
+			? OffsetDateTime.from(lockedUntil.atOffset(java.time.ZoneOffset.UTC))
+			: null;
+		jdbcTemplate.update("UPDATE credential SET locked_until = ? WHERE user_id = ?", value, userId);
+	}
+
+	public boolean isMustChangePassword(UUID userId) {
+		Boolean value = jdbcTemplate.queryForObject(
+			"SELECT must_change_password FROM credential WHERE user_id = ?", Boolean.class, userId);
+		return Boolean.TRUE.equals(value);
+	}
+
+	public String getPasswordHash(UUID userId) {
+		return jdbcTemplate.queryForObject(
+			"SELECT password_hash FROM credential WHERE user_id = ?", String.class, userId);
+	}
+
 	public void cleanAuthTables() {
 		jdbcTemplate.update("DELETE FROM session");
-		jdbcTemplate.update("DELETE FROM credential");
-		jdbcTemplate.update("DELETE FROM \"user\"");
+		jdbcTemplate.update("""
+			DELETE FROM credential c
+			WHERE NOT EXISTS (SELECT 1 FROM image i WHERE i.uploader_id = c.user_id)
+			""");
+		jdbcTemplate.update("""
+			DELETE FROM "user" u
+			WHERE NOT EXISTS (SELECT 1 FROM image i WHERE i.uploader_id = u.id)
+			""");
 	}
 }

@@ -50,12 +50,16 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 	private static final String BEARER_PREFIX = "Bearer ";
 
 	private static final PathPatternParser PARSER = new PathPatternParser();
+	private static final PathPattern LOGOUT_PATH = PARSER.parse("/api/v1/auth/logout");
+	private static final PathPattern ME_PATH = PARSER.parse("/api/v1/me");
+	private static final PathPattern ME_PASSWORD_PATH = PARSER.parse("/api/v1/me/password");
 	private static final List<PathPattern> SKIPPED_PATHS = List.of(
 		PARSER.parse("/api/v1/health"),
 		PARSER.parse("/api/v1/files"),
 		PARSER.parse("/api/v1/files/{*rest}"),
-		PARSER.parse("/api/v1/auth"),
-		PARSER.parse("/api/v1/auth/{*rest}"),
+		PARSER.parse("/api/v1/auth/login"),
+		PARSER.parse("/api/v1/auth/dev-session"),
+		PARSER.parse("/api/v1/auth/__test-login"),
 		PARSER.parse("/error")
 	);
 
@@ -85,8 +89,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		String path = pathWithinApplication(request);
-		PathContainer container = PathContainer.parsePath(normalize(path));
+		PathContainer container = PathContainer.parsePath(normalize(pathWithinApplication(request)));
+		if (LOGOUT_PATH.matches(container)) {
+			return false;
+		}
 		for (PathPattern pattern : SKIPPED_PATHS) {
 			if (pattern.matches(container)) {
 				return true;
@@ -131,7 +137,14 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			}
 		}
 
-		AuthOutcome outcome = authenticateAndTouch(rawToken, transportClient, declaredHeaderClient.orElse(null));
+		PathContainer requestPath = PathContainer.parsePath(normalize(pathWithinApplication(request)));
+		boolean allowedDuringPasswordChange = isAllowedDuringForcedPasswordChange(request.getMethod(), requestPath);
+		AuthOutcome outcome = authenticateAndTouch(
+			rawToken,
+			transportClient,
+			declaredHeaderClient.orElse(null),
+			allowedDuringPasswordChange
+		);
 		switch (outcome) {
 			case AuthOutcome.Authenticated authenticated -> {
 				AuthenticatedActor actor = authenticated.actor();
@@ -155,7 +168,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 	}
 
 	private AuthOutcome authenticateAndTouch(String rawToken, ClientType transportClient,
-			ClientType declaredHeaderClient) {
+			ClientType declaredHeaderClient, boolean allowedDuringPasswordChange) {
 		String tokenHash = SessionService.hashToken(rawToken);
 		Instant now = Instant.now(clock);
 
@@ -188,6 +201,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			if (declaredHeaderClient != null && declaredHeaderClient != expectedClient) {
 				return new AuthOutcome.Rejected(ApiErrorCode.WRONG_PLATFORM, expectedClient.wrongPlatformMessage());
 			}
+			if (user.mustChangePassword() && !allowedDuringPasswordChange) {
+				return new AuthOutcome.Rejected(
+					ApiErrorCode.PASSWORD_CHANGE_REQUIRED,
+					ApiErrorMessages.PASSWORD_CHANGE_REQUIRED
+				);
+			}
 
 			if (!session.getLastActiveAt().plus(properties.touchInterval()).isAfter(now)) {
 				Instant nextExpiry;
@@ -216,15 +235,31 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			|| HttpMethod.OPTIONS.matches(method);
 	}
 
+	private static boolean isAllowedDuringForcedPasswordChange(String method, PathContainer path) {
+		if ((HttpMethod.GET.matches(method) || HttpMethod.HEAD.matches(method)) && ME_PATH.matches(path)) {
+			return true;
+		}
+		if (HttpMethod.POST.matches(method) && ME_PASSWORD_PATH.matches(path)) {
+			return true;
+		}
+		return HttpMethod.POST.matches(method) && LOGOUT_PATH.matches(path);
+	}
+
 	private Optional<AccountRow> loadUser(UUID userId) {
-		return jdbcClient.sql("SELECT id, role, locked_at FROM \"user\" WHERE id = :id")
+		return jdbcClient.sql("""
+			SELECT u.id, u.role, u.locked_at, COALESCE(c.must_change_password, FALSE) AS must_change_password
+			FROM "user" u
+			LEFT JOIN credential c ON c.user_id = u.id
+			WHERE u.id = :id
+			""")
 			.param("id", userId)
 			.query((rs, rowNum) -> {
 				OffsetDateTime lockedAt = rs.getObject("locked_at", OffsetDateTime.class);
 				return new AccountRow(
 					rs.getObject("id", UUID.class),
 					Role.valueOf(rs.getString("role")),
-					lockedAt != null ? lockedAt.toInstant() : null
+					lockedAt != null ? lockedAt.toInstant() : null,
+					rs.getBoolean("must_change_password")
 				);
 			})
 			.optional();
@@ -281,7 +316,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 		errorWriter.write(response, code, message);
 	}
 
-	private record AccountRow(UUID id, Role role, Instant lockedAt) {
+	private record AccountRow(UUID id, Role role, Instant lockedAt, boolean mustChangePassword) {
 	}
 
 	private sealed interface AuthOutcome {
