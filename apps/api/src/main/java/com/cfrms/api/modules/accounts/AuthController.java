@@ -26,6 +26,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 /**
@@ -126,12 +127,17 @@ public class AuthController {
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
-	public ResponseEntity<Void> logout(@AuthenticationPrincipal AuthenticatedActor actor) {
+	public ResponseEntity<Void> logout(
+		@AuthenticationPrincipal AuthenticatedActor actor,
+		HttpServletResponse httpResponse
+	) {
+		httpResponse.addHeader(
+			HttpHeaders.SET_COOKIE,
+			sessionService.buildClearedWebSessionCookie().toString()
+		);
 		if (actor != null) {
 			webLogoutUseCase.logout(actor);
 		}
-		return ResponseEntity.noContent()
-			.header(HttpHeaders.SET_COOKIE, sessionService.buildClearedWebSessionCookie().toString())
-			.build();
+		return ResponseEntity.noContent().build();
 	}
 }

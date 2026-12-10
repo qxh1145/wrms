@@ -7,7 +7,7 @@ import {
 } from '@cfrms/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiRequestError, isApiErrorInfo, unwrapApiResponse } from './errors';
+import { ApiNetworkError, ApiRequestError, isApiErrorInfo, unwrapApiResponse } from './errors';
 import {
   createApiHttpAdapter,
   createAuthenticatedWebFetch,
@@ -146,5 +146,19 @@ describe('web API adapter', () => {
       expect(apiErr.status).toBe(403);
       expect(apiErr.apiError?.code).toBe('PASSWORD_CHANGE_REQUIRED');
     }
+  });
+
+  it('wraps fetch network TypeError rejections in ApiNetworkError', async () => {
+    const fetchImplementation: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+    const webFetch = createAuthenticatedWebFetch(() => undefined, fetchImplementation);
+
+    await expect(webFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toThrowError(
+      ApiNetworkError,
+    );
+    await expect(webFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toThrowError(
+      'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
+    );
   });
 });

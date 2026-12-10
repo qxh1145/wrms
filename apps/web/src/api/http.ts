@@ -1,5 +1,7 @@
 import type { HttpAdapter } from '@cfrms/api-client';
 
+import { ApiNetworkError } from './errors';
+
 export type AuthenticatedWebFetch = (
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -80,11 +82,19 @@ export function createAuthenticatedWebFetch(
     const headers = new Headers(init?.headers);
     headers.set('X-Client', 'web');
 
-    const response = await fetchImplementation(input, {
-      ...init,
-      credentials: 'include',
-      headers,
-    });
+    let response: Response;
+    try {
+      response = await fetchImplementation(input, {
+        ...init,
+        credentials: 'include',
+        headers,
+      });
+    } catch (error: unknown) {
+      if (error instanceof TypeError) {
+        throw new ApiNetworkError(error);
+      }
+      throw error;
+    }
 
     if (response.status === 401 && !isLoginRequest(input)) {
       onUnauthorized();

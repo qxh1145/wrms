@@ -1,19 +1,17 @@
+import type { MeResponse } from '@cfrms/api-client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 
 import { loginWeb } from '../api/auth';
-import { ApiRequestError } from '../api/errors';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
 
 function resolveLoginErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     const firstFieldMessage = error.apiError?.fields?.[0]?.message;
     return firstFieldMessage ?? error.apiError?.message ?? error.message;
   }
-  if (error instanceof TypeError) {
-    return 'Không thể kết nối đến máy chủ. Vui lòng thử lại.';
-  }
-  if (error instanceof Error && error.message) {
+  if (error instanceof ApiNetworkError) {
     return error.message;
   }
   return 'Đăng nhập không thành công. Vui lòng thử lại.';
@@ -86,18 +84,26 @@ export function LoginPage() {
     setSubmitting(true);
     setErrorMessage(null);
     setPendingFocus(null);
+    let me: MeResponse;
     try {
-      const me = await loginWeb({ username: trimmedUsername, password });
-      queryClient.clear();
-      queryClient.setQueryData(['me'], me);
-      void navigate('/', { replace: true });
+      me = await loginWeb({ username: trimmedUsername, password });
     } catch (error: unknown) {
       setPassword('');
       setErrorMessage(resolveLoginErrorMessage(error));
       setPendingFocus('password');
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      queryClient.clear();
+      queryClient.setQueryData(['me'], me);
+    } catch {
+      // Post-login cache updates must not report a failed sign-in; route will fetch /me using the new session cookie.
     } finally {
       setSubmitting(false);
     }
+    void navigate('/', { replace: true });
   }
 
   return (

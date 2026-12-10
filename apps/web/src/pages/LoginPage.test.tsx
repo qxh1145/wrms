@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loginWeb } from '../api/auth';
-import { ApiRequestError } from '../api/errors';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
 import { LoginPage } from './LoginPage';
 
 vi.mock('../api/auth', () => ({
@@ -149,5 +149,67 @@ describe('LoginPage', () => {
     });
     expect(queryClient.getQueryData(['client-config'])).toBeUndefined();
     expect(queryClient.getQueryData(['me'])).toEqual(me);
+  });
+
+  it('distinguishes ApiNetworkError from unexpected coding TypeError bugs', async () => {
+    mockedLoginWeb.mockRejectedValueOnce(new ApiNetworkError(new TypeError('Failed to fetch')));
+    mockedLoginWeb.mockRejectedValueOnce(new TypeError('Cannot read properties of undefined'));
+
+    renderLoginPage();
+
+    fireEvent.change(screen.getByLabelText('Tên đăng nhập'), {
+      target: { value: 'ward.officer' },
+    });
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), {
+      target: { value: 'test-only-login-fixture' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
+    );
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu'), {
+      target: { value: 'test-only-login-fixture' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    const secondAlert = await screen.findByRole('alert');
+    expect(secondAlert).toHaveTextContent(
+      'Đăng nhập không thành công. Vui lòng thử lại.',
+    );
+    expect(secondAlert).not.toHaveTextContent('Không thể kết nối đến máy chủ');
+  });
+
+  it('does not show login failure if post-login cache update throws after loginWeb resolves', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    vi.spyOn(queryClient, 'setQueryData').mockImplementationOnce(() => {
+      throw new Error('cache write failed');
+    });
+
+    mockedLoginWeb.mockResolvedValueOnce({
+      id: '11111111-1111-1111-1111-111111111111',
+      username: 'ward.officer',
+      fullName: 'Nguyễn Văn A',
+      role: 'WARD_OFFICER',
+      mustChangePassword: false,
+    });
+
+    renderLoginPage(queryClient);
+
+    const passwordInput = screen.getByLabelText('Mật khẩu') as HTMLInputElement;
+    fireEvent.change(screen.getByLabelText('Tên đăng nhập'), {
+      target: { value: 'ward.officer' },
+    });
+    fireEvent.change(passwordInput, {
+      target: { value: 'test-only-login-fixture' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+
+    expect(await screen.findByText('Trang chủ đã vào')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(passwordInput.value).toBe('test-only-login-fixture');
   });
 });

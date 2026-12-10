@@ -16,6 +16,13 @@ export class ApiRequestError extends Error {
   }
 }
 
+export class ApiNetworkError extends Error {
+  constructor(cause?: unknown) {
+    super('Không thể kết nối đến máy chủ. Vui lòng thử lại.', { cause });
+    this.name = 'ApiNetworkError';
+  }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
