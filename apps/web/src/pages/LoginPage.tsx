@@ -8,8 +8,14 @@ import { ApiNetworkError, ApiRequestError } from '../api/errors';
 
 function resolveLoginErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
-    const firstFieldMessage = error.apiError?.fields?.[0]?.message;
-    return firstFieldMessage ?? error.apiError?.message ?? error.message;
+    const firstFieldMessage = error.apiError?.fields?.[0]?.message?.trim();
+    const apiMessage = error.apiError?.message?.trim();
+    return (
+      firstFieldMessage ||
+      apiMessage ||
+      error.message.trim() ||
+      'Đăng nhập không thành công. Vui lòng thử lại.'
+    );
   }
   if (error instanceof ApiNetworkError) {
     return error.message;

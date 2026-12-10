@@ -8,8 +8,9 @@ interface ApiErrorPanelProps {
 
 export function ApiErrorPanel({ error }: ApiErrorPanelProps) {
   const apiError = error instanceof ApiRequestError ? error.apiError : undefined;
+  const apiMessage = apiError?.message?.trim();
   const message =
-    apiError?.message ??
+    apiMessage ||
     (error instanceof ApiNetworkError
       ? error.message
       : 'Không thể tải dữ liệu. Vui lòng thử lại.');

@@ -176,4 +176,35 @@ describe('ChangePasswordPage', () => {
     );
     expect(secondAlert).not.toHaveTextContent('Không thể kết nối đến máy chủ');
   });
+
+  it('catches logout rejections and falls back to non-blank message on empty server error', async () => {
+    const onLogout = vi
+      .fn()
+      .mockRejectedValueOnce(new ApiNetworkError(new TypeError('Failed to fetch')));
+    mockedChangePassword.mockRejectedValueOnce(
+      new ApiRequestError(500, { message: '   ' }),
+    );
+
+    render(<ChangePasswordPage onPasswordChanged={vi.fn()} onLogout={onLogout} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
+    );
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu hiện tại'), {
+      target: { value: 'test-only-old-fixture' },
+    });
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới'), {
+      target: { value: 'test-only-updated-fixture' },
+    });
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: 'test-only-updated-fixture' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Không thể đổi mật khẩu. Vui lòng thử lại.',
+    );
+  });
 });

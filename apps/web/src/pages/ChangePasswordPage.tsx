@@ -20,7 +20,8 @@ const MIN_PASSWORD_LENGTH = 8;
 
 function resolveGeneralErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
-    return error.apiError?.message ?? error.message;
+    const apiMessage = error.apiError?.message?.trim();
+    return apiMessage || error.message.trim() || 'Không thể đổi mật khẩu. Vui lòng thử lại.';
   }
   if (error instanceof ApiNetworkError) {
     return error.message;
@@ -164,6 +165,8 @@ export function ChangePasswordPage({
     setLoggingOut(true);
     try {
       await onLogout();
+    } catch (error: unknown) {
+      setGeneralError(resolveGeneralErrorMessage(error));
     } finally {
       setLoggingOut(false);
     }

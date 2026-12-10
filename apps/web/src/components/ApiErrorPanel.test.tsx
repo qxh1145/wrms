@@ -46,5 +46,11 @@ describe('ApiErrorPanel', () => {
     expect(
       screen.queryByText('Không thể kết nối đến máy chủ. Vui lòng thử lại.'),
     ).not.toBeInTheDocument();
+
+    rerender(<ApiErrorPanel error={new ApiRequestError(500, { message: '   ' })} />);
+
+    expect(
+      screen.getByText('Không thể tải dữ liệu. Vui lòng thử lại.'),
+    ).toBeInTheDocument();
   });
 });

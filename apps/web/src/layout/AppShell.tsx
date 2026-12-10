@@ -80,6 +80,8 @@ export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
     setLoggingOut(true);
     try {
       await onLogout();
+    } catch {
+      // Logout errors are handled by the caller; guard against unhandled promise rejections.
     } finally {
       setLoggingOut(false);
     }

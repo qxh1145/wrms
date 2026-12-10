@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Sole writer for {@code credential} rows (AD-25 rule 2, AD-27 rule 1, NFR-5).
- * Never exposes or logs raw passwords or Argon2 hashes.
+ * Never logs raw passwords or Argon2 hashes and never exposes them in API responses.
  */
 @Service
 public class CredentialService {
@@ -161,14 +161,5 @@ public class CredentialService {
 		if (updated != 1) {
 			throw new IllegalStateException("Expected credential row for user " + userId + ", updated=" + updated);
 		}
-	}
-
-	/**
-	 * Encodes {@code newRawPassword} with Argon2id, clears {@code must_change_password}, and
-	 * resets failed-attempt counters inside the caller's active transaction.
-	 */
-	@Transactional(propagation = Propagation.MANDATORY)
-	public void updatePasswordAndClearMustChange(UUID userId, String newRawPassword) {
-		updatePasswordHashAndClearMustChange(userId, encodePassword(newRawPassword));
 	}
 }

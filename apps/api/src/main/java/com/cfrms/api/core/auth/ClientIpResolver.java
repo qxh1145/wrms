@@ -46,14 +46,18 @@ public class ClientIpResolver {
 			return remoteAddress.getHostAddress();
 		}
 
-		List<InetAddress> forwardedChain = extractForwardedChain(request);
-		if (forwardedChain.isEmpty()) {
+		List<String> forwardedTokens = extractForwardedTokens(request);
+		if (forwardedTokens.isEmpty()) {
 			return remoteAddress.getHostAddress();
 		}
 
 		// Rightmost non-trusted IP is the address appended by our first trusted edge proxy.
-		for (int i = forwardedChain.size() - 1; i >= 0; i--) {
-			InetAddress hop = forwardedChain.get(i);
+		// Fail closed to remoteAddress if a rightmost token is unparseable (e.g. "unknown").
+		for (int i = forwardedTokens.size() - 1; i >= 0; i--) {
+			InetAddress hop = parseIpLiteral(forwardedTokens.get(i));
+			if (hop == null) {
+				return remoteAddress.getHostAddress();
+			}
 			if (!isTrustedProxy(hop)) {
 				return hop.getHostAddress();
 			}
@@ -100,21 +104,21 @@ public class ClientIpResolver {
 		return false;
 	}
 
-	private static List<InetAddress> extractForwardedChain(HttpServletRequest request) {
+	private static List<String> extractForwardedTokens(HttpServletRequest request) {
 		Enumeration<String> headerValues = request.getHeaders(FORWARDED_FOR_HEADER);
 		if (headerValues == null) {
 			return List.of();
 		}
-		List<InetAddress> result = new ArrayList<>();
+		List<String> result = new ArrayList<>();
 		while (headerValues.hasMoreElements()) {
 			String headerLine = headerValues.nextElement();
 			if (headerLine == null || headerLine.isBlank()) {
 				continue;
 			}
 			for (String part : headerLine.split(",")) {
-				InetAddress parsed = parseIpLiteral(part);
-				if (parsed != null) {
-					result.add(parsed);
+				String trimmed = part.trim();
+				if (!trimmed.isEmpty()) {
+					result.add(trimmed);
 				}
 			}
 		}

@@ -83,12 +83,21 @@ class ClientIpResolverTest {
 	}
 
 	@Test
-	void ignoresGarbageTokensInForwardedHeaderWithoutDnsLookup() {
-		MockHttpServletRequest request = new MockHttpServletRequest();
-		request.setRemoteAddr("127.0.0.1");
-		request.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "evil.invalid.host, 203.0.113.88, not-an-ip");
+	void ignoresLeftGarbageButFailsClosedOnUnparseableRightmostForwardedHop() {
+		MockHttpServletRequest leftGarbage = new MockHttpServletRequest();
+		leftGarbage.setRemoteAddr("127.0.0.1");
+		leftGarbage.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "evil.invalid.host, 203.0.113.88");
+		assertThat(resolver.resolve(leftGarbage)).isEqualTo("203.0.113.88");
 
-		assertThat(resolver.resolve(request)).isEqualTo("203.0.113.88");
+		MockHttpServletRequest rightmostUnknown = new MockHttpServletRequest();
+		rightmostUnknown.setRemoteAddr("127.0.0.1");
+		rightmostUnknown.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "203.0.113.88, unknown");
+		assertThat(resolver.resolve(rightmostUnknown)).isEqualTo("127.0.0.1");
+
+		MockHttpServletRequest rightmostGarbage = new MockHttpServletRequest();
+		rightmostGarbage.setRemoteAddr("127.0.0.1");
+		rightmostGarbage.addHeader(ClientIpResolver.FORWARDED_FOR_HEADER, "203.0.113.88, not-an-ip");
+		assertThat(resolver.resolve(rightmostGarbage)).isEqualTo("127.0.0.1");
 	}
 
 	@Test
