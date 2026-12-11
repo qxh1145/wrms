@@ -1,0 +1,396 @@
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Button, Form, Input, Modal, Select } from 'antd';
+
+import {
+  STAFF_ROLE_OPTIONS,
+  createAdminUser,
+  updateAdminUser,
+  type AdminUnitOptionResponse,
+  type AdminUserResponse,
+  type StaffRole,
+} from '../api/adminUsers';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
+
+interface AdminUserModalProps {
+  open: boolean;
+  mode: 'create' | 'edit';
+  user: AdminUserResponse | null;
+  units: AdminUnitOptionResponse[];
+  unitsLoading?: boolean;
+  unitsError?: boolean;
+  onCancel: () => void;
+  onSuccess: (saved: AdminUserResponse, mode: 'create' | 'edit') => void | Promise<void>;
+}
+
+interface AdminUserFormValues {
+  username: string;
+  fullName: string;
+  role: StaffRole;
+  unitId?: string;
+  initialPassword: string;
+}
+
+type AdminUserFormField = keyof AdminUserFormValues;
+
+const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/;
+const MIN_PASSWORD_LENGTH = 8;
+
+function resolveGeneralSubmitError(error: unknown): string {
+  if (error instanceof ApiRequestError) {
+    const apiMessage = error.apiError?.message?.trim();
+    return apiMessage || error.message.trim() || 'Không thể lưu tài khoản. Vui lòng thử lại.';
+  }
+  if (error instanceof ApiNetworkError) {
+    return error.message;
+  }
+  return 'Không thể lưu tài khoản. Vui lòng thử lại.';
+}
+
+export function AdminUserModal({
+  open,
+  mode,
+  user,
+  units,
+  unitsLoading = false,
+  unitsError = false,
+  onCancel,
+  onSuccess,
+}: AdminUserModalProps) {
+  const [form] = Form.useForm<AdminUserFormValues>();
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
+
+  const isEdit = mode === 'edit';
+  const watchedRole = Form.useWatch('role', form);
+  const effectiveRole = isEdit ? user?.role : watchedRole;
+  const requiresUnit = effectiveRole === 'TASK_ASSIGNEE';
+
+  const hasAssignedUnitInList =
+    !isEdit || !user?.unitId || units.some((unit) => unit.id === user.unitId);
+
+  const unitOptions = [
+    ...units.map((unit) => ({
+      value: unit.id,
+      label: unit.name,
+      disabled: false,
+    })),
+    ...(isEdit && user?.unitId && !unitsLoading && !hasAssignedUnitInList
+      ? [
+          {
+            value: user.unitId,
+            label: `${user.unitName ?? user.unitId} (đã ẩn / không khả dụng)`,
+            disabled: true,
+          },
+        ]
+      : []),
+  ];
+
+  useEffect(() => {
+    if (!open) {
+      form.resetFields();
+      submittingRef.current = false;
+      setSubmitError(null);
+      setSubmitting(false);
+      return;
+    }
+    submittingRef.current = false;
+    setSubmitError(null);
+    form.resetFields();
+    if (isEdit && user) {
+      form.setFieldsValue({
+        username: user.username ?? '',
+        fullName: user.fullName ?? '',
+        role: (user.role === 'RESIDENT' ? 'WARD_OFFICER' : user.role) as StaffRole,
+        unitId: user.unitId ?? undefined,
+        initialPassword: '',
+      });
+    } else {
+      form.setFieldsValue({
+        username: '',
+        fullName: '',
+        role: 'WARD_OFFICER',
+        unitId: undefined,
+        initialPassword: '',
+      });
+    }
+  }, [open, isEdit, user, form]);
+
+  async function handleFinish(values: AdminUserFormValues) {
+    if (submittingRef.current) {
+      return;
+    }
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const saved =
+        isEdit && user
+          ? await updateAdminUser(user.id, {
+              fullName: values.fullName.trim(),
+              unitId: user.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
+            })
+          : await createAdminUser({
+              username: values.username.trim(),
+              fullName: values.fullName.trim(),
+              role: values.role,
+              unitId: values.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
+              initialPassword: values.initialPassword,
+            });
+      await onSuccess(saved, mode);
+    } catch (error: unknown) {
+      if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
+        const visibleFields = new Set<AdminUserFormField>(
+          isEdit
+            ? ['fullName', ...(requiresUnit ? (['unitId'] as const) : [])]
+            : [
+                'fullName',
+                'username',
+                'role',
+                'initialPassword',
+                ...(requiresUnit ? (['unitId'] as const) : []),
+              ],
+        );
+
+        const mappedErrors: Array<{ name: AdminUserFormField; errors: string[] }> = [];
+        const unmountedMessages: string[] = [];
+
+        for (const item of error.apiError.fields) {
+          if (visibleFields.has(item.field as AdminUserFormField)) {
+            mappedErrors.push({
+              name: item.field as AdminUserFormField,
+              errors: [item.message],
+            });
+          } else {
+            unmountedMessages.push(item.message);
+          }
+        }
+
+        if (mappedErrors.length > 0) {
+          form.setFields(mappedErrors);
+        }
+        if (unmountedMessages.length > 0 || mappedErrors.length === 0) {
+          setSubmitError(unmountedMessages[0] ?? resolveGeneralSubmitError(error));
+        }
+      } else {
+        setSubmitError(resolveGeneralSubmitError(error));
+      }
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal
+      open={open}
+      title={isEdit ? 'Sửa tài khoản' : 'Tạo tài khoản cán bộ'}
+      onCancel={submitting ? undefined : onCancel}
+      destroyOnHidden
+      maskClosable={false}
+      closable={!submitting}
+      footer={
+        <div className="admin-user-modal-footer">
+          <Button onClick={onCancel} disabled={submitting}>
+            Hủy
+          </Button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            form="admin-user-form"
+            loading={submitting}
+          >
+            {isEdit ? 'Lưu' : 'Tạo tài khoản'}
+          </Button>
+        </div>
+      }
+    >
+      {submitError ? (
+        <Alert
+          type="error"
+          showIcon
+          title={submitError}
+          className="admin-user-modal-alert"
+        />
+      ) : null}
+
+      {requiresUnit && unitsError ? (
+        <Alert
+          type="error"
+          showIcon
+          title="Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu."
+          className="admin-user-modal-alert"
+        />
+      ) : null}
+
+      <Form
+        id="admin-user-form"
+        form={form}
+        layout="vertical"
+        onValuesChange={(changedValues: Partial<AdminUserFormValues>) => {
+          if ('role' in changedValues && changedValues.role !== 'TASK_ASSIGNEE') {
+            form.setFieldValue('unitId', undefined);
+          }
+        }}
+        onFinish={(values) => {
+          void handleFinish(values);
+        }}
+      >
+        <Form.Item
+          name="fullName"
+          label="Họ và tên"
+          required
+          rules={[
+            {
+              validator: (_, value: string | undefined) => {
+                const trimmed = (value ?? '').trim();
+                if (!trimmed) {
+                  return Promise.reject(new Error('Vui lòng nhập họ và tên.'));
+                }
+                if (trimmed.length > 120) {
+                  return Promise.reject(new Error('Họ và tên tối đa 120 ký tự.'));
+                }
+                return Promise.resolve();
+              },
+            },
+          ]}
+        >
+          <Input placeholder="Nhập họ và tên cán bộ" autoComplete="name" />
+        </Form.Item>
+
+        <Form.Item
+          name="username"
+          label="Tên đăng nhập"
+          required={!isEdit}
+          extra={isEdit ? 'Tên đăng nhập không đổi được.' : undefined}
+          rules={
+            isEdit
+              ? undefined
+              : [
+                  {
+                    validator: (_, value: string | undefined) => {
+                      const trimmed = (value ?? '').trim();
+                      if (!trimmed) {
+                        return Promise.reject(new Error('Vui lòng nhập tên đăng nhập.'));
+                      }
+                      if (trimmed.length < 3 || trimmed.length > 50) {
+                        return Promise.reject(
+                          new Error('Tên đăng nhập phải từ 3 đến 50 ký tự.'),
+                        );
+                      }
+                      if (!USERNAME_PATTERN.test(trimmed)) {
+                        return Promise.reject(
+                          new Error(
+                            'Tên đăng nhập chỉ được chứa chữ cái không dấu, chữ số, dấu chấm, gạch dưới và gạch ngang.',
+                          ),
+                        );
+                      }
+                      return Promise.resolve();
+                    },
+                  },
+                ]
+          }
+        >
+          <Input
+            placeholder="Ví dụ: cb.phuong1"
+            readOnly={isEdit}
+            aria-readonly={isEdit || undefined}
+            autoComplete="off"
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="role"
+          label="Vai trò"
+          required={!isEdit}
+          rules={
+            isEdit
+              ? undefined
+              : [{ required: true, message: 'Vui lòng chọn vai trò.' }]
+          }
+        >
+          <Select
+            disabled={isEdit}
+            placeholder="Chọn vai trò"
+            options={STAFF_ROLE_OPTIONS.map((option) => ({
+              value: option.value,
+              label: option.label,
+            }))}
+          />
+        </Form.Item>
+
+        {requiresUnit ? (
+          <Form.Item
+            name="unitId"
+            label="Đơn vị xử lý"
+            required
+            extra={
+              !unitsLoading && !hasAssignedUnitInList
+                ? 'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Vui lòng chọn đơn vị mới.'
+                : undefined
+            }
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  if (!value) {
+                    return Promise.reject(new Error('Vui lòng chọn Đơn vị xử lý.'));
+                  }
+                  if (!unitsLoading && !units.some((unit) => unit.id === value)) {
+                    return Promise.reject(
+                      new Error(
+                        'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Vui lòng chọn đơn vị mới.',
+                      ),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Select
+              placeholder="Chọn Đơn vị xử lý trong hệ thống"
+              loading={unitsLoading}
+              options={unitOptions}
+            />
+          </Form.Item>
+        ) : null}
+
+        {!isEdit ? (
+          <Form.Item
+            name="initialPassword"
+            label="Mật khẩu ban đầu"
+            required
+            extra="Tối thiểu 8 ký tự. Tài khoản sẽ phải đổi mật khẩu ở lần đăng nhập đầu tiên."
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  if (!value || !value.trim()) {
+                    return Promise.reject(new Error('Vui lòng nhập mật khẩu ban đầu.'));
+                  }
+                  if (value.length < MIN_PASSWORD_LENGTH) {
+                    return Promise.reject(
+                      new Error(
+                        `Mật khẩu ban đầu phải có tối thiểu ${MIN_PASSWORD_LENGTH} ký tự.`,
+                      ),
+                    );
+                  }
+                  if (value.length > 256) {
+                    return Promise.reject(new Error('Mật khẩu ban đầu tối đa 256 ký tự.'));
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Input.Password
+              placeholder="Nhập mật khẩu ban đầu (tối thiểu 8 ký tự)"
+              maxLength={256}
+              autoComplete="new-password"
+            />
+          </Form.Item>
+        ) : null}
+      </Form>
+    </Modal>
+  );
+}

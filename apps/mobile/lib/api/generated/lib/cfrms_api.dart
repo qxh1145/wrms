@@ -9,6 +9,8 @@ export 'package:cfrms_api/src/auth/bearer_auth.dart';
 export 'package:cfrms_api/src/auth/oauth.dart';
 
 
+export 'package:cfrms_api/src/api/admin_units_api.dart';
+export 'package:cfrms_api/src/api/admin_users_api.dart';
 export 'package:cfrms_api/src/api/auth_api.dart';
 export 'package:cfrms_api/src/api/config_api.dart';
 export 'package:cfrms_api/src/api/files_api.dart';
@@ -17,6 +19,11 @@ export 'package:cfrms_api/src/api/me_api.dart';
 export 'package:cfrms_api/src/api/resident_catalog_api.dart';
 export 'package:cfrms_api/src/api/uploads_api.dart';
 
+export 'package:cfrms_api/src/model/admin_create_user_request.dart';
+export 'package:cfrms_api/src/model/admin_unit_option_response.dart';
+export 'package:cfrms_api/src/model/admin_units_response.dart';
+export 'package:cfrms_api/src/model/admin_update_user_request.dart';
+export 'package:cfrms_api/src/model/admin_user_response.dart';
 export 'package:cfrms_api/src/model/api_error.dart';
 export 'package:cfrms_api/src/model/api_error_code.dart';
 export 'package:cfrms_api/src/model/api_error_field.dart';
@@ -32,9 +39,12 @@ export 'package:cfrms_api/src/model/job_health_summary.dart';
 export 'package:cfrms_api/src/model/job_run_status.dart';
 export 'package:cfrms_api/src/model/login_request.dart';
 export 'package:cfrms_api/src/model/me_response.dart';
+export 'package:cfrms_api/src/model/page_result_admin_user_response.dart';
 export 'package:cfrms_api/src/model/resident_categories_response.dart';
 export 'package:cfrms_api/src/model/resident_category_item.dart';
 export 'package:cfrms_api/src/model/resident_domain_item.dart';
 export 'package:cfrms_api/src/model/role.dart';
+export 'package:cfrms_api/src/model/unit_mode.dart';
+export 'package:cfrms_api/src/model/unit_type.dart';
 export 'package:cfrms_api/src/model/upload_response.dart';
 

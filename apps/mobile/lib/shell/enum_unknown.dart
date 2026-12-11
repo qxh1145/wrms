@@ -30,6 +30,7 @@ const Set<String> kKnownApiErrorCodes = {
   'METHOD_NOT_ALLOWED',
   'NOT_ACCEPTABLE',
   'CONFLICT',
+  'ALREADY_EXISTS',
   'INVALID_STATE',
   'GROUP_MERGED',
   'IDEMPOTENCY_KEY_REUSED',
