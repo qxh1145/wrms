@@ -9,6 +9,7 @@ import { clearToken } from "../session/store.js";
 import { bindOpenLink, openExternalLink } from "../zalo/open-link.js";
 
 const BASE = process.env.CFRMS_API_BASE ?? "http://localhost:8080";
+process.env.VITE_DEV_SESSION = "1";
 
 before(async () => {
   const health = await fetch(`${BASE}/api/v1/health`, {

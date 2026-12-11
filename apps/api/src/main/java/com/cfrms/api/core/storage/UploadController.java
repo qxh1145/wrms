@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -21,9 +22,11 @@ import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorField;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.idempotency.IdempotencyHeaders;
 import com.cfrms.api.core.openapi.OpenApiConfiguration;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -59,6 +62,9 @@ public class UploadController {
 		@ApiResponse(responseCode = "403", description = "Forbidden role",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "409", description = "Idempotency-Key already used with a different image or metadata",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
 		@ApiResponse(responseCode = "413", description = "Image exceeds maximum upload size",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
@@ -75,7 +81,9 @@ public class UploadController {
 			@RequestParam(value = "source", required = false) String rawSource,
 			@RequestParam(value = "capturedAt", required = false) String rawCapturedAt,
 			@RequestParam(value = "lat", required = false) Double lat,
-			@RequestParam(value = "lng", required = false) Double lng) {
+			@RequestParam(value = "lng", required = false) Double lng,
+			@Parameter(description = "Client-generated key; retrying with the same key returns the original uploadId without storing a new file.")
+			@RequestHeader(value = IdempotencyHeaders.HEADER_NAME, required = false) String idempotencyKey) {
 		if (actor == null) {
 			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
 		}
@@ -86,7 +94,7 @@ public class UploadController {
 		if (!errors.isEmpty()) {
 			throw new BusinessException(ApiErrorCode.VALIDATION_FAILED, ApiErrorMessages.VALIDATION_FAILED, errors);
 		}
-		return storageService.upload(actor, file, source, capturedAt, lat, lng);
+		return storageService.upload(actor, file, source, capturedAt, lat, lng, idempotencyKey);
 	}
 
 	private static ImageSource parseSource(String rawSource, List<ApiErrorField> errors) {

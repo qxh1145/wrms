@@ -2,6 +2,7 @@
  * Bộ nhớ phiên Mini App. Mọi lời gọi `nativeStorage` của zmp-sdk
  * chỉ đi qua `bindNativeStorage` trong thư mục này (AD-24).
  * Node test / môi trường không có SDK: dùng Map tạm.
+ * Map chỉ chứa khóa mà lần ghi native gần nhất thất bại, nên đọc Map trước native.
  */
 
 const memory = new Map();
@@ -15,7 +16,9 @@ export function bindNativeStorage(api) {
 export function setItem(key, value) {
   if (native?.setItem) {
     try {
-      return native.setItem(key, value);
+      const result = native.setItem(key, value);
+      memory.delete(key);
+      return result;
     } catch {
       // Dev / giả lập có thể báo -1404.
     }
@@ -24,6 +27,9 @@ export function setItem(key, value) {
 }
 
 export function getItem(key) {
+  if (memory.has(key)) {
+    return memory.get(key);
+  }
   if (native?.getItem) {
     try {
       return native.getItem(key);
@@ -31,10 +37,11 @@ export function getItem(key) {
       // fall through
     }
   }
-  return memory.has(key) ? memory.get(key) : null;
+  return null;
 }
 
 export function removeItem(key) {
+  memory.delete(key);
   if (native?.removeItem) {
     try {
       return native.removeItem(key);
@@ -42,7 +49,6 @@ export function removeItem(key) {
       // fall through
     }
   }
-  memory.delete(key);
 }
 
 /** Chỉ dùng trong test: xóa bộ nhớ tạm. */

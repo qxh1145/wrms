@@ -16,6 +16,7 @@ import { clearMemoryStore } from "../zalo/storage.js";
 import { clearToken, readToken, writeToken } from "../session/store.js";
 
 const BASE = process.env.CFRMS_API_BASE ?? "http://localhost:8080";
+process.env.VITE_DEV_SESSION = "1";
 
 async function requireBackend() {
   const response = await fetch(`${BASE}/api/v1/health`, {

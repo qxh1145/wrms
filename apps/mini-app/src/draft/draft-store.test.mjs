@@ -100,3 +100,9 @@ test("clearDraft xóa kho", async () => {
   await clearDraft(kv);
   assert.equal(await loadDraft(kv), null);
 });
+
+test("sanitizeDraft bỏ vị trí NaN/Infinity", () => {
+  assert.equal(sanitizeDraft({ text: "x", location: { lat: Number.NaN, lng: 108 } }).location, null);
+  assert.equal(sanitizeDraft({ text: "x", location: { lat: 16, lng: Infinity } }).location, null);
+  assert.deepEqual(sanitizeDraft({ text: "x", location: { lat: 16, lng: 108 } }).location, { lat: 16, lng: 108 });
+});

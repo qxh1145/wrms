@@ -13,7 +13,7 @@ Method | HTTP request | Description
 
 
 # **upload**
-> UploadResponse upload(file, source_, capturedAt, lat, lng)
+> UploadResponse upload(file, source_, capturedAt, lat, lng, idempotencyKey)
 
 Upload an image
 
@@ -29,9 +29,10 @@ final String source_ = source__example; // String |
 final String capturedAt = capturedAt_example; // String | 
 final double lat = 1.2; // double | 
 final double lng = 1.2; // double | 
+final String idempotencyKey = idempotencyKey_example; // String | Client-generated key; retrying with the same key returns the original uploadId without storing a new file.
 
 try {
-    final response = api.upload(file, source_, capturedAt, lat, lng);
+    final response = api.upload(file, source_, capturedAt, lat, lng, idempotencyKey);
     print(response);
 } on DioException catch (e) {
     print('Exception when calling UploadsApi->upload: $e\n');
@@ -47,6 +48,7 @@ Name | Type | Description  | Notes
  **capturedAt** | **String**|  | [optional] 
  **lat** | **double**|  | [optional] 
  **lng** | **double**|  | [optional] 
+ **idempotencyKey** | **String**| Client-generated key; retrying with the same key returns the original uploadId without storing a new file. | [optional] 
 
 ### Return type
 

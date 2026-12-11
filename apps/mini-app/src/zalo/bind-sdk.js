@@ -4,7 +4,8 @@ import { bindChooseImage } from "./media.js";
 import { bindOpenLinkFromSdk } from "./open-link.js";
 import { bindNativeStorage } from "./storage.js";
 
-export function bindZaloSdkStorage() {
+/** Gắn mọi API zmp-sdk vỏ đang dùng: nativeStorage, openOutApp, chooseImage. */
+export function bindZaloSdk() {
   bindNativeStorage(nativeStorage);
   bindOpenLinkFromSdk({ openOutApp });
   bindChooseImage(chooseImage);

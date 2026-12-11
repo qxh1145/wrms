@@ -60,11 +60,19 @@ jobs:
       - name: Check zmp-sdk imports stay under src/zalo
         run: pnpm --filter @cfrms/mini-app check:zmp-imports
 
-      - name: Unit tests (queue; no remote deploy)
+      - name: Unit tests (queue, draft, HTTP shell; no remote deploy)
         run: pnpm --filter @cfrms/mini-app test:unit
 
-      - name: Build Mini App
-        run: pnpm --filter @cfrms/mini-app build
+      - name: Production build refuses missing VITE_API_BASE
+        run: |
+          if pnpm --filter @cfrms/mini-app build; then
+            echo "vite build production phải lỗi khi thiếu VITE_API_BASE" >&2
+            exit 1
+          fi
+
+      # `--mode check`: same bundle as production minus the API address; never deployed.
+      - name: Build Mini App (check mode)
+        run: pnpm --filter @cfrms/mini-app build:check
 
       - name: Enforce www/ size limits (<10 MB total, <3 MB / file)
         run: pnpm --filter @cfrms/mini-app size

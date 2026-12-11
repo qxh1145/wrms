@@ -11,20 +11,46 @@ import {
   saveDraft,
 } from "./draft/draft-store.js";
 import { installMiniAppHttpAdapter } from "./http/adapter.js";
-import { getApiBaseUrl } from "./http/base-url.js";
+import { getUpdateRequired, subscribeUpdateRequired } from "./http/update-gate.js";
 import { createZaloKvStore } from "./queue/kv-store.js";
-import { bindZaloSdkStorage } from "./zalo/bind-sdk.js";
+import { bindZaloSdk } from "./zalo/bind-sdk.js";
 import * as zaloStorage from "./zalo/storage.js";
 
-bindZaloSdkStorage();
-installMiniAppHttpAdapter();
+bindZaloSdk();
+
+/** @type {string|null} */
+let apiBaseUrl = null;
+/** @type {string|null} */
+let configError = null;
+try {
+  apiBaseUrl = installMiniAppHttpAdapter().baseUrl;
+} catch (error) {
+  configError = error instanceof Error ? error.message : String(error);
+}
 
 const draftKv = createZaloKvStore(zaloStorage);
 
+const shellStyle = {
+  minHeight: "100vh",
+  margin: 0,
+  padding: "24px 20px",
+  background: "#FFFCF5",
+  color: "#271C14",
+  fontFamily: '-apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif',
+};
+
+function useUpdateRequired() {
+  const [state, setState] = useState(getUpdateRequired);
+  useEffect(() => subscribeUpdateRequired(setState), []);
+  return state;
+}
+
 function ShellHome() {
+  const updateRequired = useUpdateRequired();
   const [tab, setTab] = useState("home");
   const [draftText, setDraftText] = useState("");
   const [draftLocation, setDraftLocation] = useState(null);
+  const [draftImages, setDraftImages] = useState([]);
   const [draftNote, setDraftNote] = useState("Đang khôi phục nháp…");
 
   useEffect(() => {
@@ -40,6 +66,7 @@ function ShellHome() {
       }
       setDraftText(draft.text);
       setDraftLocation(draft.location);
+      setDraftImages(draft.images);
       const pending = imagesNeedingRepick(draft);
       if (pending.length > 0) {
         setDraftNote(
@@ -58,33 +85,44 @@ function ShellHome() {
     };
   }, []);
 
+  // Màn thăm dò S8: chỉ sửa chữ; vị trí và ảnh giữ nguyên từ nháp đã khôi phục
+  // cho tới khi có màn chọn vị trí/ảnh của luồng gửi phản ánh.
   async function onSaveDraftProbe() {
     const saved = await saveDraft(draftKv, {
       text: draftText,
-      location: draftLocation ?? { lat: 15.98, lng: 108.215 },
-      images: [],
+      location: draftLocation,
+      images: draftImages,
     });
     setDraftLocation(saved.location);
-    setDraftNote("Đã lưu nháp (chữ + vị trí; không lưu ảnh thô).");
+    setDraftImages(saved.images);
+    setDraftNote("Đã lưu nháp (chữ, vị trí, uploadId; không lưu ảnh thô).");
+  }
+
+  if (configError) {
+    return (
+      <main style={shellStyle}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>Thiếu cấu hình</h1>
+        <p>{configError}</p>
+      </main>
+    );
+  }
+
+  if (updateRequired) {
+    return (
+      <main style={shellStyle} role="alert">
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>Cần cập nhật Mini App</h1>
+        <p>{updateRequired.message}</p>
+      </main>
+    );
   }
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        margin: 0,
-        padding: "24px 20px",
-        background: "#FFFCF5",
-        color: "#271C14",
-        fontFamily:
-          '-apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif',
-      }}
-    >
+    <main style={shellStyle}>
       <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>
         WRMS Mini App
       </h1>
       <p style={{ margin: "0 0 12px" }}>
-        React {React.version} · API {getApiBaseUrl()}
+        React {React.version} · API {apiBaseUrl}
       </p>
       <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         <button type="button" onClick={() => setTab("home")}>
@@ -112,7 +150,7 @@ function ShellHome() {
             Vị trí:{" "}
             {draftLocation
               ? `${draftLocation.lat}, ${draftLocation.lng}`
-              : "(chưa có — lần lưu sẽ ghi mẫu S8)"}
+              : "(chưa có)"}
           </p>
           <button type="button" onClick={onSaveDraftProbe}>
             Lưu nháp

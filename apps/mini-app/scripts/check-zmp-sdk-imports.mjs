@@ -2,15 +2,16 @@
  * CI: mọi import (kể cả động) tới `zmp-sdk` phải nằm dưới apps/mini-app/src/zalo.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const srcRoot = join(root, "src");
-const allowedPrefix = join(srcRoot, "zalo");
+// Có dấu phân cách cuối để `src/zalo-x/` không lọt qua.
+const allowedPrefix = join(srcRoot, "zalo") + sep;
 
 const IMPORT_RE =
-  /(?:import\s*(?:[^'"\n]*?\s+from\s*)?|export\s+[^'"\n]*?\s+from\s*|import\s*\(\s*)['"]zmp-sdk(?:\/[^'"]*)?['"]/g;
+  /(?:import\s*(?:[^'"\n]*?\s+from\s*)?|export\s+[^'"\n]*?\s+from\s*|import\s*\(\s*|require\s*\(\s*)['"]zmp-sdk(?:\/[^'"]*)?['"]/g;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

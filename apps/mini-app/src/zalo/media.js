@@ -11,13 +11,6 @@ export function bindChooseImage(fn) {
 }
 
 /**
- * @param {{ chooseImage: (args: object) => Promise<object> }} sdk
- */
-export function bindMediaFromSdk(sdk) {
-  chooseImageFn = sdk?.chooseImage ?? null;
-}
-
-/**
  * @returns {Promise<{ filePaths: string[], tempFiles?: unknown }>}
  */
 export async function pickImage() {

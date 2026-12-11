@@ -18,7 +18,7 @@
     "typecheck:mini-app": "pnpm --filter @cfrms/mini-app typecheck",
     "test:mini-app": "pnpm --filter @cfrms/mini-app test",
     "build:mini-app": "pnpm --filter @cfrms/mini-app build",
-    "check:mini-app": "pnpm --filter @cfrms/mini-app lint && pnpm --filter @cfrms/mini-app typecheck && pnpm --filter @cfrms/mini-app check:zmp-imports && pnpm --filter @cfrms/mini-app test && pnpm --filter @cfrms/mini-app build && pnpm --filter @cfrms/mini-app size"
+    "check:mini-app": "pnpm --filter @cfrms/mini-app lint && pnpm --filter @cfrms/mini-app typecheck && pnpm --filter @cfrms/mini-app check:zmp-imports && pnpm --filter @cfrms/mini-app test && pnpm --filter @cfrms/mini-app build:check && pnpm --filter @cfrms/mini-app size"
   },
   "devDependencies": {
     "@openapitools/openapi-generator-cli": "2.25.2",

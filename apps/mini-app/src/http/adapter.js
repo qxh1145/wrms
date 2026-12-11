@@ -2,6 +2,8 @@ import { registerHttpAdapter } from "@cfrms/api-client";
 import { issueResidentDevSession } from "../session/dev-session.js";
 import { clearToken, readToken } from "../session/store.js";
 import { getApiBaseUrl } from "./base-url.js";
+import { clientHeadersFor } from "./client-headers.js";
+import { reportAppVersionTooOld } from "./update-gate.js";
 
 function mergeHeaders(base, extra) {
   const headers = new Headers(base);
@@ -25,8 +27,12 @@ async function parseBody(response) {
   }
 }
 
+/** @type {Promise<{ token: string, status: number }>|null} */
+let pendingSession = null;
+
 /**
  * Đảm bảo có Bearer phiên thử RESIDENT. Nếu token mất → mint lại.
+ * Các request đồng thời dùng chung một lần mint.
  * @param {string} [baseUrl]
  * @returns {Promise<{ token: string, minted: boolean, mintStatus?: number }>}
  */
@@ -35,12 +41,17 @@ export async function ensureResidentSession(baseUrl = getApiBaseUrl()) {
   if (existing) {
     return { token: existing, minted: false };
   }
-  const minted = await issueResidentDevSession(baseUrl);
+  if (!pendingSession) {
+    pendingSession = issueResidentDevSession(baseUrl).finally(() => {
+      pendingSession = null;
+    });
+  }
+  const minted = await pendingSession;
   return { token: minted.token, minted: true, mintStatus: minted.status };
 }
 
 /**
- * Gọi HTTP một lần với Bearer + X-Client: mini_app.
+ * Gọi HTTP một lần với Bearer + X-Client + X-App-Version (trừ /health, /files).
  * Không đặt Content-Type khi body là FormData (để runtime tự gắn boundary).
  * @param {string} url
  * @param {RequestInit} [init]
@@ -54,7 +65,7 @@ export async function shellFetch(url, init = {}, opts = {}) {
   const bearer = token === undefined ? readToken() : token;
   const headers = mergeHeaders(init?.headers, {
     Accept: "application/json",
-    "X-Client": "mini_app",
+    ...clientHeadersFor(absolute),
     ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
   });
   if (typeof FormData !== "undefined" && init?.body instanceof FormData) {
@@ -65,16 +76,21 @@ export async function shellFetch(url, init = {}, opts = {}) {
     headers,
   });
   const data = await parseBody(response);
+  if (response.status === 426) {
+    reportAppVersionTooOld(data);
+  }
   return {
     data,
     status: response.status,
     headers: response.headers,
     ok: response.ok,
+    usedToken: bearer ?? null,
   };
 }
 
 /**
- * Mint phiên nếu cần; khi 401 thì xóa token, mint lại, thử lại đúng một lần.
+ * Mint phiên nếu cần; khi 401 thì cấp phiên lại và thử lại đúng một lần.
+ * Chỉ xóa token nếu nó vẫn là token vừa bị từ chối, để không xóa phiên mới của request khác.
  * @param {string} url
  * @param {RequestInit} [init]
  * @param {{ baseUrl?: string }} [options]
@@ -89,7 +105,9 @@ export async function authenticatedShellFetch(url, init = {}, options = {}) {
     if (result.status !== 401 || attempt >= 1) {
       return result;
     }
-    clearToken();
+    if (readToken() === result.usedToken) {
+      clearToken();
+    }
     await ensureResidentSession(baseUrl);
     attempt += 1;
   }

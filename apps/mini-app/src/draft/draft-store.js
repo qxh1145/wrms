@@ -42,8 +42,8 @@ export function sanitizeDraft(raw) {
   if (
     input.location &&
     typeof input.location === "object" &&
-    typeof /** @type {{ lat?: unknown }} */ (input.location).lat === "number" &&
-    typeof /** @type {{ lng?: unknown }} */ (input.location).lng === "number"
+    Number.isFinite(/** @type {{ lat?: unknown }} */ (input.location).lat) &&
+    Number.isFinite(/** @type {{ lng?: unknown }} */ (input.location).lng)
   ) {
     location = {
       lat: /** @type {{ lat: number }} */ (input.location).lat,
