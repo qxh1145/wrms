@@ -170,9 +170,13 @@ public class AdminUsersController {
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
 	public AdminUserResponse updateUser(
+		@AuthenticationPrincipal AuthenticatedActor actor,
 		@PathVariable UUID id,
 		@Valid @RequestBody AdminUpdateUserRequest request
 	) {
-		return updateUseCase.updateUser(id, request);
+		if (actor == null) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+		return updateUseCase.updateUser(actor, id, request);
 	}
 }

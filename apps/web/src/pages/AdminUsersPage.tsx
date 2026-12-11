@@ -194,6 +194,45 @@ export function AdminUsersPage() {
     await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
   }
 
+  const activeUnits = unitsQuery.data ?? [];
+  const unitFilterOptions: Array<{ value: string; label: string }> = activeUnits.map((unit) => ({
+    value: unit.id,
+    label: unit.name,
+  }));
+  const addedUnitOptionIds = new Set(activeUnits.map((unit) => unit.id));
+
+  if (!unitsQuery.isLoading && !unitsQuery.isError) {
+    for (const item of usersQuery.data?.items ?? []) {
+      if (item.unitId && !addedUnitOptionIds.has(item.unitId)) {
+        addedUnitOptionIds.add(item.unitId);
+        unitFilterOptions.push({
+          value: item.unitId,
+          label: `${item.unitName ?? item.unitId} (đã ẩn)`,
+        });
+      }
+    }
+    if (unitIdFilter && !addedUnitOptionIds.has(unitIdFilter)) {
+      addedUnitOptionIds.add(unitIdFilter);
+      unitFilterOptions.push({
+        value: unitIdFilter,
+        label: 'Đơn vị đã chọn (đã ẩn / không khả dụng)',
+      });
+    }
+  } else if (unitIdFilter && !addedUnitOptionIds.has(unitIdFilter)) {
+    const matchedUser = (usersQuery.data?.items ?? []).find(
+      (item) => item.unitId === unitIdFilter && item.unitName,
+    );
+    addedUnitOptionIds.add(unitIdFilter);
+    unitFilterOptions.push({
+      value: unitIdFilter,
+      label:
+        matchedUser?.unitName ??
+        (unitsQuery.isLoading
+          ? 'Đang tải đơn vị…'
+          : 'Đơn vị đã chọn (đã ẩn / không khả dụng)'),
+    });
+  }
+
   const columns: ColumnsType<AdminUserResponse> = [
     {
       title: 'Họ và tên',
@@ -298,10 +337,7 @@ export function AdminUsersPage() {
               className="admin-users-filter-unit"
               value={unitIdFilter}
               loading={unitsQuery.isLoading}
-              options={(unitsQuery.data ?? []).map((unit) => ({
-                value: unit.id,
-                label: unit.name,
-              }))}
+              options={unitFilterOptions}
               onChange={(value) => {
                 updateQueryParams({ unitId: value, page: 1 });
               }}

@@ -6,4 +6,6 @@ ALTER TABLE "user"
 	CHECK (role = 'TASK_ASSIGNEE' OR unit_id IS NULL);
 
 CREATE INDEX idx_user_unit_id ON "user" (unit_id) WHERE unit_id IS NOT NULL;
-CREATE INDEX idx_user_role ON "user" (role);
+CREATE INDEX idx_user_staff_username_lower_id
+	ON "user" (lower(username), id)
+	WHERE role <> 'RESIDENT';

@@ -68,6 +68,8 @@ export function AdminUserModal({
 
   const hasAssignedUnitInList =
     !isEdit || !user?.unitId || units.some((unit) => unit.id === user.unitId);
+  const isAssignedUnitUnavailable =
+    isEdit && Boolean(user?.unitId) && !unitsLoading && !unitsError && !hasAssignedUnitInList;
 
   const unitOptions = [
     ...units.map((unit) => ({
@@ -75,12 +77,14 @@ export function AdminUserModal({
       label: unit.name,
       disabled: false,
     })),
-    ...(isEdit && user?.unitId && !unitsLoading && !hasAssignedUnitInList
+    ...(isEdit && user?.unitId && !hasAssignedUnitInList
       ? [
           {
             value: user.unitId,
-            label: `${user.unitName ?? user.unitId} (đã ẩn / không khả dụng)`,
-            disabled: true,
+            label: isAssignedUnitUnavailable
+              ? `${user.unitName ?? user.unitId} (đã ẩn / không khả dụng)`
+              : (user.unitName ?? user.unitId),
+            disabled: isAssignedUnitUnavailable,
           },
         ]
       : []),
@@ -219,7 +223,11 @@ export function AdminUserModal({
         <Alert
           type="error"
           showIcon
-          title="Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu."
+          title={
+            isEdit && user?.unitId
+              ? 'Không tải được danh sách Đơn vị xử lý. Bạn vẫn có thể lưu họ và tên với đơn vị hiện tại, hoặc thử tải lại đơn vị để thay đổi.'
+              : 'Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu.'
+          }
           className="admin-user-modal-alert"
         />
       ) : null}
@@ -326,15 +334,32 @@ export function AdminUserModal({
             label="Đơn vị xử lý"
             required
             extra={
-              !unitsLoading && !hasAssignedUnitInList
-                ? 'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Vui lòng chọn đơn vị mới.'
+              isAssignedUnitUnavailable
+                ? 'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Bạn có thể giữ nguyên để sửa họ tên hoặc chọn đơn vị mới.'
                 : undefined
             }
             rules={[
               {
                 validator: (_, value: string | undefined) => {
                   if (!value) {
+                    if (unitsError) {
+                      return Promise.reject(
+                        new Error(
+                          'Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu.',
+                        ),
+                      );
+                    }
                     return Promise.reject(new Error('Vui lòng chọn Đơn vị xử lý.'));
+                  }
+                  if (isEdit && Boolean(user?.unitId) && value === user?.unitId) {
+                    return Promise.resolve();
+                  }
+                  if (unitsError) {
+                    return Promise.reject(
+                      new Error(
+                        'Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu.',
+                      ),
+                    );
                   }
                   if (!unitsLoading && !units.some((unit) => unit.id === value)) {
                     return Promise.reject(

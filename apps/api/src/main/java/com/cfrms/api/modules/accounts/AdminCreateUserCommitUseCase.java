@@ -9,9 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.cfrms.api.core.auth.CredentialService;
 import com.cfrms.api.core.auth.Role;
-import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorField;
-import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
@@ -50,11 +48,7 @@ class AdminCreateUserCommitUseCase {
 		String encodedPasswordHash
 	) {
 		if (userRepository.existsByUsernameIgnoreCase(username)) {
-			throw new BusinessException(
-				ApiErrorCode.ALREADY_EXISTS,
-				"Tên đăng nhập đã tồn tại.",
-				List.of(new ApiErrorField("username", "Tên đăng nhập đã tồn tại."))
-			);
+			throw AdminUserSupport.usernameAlreadyExists();
 		}
 
 		List<ApiErrorField> unitErrors = new ArrayList<>();

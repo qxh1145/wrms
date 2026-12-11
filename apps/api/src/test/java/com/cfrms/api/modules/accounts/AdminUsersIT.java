@@ -545,7 +545,7 @@ class AdminUsersIT {
 				.andExpect(jsonPath("$.code").value("NOT_FOUND"));
 		}
 
-		// PATCH updates WARD_OFFICER trimmed fullName (unitId=null) and persists it cleanly.
+		// PATCH updates WARD_OFFICER trimmed fullName (unitId=null) and persists it + ACCOUNT_UPDATED history.
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + officerId,
 				adminCookie,
@@ -557,7 +557,25 @@ class AdminUsersIT {
 			.andExpect(jsonPath("$.locked").value(false))
 			.andExpect(jsonPath("$.mustChangePassword").value(false));
 
-		// PATCH updates TASK_ASSIGNEE fullName + unit KTHTDT -> VHXH and persists across GET.
+		Map<String, Object> officerUpdateEvent = jdbcTemplate.queryForMap(
+			"""
+			SELECT scope, actor_type, actor_user_id, payload::text AS payload_text
+			FROM history_event
+			WHERE event_type = 'ACCOUNT_UPDATED'
+			  AND payload->>'targetUserId' = ?
+			""",
+			officerId.toString()
+		);
+		assertThat(officerUpdateEvent.get("scope")).isEqualTo("ACCOUNT");
+		assertThat(officerUpdateEvent.get("actor_type")).isEqualTo("USER");
+		assertThat(officerUpdateEvent.get("actor_user_id")).isEqualTo(adminId);
+		JsonNode officerUpdatePayload = jsonMapper.readTree(officerUpdateEvent.get("payload_text").toString());
+		assertThat(officerUpdatePayload.path("previousFullName").asString()).isEqualTo("Nguyễn Văn Phường");
+		assertThat(officerUpdatePayload.path("newFullName").asString()).isEqualTo("Nguyễn Văn Sửa Tên");
+		assertThat(officerUpdatePayload.path("previousUnitId").isNull()).isTrue();
+		assertThat(officerUpdatePayload.path("newUnitId").isNull()).isTrue();
+
+		// PATCH updates TASK_ASSIGNEE fullName + unit KTHTDT -> VHXH and persists across GET + ACCOUNT_UPDATED history.
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + assigneeId,
 				adminCookie,
@@ -576,7 +594,136 @@ class AdminUsersIT {
 			.andExpect(jsonPath("$.fullName").value("Trần Thị Đã Sửa"))
 			.andExpect(jsonPath("$.unitId").value(vhxhId.toString()));
 
-		// PATCH negative validations: blank fullName, NUL byte fullName, null/hidden/unknown/external unit, disallowed role/username.
+		String assigneeUpdatePayloadText = jdbcTemplate.queryForObject(
+			"""
+			SELECT payload::text
+			FROM history_event
+			WHERE event_type = 'ACCOUNT_UPDATED'
+			  AND payload->>'targetUserId' = ?
+			ORDER BY occurred_at DESC
+			LIMIT 1
+			""",
+			String.class,
+			assigneeId.toString()
+		);
+		JsonNode assigneeUpdatePayload = jsonMapper.readTree(assigneeUpdatePayloadText);
+		assertThat(assigneeUpdatePayload.path("previousFullName").asString()).isEqualTo("Trần Thị Kỹ Thuật");
+		assertThat(assigneeUpdatePayload.path("newFullName").asString()).isEqualTo("Trần Thị Đã Sửa");
+		assertThat(assigneeUpdatePayload.path("previousUnitId").asString()).isEqualTo(kthtdtId.toString());
+		assertThat(assigneeUpdatePayload.path("newUnitId").asString()).isEqualTo(vhxhId.toString());
+
+		// No-op PATCH (TASK_ASSIGNEE and WARD_OFFICER) returns current state without appending duplicate ACCOUNT_UPDATED event.
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + assigneeId,
+				adminCookie,
+				updatePayload("  Trần Thị Đã Sửa  ", vhxhId)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Trần Thị Đã Sửa"))
+			.andExpect(jsonPath("$.unitId").value(vhxhId.toString()))
+			.andExpect(jsonPath("$.unitCode").value("VHXH"))
+			.andExpect(jsonPath("$.mustChangePassword").value(true));
+		Integer assigneeUpdateCount = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM history_event WHERE event_type = 'ACCOUNT_UPDATED' AND payload->>'targetUserId' = ?",
+			Integer.class,
+			assigneeId.toString()
+		);
+		assertThat(assigneeUpdateCount).isEqualTo(1);
+
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				updatePayload("Nguyễn Văn Sửa Tên", null)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Nguyễn Văn Sửa Tên"))
+			.andExpect(jsonPath("$.unitId").value(Matchers.nullValue()));
+		Integer officerUpdateCount = jdbcTemplate.queryForObject(
+			"SELECT COUNT(*) FROM history_event WHERE event_type = 'ACCOUNT_UPDATED' AND payload->>'targetUserId' = ?",
+			Integer.class,
+			officerId.toString()
+		);
+		assertThat(officerUpdateCount).isEqualTo(1);
+
+		// TASK_ASSIGNEE whose current unit was hidden can edit fullName while keeping the same hidden unitId,
+		// can reassign to an active IN_SYSTEM unit, while another TASK_ASSIGNEE still cannot switch TO a hidden unit.
+		UUID hiddenAssigneeId = authProbeSupport.insertStaffUser(
+			Role.TASK_ASSIGNEE, "cb.hiddenunit", "Cán bộ Đơn vị Ẩn", STAFF_CREDENTIAL, false
+		);
+		jdbcTemplate.update("UPDATE \"user\" SET unit_id = ? WHERE id = ?", hiddenUnitId, hiddenAssigneeId);
+		jdbcTemplate.update("UPDATE unit SET hidden_at = now() WHERE id = ?", hiddenUnitId);
+		try {
+			mockMvc.perform(adminPatch(
+					"/api/v1/admin/users/" + hiddenAssigneeId,
+					adminCookie,
+					updatePayload("Cán bộ Đơn vị Ẩn Đã Sửa", hiddenUnitId)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.fullName").value("Cán bộ Đơn vị Ẩn Đã Sửa"))
+				.andExpect(jsonPath("$.unitId").value(hiddenUnitId.toString()))
+				.andExpect(jsonPath("$.unitCode").value("TTCU"));
+
+			String keepHiddenPayloadText = jdbcTemplate.queryForObject(
+				"""
+				SELECT payload::text
+				FROM history_event
+				WHERE event_type = 'ACCOUNT_UPDATED'
+				  AND payload->>'targetUserId' = ?
+				""",
+				String.class,
+				hiddenAssigneeId.toString()
+			);
+			JsonNode keepHiddenPayload = jsonMapper.readTree(keepHiddenPayloadText);
+			assertThat(keepHiddenPayload.path("previousFullName").asString()).isEqualTo("Cán bộ Đơn vị Ẩn");
+			assertThat(keepHiddenPayload.path("newFullName").asString()).isEqualTo("Cán bộ Đơn vị Ẩn Đã Sửa");
+			assertThat(keepHiddenPayload.path("previousUnitId").asString()).isEqualTo(hiddenUnitId.toString());
+			assertThat(keepHiddenPayload.path("newUnitId").asString()).isEqualTo(hiddenUnitId.toString());
+
+			// Switching another TASK_ASSIGNEE TO hidden unit is still rejected.
+			mockMvc.perform(adminPatch(
+					"/api/v1/admin/users/" + assigneeId,
+					adminCookie,
+					updatePayload("Trần Thị Đã Sửa", hiddenUnitId)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+				.andExpect(jsonPath("$.fields[0].field").value("unitId"));
+
+			// Reassigning from hidden unit to active IN_SYSTEM unit succeeds and records previous/new unitId.
+			mockMvc.perform(adminPatch(
+					"/api/v1/admin/users/" + hiddenAssigneeId,
+					adminCookie,
+					updatePayload("Cán bộ Đơn vị Ẩn Đã Sửa", vhxhId)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.unitId").value(vhxhId.toString()))
+				.andExpect(jsonPath("$.unitCode").value("VHXH"));
+
+			Integer hiddenAssigneeEvents = jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM history_event WHERE event_type = 'ACCOUNT_UPDATED' AND payload->>'targetUserId' = ?",
+				Integer.class,
+				hiddenAssigneeId.toString()
+			);
+			assertThat(hiddenAssigneeEvents).isEqualTo(2);
+
+			String reassignPayloadText = jdbcTemplate.queryForObject(
+				"""
+				SELECT payload::text
+				FROM history_event
+				WHERE event_type = 'ACCOUNT_UPDATED'
+				  AND payload->>'targetUserId' = ?
+				ORDER BY occurred_at DESC
+				LIMIT 1
+				""",
+				String.class,
+				hiddenAssigneeId.toString()
+			);
+			JsonNode reassignPayload = jsonMapper.readTree(reassignPayloadText);
+			assertThat(reassignPayload.path("previousFullName").asString()).isEqualTo("Cán bộ Đơn vị Ẩn Đã Sửa");
+			assertThat(reassignPayload.path("newFullName").asString()).isEqualTo("Cán bộ Đơn vị Ẩn Đã Sửa");
+			assertThat(reassignPayload.path("previousUnitId").asString()).isEqualTo(hiddenUnitId.toString());
+			assertThat(reassignPayload.path("newUnitId").asString()).isEqualTo(vhxhId.toString());
+		}
+		finally {
+			jdbcTemplate.update("UPDATE unit SET hidden_at = NULL WHERE id = ?", hiddenUnitId);
+		}
+
+		// PATCH negative validations: blank fullName, NUL byte fullName, null/unknown/external unit, disallowed role/username.
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + officerId,
 				adminCookie,
@@ -593,19 +740,13 @@ class AdminUsersIT {
 			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
 			.andExpect(jsonPath("$.fields[0].field").value("fullName"));
 
-		jdbcTemplate.update("UPDATE unit SET hidden_at = now() WHERE id = ?", hiddenUnitId);
-		try {
-			mockMvc.perform(adminPatch(
-					"/api/v1/admin/users/" + assigneeId,
-					adminCookie,
-					updatePayload("Trần Thị Đã Sửa", hiddenUnitId)))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-				.andExpect(jsonPath("$.fields[0].field").value("unitId"));
-		}
-		finally {
-			jdbcTemplate.update("UPDATE unit SET hidden_at = NULL WHERE id = ?", hiddenUnitId);
-		}
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + assigneeId,
+				adminCookie,
+				updatePayload("Trần Thị Đã Sửa", UUID.randomUUID())))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("unitId"));
 
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + assigneeId,
@@ -690,6 +831,12 @@ class AdminUsersIT {
 				"/api/v1/admin/users",
 				forcedCookie,
 				createPayload("blocked.create", "Blocked", Role.WARD_OFFICER, null, STAFF_CREDENTIAL)))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("PASSWORD_CHANGE_REQUIRED"));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				forcedCookie,
+				updatePayload("Blocked", null)))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("PASSWORD_CHANGE_REQUIRED"));
 		mockMvc.perform(get("/api/v1/admin/units").cookie(forcedCookie))

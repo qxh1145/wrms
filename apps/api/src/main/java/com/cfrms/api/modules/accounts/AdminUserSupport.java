@@ -90,6 +90,17 @@ final class AdminUserSupport {
 		List<ApiErrorField> errors,
 		boolean lockForShare
 	) {
+		return validateUnitAssignment(role, unitId, unitLookupReader, errors, lockForShare, true);
+	}
+
+	static StaffUnitLookupReader.UnitInfo validateUnitAssignment(
+		Role role,
+		UUID unitId,
+		StaffUnitLookupReader unitLookupReader,
+		List<ApiErrorField> errors,
+		boolean lockForShare,
+		boolean requireActiveInSystem
+	) {
 		if (role == null) {
 			return null;
 		}
@@ -110,11 +121,19 @@ final class AdminUserSupport {
 			errors.add(new ApiErrorField("unitId", "Đơn vị xử lý không tồn tại."));
 			return null;
 		}
-		if (!unit.inSystem() || unit.hidden()) {
+		if (requireActiveInSystem && (!unit.inSystem() || unit.hidden())) {
 			errors.add(new ApiErrorField("unitId", "Chỉ được chọn Đơn vị xử lý trong hệ thống và chưa bị ẩn."));
 			return null;
 		}
 		return unit;
+	}
+
+	static BusinessException usernameAlreadyExists() {
+		return new BusinessException(
+			ApiErrorCode.ALREADY_EXISTS,
+			"Tên đăng nhập đã tồn tại.",
+			List.of(new ApiErrorField("username", "Tên đăng nhập đã tồn tại."))
+		);
 	}
 
 	static void throwIfInvalid(List<ApiErrorField> errors) {
@@ -147,15 +166,15 @@ final class AdminUserSupport {
 		return false;
 	}
 
-	static void translateUnitFkAndRethrow(DataIntegrityViolationException ex) {
+	static RuntimeException translateUnitFk(DataIntegrityViolationException ex) {
 		if (hasConstraintMatch(ex, UNIT_FK_CONSTRAINT)) {
-			throw new BusinessException(
+			return new BusinessException(
 				ApiErrorCode.VALIDATION_FAILED,
 				ApiErrorMessages.VALIDATION_FAILED,
 				List.of(new ApiErrorField("unitId", "Đơn vị xử lý không tồn tại."))
 			);
 		}
-		throw ex;
+		return ex;
 	}
 
 	static AdminUserResponse toResponse(

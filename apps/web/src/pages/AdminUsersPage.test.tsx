@@ -291,7 +291,7 @@ describe('AdminUsersPage', () => {
     });
   });
 
-  it('edits TASK_ASSIGNEE and WARD_OFFICER, resets stale errors across sessions, and handles hidden unit', async () => {
+  it('edits TASK_ASSIGNEE and WARD_OFFICER, resets stale errors across sessions, and allows keeping hidden unit', async () => {
     const updatedAssignee: AdminUserResponse = {
       ...INITIAL_USERS[1],
       fullName: 'Trần Thị Đã Cập Nhật',
@@ -315,12 +315,17 @@ describe('AdminUsersPage', () => {
       lockedAt: null,
       mustChangePassword: false,
     };
+    const updatedHiddenUnitAssignee: AdminUserResponse = {
+      ...hiddenUnitAssignee,
+      fullName: 'Cán bộ Đơn vị Ẩn Đã Sửa Tên',
+    };
     mockedFetchAdminUsers.mockResolvedValue(
       createPageResult([INITIAL_USERS[0], INITIAL_USERS[1], hiddenUnitAssignee]),
     );
     mockedUpdateAdminUser
       .mockResolvedValueOnce(updatedAssignee)
-      .mockResolvedValueOnce(updatedOfficer);
+      .mockResolvedValueOnce(updatedOfficer)
+      .mockResolvedValueOnce(updatedHiddenUnitAssignee);
 
     renderAdminUsersPage();
     await screen.findByText('Trần Thị Kỹ Thuật');
@@ -374,19 +379,34 @@ describe('AdminUsersPage', () => {
       });
     });
 
-    // Edit TASK_ASSIGNEE whose assigned unit is hidden -> displays friendly label instead of raw UUID & blocks save until active unit selected.
+    // Edit TASK_ASSIGNEE whose assigned unit is hidden -> shows disabled hidden option & allows saving updated fullName with unchanged hidden unitId.
     fireEvent.click(screen.getByRole('button', { name: 'Sửa… Cán bộ Đơn vị Ẩn' }));
     dialog = await screen.findByRole('dialog');
     expect(
       await within(dialog).findByText('Đơn vị cũ đã ẩn (đã ẩn / không khả dụng)'),
     ).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    fireEvent.mouseDown(within(dialog).getByLabelText('Đơn vị xử lý'));
+    const hiddenOption = (await screen.findAllByTitle('Đơn vị cũ đã ẩn (đã ẩn / không khả dụng)'))
+      .find((el) => el.classList.contains('ant-select-item-option'));
+    expect(hiddenOption).toHaveClass('ant-select-item-option-disabled');
     expect(
-      (await within(dialog).findAllByText(
-        'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Vui lòng chọn đơn vị mới.',
-      )).length,
-    ).toBeGreaterThanOrEqual(1);
-    expect(mockedUpdateAdminUser).toHaveBeenCalledTimes(2);
+      within(dialog).getByText(
+        'Đơn vị xử lý hiện tại đã bị ẩn hoặc không khả dụng. Bạn có thể giữ nguyên để sửa họ tên hoặc chọn đơn vị mới.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Họ và tên'), {
+      target: { value: 'Cán bộ Đơn vị Ẩn Đã Sửa Tên' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => {
+      expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(3, hiddenUnitAssignee.id, {
+        fullName: 'Cán bộ Đơn vị Ẩn Đã Sửa Tên',
+        unitId: hiddenUnitAssignee.unitId,
+      });
+    });
+    expect(
+      await screen.findByText('Đã cập nhật tài khoản cb.hiddenunit.'),
+    ).toBeInTheDocument();
   });
 
   it('surfaces load errors, unit retry, empty state, and unmounted/network modal errors cleanly', async () => {
@@ -438,5 +458,157 @@ describe('AdminUsersPage', () => {
     expect(
       await within(dialog).findByText('Chỉ tài khoản Cán bộ phòng ban mới gắn Đơn vị xử lý.'),
     ).toBeInTheDocument();
+  });
+
+  it('handles unitsError cleanly in edit/create modals and shows hidden-unit labels in filter', async () => {
+    // 1. When fetchAdminUnits fails: Edit modal does not mislabel assigned unit as hidden and allows saving fullName;
+    //    Create modal for TASK_ASSIGNEE blocks submit with units-load-error message.
+    mockedFetchAdminUnits.mockRejectedValueOnce(
+      new ApiRequestError(500, { message: 'Lỗi tải đơn vị.' }),
+    );
+    mockedUpdateAdminUser.mockResolvedValueOnce({
+      ...INITIAL_USERS[1],
+      fullName: 'Trần Thị Sửa Khi Lỗi Unit',
+    });
+
+    renderAdminUsersPage();
+    expect(await screen.findByText('Lỗi tải đơn vị.')).toBeInTheDocument();
+    await screen.findByText('Trần Thị Kỹ Thuật');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa… Trần Thị Kỹ Thuật' }));
+    let dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByText(/đã ẩn \/ không khả dụng/)).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByText(
+        'Không tải được danh sách Đơn vị xử lý. Bạn vẫn có thể lưu họ và tên với đơn vị hiện tại, hoặc thử tải lại đơn vị để thay đổi.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Họ và tên'), {
+      target: { value: 'Trần Thị Sửa Khi Lỗi Unit' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+    await waitFor(() => {
+      expect(mockedUpdateAdminUser).toHaveBeenCalledWith(INITIAL_USERS[1].id, {
+        fullName: 'Trần Thị Sửa Khi Lỗi Unit',
+        unitId: INITIAL_USERS[1].unitId,
+      });
+    });
+    expect(
+      await screen.findByText('Đã cập nhật tài khoản cb.hientruong.'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản…' }));
+    dialog = await screen.findByRole('dialog');
+    await selectAntdOption(within(dialog).getByLabelText('Vai trò'), 'Cán bộ phòng ban');
+    fireEvent.change(within(dialog).getByLabelText('Họ và tên'), {
+      target: { value: 'Cán bộ Mới' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Tên đăng nhập'), {
+      target: { value: 'cb.moi.err' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Mật khẩu ban đầu'), {
+      target: { value: 'test-only-create-fixture' },
+    });
+    fireEvent.submit(document.getElementById('admin-user-form')!);
+    await waitFor(() => {
+      expect(
+        within(dialog).getAllByText(
+          'Không tải được danh sách Đơn vị xử lý. Vui lòng thử tải lại trước khi lưu.',
+        ).length,
+      ).toBeGreaterThanOrEqual(2);
+    });
+    expect(mockedCreateAdminUser).not.toHaveBeenCalled();
+
+    // Non-unit role (WARD_OFFICER) still succeeds when unitsError is true.
+    mockedCreateAdminUser.mockResolvedValueOnce({
+      ...INITIAL_USERS[0],
+      id: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+      username: 'cb.phuong.err',
+      fullName: 'Cán bộ Phường Lỗi Unit',
+    });
+    await selectAntdOption(within(dialog).getByLabelText('Vai trò'), 'Cán bộ phường');
+    fireEvent.change(within(dialog).getByLabelText('Họ và tên'), {
+      target: { value: 'Cán bộ Phường Lỗi Unit' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Tên đăng nhập'), {
+      target: { value: 'cb.phuong.err' },
+    });
+    fireEvent.submit(document.getElementById('admin-user-form')!);
+    await waitFor(() => {
+      expect(mockedCreateAdminUser).toHaveBeenCalledWith({
+        username: 'cb.phuong.err',
+        fullName: 'Cán bộ Phường Lỗi Unit',
+        role: 'WARD_OFFICER',
+        unitId: null,
+        initialPassword: 'test-only-create-fixture',
+      });
+    });
+  });
+
+  it('shows hidden unit option and URL fallback label in the unit filter instead of raw UUID', async () => {
+    const hiddenUnitAssignee: AdminUserResponse = {
+      id: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+      username: 'cb.hiddenunit',
+      fullName: 'Cán bộ Đơn vị Ẩn',
+      role: 'TASK_ASSIGNEE',
+      unitId: '99999999-9999-9999-9999-999999999999',
+      unitCode: 'OLD',
+      unitName: 'Đơn vị cũ đã ẩn',
+      locked: false,
+      lockedAt: null,
+      mustChangePassword: false,
+    };
+    const unknownUrlUnitId = '88888888-8888-8888-8888-888888888888';
+
+    mockedFetchAdminUsers.mockResolvedValue(createPageResult([hiddenUnitAssignee]));
+    renderAdminUsersPage([`/admin/users?unitId=${unknownUrlUnitId}`]);
+
+    await screen.findByText('Cán bộ Đơn vị Ẩn');
+    expect(
+      await screen.findByText('Đơn vị đã chọn (đã ẩn / không khả dụng)'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(unknownUrlUnitId)).not.toBeInTheDocument();
+
+    await selectAntdOption(
+      screen.getByRole('combobox', { name: 'Lọc theo đơn vị xử lý' }),
+      'Đơn vị cũ đã ẩn (đã ẩn)',
+    );
+    await waitFor(() => {
+      expect(mockedFetchAdminUsers).toHaveBeenLastCalledWith({
+        role: undefined,
+        unitId: hiddenUnitAssignee.unitId,
+        locked: undefined,
+        page: 1,
+        pageSize: 20,
+      });
+    });
+  });
+
+  it('shows friendly unit filter label instead of raw UUID when units fail to load with URL ?unitId=', async () => {
+    const unknownUrlUnitId = '77777777-7777-7777-7777-777777777777';
+
+    // 1. When a matching user row provides unitName during unitsError, display unitName without "(đã ẩn)".
+    mockedFetchAdminUnits.mockRejectedValueOnce(
+      new ApiRequestError(500, { message: 'Lỗi tải đơn vị.' }),
+    );
+    mockedFetchAdminUsers.mockResolvedValueOnce(createPageResult([INITIAL_USERS[1]]));
+    const { unmount } = renderAdminUsersPage([`/admin/users?unitId=${INITIAL_USERS[1].unitId}`]);
+    await screen.findByText('Trần Thị Kỹ Thuật');
+    const unitCombobox = screen.getByRole('combobox', { name: 'Lọc theo đơn vị xử lý' });
+    const unitSelectContainer = unitCombobox.closest('.ant-select') as HTMLElement;
+    expect(within(unitSelectContainer).getByText(UNITS[0].name)).toBeInTheDocument();
+    expect(within(unitSelectContainer).queryByText(/đã ẩn/)).not.toBeInTheDocument();
+    unmount();
+
+    // 2. When no user row matches ?unitId= during unitsError, still avoid rendering raw UUID.
+    mockedFetchAdminUnits.mockRejectedValueOnce(
+      new ApiRequestError(500, { message: 'Lỗi tải đơn vị.' }),
+    );
+    mockedFetchAdminUsers.mockResolvedValueOnce(createPageResult([]));
+    renderAdminUsersPage([`/admin/users?unitId=${unknownUrlUnitId}`]);
+    expect(
+      await screen.findByText('Đơn vị đã chọn (đã ẩn / không khả dụng)'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(unknownUrlUnitId)).not.toBeInTheDocument();
   });
 });
