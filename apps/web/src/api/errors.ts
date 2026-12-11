@@ -1,6 +1,7 @@
 import type { ApiError, ApiErrorField } from '@cfrms/api-client';
 
-export type ApiErrorInfo = Pick<ApiError, 'message' | 'fields'>;
+export type ApiErrorInfo = Pick<ApiError, 'message' | 'fields'> &
+  Partial<Pick<ApiError, 'code'>>;
 type ApiErrorFieldInfo = Pick<ApiErrorField, 'field' | 'message'>;
 
 export class ApiRequestError extends Error {
@@ -12,6 +13,13 @@ export class ApiRequestError extends Error {
     this.name = 'ApiRequestError';
     this.status = status;
     this.apiError = apiError;
+  }
+}
+
+export class ApiNetworkError extends Error {
+  constructor(cause?: unknown) {
+    super('Không thể kết nối đến máy chủ. Vui lòng thử lại.', { cause });
+    this.name = 'ApiNetworkError';
   }
 }
 
@@ -29,6 +37,10 @@ function isApiErrorField(value: unknown): value is ApiErrorFieldInfo {
 
 export function isApiErrorInfo(value: unknown): value is ApiErrorInfo {
   if (!isRecord(value) || typeof value.message !== 'string') {
+    return false;
+  }
+
+  if (value.code !== undefined && typeof value.code !== 'string') {
     return false;
   }
 

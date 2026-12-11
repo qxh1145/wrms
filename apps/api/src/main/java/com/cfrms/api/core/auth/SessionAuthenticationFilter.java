@@ -50,12 +50,16 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 	private static final String BEARER_PREFIX = "Bearer ";
 
 	private static final PathPatternParser PARSER = new PathPatternParser();
+	private static final PathPattern LOGOUT_PATH = PARSER.parse("/api/v1/auth/logout");
+	private static final PathPattern ME_PATH = PARSER.parse("/api/v1/me");
+	private static final PathPattern ME_PASSWORD_PATH = PARSER.parse("/api/v1/me/password");
 	private static final List<PathPattern> SKIPPED_PATHS = List.of(
 		PARSER.parse("/api/v1/health"),
 		PARSER.parse("/api/v1/files"),
 		PARSER.parse("/api/v1/files/{*rest}"),
-		PARSER.parse("/api/v1/auth"),
-		PARSER.parse("/api/v1/auth/{*rest}"),
+		PARSER.parse("/api/v1/auth/login"),
+		PARSER.parse("/api/v1/auth/dev-session"),
+		PARSER.parse("/api/v1/auth/__test-login"),
 		PARSER.parse("/error")
 	);
 
@@ -85,8 +89,10 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		String path = pathWithinApplication(request);
-		PathContainer container = PathContainer.parsePath(normalize(path));
+		PathContainer container = PathContainer.parsePath(normalize(pathWithinApplication(request)));
+		if (LOGOUT_PATH.matches(container)) {
+			return false;
+		}
 		for (PathPattern pattern : SKIPPED_PATHS) {
 			if (pattern.matches(container)) {
 				return true;
@@ -98,10 +104,24 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
 			FilterChain filterChain) throws ServletException, IOException {
+		PathContainer requestPath = PathContainer.parsePath(normalize(pathWithinApplication(request)));
 		String cookieToken = extractCookieToken(request);
 		String bearerToken = extractBearerToken(request);
 
 		if (cookieToken == null && bearerToken == null) {
+			// Idempotent POST /api/v1/auth/logout emits Set-Cookie Max-Age=0 even without a cookie,
+			// so require a valid X-Client header to prevent cross-site simple POST logout CSRF.
+			if (LOGOUT_PATH.matches(requestPath) && HttpMethod.POST.matches(request.getMethod())) {
+				String headerValue = request.getHeader(CLIENT_HEADER);
+				if (headerValue == null || headerValue.isBlank()) {
+					reject(response, ApiErrorCode.FORBIDDEN, "Thiếu header X-Client cho yêu cầu từ web.");
+					return;
+				}
+				if (ClientType.fromWireValue(headerValue).isEmpty()) {
+					reject(response, ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
+					return;
+				}
+			}
 			filterChain.doFilter(request, response);
 			return;
 		}
@@ -131,7 +151,13 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			}
 		}
 
-		AuthOutcome outcome = authenticateAndTouch(rawToken, transportClient, declaredHeaderClient.orElse(null));
+		boolean allowedDuringPasswordChange = isAllowedDuringForcedPasswordChange(request.getMethod(), requestPath);
+		AuthOutcome outcome = authenticateAndTouch(
+			rawToken,
+			transportClient,
+			declaredHeaderClient.orElse(null),
+			allowedDuringPasswordChange
+		);
 		switch (outcome) {
 			case AuthOutcome.Authenticated authenticated -> {
 				AuthenticatedActor actor = authenticated.actor();
@@ -150,12 +176,24 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 					SecurityContextHolder.clearContext();
 				}
 			}
-			case AuthOutcome.Rejected rejected -> reject(response, rejected.code(), rejected.message());
+			case AuthOutcome.Rejected rejected -> {
+				// Logout is idempotent: an unknown/expired session on POST still reaches the
+				// controller (permitAll) so it can answer 204 and clear the cookie.
+				if (rejected.code() == ApiErrorCode.UNAUTHENTICATED
+						&& LOGOUT_PATH.matches(requestPath)
+						&& HttpMethod.POST.matches(request.getMethod())) {
+					SecurityContextHolder.clearContext();
+					filterChain.doFilter(request, response);
+				}
+				else {
+					reject(response, rejected.code(), rejected.message());
+				}
+			}
 		}
 	}
 
 	private AuthOutcome authenticateAndTouch(String rawToken, ClientType transportClient,
-			ClientType declaredHeaderClient) {
+			ClientType declaredHeaderClient, boolean allowedDuringPasswordChange) {
 		String tokenHash = SessionService.hashToken(rawToken);
 		Instant now = Instant.now(clock);
 
@@ -188,6 +226,12 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			if (declaredHeaderClient != null && declaredHeaderClient != expectedClient) {
 				return new AuthOutcome.Rejected(ApiErrorCode.WRONG_PLATFORM, expectedClient.wrongPlatformMessage());
 			}
+			if (user.mustChangePassword() && !allowedDuringPasswordChange) {
+				return new AuthOutcome.Rejected(
+					ApiErrorCode.PASSWORD_CHANGE_REQUIRED,
+					ApiErrorMessages.PASSWORD_CHANGE_REQUIRED
+				);
+			}
 
 			if (!session.getLastActiveAt().plus(properties.touchInterval()).isAfter(now)) {
 				Instant nextExpiry;
@@ -200,8 +244,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 				else {
 					nextExpiry = session.getExpiresAt();
 				}
-				session.touch(now, nextExpiry);
-				sessionRepository.save(session);
+				sessionRepository.touchIfTokenMatches(session.getId(), tokenHash, now, nextExpiry);
 			}
 
 			return new AuthOutcome.Authenticated(
@@ -216,15 +259,31 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 			|| HttpMethod.OPTIONS.matches(method);
 	}
 
+	private static boolean isAllowedDuringForcedPasswordChange(String method, PathContainer path) {
+		if ((HttpMethod.GET.matches(method) || HttpMethod.HEAD.matches(method)) && ME_PATH.matches(path)) {
+			return true;
+		}
+		if (HttpMethod.POST.matches(method) && ME_PASSWORD_PATH.matches(path)) {
+			return true;
+		}
+		return HttpMethod.POST.matches(method) && LOGOUT_PATH.matches(path);
+	}
+
 	private Optional<AccountRow> loadUser(UUID userId) {
-		return jdbcClient.sql("SELECT id, role, locked_at FROM \"user\" WHERE id = :id")
+		return jdbcClient.sql("""
+			SELECT u.id, u.role, u.locked_at, COALESCE(c.must_change_password, FALSE) AS must_change_password
+			FROM "user" u
+			LEFT JOIN credential c ON c.user_id = u.id
+			WHERE u.id = :id
+			""")
 			.param("id", userId)
 			.query((rs, rowNum) -> {
 				OffsetDateTime lockedAt = rs.getObject("locked_at", OffsetDateTime.class);
 				return new AccountRow(
 					rs.getObject("id", UUID.class),
 					Role.valueOf(rs.getString("role")),
-					lockedAt != null ? lockedAt.toInstant() : null
+					lockedAt != null ? lockedAt.toInstant() : null,
+					rs.getBoolean("must_change_password")
 				);
 			})
 			.optional();
@@ -281,7 +340,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 		errorWriter.write(response, code, message);
 	}
 
-	private record AccountRow(UUID id, Role role, Instant lockedAt) {
+	private record AccountRow(UUID id, Role role, Instant lockedAt, boolean mustChangePassword) {
 	}
 
 	private sealed interface AuthOutcome {

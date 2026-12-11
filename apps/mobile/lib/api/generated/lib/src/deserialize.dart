@@ -4,9 +4,12 @@ import 'package:cfrms_api/src/model/boundary_feature.dart';
 import 'package:cfrms_api/src/model/boundary_feature_collection.dart';
 import 'package:cfrms_api/src/model/boundary_geometry.dart';
 import 'package:cfrms_api/src/model/boundary_properties.dart';
+import 'package:cfrms_api/src/model/change_password_request.dart';
 import 'package:cfrms_api/src/model/config_projection_response.dart';
 import 'package:cfrms_api/src/model/health_response.dart';
 import 'package:cfrms_api/src/model/job_health_summary.dart';
+import 'package:cfrms_api/src/model/login_request.dart';
+import 'package:cfrms_api/src/model/me_response.dart';
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
@@ -45,6 +48,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BoundaryGeometry.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BoundaryProperties':
           return BoundaryProperties.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ChangePasswordRequest':
+          return ChangePasswordRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfigProjectionResponse':
           return ConfigProjectionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthResponse':
@@ -57,12 +62,19 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'JobRunStatus':
           
           
+        case 'LoginRequest':
+          return LoginRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MeResponse':
+          return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentCategoriesResponse':
           return ResidentCategoriesResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentCategoryItem':
           return ResidentCategoryItem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentDomainItem':
           return ResidentDomainItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'Role':
+          
+          
         case 'UploadResponse':
           return UploadResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         default:

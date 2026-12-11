@@ -48,13 +48,14 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getConfigApi();
+final api = CfrmsApi().getAuthApi();
+final LoginRequest loginRequest = ; // LoginRequest | 
 
 try {
-    final response = await api.getConfig();
+    final response = await api.login(loginRequest);
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling ConfigApi->getConfig: $e\n");
+    print("Exception when calling AuthApi->login: $e\n");
 }
 
 ```
@@ -65,9 +66,13 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
+[*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
+[*MeApi*](doc/MeApi.md) | [**changePassword**](doc/MeApi.md#changepassword) | **POST** /api/v1/me/password | Change password
+[*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
@@ -81,14 +86,18 @@ Class | Method | HTTP request | Description
  - [BoundaryFeatureCollection](doc/BoundaryFeatureCollection.md)
  - [BoundaryGeometry](doc/BoundaryGeometry.md)
  - [BoundaryProperties](doc/BoundaryProperties.md)
+ - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
  - [JobHealthSummary](doc/JobHealthSummary.md)
  - [JobRunStatus](doc/JobRunStatus.md)
+ - [LoginRequest](doc/LoginRequest.md)
+ - [MeResponse](doc/MeResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
+ - [Role](doc/Role.md)
  - [UploadResponse](doc/UploadResponse.md)
 
 

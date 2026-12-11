@@ -27,10 +27,16 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.db.ReadOnlyTransactionFilter;
+import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorMessages;
+import com.cfrms.api.core.error.BusinessException;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.Cookie;
@@ -52,6 +58,12 @@ class SessionAuthenticationFilterIT {
 
 	@Autowired
 	private SessionService sessionService;
+
+	@Autowired
+	private SessionRepository sessionRepository;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	@Autowired
 	private SessionAuthenticationFilter sessionAuthenticationFilter;
@@ -289,6 +301,39 @@ class SessionAuthenticationFilterIT {
 				.cookie(new Cookie(authProperties.cookieName(), session.rawToken())))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+	}
+
+	@Test
+	void targetedTouchNeverResurrectsOldTokenHashAfterRotation() {
+		UUID officerId = authProbeSupport.insertUser(Role.WARD_OFFICER);
+		CreatedSession session = authProbeSupport.createSession(officerId, Role.WARD_OFFICER);
+		String oldHash = SessionService.hashToken(session.rawToken());
+
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+		String rotatedRawToken = tx.execute(status -> sessionService.rotateSessionToken(session.sessionId()));
+		assertThat(rotatedRawToken).isNotBlank().isNotEqualTo(session.rawToken());
+		String rotatedHash = SessionService.hashToken(rotatedRawToken);
+
+		// A stale concurrent touch computed with the old token hash must update 0 rows and keep rotatedHash.
+		Integer touched = tx.execute(status -> sessionRepository.touchIfTokenMatches(
+			session.sessionId(),
+			oldHash,
+			Instant.now(),
+			Instant.now().plus(4, ChronoUnit.HOURS)
+		));
+		assertThat(touched).isZero();
+		assertThat(authProbeSupport.getSessionTokenHash(session.sessionId())).isEqualTo(rotatedHash);
+
+		// Rotating or verifying a missing session throws 401 UNAUTHENTICATED.
+		UUID missingSessionId = UUID.randomUUID();
+		assertThatThrownBy(() -> tx.executeWithoutResult(status -> sessionService.rotateSessionToken(missingSessionId)))
+			.isInstanceOf(BusinessException.class)
+			.extracting(ex -> ((BusinessException) ex).getCode())
+			.isEqualTo(ApiErrorCode.UNAUTHENTICATED);
+		assertThatThrownBy(() -> tx.executeWithoutResult(status -> sessionService.requireSessionExists(missingSessionId)))
+			.isInstanceOf(BusinessException.class)
+			.extracting(ex -> ((BusinessException) ex).getCode())
+			.isEqualTo(ApiErrorCode.UNAUTHENTICATED);
 	}
 
 	private static int indexOf(List<Filter> filters, Class<?> filterClass) {

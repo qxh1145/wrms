@@ -14,4 +14,6 @@ interface UserRepository extends JpaRepository<UserEntity, UUID> {
 	boolean existsByRole(Role role);
 
 	boolean existsByUsernameIgnoreCase(String username);
+
+	Optional<UserEntity> findByUsernameIgnoreCase(String username);
 }

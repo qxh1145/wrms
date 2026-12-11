@@ -5,7 +5,8 @@ import { initializeWebApi } from '../api/client';
 export function initializeApiForWeb(): void {
   initializeWebApi(() => {
     queryClient.clear();
-    if (window.location.pathname !== '/login') {
+    const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (normalizedPath !== '/login') {
       void router.navigate('/login', { replace: true });
     }
   });

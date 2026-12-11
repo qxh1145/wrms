@@ -1,6 +1,6 @@
 import { Alert } from 'antd';
 
-import { ApiRequestError } from '../api/errors';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
 
 interface ApiErrorPanelProps {
   error: unknown;
@@ -8,10 +8,11 @@ interface ApiErrorPanelProps {
 
 export function ApiErrorPanel({ error }: ApiErrorPanelProps) {
   const apiError = error instanceof ApiRequestError ? error.apiError : undefined;
+  const apiMessage = apiError?.message?.trim();
   const message =
-    apiError?.message ??
-    (error instanceof TypeError
-      ? 'Không thể kết nối đến máy chủ. Vui lòng thử lại.'
+    apiMessage ||
+    (error instanceof ApiNetworkError
+      ? error.message
       : 'Không thể tải dữ liệu. Vui lòng thử lại.');
   const fields = apiError?.fields ?? [];
 
