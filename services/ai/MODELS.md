@@ -40,6 +40,10 @@ Quy tắc chọn: chỉ ghi **dùng** khi giấy phép cho phép sửa và phân
 | Medical Waste (kiettuan, Roboflow) | <https://universe.roboflow.com/kiettuan/medical-waste-esp95-j2feq> | Detection, 122 ảnh; lớp gauze, swab, syringe | CC BY 4.0 | **Dùng** | Khớp trực tiếp bông băng, bơm tiêm. Bộ nhỏ, cần gộp với Medical Waste 4.0. |
 | Medical Waste 4.0 (Annotated) | <https://www.kaggle.com/datasets/dsaivarun/medical-waste-dataset-annotated> | Detection, COCO và VOC; 13 lớp | CC BY 4.0 | **Dùng** (chờ kiểm danh sách lớp) | Bổ sung lớp y tế. Cần mở danh sách 13 lớp để xác định lớp nào map được vào bảng lớp bên dưới (đặc biệt chai lọ thuốc, kim tiêm). |
 | SWiM3 | <https://github.com/Burhan-Ahmed/SWiM3-Dataset> | Detection, 6.429 ảnh điện thoại | Chỉ cho nghiên cứu và giáo dục | **Loại** | Giấy phép không nằm trong danh sách cho phép. |
+| Bulky (school, Roboflow) | <https://universe.roboflow.com/school-xysvc/bulky> | Detection, 799 ảnh; chair, table, sofa | CC BY 4.0 | **Dùng** (chờ xem ảnh mẫu) | Nguồn duy nhất tìm được cho rác cồng kềnh. Cần xem ảnh mẫu: nếu phần lớn là ảnh trong nhà thì chỉ dùng như dữ liệu phụ. Chưa có nệm, tủ, đồ điện lớn. |
+| battery (car, Roboflow) | <https://universe.roboflow.com/car-dpfvx/battery-wfmqr> | Detection, 792 ảnh | CC BY 4.0 | **Dùng** (chờ xem ảnh mẫu) | Ứng viên cho ắc quy. Trang không mô tả loại pin; cần xem ảnh mẫu để xác nhận là ắc quy xe trước khi gán vào `car_battery`, nếu là pin nhỏ thì gán vào `battery`. |
+| light tube (thinkkeng, Roboflow) | <https://universe.roboflow.com/thinkkeng/light-tube> | Detection, 98 ảnh bóng đèn tuýp huỳnh quang | CC BY 4.0 | **Dùng** | Khớp trực tiếp bóng đèn huỳnh quang. Bộ rất nhỏ, cần gộp với E-Waste. |
+| E-Waste (Student, Roboflow) | <https://universe.roboflow.com/student-esos5/e-waste-u7rro> | Detection, khoảng 1.000 ảnh; battery, bulb, cable | CC BY 4.0 | **Dùng** | Bổ sung pin và bóng đèn. Lớp `bulb` gồm cả bóng thường: chỉ lấy ảnh bóng huỳnh quang/compact vào `fluorescent_lamp`, phần còn lại bỏ. Lớp `cable` bỏ. |
 | Illegal Dumping (đô thị Bangladesh) | <https://data.mendeley.com/datasets/rkh7nz2rcp> | Phân loại, 804 ảnh (có rác / sạch / sạch dễ nhầm) | Chưa xác nhận | **Chưa quyết định** | Có thể hữu ích để đo Nhãn ảnh "rác" (Story 3.14) chứ không cho YOLOv8n; ghi giấy phép trước khi dùng. |
 
 ## Bảng lớp → nguồn dữ liệu (Story 3.2)
@@ -49,15 +53,15 @@ Tên lớp YOLO dự kiến dùng `snake_case` khớp `wasteTypes` trong `contra
 | Lớp WRMS | Nhóm | Lấy từ dataset | Lớp nguồn được gộp |
 | --- | --- | --- | --- |
 | Rác thường (`general_waste`) | Thường | TACO | Toàn bộ lớp TACO trừ các lớp được tách riêng bên dưới |
-| Rác xây dựng (`construction_waste`) | Xây dựng | CODD | bricks, concrete, tiles, stones, plaster boards, foaming insulation (gỗ, ống: cần nhóm chốt) |
-| Rác cồng kềnh (`bulky_waste`) | Cồng kềnh | — | **Chưa có dữ liệu** |
-| Pin (`battery`) | Nguy hại | TACO (lớp Battery, nếu đủ mẫu) | Battery |
-| Ắc quy (`car_battery`) | Nguy hại | — | **Chưa có dữ liệu** |
-| Bóng đèn huỳnh quang (`fluorescent_lamp`) | Nguy hại | — | **Chưa có dữ liệu** |
-| Can hoặc chai hóa chất (`chemical_container`) | Nguy hại | — | **Chưa có dữ liệu** |
+| Rác xây dựng (`construction_waste`) | Xây dựng | CODD | bricks, concrete, tiles, stones, plaster boards, foaming insulation, wood, pipes (nhóm chốt gộp ngày 12/12/2026); bỏ plastics, general waste |
+| Rác cồng kềnh (`bulky_waste`) | Cồng kềnh | Bulky (school) | chair, table, sofa |
+| Pin (`battery`) | Nguy hại | TACO; E-Waste (Student) | Battery; battery |
+| Ắc quy (`car_battery`) | Nguy hại | battery (car), nếu ảnh mẫu là ắc quy xe | battery |
+| Bóng đèn huỳnh quang (`fluorescent_lamp`) | Nguy hại | light tube (thinkkeng); E-Waste (Student) | Fluorescent light; bulb (chỉ bóng huỳnh quang/compact) |
+| Can hoặc chai hóa chất (`chemical_container`) | Nguy hại | — | **Chưa có dữ liệu** (đã tìm 12/12/2026, không có bộ phù hợp). Phương án: nhóm tự chụp ảnh huấn luyện dàn dựng (can, chai rỗng dán nhãn), tách hẳn khỏi bộ đánh giá |
 | Kim tiêm (`needle`) | Y tế | Medical Waste 4.0 (chờ kiểm lớp) | — |
 | Bơm tiêm (`syringe`) | Y tế | Medical Waste (kiettuan); Medical Waste 4.0 | syringe |
 | Bông băng y tế (`gauze`) | Y tế | Medical Waste (kiettuan); Medical Waste 4.0 | gauze, swab |
 | Chai lọ thuốc (`medicine_bottle`) | Y tế | Medical Waste 4.0 (chờ kiểm lớp) | — |
 
-Lớp "chưa có dữ liệu" không được huấn luyện; báo cáo Story 3.10 ghi rõ model không nhận diện các lớp này. Nhóm có thể bổ sung nguồn (ví dụ bộ trên Roboflow Universe có giấy phép CC BY 4.0) bằng cách thêm một dòng vào bảng dataset ứng viên trước khi dùng.
+Các bộ Roboflow có số ảnh nhỏ; ghi số mẫu thật của từng lớp sau khi gộp vào cấu hình huấn luyện. Lớp "chưa có dữ liệu" không được huấn luyện; báo cáo Story 3.10 ghi rõ model không nhận diện các lớp này. Nhóm có thể bổ sung nguồn (ví dụ bộ trên Roboflow Universe có giấy phép CC BY 4.0) bằng cách thêm một dòng vào bảng dataset ứng viên trước khi dùng.
