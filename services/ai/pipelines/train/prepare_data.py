@@ -99,9 +99,21 @@ def find_image(root, start, name):
     return None
 
 
+def find_file(root, rel):
+    """File nhãn theo đường dẫn trong config; zip có thể bọc thêm thư mục nên tìm theo tên nếu không khớp."""
+    if (root / rel).is_file():
+        return root / rel
+    hits = sorted(p for p in root.rglob(Path(rel).name) if p.is_file())
+    hits = [p for p in hits if p.as_posix().endswith("/" + rel)] or hits
+    if len(hits) != 1:
+        found = [h.relative_to(root).as_posix() for h in hits]
+        raise SystemExit(f"{root.name}: không xác định được file {rel!r}, tìm thấy: {found}")
+    return hits[0]
+
+
 def read_coco(root, ds, stats, cfg):
     for rel in ds["annotations"]:
-        ann_path = root / rel
+        ann_path = find_file(root, rel)
         data = json.loads(ann_path.read_text(encoding="utf-8"))
         split = SPLIT_ALIASES.get(ann_path.stem)
         cats = {c["id"]: c["name"] for c in data["categories"]}

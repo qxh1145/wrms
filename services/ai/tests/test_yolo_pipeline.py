@@ -206,6 +206,16 @@ def test_find_image_does_not_guess_between_same_named_files(tmp_path):
     assert pd.find_image(tmp_path, ann, "000002.jpg") is not None
 
 
+def test_find_file_handles_extra_top_folder(tmp_path):
+    (tmp_path / "TACO-master/data").mkdir(parents=True)
+    (tmp_path / "TACO-master/data/annotations.json").write_text("{}")
+    assert pd.find_file(tmp_path, "original/annotations.json") == tmp_path / "TACO-master/data/annotations.json"
+    (tmp_path / "other").mkdir()
+    (tmp_path / "other/annotations.json").write_text("{}")
+    with pytest.raises(SystemExit, match="TACO-master/data/annotations.json"):
+        pd.find_file(tmp_path, "original/annotations.json")
+
+
 def test_prepare_stops_on_sha256_mismatch(fake_data):
     root, work, cfg = fake_data
     make_zip(root / "raw/codd/codd.zip", {"other.txt": "x"})
