@@ -219,20 +219,6 @@ def map_labels(labels, class_map, class_index, original):
     return kept, dropped
 
 
-def drop_augmented(records, per_dataset):
-    """Roboflow export nhiều bản tăng cường (`.rf.`) của một ảnh gốc; Ultralytics tự tăng cường mỗi epoch
-    nên trong train chỉ giữ một bản cho mỗi ảnh gốc."""
-    seen, kept = set(), []
-    for r in sorted(records, key=lambda r: r["image"]):
-        key = r["dataset"], r["original"]
-        if r["split"] == "train" and ".rf." in r["image"].name and key in seen:
-            per_dataset[r["dataset"]]["augmented_dropped"] += 1
-            continue
-        seen.add(key)
-        kept.append(r)
-    return kept
-
-
 def write_image(src, dst, max_size):
     """Ảnh có cạnh dài hơn max_size thì lưu bản thu nhỏ để mỗi epoch không phải giải mã ảnh lớn; còn lại chép nguyên.
 
@@ -307,7 +293,7 @@ def prepare(data_root, work_dir, cfg):
     records, per_dataset = [], {}
     for ds_id, ds in cfg["datasets"].items():
         st = per_dataset[ds_id] = {
-            "odbl_excluded": 0, "dropped_images": 0, "background": 0, "augmented_dropped": 0,
+            "odbl_excluded": 0, "dropped_images": 0, "background": 0,
             "dropped_labels": Counter(), "problems": Counter(),
         }
         root = raw_dir / ds_id
@@ -329,8 +315,6 @@ def prepare(data_root, work_dir, cfg):
             st["background"] += not labels
             records.append({"dataset": ds_id, "image": image, "split": split, "original": original, "boxes": boxes})
     moved, resplit = assign_splits(records, cfg["split"], cfg["seed"])
-    if not cfg["keep_roboflow_augmented"]:
-        records = drop_augmented(records, per_dataset)
 
     shutil.rmtree(out, ignore_errors=True)
     per_class = {c: {s: {"images": 0, "labels": 0} for s in SPLITS} for c in classes}
@@ -401,15 +385,14 @@ def stats_markdown(stats):
         "",
         "### Theo dataset",
         "",
-        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh nền | Ảnh bỏ (hết nhãn) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Bản tăng cường Roboflow bỏ (train) | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- | --- |",
+        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh nền | Ảnh bỏ (hết nhãn) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
     ]
     for ds_id, st in stats["per_dataset"].items():
         images = st.get("images", {})
         lines.append(
             f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['background']} | "
             f"{st['dropped_images']} | {st['odbl_excluded']} | {st['moved_groups']} | {'có' if st['resplit'] else '—'} | "
-            f"{st['augmented_dropped']} | "
             f"{join(st['dropped_labels'])} | {join(st['problems'])} |"
         )
     return "\n".join(lines) + "\n"

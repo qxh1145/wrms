@@ -13,8 +13,6 @@ min_labels_per_class: 50
 # Ảnh có cạnh dài hơn mức này được lưu bản thu nhỏ trong yolo/ (bằng train.imgsz: Ultralytics cũng thu về imgsz
 # khi nạp ảnh). Đổi imgsz thì đổi theo. 0 = chép nguyên ảnh, chỉ dùng cho test.
 max_image_size: 640
-# false: trong train chỉ giữ một bản cho mỗi ảnh gốc Roboflow (`.rf.`), vì Ultralytics tự tăng cường.
-keep_roboflow_augmented: false
 
 # Lớp WRMS theo thứ tự cố định (thứ tự = chỉ số lớp YOLO) và nhóm của từng lớp.
 # Nhóm: general (thường), construction (xây dựng), bulky (cồng kềnh), hazardous (nguy hại), medical (y tế).

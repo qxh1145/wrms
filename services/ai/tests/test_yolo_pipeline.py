@@ -184,16 +184,13 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert codd["dropped_images"] == 2 and codd["dropped_labels"] == {"plastic": 2, "brick (không có box)": 1}
     assert not list(out.glob("labels/*/codd__CODD_JPEGImages_x3.txt"))
     assert stats["per_dataset"]["battery-automotive"]["moved_groups"] == 1
-    # p1 có 3 bản tăng cường (2 train + 1 valid dồn về train): chỉ giữ một
-    assert stats["per_dataset"]["battery-automotive"]["augmented_dropped"] == 2
 
     labels = {p.stem: (p.parent.name, p.read_text()) for p in out.glob("labels/*/*.txt")}
     assert labels["taco__original_batch_1_000009"][1] == ""
     assert labels["taco__original_batch_1_000000"][1] == "3 0.200000 0.200000 0.200000 0.200000\n"
     assert labels["codd__CODD_JPEGImages_x1"][1] == "1 0.200000 0.300000 0.200000 0.400000\n"
     assert labels["battery-automotive__test_images_p3_jpg.rf.eee"] == ("test", "4 0.300000 0.350000 0.400000 0.500000\n")
-    assert [k for k in labels if "p1_jpg" in k] == ["battery-automotive__train_images_p1_jpg.rf.aaa"]
-    assert labels["battery-automotive__train_images_p1_jpg.rf.aaa"][0] == "train"
+    assert labels["battery-automotive__valid_images_p1_jpg.rf.ccc"][0] == "train"
 
     splits_by_original = {}
     for stem, (split, _) in labels.items():
@@ -202,14 +199,6 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert splits_by_original == {"p1_jpg": {"train"}, "p2_jpg": {"val"}, "p3_jpg": {"test"}}
     assert all(p.is_file() and not p.is_symlink() for p in out.glob("images/*/*"))
     assert "| `car_battery` | hazardous |" in (out / "stats.md").read_text(encoding="utf-8")
-
-
-def test_keep_roboflow_augmented_keeps_every_copy(fake_data):
-    root, work, cfg = fake_data
-    cfg["keep_roboflow_augmented"] = True
-    stats = pd.prepare(root, work, cfg)
-    assert stats["per_dataset"]["battery-automotive"]["augmented_dropped"] == 0
-    assert len(list((work / "yolo/labels/train").glob("battery-automotive__*p1_jpg*"))) == 3
 
 
 def test_write_image_shrinks_large_images_and_applies_exif(tmp_path):
