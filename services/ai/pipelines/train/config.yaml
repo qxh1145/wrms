@@ -1,0 +1,128 @@
+# Story 3.5: cấu hình chuẩn bị dữ liệu và tinh chỉnh YOLOv8n.
+# Nguồn sự thật: services/ai/MODELS.md ("Dataset ứng viên", "Bảng lớp → nguồn dữ liệu").
+# sha256 và version chép từ WRMS-datasets/MANIFEST.csv (12/12/2026); prepare_data.py kiểm lại cả hai.
+
+seed: 3505
+# Tỉ lệ chia theo ảnh gốc, chỉ dùng cho bộ không có split sẵn (TACO, CODD).
+split: {train: 0.8, val: 0.1, test: 0.1}
+# 466/1.500 ảnh TACO ghi "ODBL (c) OpenLitterMap & Contributors", nhóm chưa quyết định: mặc định loại.
+include_taco_odbl: false
+# Lớp có ít nhãn hơn mức này, hoặc không có nhãn trong val/test, thì prepare_data.py dừng để nhóm quyết định
+# (không tự bỏ lớp). 0 tắt cả hai kiểm, chỉ dùng cho test.
+min_labels_per_class: 50
+
+# Lớp WRMS theo thứ tự cố định (thứ tự = chỉ số lớp YOLO) và nhóm của từng lớp.
+# Nhóm: general (thường), construction (xây dựng), bulky (cồng kềnh), hazardous (nguy hại), medical (y tế).
+# Chưa có dữ liệu nên không huấn luyện: chemical_container (hazardous), needle (medical).
+classes:
+  general_waste: general
+  construction_waste: construction
+  bulky_waste: bulky
+  battery: hazardous
+  car_battery: hazardous
+  fluorescent_lamp: hazardous
+  syringe: medical
+  gauze: medical
+  medicine_bottle: medical
+
+train:
+  model: yolov8n.pt
+  imgsz: 640
+  epochs: 100
+  batch: 16
+  patience: 20
+
+# Lớp nguồn → lớp WRMS. Lớp nguồn không có trong bảng thì bỏ nhãn. "*" = mọi lớp còn lại.
+# {to: <lớp>, only: [<ảnh gốc>]} = chỉ giữ nhãn trên các ảnh gốc đã xem tay.
+datasets:
+  taco:
+    version: GitHub master (commit 70479ad9adc3); chỉ dùng original/, không dùng bản Roboflow v16 1 lớp
+    sha256: 49489c154121097458bcc424c7438a21be86272703fe5b0827b3fe1890fecc6a
+    format: coco
+    annotations: [original/annotations.json]
+    classes:
+      Battery: battery
+      "*": general_waste
+  codd:
+    version: V3 (DOI 10.17632/wds85kt64j.3)
+    sha256: 6e9c77dd56b90c9b9552dc33fc9cec4974c8710bf278f6a7d93f6ddbf3cdcdd3
+    format: voc
+    classes:
+      brick: construction_waste
+      concrete: construction_waste
+      tile: construction_waste
+      stone: construction_waste
+      gypsum_board: construction_waste
+      foam: construction_waste
+      wood: construction_waste
+      pipes: construction_waste
+  medwaste-kiettuan:
+    version: Roboflow v1
+    sha256: 1a83a4397bdfd640213a30a712c218950bbb9c55232db8903e3173841b4de2da
+    format: yolo
+    classes:
+      gauze: gauze
+      swab: gauze
+      syringe: syringe
+  medwaste-4:
+    version: Kaggle version 1
+    sha256: cb527ca41831534c8a9afdc21764626b63c08734cc655e81115bffaec1c1002e
+    format: coco
+    # Chỉ đọc bản COCO; bỏ bản VOC (cùng dữ liệu) và train_smoke.json (tập con của train).
+    annotations:
+      - Medical Waste dataset/annotations/coco/train.json
+      - Medical Waste dataset/annotations/coco/val.json
+      - Medical Waste dataset/annotations/coco/test.json
+    classes:
+      gauze: gauze
+  bulky:
+    version: Roboflow v1
+    sha256: 504b821640c17d4382d12537d24527c483a2a45ba728bceba64f4c590371f955
+    format: yolo
+    classes:
+      chair: bulky_waste
+      i: bulky_waste  # trang Roboflow hiển thị "table"
+      sofa: bulky_waste
+  battery-car:
+    version: Roboflow v1
+    sha256: 2858cd1cc0e5a8245be07b8d9d204331a0b5ddd776598a5f26efbde53a168d33
+    format: yolo
+    classes:
+      batterys: battery  # 20/20 ảnh xem tay là pin nhỏ, không phải ắc quy
+  light-tube:
+    version: Roboflow v1
+    sha256: a7ab256ec4be3d0287e50087645f0c1e340ab0f03912f49ee5320f557bda1923
+    format: yolo
+    classes:
+      fluorescent-light: fluorescent_lamp
+  ewaste:
+    version: Roboflow v6
+    sha256: 5a5212194a912c03ff6eaad2dd8202e5dc32b114b98002d3821e76185f085acc
+    format: yolo
+    classes:
+      Battery: battery
+      # Chỉ bóng huỳnh quang/compact. Chưa ai xem tay nên danh sách rỗng: bỏ toàn bộ Light-bulb.
+      Light-bulb: {to: fluorescent_lamp, only: []}
+  syringe-seg:
+    version: Roboflow v15 (polygon)
+    sha256: bf26e204a31cd5424b22ebdf4d51071e7ee630555021e8e03975bf7d6f3abe70
+    format: yolo
+    classes:
+      syringe: syringe
+  battery-automotive:
+    version: Roboflow v7 (polygon)
+    sha256: 2fb4966fed6fb2653bf1489417a622413216fe90fd068d286d68d6d754d91860
+    format: yolo
+    classes:
+      Automotive Battery: car_battery
+      Bike Battery: car_battery  # chờ nhóm xác nhận (MODELS.md)
+      Dry Cell: battery
+      Laptop Battery: battery
+      Smartphone Battery: battery
+  medicine-vial:
+    version: Roboflow v1
+    sha256: b7f615f2de735d8c479763bcfc1a39524f91c6848dc03d7d8685643b790333c3
+    format: yolo
+    classes:
+      "0": medicine_bottle  # nghĩa lớp 0/1 chưa rõ, chờ nhóm xác nhận
+      "1": medicine_bottle
