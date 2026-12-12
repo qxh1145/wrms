@@ -34,14 +34,18 @@ def git_commit():
         return "không rõ"
 
 
-def write_report(path, cfg, hp, args, trainer, best, metrics):
+def write_report(path, cfg, hp, args, run_dir, best, metrics):
     groups = cfg["classes"]
     names = metrics.names
     per_class = {names[c]: metrics.box.class_result(i) for i, c in enumerate(metrics.box.ap_class_index)}
     smoke = args.fraction < 1
-    device = str(trainer.device)
-    if trainer.device.type == "cuda":
-        device += f" ({torch.cuda.get_device_name(trainer.device)})"
+    if args.device in ("cpu", "mps") or not torch.cuda.is_available():
+        device = args.device or "cpu"
+    else:
+        device = f"cuda ({torch.cuda.get_device_name(0)})"
+    # results.csv lặp dòng epoch sau khi chạy tiếp (--resume): lấy epoch lớn nhất
+    rows = (run_dir / "results.csv").read_text(encoding="utf-8").splitlines()[1:]
+    epochs_run = max(int(float(r.split(",")[0])) for r in rows)
     stats_md = args.data.parent / "stats.md"
 
     lines = [f"# Huấn luyện YOLOv8n ({date.today().isoformat()})", ""]
@@ -52,7 +56,7 @@ def write_report(path, cfg, hp, args, trainer, best, metrics):
         f"- Môi trường: Python {platform.python_version()}, ultralytics {ultralytics.__version__}, "
         f"torch {torch.__version__}, thiết bị {device}",
         f"- Siêu tham số: model `{hp['model']}`, imgsz {hp['imgsz']}, epochs {hp['epochs']} "
-        f"(chạy {trainer.epoch + 1}), batch {hp['batch']}, patience {hp['patience']}, seed {cfg['seed']}, "
+        f"(chạy {epochs_run}), batch {hp['batch']}, patience {hp['patience']}, seed {cfg['seed']}, "
         f"fraction {args.fraction}",
         f"- Trọng số: `{best.name}`, SHA-256 `{sha256(best)}`, modelVersion `{weights_version(best)}`",
         f"- TACO ODbL: `include_taco_odbl: {str(cfg['include_taco_odbl']).lower()}`",
@@ -118,27 +122,34 @@ def main():
     parser.add_argument("--fraction", type=float, default=1.0, help="phần tập train dùng; <1 chỉ để chạy thử")
     parser.add_argument("--device", help="vd 0, cpu; mặc định để Ultralytics tự chọn")
     parser.add_argument("--project", type=Path, default=AI_ROOT / "runs")
+    parser.add_argument("--name", default=f"wrms-yolov8n-{date.today().isoformat()}", help="tên lần chạy trong --project")
+    parser.add_argument("--resume", action="store_true",
+                        help="có <project>/<name>/weights/last.pt thì chạy tiếp từ đó (phiên Colab bị ngắt)")
     parser.add_argument("--report-dir", type=Path, default=AI_ROOT / "eval" / "reports")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
     hp = cfg["train"] | {k: v for k in ("epochs", "batch") if (v := getattr(args, k)) is not None}
-    name = f"wrms-yolov8n-{date.today().isoformat()}"
-    model = YOLO(hp["model"])
-    model.train(
-        data=str(args.data), imgsz=hp["imgsz"], epochs=hp["epochs"], batch=hp["batch"], patience=hp["patience"],
-        seed=cfg["seed"], deterministic=True, fraction=args.fraction, device=args.device,
-        project=str(args.project.resolve()), name=name, exist_ok=True,
-    )
-    trainer = model.trainer
-    best = Path(trainer.best)
+    run_dir = args.project.resolve() / args.name
+    last = run_dir / "weights" / "last.pt"
+    if args.resume and last.is_file():
+        # Ultralytics đặt epoch = -1 khi đã train xong; khi đó chỉ đo lại trên tập test.
+        if torch.load(last, map_location="cpu", weights_only=False).get("epoch", -1) != -1:
+            YOLO(last).train(resume=True)
+    else:
+        YOLO(hp["model"]).train(
+            data=str(args.data), imgsz=hp["imgsz"], epochs=hp["epochs"], batch=hp["batch"], patience=hp["patience"],
+            seed=cfg["seed"], deterministic=True, fraction=args.fraction, device=args.device,
+            project=str(args.project.resolve()), name=args.name, exist_ok=True,
+        )
+    best = run_dir / "weights" / "best.pt"
     metrics = YOLO(best).val(
         data=str(args.data), split="test", imgsz=hp["imgsz"], batch=hp["batch"], device=args.device,
-        project=str(args.project.resolve()), name=f"{name}-test", exist_ok=True,
+        project=str(args.project.resolve()), name=f"{args.name}-test", exist_ok=True,
     )
     suffix = "-smoke" if args.fraction < 1 else ""
     report = args.report_dir / f"train-{date.today().isoformat()}{suffix}.md"
-    write_report(report, cfg, hp, args, trainer, best, metrics)
+    write_report(report, cfg, hp, args, run_dir, best, metrics)
     print(f"Báo cáo: {report}\nTrọng số: {best}\nmodelVersion: {weights_version(best)}")
 
 
