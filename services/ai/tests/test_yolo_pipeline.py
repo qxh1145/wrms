@@ -160,6 +160,7 @@ def fake_data(tmp_path):
     cfg = pd.load_config()
     cfg["datasets"] = {k: cfg["datasets"][k] for k in ("taco", "codd", "battery-automotive")}
     cfg["min_labels_per_class"] = 0
+    cfg["max_image_size"] = 0  # ảnh giả không phải JPEG thật
     rows = ["id,ten,sha256"]
     for ds_id, ds in cfg["datasets"].items():
         ds["sha256"] = pd.sha256(root / f"raw/{ds_id}/{ds_id}.zip")
@@ -196,8 +197,22 @@ def test_prepare_builds_yolo_dataset(fake_data):
         if m := re.search(r"images_(.+)\.rf\.", stem):
             splits_by_original.setdefault(m[1], set()).add(split)
     assert splits_by_original == {"p1_jpg": {"train"}, "p2_jpg": {"val"}, "p3_jpg": {"test"}}
-    assert all(p.is_symlink() for p in out.glob("images/*/*"))
+    assert all(p.is_file() and not p.is_symlink() for p in out.glob("images/*/*"))
     assert "| `car_battery` | hazardous |" in (out / "stats.md").read_text(encoding="utf-8")
+
+
+def test_write_image_shrinks_large_images_and_applies_exif(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    big, small = tmp_path / "big.jpg", tmp_path / "small.jpg"
+    exif = Image.Exif()
+    exif[0x0112] = 6  # xoay 90°: ảnh lưu 1200x600, hiển thị 600x1200
+    Image.new("RGB", (1200, 600)).save(big, exif=exif)
+    Image.new("RGB", (300, 200)).save(small)
+    pd.write_image(big, tmp_path / "out_big.jpg", 640)
+    pd.write_image(small, tmp_path / "out_small.jpg", 640)
+    with Image.open(tmp_path / "out_big.jpg") as im:
+        assert im.size == (320, 640) and not im.getexif().get(0x0112)
+    assert (tmp_path / "out_small.jpg").read_bytes() == small.read_bytes()
 
 
 def test_prepare_stops_when_dataset_images_are_missing(fake_data):

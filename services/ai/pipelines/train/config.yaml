@@ -10,6 +10,9 @@ include_taco_odbl: false
 # Lớp có ít nhãn hơn mức này, hoặc không có nhãn trong val/test, thì prepare_data.py dừng để nhóm quyết định
 # (không tự bỏ lớp). 0 tắt cả hai kiểm, chỉ dùng cho test.
 min_labels_per_class: 50
+# Ảnh có cạnh dài hơn mức này được lưu bản thu nhỏ trong yolo/ (bằng train.imgsz: Ultralytics cũng thu về imgsz
+# khi nạp ảnh). Đổi imgsz thì đổi theo. 0 = chép nguyên ảnh, chỉ dùng cho test.
+max_image_size: 640
 
 # Lớp WRMS theo thứ tự cố định (thứ tự = chỉ số lớp YOLO) và nhóm của từng lớp.
 # Nhóm: general (thường), construction (xây dựng), bulky (cồng kềnh), hazardous (nguy hại), medical (y tế).

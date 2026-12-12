@@ -137,9 +137,10 @@ def main():
         if torch.load(last, map_location="cpu", weights_only=False).get("epoch", -1) != -1:
             YOLO(last).train(resume=True)
     else:
+        # deterministic=False: chế độ tất định tắt cuDNN benchmark, train chậm hơn; seed vẫn cố định.
         YOLO(hp["model"]).train(
             data=str(args.data), imgsz=hp["imgsz"], epochs=hp["epochs"], batch=hp["batch"], patience=hp["patience"],
-            seed=cfg["seed"], deterministic=True, fraction=args.fraction, device=args.device,
+            seed=cfg["seed"], deterministic=False, fraction=args.fraction, device=args.device,
             project=str(args.project.resolve()), name=args.name, exist_ok=True,
         )
     best = run_dir / "weights" / "best.pt"

@@ -3,20 +3,22 @@
 Chạy từ services/ai:
     python -m pipelines.train.prepare_data --data-root <WRMS-datasets> --work-dir <thư mục cục bộ>
 
-Kết quả: <work-dir>/yolo/{images,labels}/{train,val,test}, data.yaml, stats.json, stats.md.
+Kết quả: <work-dir>/yolo/{images,labels}/{train,val,test}, data.yaml, stats.json, stats.md. yolo/ không trỏ về raw/
+(ảnh là bản chép hoặc bản thu nhỏ) nên có thể đóng gói lưu lại cho phiên Colab sau.
 """
 import argparse
+import concurrent.futures
 import csv
 import functools
 import hashlib
 import json
-import os
 import random
 import re
 import shutil
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
+from itertools import repeat
 from pathlib import Path
 
 import yaml
@@ -217,6 +219,30 @@ def map_labels(labels, class_map, class_index, original):
     return kept, dropped
 
 
+def write_image(src, dst, max_size):
+    """Ảnh có cạnh dài hơn max_size thì lưu bản thu nhỏ để mỗi epoch không phải giải mã ảnh lớn; còn lại chép nguyên.
+
+    Xoay theo EXIF trước khi thu nhỏ, như cv2.imread của Ultralytics làm với ảnh gốc. Ảnh PIL không đọc được thì
+    chép nguyên để Ultralytics báo ảnh hỏng như trước.
+    """
+    if max_size:
+        from PIL import Image, ImageOps  # có sẵn qua ultralytics
+
+        try:
+            with Image.open(src) as im:
+                if max(im.size) > max_size:
+                    im.draft("RGB", (max_size, max_size))  # JPEG: giải mã sẵn ở tỉ lệ nhỏ, nhanh hơn nhiều
+                    im = ImageOps.exif_transpose(im)
+                    im.thumbnail((max_size, max_size))
+                    if dst.suffix.lower() in (".jpg", ".jpeg") and im.mode not in ("RGB", "L"):
+                        im = im.convert("RGB")
+                    im.save(dst, quality=95)
+                    return
+        except OSError:
+            pass
+    shutil.copyfile(src, dst)
+
+
 def assign_splits(records, ratios, seed):
     """Chia theo ảnh gốc: mọi ảnh cùng (dataset, ảnh gốc) vào cùng một tập.
 
@@ -292,6 +318,7 @@ def prepare(data_root, work_dir, cfg):
 
     shutil.rmtree(out, ignore_errors=True)
     per_class = {c: {s: {"images": 0, "labels": 0} for s in SPLITS} for c in classes}
+    copies = []
     for r in records:
         rel = r["image"].relative_to(raw_dir / r["dataset"]).with_suffix("").as_posix()
         stem = r["dataset"] + "__" + re.sub(r"[^A-Za-z0-9._-]+", "_", rel)
@@ -301,12 +328,15 @@ def prepare(data_root, work_dir, cfg):
             raise SystemExit(f"Dừng: hai ảnh trùng tên sau khi đổi tên: {label_dst.name}")
         image_dst.parent.mkdir(parents=True, exist_ok=True)
         label_dst.parent.mkdir(parents=True, exist_ok=True)
-        os.symlink(r["image"].resolve(), image_dst)
+        copies.append((r["image"], image_dst))
         label_dst.write_text("".join(f"{c} {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n" for c, x, y, w, h in r["boxes"]))
         for c, n in Counter(classes[b[0]] for b in r["boxes"]).items():
             per_class[c][r["split"]]["images"] += 1
             per_class[c][r["split"]]["labels"] += n
         per_dataset[r["dataset"]].setdefault("images", Counter())[r["split"]] += 1
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        srcs, dsts = [c[0] for c in copies], [c[1] for c in copies]
+        list(pool.map(write_image, srcs, dsts, repeat(cfg["max_image_size"]), chunksize=64))
 
     for ds_id, st in per_dataset.items():
         st["moved_groups"] = moved[ds_id]
