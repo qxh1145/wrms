@@ -220,8 +220,9 @@ def map_labels(labels, class_map, class_index, original):
 def assign_splits(records, ratios, seed):
     """Chia theo ảnh gốc: mọi ảnh cùng (dataset, ảnh gốc) vào cùng một tập.
 
-    Bộ có split sẵn giữ split đó; ảnh gốc nằm ở nhiều split thì dồn cả nhóm về train.
-    Trả số nhóm ảnh gốc bị dồn, theo dataset.
+    Bộ có split sẵn giữ split đó; ảnh gốc nằm ở nhiều split thì dồn cả nhóm về train. Bộ có split sẵn nhưng
+    thiếu val hoặc test (export chỉ có train, hoặc mọi ảnh val/test trùng gốc với train) thì chia lại như bộ chưa chia.
+    Trả (số nhóm ảnh gốc bị dồn theo dataset, tập dataset bị chia lại).
     """
     given = defaultdict(set)
     for r in records:
@@ -235,6 +236,15 @@ def assign_splits(records, ratios, seed):
         else:
             chosen[key] = "train"
             moved[key[0]] += 1
+    kept = defaultdict(set)
+    for key, split in chosen.items():
+        kept[key[0]].add(split)
+    resplit = {ds_id for ds_id, splits in kept.items() if not {"val", "test"} <= splits}
+    for key in [k for k in chosen if k[0] in resplit]:
+        del chosen[key]
+        unsplit[key[0]].append(key)
+    for ds_id in resplit:
+        moved.pop(ds_id, None)
     for ds_id, keys in unsplit.items():
         keys.sort()
         random.Random(f"{seed}:{ds_id}").shuffle(keys)
@@ -244,7 +254,7 @@ def assign_splits(records, ratios, seed):
             chosen[key] = "train" if i < n_train else "val" if i < n_train + n_val else "test"
     for r in records:
         r["split"] = chosen[r["dataset"], r["original"]]
-    return moved
+    return moved, resplit
 
 
 def prepare(data_root, work_dir, cfg):
@@ -278,7 +288,7 @@ def prepare(data_root, work_dir, cfg):
                 continue
             st["background"] += not labels
             records.append({"dataset": ds_id, "image": image, "split": split, "original": original, "boxes": boxes})
-    moved = assign_splits(records, cfg["split"], cfg["seed"])
+    moved, resplit = assign_splits(records, cfg["split"], cfg["seed"])
 
     shutil.rmtree(out, ignore_errors=True)
     per_class = {c: {s: {"images": 0, "labels": 0} for s in SPLITS} for c in classes}
@@ -300,6 +310,7 @@ def prepare(data_root, work_dir, cfg):
 
     for ds_id, st in per_dataset.items():
         st["moved_groups"] = moved[ds_id]
+        st["resplit"] = ds_id in resplit
     stats = {"classes": cfg["classes"], "per_class": per_class, "per_dataset": per_dataset}
     out.mkdir(parents=True, exist_ok=True)
     (out / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -344,14 +355,14 @@ def stats_markdown(stats):
         "",
         "### Theo dataset",
         "",
-        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh nền | Ảnh bỏ (hết nhãn) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh nền | Ảnh bỏ (hết nhãn) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
     ]
     for ds_id, st in stats["per_dataset"].items():
         images = st.get("images", {})
         lines.append(
             f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['background']} | "
-            f"{st['dropped_images']} | {st['odbl_excluded']} | {st['moved_groups']} | "
+            f"{st['dropped_images']} | {st['odbl_excluded']} | {st['moved_groups']} | {'có' if st['resplit'] else '—'} | "
             f"{join(st['dropped_labels'])} | {join(st['problems'])} |"
         )
     return "\n".join(lines) + "\n"

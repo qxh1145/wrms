@@ -69,7 +69,7 @@ def test_split_keeps_every_original_in_one_split():
         {"dataset": "battery-car", "original": f"p{i}_jpg", "split": None}
         for i in range(200) for _ in range(3)
     ]
-    assert pd.assign_splits(records, {"train": 0.8, "val": 0.1, "test": 0.1}, 1) == {}
+    assert pd.assign_splits(records, {"train": 0.8, "val": 0.1, "test": 0.1}, 1) == ({}, set())
     by_original = {}
     for r in records:
         by_original.setdefault(r["original"], set()).add(r["split"])
@@ -83,9 +83,25 @@ def test_given_split_leak_moves_whole_original_to_train():
         {"dataset": "d", "original": "p1_jpg", "split": "train"},
         {"dataset": "d", "original": "p1_jpg", "split": "val"},
         {"dataset": "d", "original": "p2_jpg", "split": "test"},
+        {"dataset": "d", "original": "p3_jpg", "split": "val"},
     ]
-    assert pd.assign_splits(records, {"train": 0.8, "val": 0.1, "test": 0.1}, 1) == {"d": 1}
-    assert [r["split"] for r in records] == ["train", "train", "test"]
+    assert pd.assign_splits(records, {"train": 0.8, "val": 0.1, "test": 0.1}, 1) == ({"d": 1}, set())
+    assert [r["split"] for r in records] == ["train", "train", "test", "val"]
+
+
+def test_given_split_without_val_or_test_is_resplit_by_original():
+    records = [{"dataset": "syringe-seg", "original": f"s{i}_jpg", "split": "train"} for i in range(50) for _ in range(2)]
+    records += [
+        {"dataset": "kiettuan", "original": "k1_jpg", "split": "train"},
+        {"dataset": "kiettuan", "original": "k1_jpg", "split": "valid"},
+    ]
+    moved, resplit = pd.assign_splits(records, {"train": 0.8, "val": 0.1, "test": 0.1}, 1)
+    assert moved == {} and resplit == {"syringe-seg", "kiettuan"}
+    by_original = {}
+    for r in records:
+        by_original.setdefault((r["dataset"], r["original"]), set()).add(r["split"])
+    assert all(len(s) == 1 for s in by_original.values())
+    assert {next(iter(s)) for k, s in by_original.items() if k[0] == "syringe-seg"} == {"train", "val", "test"}
 
 
 def make_zip(path, files):
