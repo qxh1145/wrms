@@ -14,6 +14,8 @@ dependencies = [
 yolo = [
   "ultralytics==8.4.234",
   "pyyaml>=6,<7",
+  "torch",
+  "torchvision",
 ]
 
 [dependency-groups]
@@ -25,3 +27,13 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+# torch bản CPU cho AI Module (Docker, máy dev): không kéo thư viện NVIDIA CUDA. Colab dùng torch CUDA có sẵn.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

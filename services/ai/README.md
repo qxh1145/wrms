@@ -34,4 +34,4 @@ uv run --extra yolo python -m pipelines.train.train --data <thư mục cục b�
 
 `prepare_data` dừng nếu SHA-256 zip khác `MANIFEST.csv` hoặc có lớp dưới `min_labels_per_class` nhãn. `train` ghi báo cáo vào `eval/reports/train-<ngày>.md` (chạy thử với `--fraction` < 1 ghi `-smoke.md`, không commit).
 
-Chạy AI Module với model thật: `CFRMS_AI_YOLO_WEIGHTS=<đường dẫn best.pt> uv run --extra yolo uvicorn app.main:app`. Không đặt biến này thì AI Module chạy không có model và `GET /health` trả `"modelVersion": null`.
+Chạy AI Module với model thật: `CFRMS_AI_YOLO_WEIGHTS=<đường dẫn best.pt> uv run --extra yolo uvicorn app.main:app`. Không đặt biến này thì AI Module chạy không có model và `GET /health` trả `"modelVersion": null`. Docker image cài sẵn extra `yolo` (torch bản CPU); mount file trọng số vào container và đặt `CFRMS_AI_YOLO_WEIGHTS` tới đường dẫn đó.

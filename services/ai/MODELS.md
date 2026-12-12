@@ -14,7 +14,7 @@
 - Import boundary: only `pipelines/`
 - Weight license: trọng số gốc `yolov8n.pt` của Ultralytics theo AGPL-3.0 (cùng ngoại lệ M5); trọng số tinh chỉnh kế thừa AGPL-3.0 và giấy phép ghi công CC BY 4.0 của dataset.
 - Dataset: see "Dataset ứng viên" below; only datasets marked **dùng** may be used for training (Story 3.5). Lần huấn luyện: xem "Huấn luyện YOLOv8n (Story 3.5)".
-- Phụ thuộc gián tiếp của `ultralytics` có giấy phép ngoài Apache-2.0/MIT/BSD: matplotlib (PSF-based), pillow (MIT-CMU), ultralytics-thop và ultralytics-platform (AGPL-3.0), và trên Linux là thư viện NVIDIA CUDA (giấy phép riêng của NVIDIA) đi kèm torch. Người dùng duyệt ngày 12/12/2026 khi thêm extra `yolo` (Story 3.5).
+- Phụ thuộc gián tiếp của `ultralytics` có giấy phép ngoài Apache-2.0/MIT/BSD: matplotlib (PSF-based), pillow (MIT-CMU), ultralytics-thop và ultralytics-platform (AGPL-3.0). Người dùng duyệt ngày 12/12/2026 khi thêm extra `yolo` (Story 3.5). `uv.lock` lấy torch/torchvision bản CPU từ index PyTorch (`download.pytorch.org/whl/cpu`) nên không kéo thư viện NVIDIA CUDA (giấy phép riêng của NVIDIA); Colab dùng torch CUDA có sẵn của Colab. Docker image của AI Module cài extra `yolo`.
 
 ### Quyết định M5 (AGPL-3.0)
 
