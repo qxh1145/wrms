@@ -32,6 +32,8 @@ uv run --extra yolo python -m pipelines.train.train --data <thư mục cục b�
 uv run --extra yolo python -m pipelines.train.train --data <thư mục cục bộ>/yolo/data.yaml --epochs 1 --fraction 0.01 --device cpu
 ```
 
+Train bị ngắt giữa chừng: chạy lại cùng lệnh với `--name <tên lần chạy> --resume`; có `<project>/<name>/weights/last.pt` thì Ultralytics chạy tiếp từ epoch đang dở, đã train xong thì chỉ đo lại trên tập test.
+
 `prepare_data` dừng nếu SHA-256 zip khác `MANIFEST.csv` hoặc có lớp dưới `min_labels_per_class` nhãn. `train` ghi báo cáo vào `eval/reports/train-<ngày>.md` (chạy thử với `--fraction` < 1 ghi `-smoke.md`, không commit).
 
 Chạy AI Module với model thật: `CFRMS_AI_YOLO_WEIGHTS=<đường dẫn best.pt> uv run --extra yolo uvicorn app.main:app`. Không đặt biến này thì AI Module chạy không có model và `GET /health` trả `"modelVersion": null`. Docker image cài sẵn extra `yolo` (torch bản CPU); mount file trọng số vào container và đặt `CFRMS_AI_YOLO_WEIGHTS` tới đường dẫn đó.
