@@ -88,13 +88,41 @@ export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
   }
 
   const menuScreens = screens.filter((screen) => screen.inMenu !== false);
-  const menuItems: MenuProps['items'] = [
-    ...menuScreens.map((screen) => ({
+  const menuItems: MenuProps['items'] = [];
+  const groupedMenus = new Map<
+    string,
+    {
+      type: 'group';
+      key: string;
+      label: string;
+      children: Array<{ key: string; label: string }>;
+    }
+  >();
+
+  for (const screen of menuScreens) {
+    const item = {
       key: toScreenPath(screen.path),
       label: screen.label,
-    })),
-    { key: '/about', label: 'Giới thiệu' },
-  ];
+    };
+    if (!screen.menuGroup) {
+      menuItems.push(item);
+      continue;
+    }
+    let groupItem = groupedMenus.get(screen.menuGroup);
+    if (!groupItem) {
+      groupItem = {
+        type: 'group',
+        key: `group:${screen.menuGroup}`,
+        label: screen.menuGroup,
+        children: [],
+      };
+      groupedMenus.set(screen.menuGroup, groupItem);
+      menuItems.push(groupItem);
+    }
+    groupItem.children.push(item);
+  }
+  menuItems.push({ key: '/about', label: 'Giới thiệu' });
+
   const isAboutPage = location.pathname === '/about';
   const activeScreen = isAboutPage
     ? undefined

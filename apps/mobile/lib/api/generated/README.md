@@ -48,14 +48,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getAuthApi();
-final LoginRequest loginRequest = ; // LoginRequest | 
+final api = CfrmsApi().getAdminUnitsApi();
 
 try {
-    final response = await api.login(loginRequest);
+    final response = await api.listAdminUnits();
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling AuthApi->login: $e\n");
+    print("Exception when calling AdminUnitsApi->listAdminUnits: $e\n");
 }
 
 ```
@@ -66,6 +65,11 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**listAdminUnits**](doc/AdminUnitsApi.md#listadminunits) | **GET** /api/v1/admin/units | List active in-system units
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**createAdminUser**](doc/AdminUsersApi.md#createadminuser) | **POST** /api/v1/admin/users | Create staff account
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**getAdminUser**](doc/AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**listAdminUsers**](doc/AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**updateAdminUser**](doc/AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
 [*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
@@ -79,6 +83,11 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
+ - [AdminUnitOptionResponse](doc/AdminUnitOptionResponse.md)
+ - [AdminUnitsResponse](doc/AdminUnitsResponse.md)
+ - [AdminUpdateUserRequest](doc/AdminUpdateUserRequest.md)
+ - [AdminUserResponse](doc/AdminUserResponse.md)
  - [ApiError](doc/ApiError.md)
  - [ApiErrorCode](doc/ApiErrorCode.md)
  - [ApiErrorField](doc/ApiErrorField.md)
@@ -94,10 +103,13 @@ Class | Method | HTTP request | Description
  - [JobRunStatus](doc/JobRunStatus.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MeResponse](doc/MeResponse.md)
+ - [PageResultAdminUserResponse](doc/PageResultAdminUserResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
  - [Role](doc/Role.md)
+ - [UnitMode](doc/UnitMode.md)
+ - [UnitType](doc/UnitType.md)
  - [UploadResponse](doc/UploadResponse.md)
 
 

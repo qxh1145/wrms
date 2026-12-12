@@ -3,6 +3,9 @@ package com.cfrms.api.core.auth;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +41,21 @@ public class CredentialService {
 	public Optional<CredentialSnapshot> findCredential(UUID userId) {
 		Objects.requireNonNull(userId, "userId");
 		return credentialRepository.findById(userId).map(CredentialService::toSnapshot);
+	}
+
+	/**
+	 * Batch-reads {@code mustChangePassword} flags for a collection of users in one query.
+	 */
+	public Map<UUID, Boolean> findMustChangePasswordFlags(Collection<UUID> userIds) {
+		Objects.requireNonNull(userIds, "userIds");
+		if (userIds.isEmpty()) {
+			return Map.of();
+		}
+		Map<UUID, Boolean> flags = new HashMap<>();
+		for (CredentialEntity entity : credentialRepository.findAllByUserIdIn(userIds)) {
+			flags.put(entity.getUserId(), entity.isMustChangePassword());
+		}
+		return Map.copyOf(flags);
 	}
 
 	/**
@@ -95,14 +113,30 @@ public class CredentialService {
 		if (rawPassword == null || rawPassword.isBlank()) {
 			throw new IllegalArgumentException("rawPassword must not be null or blank");
 		}
+		createPasswordCredentialWithHash(userId, encodePassword(rawPassword), mustChangePassword);
+	}
+
+	/**
+	 * Persists a password credential from an already-encoded Argon2id hash so callers can perform
+	 * expensive password hashing outside the database transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void createPasswordCredentialWithHash(
+		UUID userId,
+		String encodedPasswordHash,
+		boolean mustChangePassword
+	) {
+		Objects.requireNonNull(userId, "userId");
+		if (encodedPasswordHash == null || encodedPasswordHash.isBlank()) {
+			throw new IllegalArgumentException("encodedPasswordHash must not be null or blank");
+		}
 		if (credentialRepository.existsById(userId)) {
 			throw new IllegalStateException("Credential already exists for user " + userId);
 		}
-		String passwordHash = passwordEncoder.encode(rawPassword);
 		Instant now = Instant.now(clock);
 		CredentialEntity entity = new CredentialEntity(
 			userId,
-			passwordHash,
+			encodedPasswordHash,
 			mustChangePassword,
 			0,
 			null,

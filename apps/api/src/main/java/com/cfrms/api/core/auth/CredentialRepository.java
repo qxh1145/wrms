@@ -1,6 +1,8 @@
 package com.cfrms.api.core.auth;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +20,8 @@ interface CredentialRepository extends JpaRepository<CredentialEntity, UUID> {
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT c FROM CredentialEntity c WHERE c.userId = :userId")
 	Optional<CredentialEntity> findByUserIdForUpdate(@Param("userId") UUID userId);
+
+	List<CredentialEntity> findAllByUserIdIn(Collection<UUID> userIds);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query(value = """

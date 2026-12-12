@@ -1,11 +1,24 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { ConfigProjectionResponse } from '@cfrms/api-client';
 
+import { fetchAdminUnits, fetchAdminUsers } from '../api/adminUsers';
 import { RoleRouteTree } from './RoleRouteTree';
 import type { WebRole, WebScreen } from './roles';
+
+vi.mock('../api/adminUsers', async () => {
+  const actual = await vi.importActual<typeof import('../api/adminUsers')>(
+    '../api/adminUsers',
+  );
+  return {
+    ...actual,
+    fetchAdminUsers: vi.fn(),
+    fetchAdminUnits: vi.fn(),
+  };
+});
 
 const config = {
   sourceUrl: 'https://example.test/wrms',
@@ -41,6 +54,25 @@ describe('role route registry', () => {
     );
 
     expect(screen.getByTestId('alert-band-slot')).toBeInTheDocument();
+  });
+
+  it('omits alert-band-slot for WARD_LEADER and renders Thông báo slot button for WARD_OFFICER', () => {
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/']}>
+        <RoleRouteTree role="WARD_LEADER" config={config} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByTestId('alert-band-slot')).not.toBeInTheDocument();
+    unmount();
+
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <RoleRouteTree role="WARD_OFFICER" config={config} />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Thông báo, sẽ có trong Epic 9' }),
+    ).toBeDisabled();
   });
 
   it('highlights the active feature screen and supports hidden detail routes', () => {
@@ -97,8 +129,71 @@ describe('role route registry', () => {
     expect(
       screen.getByRole('heading', { name: 'Không tìm thấy trang' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Trang chủ' })).not.toHaveClass(
+    expect(
+      screen.getByRole('menuitem', { name: 'Trang chủ' }),
+    ).not.toHaveClass('ant-menu-item-selected');
+  });
+
+  it('exposes Quản trị / Tài khoản menu and /admin/users route only to ADMIN', async () => {
+    vi.mocked(fetchAdminUnits).mockResolvedValue([]);
+    vi.mocked(fetchAdminUsers).mockResolvedValue({
+      page: 1,
+      pageSize: 20,
+      items: [],
+      total: 0,
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { unmount } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/admin/users']}>
+          <RoleRouteTree role="ADMIN" config={config} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByText('Quản trị')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Tài khoản' })).toHaveClass(
       'ant-menu-item-selected',
     );
+    expect(
+      await screen.findByRole('heading', { name: 'Danh sách tài khoản cán bộ' }),
+    ).toBeInTheDocument();
+    unmount();
+
+    // Clicking menu item navigates from / to /admin/users for ADMIN.
+    const navQueryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const { unmount: unmountNav } = render(
+      <QueryClientProvider client={navQueryClient}>
+        <MemoryRouter initialEntries={['/']}>
+          <RoleRouteTree role="ADMIN" config={config} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Tài khoản' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Danh sách tài khoản cán bộ' }),
+    ).toBeInTheDocument();
+    unmountNav();
+
+    for (const nonAdminRole of ['WARD_OFFICER', 'WARD_LEADER'] as const) {
+      const { unmount: unmountNonAdmin } = render(
+        <MemoryRouter initialEntries={['/admin/users']}>
+          <RoleRouteTree role={nonAdminRole} config={config} />
+        </MemoryRouter>,
+      );
+
+      expect(
+        screen.queryByRole('menuitem', { name: 'Tài khoản' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Không tìm thấy trang' }),
+      ).toBeInTheDocument();
+      unmountNonAdmin();
+    }
   });
 });

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { WorkspacePage } from '../pages/WorkspacePage';
 
 export const webRoles = ['ADMIN', 'WARD_OFFICER', 'WARD_LEADER'] as const;
@@ -11,6 +12,7 @@ export interface WebScreen {
   label: string;
   element: ReactNode;
   inMenu?: boolean;
+  menuGroup?: string;
 }
 
 export const webRoleLabels: Record<WebRole, string> = {
@@ -25,6 +27,12 @@ export const roleScreenRegistry: Record<WebRole, readonly WebScreen[]> = {
       path: '',
       label: 'Trang chủ',
       element: <WorkspacePage role="ADMIN" />,
+    },
+    {
+      path: 'admin/users',
+      label: 'Tài khoản',
+      menuGroup: 'Quản trị',
+      element: <AdminUsersPage />,
     },
   ],
   WARD_OFFICER: [
