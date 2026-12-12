@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button, Drawer, Layout, Menu, type MenuProps } from 'antd';
+import type { MeResponse } from '@cfrms/api-client';
 import { Link, Outlet, matchPath, useLocation, useNavigate } from 'react-router';
 
 import type { WebRole, WebScreen } from '../app/roles';
@@ -8,6 +9,8 @@ import { webRoleLabels } from '../app/roles';
 interface AppShellProps {
   role: WebRole;
   screens: readonly WebScreen[];
+  user?: Pick<MeResponse, 'fullName' | 'username'>;
+  onLogout?: () => void | Promise<void>;
 }
 
 function toScreenPath(path: string): string {
@@ -62,19 +65,64 @@ function NotificationSlot({ role }: { role: WebRole }) {
   );
 }
 
-export function AppShell({ role, screens }: AppShellProps) {
+export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
+  const displayName = user?.fullName?.trim() || user?.username?.trim() || null;
+
+  async function handleLogoutClick() {
+    if (!onLogout || loggingOut) {
+      return;
+    }
+    setLoggingOut(true);
+    try {
+      await onLogout();
+    } catch {
+      // Logout errors are handled by the caller; guard against unhandled promise rejections.
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   const menuScreens = screens.filter((screen) => screen.inMenu !== false);
-  const menuItems: MenuProps['items'] = [
-    ...menuScreens.map((screen) => ({
+  const menuItems: MenuProps['items'] = [];
+  const groupedMenus = new Map<
+    string,
+    {
+      type: 'group';
+      key: string;
+      label: string;
+      children: Array<{ key: string; label: string }>;
+    }
+  >();
+
+  for (const screen of menuScreens) {
+    const item = {
       key: toScreenPath(screen.path),
       label: screen.label,
-    })),
-    { key: '/about', label: 'Giới thiệu' },
-  ];
+    };
+    if (!screen.menuGroup) {
+      menuItems.push(item);
+      continue;
+    }
+    let groupItem = groupedMenus.get(screen.menuGroup);
+    if (!groupItem) {
+      groupItem = {
+        type: 'group',
+        key: `group:${screen.menuGroup}`,
+        label: screen.menuGroup,
+        children: [],
+      };
+      groupedMenus.set(screen.menuGroup, groupItem);
+      menuItems.push(groupItem);
+    }
+    groupItem.children.push(item);
+  }
+  menuItems.push({ key: '/about', label: 'Giới thiệu' });
+
   const isAboutPage = location.pathname === '/about';
   const activeScreen = isAboutPage
     ? undefined
@@ -135,7 +183,22 @@ export function AppShell({ role, screens }: AppShellProps) {
               <h1>{pageTitle}</h1>
               <span>{webRoleLabels[role]}</span>
             </div>
-            <NotificationSlot role={role} />
+            <div className="header-actions">
+              <NotificationSlot role={role} />
+              {displayName ? (
+                <span className="header-user">{displayName}</span>
+              ) : null}
+              {onLogout ? (
+                <Button
+                  onClick={() => {
+                    void handleLogoutClick();
+                  }}
+                  loading={loggingOut}
+                >
+                  Đăng xuất
+                </Button>
+              ) : null}
+            </div>
           </Layout.Header>
           <Layout.Content className="web-content">
             <main id="main-content">

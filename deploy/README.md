@@ -42,8 +42,11 @@ cp deploy/.env.example deploy/.env
 | `CFRMS_DB_PASSWORD` | `cfrms_local_dev_only` | Local-only placeholder; not a production secret |
 | `CFRMS_DB_HOST_PORT` | `5432` | Published on **127.0.0.1 only** for host tools |
 | `CFRMS_DB_LOCK_TIMEOUT` | `5s` | PostgreSQL `lock_timeout` on each JDBC connection |
+| `CFRMS_TRUSTED_PROXY_CIDRS` | `127.0.0.1/32,::1/128` | Comma-separated CIDRs trusted to supply `X-Forwarded-For` for login rate limiting |
 
 The API reaches PostgreSQL at hostname `postgres` (Compose DNS), not `localhost`.
+
+> **Reverse proxy note:** `CFRMS_TRUSTED_PROXY_CIDRS` defaults to loopback only (`127.0.0.1/32,::1/128`). When the API runs behind Caddy, Nginx, or another reverse proxy container on a Docker Compose network, `remoteAddr` is the proxy container's IP. Configure only the reverse proxy's specific `/32` IP or a dedicated narrow proxy-only Docker subnet (avoid broad ranges such as `172.16.0.0/12`, and keep the API port bound to loopback or internal-only rather than `0.0.0.0`) so `X-Forwarded-For` resolves the real client IP safely without allowing header spoofing. Set an empty value to disable forwarding-header trust completely.
 
 ### Start from a fresh clone
 

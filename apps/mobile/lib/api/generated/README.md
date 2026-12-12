@@ -48,13 +48,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getConfigApi();
+final api = CfrmsApi().getAdminUnitsApi();
 
 try {
-    final response = await api.getConfig();
+    final response = await api.listAdminUnits();
     print(response);
 } on DioException catch (e) {
-    print("Exception when calling ConfigApi->getConfig: $e\n");
+    print("Exception when calling AdminUnitsApi->listAdminUnits: $e\n");
 }
 
 ```
@@ -65,15 +65,29 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**listAdminUnits**](doc/AdminUnitsApi.md#listadminunits) | **GET** /api/v1/admin/units | List active in-system units
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**createAdminUser**](doc/AdminUsersApi.md#createadminuser) | **POST** /api/v1/admin/users | Create staff account
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**getAdminUser**](doc/AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**listAdminUsers**](doc/AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**updateAdminUser**](doc/AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
+[*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
+[*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
+[*MeApi*](doc/MeApi.md) | [**changePassword**](doc/MeApi.md#changepassword) | **POST** /api/v1/me/password | Change password
+[*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
 ## Documentation For Models
 
+ - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
+ - [AdminUnitOptionResponse](doc/AdminUnitOptionResponse.md)
+ - [AdminUnitsResponse](doc/AdminUnitsResponse.md)
+ - [AdminUpdateUserRequest](doc/AdminUpdateUserRequest.md)
+ - [AdminUserResponse](doc/AdminUserResponse.md)
  - [ApiError](doc/ApiError.md)
  - [ApiErrorCode](doc/ApiErrorCode.md)
  - [ApiErrorField](doc/ApiErrorField.md)
@@ -81,14 +95,21 @@ Class | Method | HTTP request | Description
  - [BoundaryFeatureCollection](doc/BoundaryFeatureCollection.md)
  - [BoundaryGeometry](doc/BoundaryGeometry.md)
  - [BoundaryProperties](doc/BoundaryProperties.md)
+ - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
  - [JobHealthSummary](doc/JobHealthSummary.md)
  - [JobRunStatus](doc/JobRunStatus.md)
+ - [LoginRequest](doc/LoginRequest.md)
+ - [MeResponse](doc/MeResponse.md)
+ - [PageResultAdminUserResponse](doc/PageResultAdminUserResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
+ - [Role](doc/Role.md)
+ - [UnitMode](doc/UnitMode.md)
+ - [UnitType](doc/UnitType.md)
  - [UploadResponse](doc/UploadResponse.md)
 
 

@@ -1,5 +1,5 @@
 import { useRoutes, type RouteObject } from 'react-router';
-import type { ConfigProjectionResponse } from '@cfrms/api-client';
+import type { ConfigProjectionResponse, MeResponse } from '@cfrms/api-client';
 
 import { roleScreenRegistry, type WebRole, type WebScreen } from './roles';
 import { AppShell } from '../layout/AppShell';
@@ -11,16 +11,22 @@ type DeploymentConfig = Pick<
   'sourceUrl' | 'commit'
 >;
 
+type ShellUser = Pick<MeResponse, 'fullName' | 'username'>;
+
 interface RoleRouteTreeProps {
   role: WebRole;
   config: DeploymentConfig;
   screens?: readonly WebScreen[];
+  user?: ShellUser;
+  onLogout?: () => void | Promise<void>;
 }
 
 export function RoleRouteTree({
   role,
   config,
   screens = roleScreenRegistry[role],
+  user,
+  onLogout,
 }: RoleRouteTreeProps) {
   const screenRoutes: RouteObject[] = screens.map((screen) => {
     const childPath = screen.path.replace(/^\/+/, '');
@@ -31,7 +37,9 @@ export function RoleRouteTree({
   const routes: RouteObject[] = [
     {
       path: '/',
-      element: <AppShell role={role} screens={screens} />,
+      element: (
+        <AppShell role={role} screens={screens} user={user} onLogout={onLogout} />
+      ),
       children: [
         ...screenRoutes,
         { path: 'about', element: <AboutPage config={config} /> },

@@ -60,6 +60,8 @@ public class SecurityConfiguration {
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
 				.requestMatchers(HttpMethod.HEAD, "/api/v1/health").permitAll()
+				// /auth/logout is idempotent (permitAll): the session filter still validates CSRF and
+				// authenticates when a valid session exists, but an expired session must not block it.
 				.requestMatchers("/api/v1/auth/**").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/v1/files/**").permitAll()
 				.requestMatchers(HttpMethod.HEAD, "/api/v1/files/**").permitAll()

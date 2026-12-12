@@ -1,5 +1,7 @@
 import type { HttpAdapter } from '@cfrms/api-client';
 
+import { ApiNetworkError } from './errors';
+
 export type AuthenticatedWebFetch = (
   input: RequestInfo | URL,
   init?: RequestInit,
@@ -61,6 +63,17 @@ export function createIdempotencyKey(): string {
   return crypto.randomUUID();
 }
 
+function isLoginRequest(input: RequestInfo | URL): boolean {
+  const rawUrl =
+    typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.pathname
+        : input.url;
+  const pathname = rawUrl.split('?')[0].replace(/\/+$/, '');
+  return pathname.endsWith('/api/v1/auth/login');
+}
+
 export function createAuthenticatedWebFetch(
   onUnauthorized: () => void,
   fetchImplementation: typeof fetch = fetch,
@@ -69,13 +82,21 @@ export function createAuthenticatedWebFetch(
     const headers = new Headers(init?.headers);
     headers.set('X-Client', 'web');
 
-    const response = await fetchImplementation(input, {
-      ...init,
-      credentials: 'include',
-      headers,
-    });
+    let response: Response;
+    try {
+      response = await fetchImplementation(input, {
+        ...init,
+        credentials: 'include',
+        headers,
+      });
+    } catch (error: unknown) {
+      if (error instanceof TypeError) {
+        throw new ApiNetworkError(error);
+      }
+      throw error;
+    }
 
-    if (response.status === 401) {
+    if (response.status === 401 && !isLoginRequest(input)) {
       onUnauthorized();
     }
 

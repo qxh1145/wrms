@@ -6,10 +6,19 @@
  * OpenAPI spec version: v1
  */
 import type {
+  AdminCreateUserRequest,
+  AdminUnitsResponse,
+  AdminUpdateUserRequest,
+  AdminUserResponse,
   ApiError,
+  ChangePasswordRequest,
   ConfigProjectionResponse,
   DownloadParams,
   HealthResponse,
+  ListAdminUsersParams,
+  LoginRequest,
+  MeResponse,
+  PageResultAdminUserResponse,
   ResidentCategoriesResponse,
   UploadBody,
   UploadParams,
@@ -17,6 +26,749 @@ import type {
 } from './models';
 
 import { customInstance } from '../http-adapter';
+
+export type listAdminUnitsResponse200 = {
+  data: AdminUnitsResponse
+  status: 200
+}
+
+export type listAdminUnitsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type listAdminUnitsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listAdminUnitsResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type listAdminUnitsResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type listAdminUnitsResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type listAdminUnitsResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type listAdminUnitsResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type listAdminUnitsResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type listAdminUnitsResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type listAdminUnitsResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type listAdminUnitsResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type listAdminUnitsResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type listAdminUnitsResponseSuccess = (listAdminUnitsResponse200) & {
+  headers: Headers;
+};
+export type listAdminUnitsResponseError = (listAdminUnitsResponse400 | listAdminUnitsResponse401 | listAdminUnitsResponse403 | listAdminUnitsResponse404 | listAdminUnitsResponse405 | listAdminUnitsResponse406 | listAdminUnitsResponse409 | listAdminUnitsResponse413 | listAdminUnitsResponse415 | listAdminUnitsResponse426 | listAdminUnitsResponse429 | listAdminUnitsResponse500) & {
+  headers: Headers;
+};
+
+export type listAdminUnitsResponse = (listAdminUnitsResponseSuccess | listAdminUnitsResponseError)
+
+export const getListAdminUnitsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/units`
+}
+
+/**
+ * Returns visible IN_SYSTEM processing units ordered by name for TASK_ASSIGNEE assignment.
+ * @summary List active in-system units
+ */
+export const listAdminUnits = async ( options?: Parameters<typeof customInstance>[1]): Promise<listAdminUnitsResponse> => {
+
+  return customInstance<listAdminUnitsResponse>(getListAdminUnitsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type listAdminUsersResponse200 = {
+  data: PageResultAdminUserResponse
+  status: 200
+}
+
+export type listAdminUsersResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type listAdminUsersResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listAdminUsersResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type listAdminUsersResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type listAdminUsersResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type listAdminUsersResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type listAdminUsersResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type listAdminUsersResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type listAdminUsersResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type listAdminUsersResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type listAdminUsersResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type listAdminUsersResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type listAdminUsersResponseSuccess = (listAdminUsersResponse200) & {
+  headers: Headers;
+};
+export type listAdminUsersResponseError = (listAdminUsersResponse400 | listAdminUsersResponse401 | listAdminUsersResponse403 | listAdminUsersResponse404 | listAdminUsersResponse405 | listAdminUsersResponse406 | listAdminUsersResponse409 | listAdminUsersResponse413 | listAdminUsersResponse415 | listAdminUsersResponse426 | listAdminUsersResponse429 | listAdminUsersResponse500) & {
+  headers: Headers;
+};
+
+export type listAdminUsersResponse = (listAdminUsersResponseSuccess | listAdminUsersResponseError)
+
+export const getListAdminUsersUrl = (params?: ListAdminUsersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/admin/users?${stringifiedParams}` : `/api/v1/admin/users`
+}
+
+/**
+ * Returns a paginated list of staff accounts excluding RESIDENT users, filterable by role, unitId, and locked status.
+ * @summary List staff accounts
+ */
+export const listAdminUsers = async (params?: ListAdminUsersParams, options?: Parameters<typeof customInstance>[1]): Promise<listAdminUsersResponse> => {
+
+  return customInstance<listAdminUsersResponse>(getListAdminUsersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type createAdminUserResponse201 = {
+  data: AdminUserResponse
+  status: 201
+}
+
+export type createAdminUserResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type createAdminUserResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type createAdminUserResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type createAdminUserResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type createAdminUserResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type createAdminUserResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type createAdminUserResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type createAdminUserResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type createAdminUserResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type createAdminUserResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type createAdminUserResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type createAdminUserResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type createAdminUserResponseSuccess = (createAdminUserResponse201) & {
+  headers: Headers;
+};
+export type createAdminUserResponseError = (createAdminUserResponse400 | createAdminUserResponse401 | createAdminUserResponse403 | createAdminUserResponse404 | createAdminUserResponse405 | createAdminUserResponse406 | createAdminUserResponse409 | createAdminUserResponse413 | createAdminUserResponse415 | createAdminUserResponse426 | createAdminUserResponse429 | createAdminUserResponse500) & {
+  headers: Headers;
+};
+
+export type createAdminUserResponse = (createAdminUserResponseSuccess | createAdminUserResponseError)
+
+export const getCreateAdminUserUrl = () => {
+
+
+
+
+  return `/api/v1/admin/users`
+}
+
+/**
+ * Creates a WARD_OFFICER, WARD_LEADER, TASK_ASSIGNEE, or ADMIN account with an initial password requiring change on first login.
+ * @summary Create staff account
+ */
+export const createAdminUser = async (adminCreateUserRequest: AdminCreateUserRequest, options?: Parameters<typeof customInstance>[1]): Promise<createAdminUserResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<createAdminUserResponse>(getCreateAdminUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminCreateUserRequest)
+  }
+);}
+
+
+
+export type getAdminUserResponse200 = {
+  data: AdminUserResponse
+  status: 200
+}
+
+export type getAdminUserResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getAdminUserResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getAdminUserResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getAdminUserResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getAdminUserResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getAdminUserResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getAdminUserResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getAdminUserResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getAdminUserResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getAdminUserResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getAdminUserResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getAdminUserResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getAdminUserResponseSuccess = (getAdminUserResponse200) & {
+  headers: Headers;
+};
+export type getAdminUserResponseError = (getAdminUserResponse400 | getAdminUserResponse401 | getAdminUserResponse403 | getAdminUserResponse404 | getAdminUserResponse405 | getAdminUserResponse406 | getAdminUserResponse409 | getAdminUserResponse413 | getAdminUserResponse415 | getAdminUserResponse426 | getAdminUserResponse429 | getAdminUserResponse500) & {
+  headers: Headers;
+};
+
+export type getAdminUserResponse = (getAdminUserResponseSuccess | getAdminUserResponseError)
+
+export const getGetAdminUserUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/users/${id}`
+}
+
+/**
+ * Returns details for a non-resident user by id, or 404 when not found or RESIDENT.
+ * @summary Get staff account details
+ */
+export const getAdminUser = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<getAdminUserResponse> => {
+
+  return customInstance<getAdminUserResponse>(getGetAdminUserUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type updateAdminUserResponse200 = {
+  data: AdminUserResponse
+  status: 200
+}
+
+export type updateAdminUserResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateAdminUserResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateAdminUserResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateAdminUserResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateAdminUserResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateAdminUserResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateAdminUserResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateAdminUserResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateAdminUserResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateAdminUserResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateAdminUserResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateAdminUserResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateAdminUserResponseSuccess = (updateAdminUserResponse200) & {
+  headers: Headers;
+};
+export type updateAdminUserResponseError = (updateAdminUserResponse400 | updateAdminUserResponse401 | updateAdminUserResponse403 | updateAdminUserResponse404 | updateAdminUserResponse405 | updateAdminUserResponse406 | updateAdminUserResponse409 | updateAdminUserResponse413 | updateAdminUserResponse415 | updateAdminUserResponse426 | updateAdminUserResponse429 | updateAdminUserResponse500) & {
+  headers: Headers;
+};
+
+export type updateAdminUserResponse = (updateAdminUserResponseSuccess | updateAdminUserResponseError)
+
+export const getUpdateAdminUserUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/users/${id}`
+}
+
+/**
+ * Updates a staff account's fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited.
+ * @summary Update staff account
+ */
+export const updateAdminUser = async (id: string,
+    adminUpdateUserRequest: AdminUpdateUserRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateAdminUserResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateAdminUserResponse>(getUpdateAdminUserUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUpdateUserRequest)
+  }
+);}
+
+
+
+export type loginResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type loginResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type loginResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type loginResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type loginResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type loginResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type loginResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type loginResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type loginResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type loginResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type loginResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type loginResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type loginResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type loginResponseSuccess = (loginResponse200) & {
+  headers: Headers;
+};
+export type loginResponseError = (loginResponse400 | loginResponse401 | loginResponse403 | loginResponse404 | loginResponse405 | loginResponse406 | loginResponse409 | loginResponse413 | loginResponse415 | loginResponse426 | loginResponse429 | loginResponse500) & {
+  headers: Headers;
+};
+
+export type loginResponse = (loginResponseSuccess | loginResponseError)
+
+export const getLoginUrl = () => {
+
+
+
+
+  return `/api/v1/auth/login`
+}
+
+/**
+ * Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.
+ * @summary Web login
+ */
+export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof customInstance>[1]): Promise<loginResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<loginResponse>(getLoginUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(loginRequest)
+  }
+);}
+
+
+
+export type logoutResponse204 = {
+  data: void
+  status: 204
+}
+
+export type logoutResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type logoutResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type logoutResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type logoutResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type logoutResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type logoutResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type logoutResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type logoutResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type logoutResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type logoutResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type logoutResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type logoutResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type logoutResponseSuccess = (logoutResponse204) & {
+  headers: Headers;
+};
+export type logoutResponseError = (logoutResponse400 | logoutResponse401 | logoutResponse403 | logoutResponse404 | logoutResponse405 | logoutResponse406 | logoutResponse409 | logoutResponse413 | logoutResponse415 | logoutResponse426 | logoutResponse429 | logoutResponse500) & {
+  headers: Headers;
+};
+
+export type logoutResponse = (logoutResponseSuccess | logoutResponseError)
+
+export const getLogoutUrl = () => {
+
+
+
+
+  return `/api/v1/auth/logout`
+}
+
+/**
+ * Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
+ * @summary Web logout
+ */
+export const logout = async ( options?: Parameters<typeof customInstance>[1]): Promise<logoutResponse> => {
+
+  return customInstance<logoutResponse>(getLogoutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
 
 export type getConfigResponse200 = {
   data: ConfigProjectionResponse
@@ -324,6 +1076,218 @@ export const health = async ( options?: Parameters<typeof customInstance>[1]): P
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type getMeResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type getMeResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getMeResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getMeResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getMeResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getMeResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getMeResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getMeResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getMeResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getMeResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getMeResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getMeResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getMeResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getMeResponseSuccess = (getMeResponse200) & {
+  headers: Headers;
+};
+export type getMeResponseError = (getMeResponse400 | getMeResponse401 | getMeResponse403 | getMeResponse404 | getMeResponse405 | getMeResponse406 | getMeResponse409 | getMeResponse413 | getMeResponse415 | getMeResponse426 | getMeResponse429 | getMeResponse500) & {
+  headers: Headers;
+};
+
+export type getMeResponse = (getMeResponseSuccess | getMeResponseError)
+
+export const getGetMeUrl = () => {
+
+
+
+
+  return `/api/v1/me`
+}
+
+/**
+ * Returns identity, role, and forced password-change flag for the active session.
+ * @summary Get current account
+ */
+export const getMe = async ( options?: Parameters<typeof customInstance>[1]): Promise<getMeResponse> => {
+
+  return customInstance<getMeResponse>(getGetMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type changePasswordResponse204 = {
+  data: void
+  status: 204
+}
+
+export type changePasswordResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type changePasswordResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type changePasswordResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type changePasswordResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type changePasswordResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type changePasswordResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type changePasswordResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type changePasswordResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type changePasswordResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type changePasswordResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type changePasswordResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type changePasswordResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type changePasswordResponseSuccess = (changePasswordResponse204) & {
+  headers: Headers;
+};
+export type changePasswordResponseError = (changePasswordResponse400 | changePasswordResponse401 | changePasswordResponse403 | changePasswordResponse404 | changePasswordResponse405 | changePasswordResponse406 | changePasswordResponse409 | changePasswordResponse413 | changePasswordResponse415 | changePasswordResponse426 | changePasswordResponse429 | changePasswordResponse500) & {
+  headers: Headers;
+};
+
+export type changePasswordResponse = (changePasswordResponseSuccess | changePasswordResponseError)
+
+export const getChangePasswordUrl = () => {
+
+
+
+
+  return `/api/v1/me/password`
+}
+
+/**
+ * Validates current password (counting wrong current passwords against the lockout counter), updates Argon2id hash, clears must_change_password, revokes other sessions, and rotates the current web session cookie.
+ * @summary Change password
+ */
+export const changePassword = async (changePasswordRequest: ChangePasswordRequest, options?: Parameters<typeof customInstance>[1]): Promise<changePasswordResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<changePasswordResponse>(getChangePasswordUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(changePasswordRequest)
   }
 );}
 

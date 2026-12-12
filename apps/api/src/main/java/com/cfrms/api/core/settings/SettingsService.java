@@ -147,7 +147,8 @@ public class SettingsService {
 				REVEAL_SIGNED_URL_TTL_SECONDS,
 				UNATTACHED_UPLOAD_TTL_HOURS,
 				JOB_BATCH_LIMIT,
-				RETENTION_YEARS -> parsePositiveInt(key, value);
+				RETENTION_YEARS,
+				LOGIN_RATE_LIMIT_PER_MINUTE -> parsePositiveInt(key, value);
 			case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> parseTime(key, value);
 			case HOLIDAYS, COMPENSATORY_WORKDAYS -> parseDateArray(key, value);
 		}

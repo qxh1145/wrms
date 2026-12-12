@@ -70,6 +70,7 @@ cfrms:
     mini-app-session-ttl: 30d
     mobile-session-ttl: 30d
     touch-interval: 1m
+    trusted-proxy-cidrs: ${CFRMS_TRUSTED_PROXY_CIDRS:127.0.0.1/32,::1/128}
   deployment:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
@@ -99,6 +100,11 @@ cfrms:
     pool-size: ${CFRMS_JOBS_POOL_SIZE:8}
   catalog:
     pilot-domain-code: ${CFRMS_PILOT_DOMAIN_CODE:RAC_VE_SINH}
+  accounts:
+    initial-admin:
+      username: ${CFRMS_INITIAL_ADMIN_USERNAME:}
+      password: ${CFRMS_INITIAL_ADMIN_PASSWORD:}
+      full-name: ${CFRMS_INITIAL_ADMIN_FULL_NAME:Quản trị viên hệ thống}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

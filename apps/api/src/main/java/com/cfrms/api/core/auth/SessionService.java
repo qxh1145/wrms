@@ -10,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.http.ResponseCookie;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.cfrms.api.core.error.ApiErrorCode;
+import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
 
 /**
@@ -130,6 +132,43 @@ public class SessionService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void revokeAllForUser(UUID userId) {
 		sessionRepository.deleteByUserId(userId);
+	}
+
+	/**
+	 * Deletes every other session belonging to {@code userId}, keeping {@code keepSessionId}
+	 * active inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int revokeOtherSessions(UUID userId, UUID keepSessionId) {
+		Objects.requireNonNull(userId, "userId");
+		Objects.requireNonNull(keepSessionId, "keepSessionId");
+		return sessionRepository.deleteOtherSessionsForUser(userId, keepSessionId);
+	}
+
+	/**
+	 * Verifies inside the caller's active transaction that {@code sessionId} still exists.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void requireSessionExists(UUID sessionId) {
+		Objects.requireNonNull(sessionId, "sessionId");
+		if (!sessionRepository.existsById(sessionId)) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+	}
+
+	/**
+	 * Replaces the secret token of an existing session (same row, same expiry) using a column-only
+	 * update that never overwrites concurrent sliding-expiry touches, and returns the new raw token.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public String rotateSessionToken(UUID sessionId) {
+		Objects.requireNonNull(sessionId, "sessionId");
+		String rawToken = generateRawToken();
+		int updated = sessionRepository.updateTokenHash(sessionId, hashToken(rawToken));
+		if (updated != 1) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+		return rawToken;
 	}
 
 	public ResponseCookie buildWebSessionCookie(String rawToken) {

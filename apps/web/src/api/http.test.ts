@@ -2,11 +2,12 @@ import {
   clearHttpAdapter,
   download,
   getConfig,
+  login,
   registerHttpAdapter,
 } from '@cfrms/api-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiRequestError, unwrapApiResponse } from './errors';
+import { ApiNetworkError, ApiRequestError, isApiErrorInfo, unwrapApiResponse } from './errors';
 import {
   createApiHttpAdapter,
   createAuthenticatedWebFetch,
@@ -55,6 +56,33 @@ describe('web API adapter', () => {
     expect(new Headers(calls[0]?.init?.headers).get('X-Client')).toBe('web');
   });
 
+  it('does not invoke onUnauthorized on 401 from /api/v1/auth/login', async () => {
+    const onUnauthorized = vi.fn();
+    const fetchImplementation: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          code: 'UNAUTHENTICATED',
+          message: 'Tên đăng nhập hoặc mật khẩu không đúng.',
+          fields: null,
+        }),
+        {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
+
+    registerHttpAdapter(
+      createApiHttpAdapter(
+        createAuthenticatedWebFetch(onUnauthorized, fetchImplementation),
+      ),
+    );
+
+    const response = await login({ username: 'admin', password: 'wrong' });
+
+    expect(response.status).toBe(401);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it('returns Blob data for binary downloads and handles non-JSON errors safely', async () => {
     let callCount = 0;
     const fetchImplementation: typeof fetch = async () => {
@@ -87,6 +115,50 @@ describe('web API adapter', () => {
     expect(() => unwrapApiResponse(errorResponse)).toThrowError(ApiRequestError);
     expect(createIdempotencyKey()).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    );
+  });
+
+  it('preserves string ApiError code and validates optional code shapes', () => {
+    expect(
+      isApiErrorInfo({
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Cần đổi mật khẩu.',
+        fields: null,
+      }),
+    ).toBe(true);
+    expect(isApiErrorInfo({ message: 'Lỗi chung' })).toBe(true);
+    expect(isApiErrorInfo({ code: 123, message: 'Không hợp lệ' })).toBe(false);
+    expect(isApiErrorInfo({ code: null, message: 'Không hợp lệ' })).toBe(false);
+
+    try {
+      unwrapApiResponse({
+        status: 403,
+        data: {
+          code: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'Tài khoản phải đổi mật khẩu.',
+          fields: null,
+        },
+      });
+      throw new Error('Expected unwrapApiResponse to throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiRequestError);
+      const apiErr = error as ApiRequestError;
+      expect(apiErr.status).toBe(403);
+      expect(apiErr.apiError?.code).toBe('PASSWORD_CHANGE_REQUIRED');
+    }
+  });
+
+  it('wraps fetch network TypeError rejections in ApiNetworkError', async () => {
+    const fetchImplementation: typeof fetch = async () => {
+      throw new TypeError('Failed to fetch');
+    };
+    const webFetch = createAuthenticatedWebFetch(() => undefined, fetchImplementation);
+
+    await expect(webFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toThrowError(
+      ApiNetworkError,
+    );
+    await expect(webFetch('/api/v1/auth/login', { method: 'POST' })).rejects.toThrowError(
+      'Không thể kết nối đến máy chủ. Vui lòng thử lại.',
     );
   });
 });

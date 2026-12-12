@@ -1,4 +1,8 @@
 cfrms:
+  accounts:
+    initial-admin:
+      username: test-admin
+      password: test-only-bootstrap-fixture
   deployment:
     source-url: https://github.com/cfrms/wrms
     signing-secret: test-only-signing-secret

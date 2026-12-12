@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -26,10 +28,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.cfrms.api.TestcontainersConfiguration;
+import com.cfrms.api.core.auth.AuthProbeSupport;
+import com.cfrms.api.core.auth.AuthProperties;
+import com.cfrms.api.core.auth.CreatedSession;
+import com.cfrms.api.core.auth.Role;
+import com.cfrms.api.core.auth.SessionAuthenticationFilter;
 import com.cfrms.api.core.auth.TestProbeSecurityConfiguration;
 import com.cfrms.api.core.error.ErrorProbeControllers;
 import com.cfrms.api.jobs.UnattachedImageCleanupUseCase;
 
+import jakarta.servlet.http.Cookie;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -42,7 +50,8 @@ import tools.jackson.databind.JsonNode;
 @Import({
 	TestcontainersConfiguration.class,
 	TestProbeSecurityConfiguration.class,
-	ErrorProbeControllers.class
+	ErrorProbeControllers.class,
+	AuthProbeSupport.class
 })
 
 @SpringBootTest
@@ -59,6 +68,12 @@ class OpenApiFieldNameIT {
 
 	@Autowired
 	private UnattachedImageCleanupUseCase unattachedImageCleanupUseCase;
+
+	@Autowired
+	private AuthProbeSupport authProbeSupport;
+
+	@Autowired
+	private AuthProperties authProperties;
 
 	@BeforeAll
 	static void loadSchemas() throws Exception {
@@ -123,6 +138,83 @@ class OpenApiFieldNameIT {
 		assertThat(body.path("fields")).isNotEmpty();
 		for (JsonNode fieldError : body.path("fields")) {
 			assertJsonKeysMatchSchema(fieldError, "ApiErrorField");
+		}
+	}
+
+	@Test
+	void adminUnitsAndUsersJsonKeysMatchOpenApiSchemas() throws Exception {
+		authProbeSupport.cleanAuthTables();
+		try {
+			UUID adminId = authProbeSupport.insertStaffUser(
+				Role.ADMIN,
+				"openapi_admin",
+				"OpenAPI Admin",
+				"test-only-openapi-fixture",
+				false
+			);
+			CreatedSession session = authProbeSupport.createSession(adminId, Role.ADMIN);
+			Cookie sessionCookie = new Cookie(authProperties.cookieName(), session.rawToken());
+
+			MvcResult unitsResult = mockMvc.perform(get("/api/v1/admin/units").cookie(sessionCookie))
+				.andExpect(status().isOk())
+				.andReturn();
+			JsonNode unitsBody = OpenApiJsonSupport.parse(
+				unitsResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(unitsBody, "AdminUnitsResponse");
+			assertThat(unitsBody.path("items").isArray()).isTrue();
+			assertThat(unitsBody.path("items")).isNotEmpty();
+			for (JsonNode unitItem : unitsBody.path("items")) {
+				assertJsonKeysMatchSchema(unitItem, "AdminUnitOptionResponse");
+			}
+
+			MvcResult usersResult = mockMvc.perform(get("/api/v1/admin/users").cookie(sessionCookie))
+				.andExpect(status().isOk())
+				.andReturn();
+			JsonNode usersBody = OpenApiJsonSupport.parse(
+				usersResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(usersBody, "PageResultAdminUserResponse");
+			assertThat(usersBody.path("items").isArray()).isTrue();
+			assertThat(usersBody.path("items")).isNotEmpty();
+			for (JsonNode userItem : usersBody.path("items")) {
+				assertJsonKeysMatchSchema(userItem, "AdminUserResponse");
+			}
+
+			String unitId = unitsBody.path("items").get(0).path("id").asString();
+			String createBody = """
+				{"username":"openapi.staff","fullName":"OpenAPI Staff","role":"TASK_ASSIGNEE","unitId":"%s","initialPassword":"test-only-openapi-fixture"}
+				""".formatted(unitId);
+			MvcResult createdResult = mockMvc.perform(post("/api/v1/admin/users")
+					.cookie(sessionCookie)
+					.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(createBody))
+				.andExpect(status().isCreated())
+				.andReturn();
+			JsonNode createdBody = OpenApiJsonSupport.parse(
+				createdResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(createdBody, "AdminUserResponse");
+
+			String createdId = createdBody.path("id").asString();
+			String updateBody = """
+				{"fullName":"OpenAPI Staff Updated","unitId":"%s"}
+				""".formatted(unitId);
+			MvcResult updatedResult = mockMvc.perform(patch("/api/v1/admin/users/" + createdId)
+					.cookie(sessionCookie)
+					.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(updateBody))
+				.andExpect(status().isOk())
+				.andReturn();
+			JsonNode updatedBody = OpenApiJsonSupport.parse(
+				updatedResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(updatedBody, "AdminUserResponse");
+		}
+		finally {
+			authProbeSupport.cleanAuthTables();
 		}
 	}
 
