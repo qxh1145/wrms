@@ -1,8 +1,9 @@
-# Workspace cho web và packages/api-client. Mini App vẫn nằm ngoài workspace
-# đến Story 0.13; apps/mobile dùng Flutter.
+# Root workspace: packages/api-client (Story 0.6 / AD-1), apps/web, và apps/mini-app (Story 0.13 S7).
+# apps/mobile nằm ngoài pnpm.
 packages:
   - "apps/web"
   - "packages/*"
+  - "apps/mini-app"
 
 # pnpm 12: allow lifecycle scripts needed for Orval (esbuild) and OpenAPI Generator CLI.
 allowBuilds:

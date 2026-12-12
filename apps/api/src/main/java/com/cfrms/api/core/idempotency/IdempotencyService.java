@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -125,6 +126,51 @@ public class IdempotencyService {
 			);
 		}
 		return new IdempotencyOutcome.Replayed(existing.resourceId());
+	}
+
+	/**
+	 * Read-only lookup of a committed claim, for callers that must avoid expensive or quota-consuming
+	 * work on a replay before they can open the claiming transaction (e.g. uploads).
+	 * Returns empty when no committed claim with a {@code resource_id} exists yet; throws
+	 * {@code IDEMPOTENCY_KEY_REUSED} when the key was used with a different payload.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public Optional<UUID> findReplay(
+		UUID accountId,
+		String commandName,
+		String idempotencyKey,
+		Object requestPayload
+	) {
+		Objects.requireNonNull(accountId, "accountId");
+		if (commandName == null || commandName.isBlank()) {
+			throw new IllegalArgumentException("commandName must not be blank");
+		}
+		String validKey = IdempotencyHeaders.requireValidKey(idempotencyKey);
+		Objects.requireNonNull(requestPayload, "requestPayload");
+
+		Optional<ExistingClaim> existing = jdbcClient.sql("""
+			SELECT request_hash, resource_id
+			FROM idempotency_key
+			WHERE account_id = :accountId
+			  AND command_name = :commandName
+			  AND idempotency_key = :idempotencyKey
+			""")
+			.param("accountId", accountId)
+			.param("commandName", commandName)
+			.param("idempotencyKey", validKey)
+			.query((rs, rowNum) -> new ExistingClaim(
+				rs.getString("request_hash"),
+				rs.getObject("resource_id", UUID.class)
+			))
+			.optional();
+
+		if (existing.isEmpty()) {
+			return Optional.empty();
+		}
+		if (!existing.get().requestHash().equals(hashPayload(requestPayload))) {
+			throw new BusinessException(ApiErrorCode.IDEMPOTENCY_KEY_REUSED, ApiErrorMessages.IDEMPOTENCY_KEY_REUSED);
+		}
+		return Optional.ofNullable(existing.get().resourceId());
 	}
 
 	/**

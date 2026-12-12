@@ -21,6 +21,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-3-kiem-chung-ban-do-workspace-ban-nhap.md`
   summary: Phương án dự phòng S6 "Leaflet 1.9.4 với lớp raster" chưa nêu nguồn tile, điều khoản và chi phí.
   evidence: Có từ kiến trúc (ARCHITECTURE-SPINE, rủi ro S6), không do Story 0.3. Máy chủ tile công khai của OSM không cho lưu lượng app chính thức, nên phương án chưa dùng được như đang ghi.
+- source_spec: `_bmad-output/implementation-artifacts/spec-0-13-vo-zalo-mini-app-s7.md`
+  summary: Pin `zmp-cli@4.0.7` làm dependency workspace để chứng minh CLI nằm trong pnpm, không chỉ Vite build.
+  evidence: S7 local đã PASS với `vite build` + `workspace:*`; spike và đợt này dùng CLI toàn cục. Deploy và kiểm trên điện thoại vẫn Chưa kiểm.
 - source_spec: `_bmad-output/planning-artifacts/epics.md` (Story 1.3 — `SCRUM-31`)
   summary: Khóa đăng nhập tạm 15 phút (`429 LOGIN_LOCKED`) sau 5 lần sai mật khẩu có thể cho phép phân biệt username tồn tại đã bị khóa với username không tồn tại (`401 UNAUTHENTICATED`).
   evidence: Chấp nhận đánh đổi theo đúng AC 3 của Story 1.3 (bắt buộc báo rõ tài khoản tạm khóa 15 phút sau 5 lần sai mật khẩu). Đã cân bằng thời gian xử lý bằng `verifyDummyPassword` (Argon2id giả) ở nhánh đang bị khóa và giới hạn tần suất theo IP (`/64` cho IPv6) qua `LoginRateLimiter`. Nếu về sau yêu cầu bảo mật đổi sang không lộ trạng thái khóa, hợp nhất phản hồi khóa về `401` cùng thông báo chung.

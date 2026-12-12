@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
@@ -39,6 +40,7 @@ import com.cfrms.api.core.auth.ClientType;
 import com.cfrms.api.core.auth.CreatedSession;
 import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.auth.SessionAuthenticationFilter;
+import com.cfrms.api.core.idempotency.IdempotencyHeaders;
 import com.cfrms.api.core.settings.MobileAppVersionFilter;
 import com.cfrms.api.core.settings.SettingKey;
 
@@ -73,6 +75,7 @@ class UploadEndpointIT {
 	@BeforeEach
 	void cleanTables() {
 		jdbcTemplate.update("DELETE FROM image");
+		jdbcTemplate.update("DELETE FROM idempotency_key WHERE command_name = 'UPLOAD_IMAGE'");
 		authProbeSupport.cleanAuthTables();
 	}
 
@@ -127,6 +130,71 @@ class UploadEndpointIT {
 		Path storedFile = storageProperties.rootDir().toAbsolutePath().normalize()
 			.resolve(row.get("storage_key").toString());
 		assertThat(Files.isRegularFile(storedFile)).isTrue();
+	}
+
+	@Test
+	void retryWithSameIdempotencyKeyAfterLostResponseReturnsSameUploadIdWithoutNewFile() throws Exception {
+		UUID residentId = authProbeSupport.insertUser(Role.RESIDENT);
+		CreatedSession session = authProbeSupport.createSession(residentId, Role.RESIDENT);
+		MockMultipartFile file = new MockMultipartFile("file", "photo.jpg", MediaType.IMAGE_JPEG_VALUE, createSampleJpeg(20, 12));
+		String key = UUID.randomUUID().toString();
+
+		// First attempt succeeds on the server; the client never sees this response.
+		UUID first = uploadIdOf(mockMvc.perform(authenticatedUpload(Role.RESIDENT, session, file)
+				.param("source", "LIBRARY")
+				.header(IdempotencyHeaders.HEADER_NAME, key))
+			.andExpect(status().isOk())
+			.andReturn());
+		long filesAfterFirst = countStoredFiles();
+
+		// Daily limit is now exhausted, so only a true replay can still return 200.
+		jdbcTemplate.update("UPDATE setting SET value = '1' WHERE key = ?", SettingKey.UPLOAD_DAILY_LIMIT.key());
+		try {
+			UUID retried = uploadIdOf(mockMvc.perform(authenticatedUpload(Role.RESIDENT, session, file)
+					.param("source", "LIBRARY")
+					.header(IdempotencyHeaders.HEADER_NAME, key))
+				.andExpect(status().isOk())
+				.andReturn());
+
+			assertThat(retried).isEqualTo(first);
+		}
+		finally {
+			jdbcTemplate.update("UPDATE setting SET value = '50' WHERE key = ?", SettingKey.UPLOAD_DAILY_LIMIT.key());
+		}
+		assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM image WHERE uploader_id = ?", Long.class, residentId))
+			.isEqualTo(1L);
+		assertThat(countStoredFiles()).isEqualTo(filesAfterFirst);
+	}
+
+	@Test
+	void sameIdempotencyKeyWithDifferentImageIsRejectedAndOtherKeysCreateNewUploads() throws Exception {
+		UUID residentId = authProbeSupport.insertUser(Role.RESIDENT);
+		CreatedSession session = authProbeSupport.createSession(residentId, Role.RESIDENT);
+		MockMultipartFile fileA = new MockMultipartFile("file", "a.jpg", MediaType.IMAGE_JPEG_VALUE, createSampleJpeg(20, 12));
+		MockMultipartFile fileB = new MockMultipartFile("file", "b.jpg", MediaType.IMAGE_JPEG_VALUE, createSampleJpeg(12, 20));
+		String key = UUID.randomUUID().toString();
+
+		UUID first = uploadIdOf(mockMvc.perform(authenticatedUpload(Role.RESIDENT, session, fileA)
+				.param("source", "LIBRARY")
+				.header(IdempotencyHeaders.HEADER_NAME, key))
+			.andExpect(status().isOk())
+			.andReturn());
+
+		mockMvc.perform(authenticatedUpload(Role.RESIDENT, session, fileB)
+				.param("source", "LIBRARY")
+				.header(IdempotencyHeaders.HEADER_NAME, key))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_REUSED"));
+
+		UUID other = uploadIdOf(mockMvc.perform(authenticatedUpload(Role.RESIDENT, session, fileA)
+				.param("source", "LIBRARY")
+				.header(IdempotencyHeaders.HEADER_NAME, UUID.randomUUID().toString()))
+			.andExpect(status().isOk())
+			.andReturn());
+
+		assertThat(other).isNotEqualTo(first);
+		assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM image WHERE uploader_id = ?", Long.class, residentId))
+			.isEqualTo(2L);
 	}
 
 	@Test
@@ -284,6 +352,21 @@ class UploadEndpointIT {
 			builder.header(MobileAppVersionFilter.APP_VERSION_HEADER, "0.1.0");
 		}
 		return builder.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken());
+	}
+
+	private UUID uploadIdOf(MvcResult result) throws Exception {
+		JsonNode body = jsonMapper.readTree(result.getResponse().getContentAsString());
+		return UUID.fromString(body.path("uploadId").asText());
+	}
+
+	private long countStoredFiles() throws Exception {
+		Path root = storageProperties.rootDir().toAbsolutePath().normalize();
+		if (!Files.isDirectory(root)) {
+			return 0;
+		}
+		try (Stream<Path> paths = Files.walk(root)) {
+			return paths.filter(Files::isRegularFile).count();
+		}
 	}
 
 	private static byte[] createSampleJpeg(int width, int height) throws Exception {

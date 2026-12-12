@@ -48,6 +48,8 @@ services:
       CFRMS_INITIAL_ADMIN_FULL_NAME: ${CFRMS_INITIAL_ADMIN_FULL_NAME:-Quản trị viên hệ thống}
       CFRMS_TRUSTED_PROXY_CIDRS: ${CFRMS_TRUSTED_PROXY_CIDRS-127.0.0.1/32,::1/128}
       SERVER_PORT: ${CFRMS_API_PORT:-8080}
+      # USER cfrms không ghi được /app; dùng /tmp cho upload local (Story 0.13).
+      CFRMS_STORAGE_ROOT_DIR: /tmp/cfrms-uploads
     ports:
       - "127.0.0.1:${CFRMS_API_PORT:-8080}:${CFRMS_API_PORT:-8080}"
     depends_on:

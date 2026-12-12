@@ -2543,6 +2543,14 @@
             "format" : "double",
             "type" : "number"
           }
+        }, {
+          "description" : "Client-generated key; retrying with the same key returns the original uploadId without storing a new file.",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -2639,7 +2647,7 @@
                 }
               }
             },
-            "description" : "ApiError for HTTP 409"
+            "description" : "Idempotency-Key already used with a different image or metadata"
           },
           "413" : {
             "content" : {

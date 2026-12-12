@@ -72,4 +72,4 @@ if (result.status === 200) {
 
 ## Workspace note
 
-**S7 chưa kết luận; vị trí và cách Mini App lấy client áp dụng ở 0.13.** This package lives in the root pnpm workspace (`packages/*`). `apps/web` joins in Story 0.12; Mini App consumption is Story 0.13.
+`apps/mini-app` consumes this package via `workspace:*` (Story 0.13 S7 local build). Deploy/điện thoại S7 vẫn chưa kiểm. `apps/web` joins in Story 0.12.

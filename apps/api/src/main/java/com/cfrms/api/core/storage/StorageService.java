@@ -1,14 +1,20 @@
 package com.cfrms.api.core.storage;
 
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -27,6 +33,9 @@ import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorField;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.idempotency.IdempotencyHeaders;
+import com.cfrms.api.core.idempotency.IdempotencyOutcome;
+import com.cfrms.api.core.idempotency.IdempotencyService;
 import com.cfrms.api.core.settings.SettingKey;
 import com.cfrms.api.core.settings.SettingsService;
 
@@ -38,6 +47,7 @@ import com.cfrms.api.core.settings.SettingsService;
 public class StorageService {
 
 	private static final ZoneId QUOTA_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+	static final String UPLOAD_COMMAND = "UPLOAD_IMAGE";
 
 	private final ImageRepository imageRepository;
 	private final ImageProcessor imageProcessor;
@@ -45,6 +55,7 @@ public class StorageService {
 	private final SignedFileUrlService signedUrlService;
 	private final UploadRateLimiter rateLimiter;
 	private final SettingsService settingsService;
+	private final IdempotencyService idempotencyService;
 	private final JdbcClient jdbcClient;
 	private final Clock clock;
 	private final TransactionTemplate writeTx;
@@ -56,6 +67,7 @@ public class StorageService {
 			SignedFileUrlService signedUrlService,
 			UploadRateLimiter rateLimiter,
 			SettingsService settingsService,
+			IdempotencyService idempotencyService,
 			JdbcClient jdbcClient,
 			Clock clock,
 			PlatformTransactionManager transactionManager) {
@@ -65,6 +77,7 @@ public class StorageService {
 		this.signedUrlService = signedUrlService;
 		this.rateLimiter = rateLimiter;
 		this.settingsService = settingsService;
+		this.idempotencyService = idempotencyService;
 		this.jdbcClient = jdbcClient;
 		this.clock = clock;
 		this.writeTx = new TransactionTemplate(transactionManager);
@@ -79,8 +92,49 @@ public class StorageService {
 			Instant capturedAt,
 			Double lat,
 			Double lng) {
+		return upload(actor, file, source, capturedAt, lat, lng, null);
+	}
+
+	/**
+	 * Uploads one image. When {@code idempotencyKey} is non-null, a retry with the same key and
+	 * the same bytes/metadata returns the original {@code uploadId} without storing a new file or
+	 * consuming rate limit/quota (AD-19).
+	 */
+	public UploadResponse upload(
+			AuthenticatedActor actor,
+			MultipartFile file,
+			ImageSource source,
+			Instant capturedAt,
+			Double lat,
+			Double lng,
+			String idempotencyKey) {
 		Objects.requireNonNull(actor, "actor");
 		Objects.requireNonNull(source, "source");
+		String validKey = idempotencyKey == null ? null : IdempotencyHeaders.requireValidKey(idempotencyKey);
+
+		byte[] rawBytes;
+		try {
+			rawBytes = file != null ? file.getBytes() : new byte[0];
+		}
+		catch (IOException ex) {
+			throw new BusinessException(
+				ApiErrorCode.VALIDATION_FAILED,
+				ApiErrorMessages.VALIDATION_FAILED,
+				List.of(new ApiErrorField("file", "Không đọc được dữ liệu file ảnh."))
+			);
+		}
+
+		Map<String, Object> idempotencyPayload = validKey == null
+			? null
+			: uploadIdempotencyPayload(rawBytes, source, capturedAt, lat, lng);
+		if (validKey != null) {
+			Optional<UUID> replayed = writeTx.execute(status ->
+				idempotencyService.findReplay(actor.userId(), UPLOAD_COMMAND, validKey, idempotencyPayload));
+			if (replayed != null && replayed.isPresent()) {
+				return new UploadResponse(replayed.get());
+			}
+		}
+
 		rateLimiter.consumeOrThrow(actor.userId());
 
 		long maxUploadBytes = settingsService.getInt(SettingKey.MAX_UPLOAD_SIZE_MB) * 1024L * 1024L;
@@ -98,18 +152,6 @@ public class StorageService {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
 		}
 
-		byte[] rawBytes;
-		try {
-			rawBytes = file != null ? file.getBytes() : new byte[0];
-		}
-		catch (IOException ex) {
-			throw new BusinessException(
-				ApiErrorCode.VALIDATION_FAILED,
-				ApiErrorMessages.VALIDATION_FAILED,
-				List.of(new ApiErrorField("file", "Không đọc được dữ liệu file ảnh."))
-			);
-		}
-
 		ImageProcessor.ProcessedImage processed = imageProcessor.process(rawBytes, maxUploadBytes, maxImagePixels);
 		if (todayBytes + processed.bytes().length > dailyQuotaBytes) {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
@@ -120,8 +162,18 @@ public class StorageService {
 		String storageKey = randomKey.substring(0, 2) + "/" + randomKey + "." + processed.extension();
 
 		blobStore.write(storageKey, processed.bytes());
+		UUID resultId;
 		try {
-			writeTx.executeWithoutResult(status -> {
+			resultId = writeTx.execute(status -> {
+				UUID claimId = null;
+				if (validKey != null) {
+					IdempotencyOutcome outcome =
+						idempotencyService.claim(actor.userId(), UPLOAD_COMMAND, validKey, idempotencyPayload);
+					if (outcome instanceof IdempotencyOutcome.Replayed(UUID existingId)) {
+						return existingId;
+					}
+					claimId = ((IdempotencyOutcome.Claimed) outcome).claimId();
+				}
 				jdbcClient.sql("SELECT pg_advisory_xact_lock(hashtext(:lockKey))")
 					.param("lockKey", "upload-quota:" + actor.userId())
 					.query(Object.class)
@@ -147,6 +199,10 @@ public class StorageService {
 					receivedAt
 				);
 				imageRepository.save(entity);
+				if (claimId != null) {
+					idempotencyService.recordResourceId(claimId, imageId);
+				}
+				return imageId;
 			});
 		}
 		catch (RuntimeException ex) {
@@ -158,7 +214,32 @@ public class StorageService {
 			}
 			throw ex;
 		}
-		return new UploadResponse(imageId);
+		if (!imageId.equals(resultId)) {
+			blobStore.deleteIfExists(storageKey);
+		}
+		return new UploadResponse(resultId);
+	}
+
+	private static Map<String, Object> uploadIdempotencyPayload(
+			byte[] rawBytes,
+			ImageSource source,
+			Instant capturedAt,
+			Double lat,
+			Double lng) {
+		String fileSha256;
+		try {
+			fileSha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(rawBytes));
+		}
+		catch (NoSuchAlgorithmException ex) {
+			throw new IllegalStateException("SHA-256 unavailable", ex);
+		}
+		Map<String, Object> payload = new TreeMap<>();
+		payload.put("fileSha256", fileSha256);
+		payload.put("source", source.name());
+		payload.put("capturedAt", capturedAt == null ? null : capturedAt.toString());
+		payload.put("lat", lat);
+		payload.put("lng", lng);
+		return payload;
 	}
 
 	/**

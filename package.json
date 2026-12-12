@@ -13,7 +13,12 @@
     "test:api-client": "pnpm --filter @cfrms/api-client test",
     "lint:web": "pnpm --filter @cfrms/web lint",
     "typecheck:web": "pnpm --filter @cfrms/web typecheck",
-    "test:web": "pnpm --filter @cfrms/web test"
+    "test:web": "pnpm --filter @cfrms/web test",
+    "lint:mini-app": "pnpm --filter @cfrms/mini-app lint",
+    "typecheck:mini-app": "pnpm --filter @cfrms/mini-app typecheck",
+    "test:mini-app": "pnpm --filter @cfrms/mini-app test",
+    "build:mini-app": "pnpm --filter @cfrms/mini-app build",
+    "check:mini-app": "pnpm --filter @cfrms/mini-app lint && pnpm --filter @cfrms/mini-app typecheck && pnpm --filter @cfrms/mini-app check:zmp-imports && pnpm --filter @cfrms/mini-app test && pnpm --filter @cfrms/mini-app build:check && pnpm --filter @cfrms/mini-app size"
   },
   "devDependencies": {
     "@openapitools/openapi-generator-cli": "2.25.2",
