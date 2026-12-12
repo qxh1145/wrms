@@ -7,6 +7,7 @@ Story 0.15 hiện cung cấp khung FastAPI/Pydantic, pipeline giả và fixture 
 ```text
 app/        # endpoint FastAPI
 pipelines/  # pipeline suy luận; nơi duy nhất được phép import ultralytics
+  train/    # chuẩn bị dữ liệu và huấn luyện YOLOv8n (Story 3.5)
 eval/       # đánh giá offline
 tests/      # test fixture và HTTP
 MODELS.md   # license model và dataset
@@ -18,3 +19,19 @@ Chạy test:
 uv sync --locked --all-groups
 uv run --locked pytest tests -q
 ```
+
+## Huấn luyện YOLOv8n (Story 3.5)
+
+Dữ liệu nằm trên Google Drive (`WRMS-datasets`, xem `MODELS.md`), không commit vào repo. Huấn luyện thật chạy trên Colab GPU bằng `pipelines/train/train_colab.ipynb`. Chạy tay:
+
+```bash
+uv sync --locked --all-groups --extra yolo
+uv run --extra yolo python -m pipelines.train.prepare_data --data-root <WRMS-datasets> --work-dir <thư mục cục bộ>
+uv run --extra yolo python -m pipelines.train.train --data <thư mục cục bộ>/yolo/data.yaml
+# thử nhanh trên CPU
+uv run --extra yolo python -m pipelines.train.train --data <thư mục cục bộ>/yolo/data.yaml --epochs 1 --fraction 0.01 --device cpu
+```
+
+`prepare_data` dừng nếu SHA-256 zip khác `MANIFEST.csv` hoặc có lớp dưới `min_labels_per_class` nhãn. `train` ghi báo cáo vào `eval/reports/train-<ngày>.md` (chạy thử với `--fraction` < 1 ghi `-smoke.md`, không commit).
+
+Chạy AI Module với model thật: `CFRMS_AI_YOLO_WEIGHTS=<đường dẫn best.pt> uv run --extra yolo uvicorn app.main:app`. Không đặt biến này thì AI Module chạy không có model và `GET /health` trả `"modelVersion": null`. Docker image cài sẵn extra `yolo` (torch bản CPU); mount file trọng số vào container và đặt `CFRMS_AI_YOLO_WEIGHTS` tới đường dẫn đó.

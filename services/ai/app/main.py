@@ -1,9 +1,11 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 from uuid import UUID
 
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict
 
+from pipelines import detect
 from pipelines.mock_analysis import analyze
 
 
@@ -97,12 +99,18 @@ class AnalyzeResponse(StrictModel):
     report: ReportResult
 
 
-app = FastAPI(title="WRMS AI Module", version="0.0.1")
+@asynccontextmanager
+async def lifespan(app):
+    detect.load()
+    yield
+
+
+app = FastAPI(title="WRMS AI Module", version="0.0.1", lifespan=lifespan)
 
 
 @app.get("/health")
 def health():
-    return {"status": "UP"}
+    return {"status": "UP", "modelVersion": detect.model_version()}
 
 
 @app.post("/v1/analyze", response_model=AnalyzeResponse)

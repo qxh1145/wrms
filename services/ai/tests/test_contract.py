@@ -16,7 +16,8 @@ def load(name):
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    monkeypatch.delenv("CFRMS_AI_YOLO_WEIGHTS", raising=False)
     with TestClient(app) as test_client:
         yield test_client
 
@@ -24,7 +25,7 @@ def client():
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "UP"}
+    assert response.json() == {"status": "UP", "modelVersion": None}
 
 
 def test_valid_request_fixture_matches_response(client):

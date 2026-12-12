@@ -10,10 +10,11 @@
 ## YOLOv8n
 
 - Model: Ultralytics `YOLOv8n`
-- Package/license: AGPL-3.0
+- Package/license: AGPL-3.0; `ultralytics==8.4.234` trong extra `yolo` của `pyproject.toml` (`uv sync --extra yolo`)
 - Import boundary: only `pipelines/`
-- Weight license: verify and update before any real model is enabled.
-- Dataset: see "Dataset ứng viên" below; only datasets marked **dùng** may be used for training (Story 3.5).
+- Weight license: trọng số gốc `yolov8n.pt` của Ultralytics theo AGPL-3.0 (cùng ngoại lệ M5); trọng số tinh chỉnh kế thừa AGPL-3.0 và giấy phép ghi công CC BY 4.0 của dataset.
+- Dataset: see "Dataset ứng viên" below; only datasets marked **dùng** may be used for training (Story 3.5). Lần huấn luyện: xem "Huấn luyện YOLOv8n (Story 3.5)".
+- Phụ thuộc gián tiếp của `ultralytics` có giấy phép ngoài Apache-2.0/MIT/BSD: matplotlib (PSF-based), pillow (MIT-CMU), ultralytics-thop và ultralytics-platform (AGPL-3.0). Người dùng duyệt ngày 12/12/2026 khi thêm extra `yolo` (Story 3.5). `uv.lock` lấy torch/torchvision bản CPU từ index PyTorch (`download.pytorch.org/whl/cpu`) nên không kéo thư viện NVIDIA CUDA (giấy phép riêng của NVIDIA); Colab dùng torch CUDA có sẵn của Colab. Docker image của AI Module cài extra `yolo`.
 
 ### Quyết định M5 (AGPL-3.0)
 
@@ -72,3 +73,17 @@ Tên lớp YOLO dự kiến dùng `snake_case` khớp `wasteTypes` trong `contra
 Các bộ Roboflow có số ảnh nhỏ; ghi số mẫu thật của từng lớp sau khi gộp vào cấu hình huấn luyện. Lớp "chưa có dữ liệu" không được huấn luyện; báo cáo Story 3.10 ghi rõ model không nhận diện các lớp này. Nhóm có thể bổ sung nguồn (ví dụ bộ trên Roboflow Universe có giấy phép CC BY 4.0) bằng cách thêm một dòng vào bảng dataset ứng viên trước khi dùng.
 
 Lớp nguồn không có trong bảng trên (ví dụ `Cable`, các lớp găng tay, kính, mũ, bọc giày, túi nước tiểu, ống nghiệm của Medical Waste 4.0, và 3 lớp lạc của syringe_seg_v1) bị bỏ khi gộp, trừ khi nhóm thêm lớp WRMS mới.
+
+## Huấn luyện YOLOv8n (Story 3.5)
+
+- Cấu hình: `pipelines/train/config.yaml` (dataset kèm version và SHA-256, danh sách lớp theo thứ tự cố định, bảng gộp lớp, bảng lớp → nhóm, seed, siêu tham số). Chạy: `pipelines/train/train_colab.ipynb` hoặc lệnh trong `README.md`.
+- Lớp của model (thứ tự = chỉ số lớp): `general_waste`, `construction_waste`, `bulky_waste`, `battery`, `car_battery`, `fluorescent_lamp`, `syringe`, `gauze`, `medicine_bottle`. Không có `chemical_container`, `needle` (chưa có dữ liệu).
+- Dataset dùng (11 bộ ghi **Dùng** ở trên, SHA-256 zip trong `config.yaml` khớp `MANIFEST.csv` ngày 12/12/2026): taco (GitHub master, commit 70479ad9adc3, chỉ bản gốc), codd (V3), medwaste-kiettuan (v1), medwaste-4 (Kaggle v1, chỉ bản COCO), bulky (v1), battery-car (v1), light-tube (v1), ewaste (v6), syringe-seg (v15), battery-automotive (v7), medicine-vial (v1).
+- Mặc định khi chuẩn bị dữ liệu: loại 466 ảnh TACO giấy phép ODbL (`include_taco_odbl: false`); bỏ toàn bộ nhãn E-Waste `Light-bulb` cho tới khi có danh sách ảnh bóng huỳnh quang/compact đã xem tay (`only` trong `config.yaml`); `Bike Battery` gộp vào `car_battery`; lớp `0`, `1` của medicine-vial gộp vào `medicine_bottle`. Bốn điểm này chờ nhóm xác nhận.
+- Chia tập: theo ảnh gốc (ảnh tăng cường Roboflow `<gốc>.rf.<hash>` cùng một tập); bộ có split sẵn giữ split đó, ảnh gốc nằm ở nhiều split thì dồn về train. Tập test chỉ tách từ dataset công khai; không dùng bộ đánh giá Hòa Xuân.
+
+| Ngày huấn luyện | Trọng số (SHA-256) | modelVersion | Báo cáo |
+| --- | --- | --- | --- |
+| Chưa huấn luyện | — | — | — |
+
+Sau mỗi lần huấn luyện, chép SHA-256, `modelVersion` và ngày từ báo cáo `eval/reports/train-<ngày>.md` vào bảng trên. AI Module nạp trọng số từ đường dẫn trong biến môi trường `CFRMS_AI_YOLO_WEIGHTS`; `GET /health` trả `modelVersion` (`yolov8n-<12 ký tự đầu SHA-256>`).

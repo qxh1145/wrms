@@ -1,0 +1,5 @@
+.venv/
+# Trọng số và kết quả huấn luyện không commit (Story 3.5)
+*.pt
+runs/
+eval/reports/*-smoke.md
