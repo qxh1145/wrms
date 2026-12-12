@@ -56,7 +56,7 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         f"- Môi trường: Python {platform.python_version()}, ultralytics {ultralytics.__version__}, "
         f"torch {torch.__version__}, thiết bị {device}",
         f"- Siêu tham số: model `{hp['model']}`, imgsz {hp['imgsz']}, epochs {hp['epochs']} "
-        f"(chạy {epochs_run}), batch {hp['batch']}, patience {hp['patience']}, seed {cfg['seed']}, "
+        f"(chạy {epochs_run}), batch {hp['batch']}, patience {hp['patience']}, cache {hp['cache']}, seed {cfg['seed']}, "
         f"fraction {args.fraction}",
         f"- Trọng số: `{best.name}`, SHA-256 `{sha256(best)}`, modelVersion `{weights_version(best)}`",
         f"- TACO ODbL: `include_taco_odbl: {str(cfg['include_taco_odbl']).lower()}`",
@@ -140,7 +140,7 @@ def main():
         # deterministic=False: chế độ tất định tắt cuDNN benchmark, train chậm hơn; seed vẫn cố định.
         YOLO(hp["model"]).train(
             data=str(args.data), imgsz=hp["imgsz"], epochs=hp["epochs"], batch=hp["batch"], patience=hp["patience"],
-            seed=cfg["seed"], deterministic=False, fraction=args.fraction, device=args.device,
+            seed=cfg["seed"], deterministic=False, fraction=args.fraction, device=args.device, cache=hp["cache"],
             project=str(args.project.resolve()), name=args.name, exist_ok=True,
         )
     best = run_dir / "weights" / "best.pt"

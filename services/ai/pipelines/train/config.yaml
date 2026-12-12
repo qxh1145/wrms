@@ -31,9 +31,13 @@ classes:
 train:
   model: yolov8n.pt
   imgsz: 640
-  epochs: 100
-  batch: 16
-  patience: 20
+  # Ưu tiên độ chính xác: nhiều epoch, patience dài; dừng sớm khi mAP trên val không tăng sau `patience` epoch.
+  epochs: 200
+  # Ultralytics cộng dồn gradient tới batch danh nghĩa 64, nên 32 cho kết quả tương đương 16, chỉ nhanh hơn.
+  batch: 32
+  patience: 40
+  # Nạp ảnh vào RAM một lần thay vì đọc đĩa mỗi epoch; Ultralytics tự bỏ qua nếu RAM không đủ (Colab miễn phí).
+  cache: ram
 
 # Lớp nguồn → lớp WRMS. Lớp nguồn không có trong bảng thì bỏ nhãn. "*" = mọi lớp còn lại.
 # {to: <lớp>, only: [<ảnh gốc>]} = chỉ giữ nhãn trên các ảnh gốc đã xem tay.
