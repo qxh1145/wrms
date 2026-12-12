@@ -160,6 +160,7 @@ def fake_data(tmp_path):
     cfg = pd.load_config()
     cfg["datasets"] = {k: cfg["datasets"][k] for k in ("taco", "codd", "battery-automotive")}
     cfg["min_labels_per_class"] = 0
+    cfg["max_image_size"] = 0  # ảnh giả không phải JPEG thật
     rows = ["id,ten,sha256"]
     for ds_id, ds in cfg["datasets"].items():
         ds["sha256"] = pd.sha256(root / f"raw/{ds_id}/{ds_id}.zip")
@@ -183,21 +184,46 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert codd["dropped_images"] == 2 and codd["dropped_labels"] == {"plastic": 2, "brick (không có box)": 1}
     assert not list(out.glob("labels/*/codd__CODD_JPEGImages_x3.txt"))
     assert stats["per_dataset"]["battery-automotive"]["moved_groups"] == 1
+    # p1 có 3 bản tăng cường (2 train + 1 valid dồn về train): chỉ giữ một
+    assert stats["per_dataset"]["battery-automotive"]["augmented_dropped"] == 2
 
     labels = {p.stem: (p.parent.name, p.read_text()) for p in out.glob("labels/*/*.txt")}
     assert labels["taco__original_batch_1_000009"][1] == ""
     assert labels["taco__original_batch_1_000000"][1] == "3 0.200000 0.200000 0.200000 0.200000\n"
     assert labels["codd__CODD_JPEGImages_x1"][1] == "1 0.200000 0.300000 0.200000 0.400000\n"
     assert labels["battery-automotive__test_images_p3_jpg.rf.eee"] == ("test", "4 0.300000 0.350000 0.400000 0.500000\n")
-    assert labels["battery-automotive__valid_images_p1_jpg.rf.ccc"][0] == "train"
+    assert [k for k in labels if "p1_jpg" in k] == ["battery-automotive__train_images_p1_jpg.rf.aaa"]
+    assert labels["battery-automotive__train_images_p1_jpg.rf.aaa"][0] == "train"
 
     splits_by_original = {}
     for stem, (split, _) in labels.items():
         if m := re.search(r"images_(.+)\.rf\.", stem):
             splits_by_original.setdefault(m[1], set()).add(split)
     assert splits_by_original == {"p1_jpg": {"train"}, "p2_jpg": {"val"}, "p3_jpg": {"test"}}
-    assert all(p.is_symlink() for p in out.glob("images/*/*"))
+    assert all(p.is_file() and not p.is_symlink() for p in out.glob("images/*/*"))
     assert "| `car_battery` | hazardous |" in (out / "stats.md").read_text(encoding="utf-8")
+
+
+def test_keep_roboflow_augmented_keeps_every_copy(fake_data):
+    root, work, cfg = fake_data
+    cfg["keep_roboflow_augmented"] = True
+    stats = pd.prepare(root, work, cfg)
+    assert stats["per_dataset"]["battery-automotive"]["augmented_dropped"] == 0
+    assert len(list((work / "yolo/labels/train").glob("battery-automotive__*p1_jpg*"))) == 3
+
+
+def test_write_image_shrinks_large_images_and_applies_exif(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    big, small = tmp_path / "big.jpg", tmp_path / "small.jpg"
+    exif = Image.Exif()
+    exif[0x0112] = 6  # xoay 90°: ảnh lưu 1200x600, hiển thị 600x1200
+    Image.new("RGB", (1200, 600)).save(big, exif=exif)
+    Image.new("RGB", (300, 200)).save(small)
+    pd.write_image(big, tmp_path / "out_big.jpg", 640)
+    pd.write_image(small, tmp_path / "out_small.jpg", 640)
+    with Image.open(tmp_path / "out_big.jpg") as im:
+        assert im.size == (320, 640) and not im.getexif().get(0x0112)
+    assert (tmp_path / "out_small.jpg").read_bytes() == small.read_bytes()
 
 
 def test_prepare_stops_when_dataset_images_are_missing(fake_data):
