@@ -22,6 +22,11 @@ on:
       - 'package.json'
       - 'scripts/**'
   workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Optional HTTPS demo API base URL (must start with https://)'
+        required: false
+        default: ''
 
 concurrency:
   group: mobile-ci-${{ github.ref }}
@@ -83,7 +88,20 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          API_BASE="${{ inputs.api_base_url }}"
+          if [[ -n "$API_BASE" ]]; then
+            if [[ "$API_BASE" != https://* ]]; then
+              echo "ERROR: api_base_url must use https:// for demo APK builds" >&2
+              exit 1
+            fi
+            flutter build apk --release \
+              --dart-define="API_BASE_URL=$API_BASE" \
+              --dart-define="BUILD_COMMIT=${{ github.sha }}"
+          else
+            flutter build apk --release \
+              --dart-define="BUILD_COMMIT=${{ github.sha }}"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

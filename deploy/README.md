@@ -107,3 +107,91 @@ First boot on an empty verify volume creates `flyway_schema_history` and applies
 - Multi-stage Dockerfile under `apps/api`: Temurin **25** JDK build → JRE runtime
 - Runtime user: non-root `cfrms`
 - `JAVA_TOOL_OPTIONS=-Duser.timezone=UTC` in image and Compose
+
+---
+
+## Demo HTTPS environment (Story 0.16)
+
+Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.local.yaml`; `pilot` is outside v1 scope).
+
+### Architecture & security boundaries
+
+| Service | Network | Public Ports | Notes |
+| --- | --- | --- | --- |
+| `caddy` | `demo_edge` (`172.30.10.10`) | `443:443` only | Serves `@cfrms/web` SPA `/` and proxies `/api/*` to `api:8080`. Never mounts or serves storage. |
+| `api` | `demo_edge`, `demo_internal` | None | Spring Boot `demo` profile, JSON stdout logs with `requestId`, CORS `https://h5.zdn.vn` only (no credentials), springdoc disabled, trusts `X-Forwarded-For` only from Caddy `172.30.10.10/32`, uploads stored in `cfrms_demo_uploads`. |
+| `ai` | `demo_internal` (`internal: true`) | None | FastAPI AI Module on internal network only. |
+| `postgres` | `demo_internal` (`internal: true`) | None | PostgreSQL 18 on internal network only (`cfrms_demo_pgdata`). |
+
+### Required external inputs
+
+1. Copy `deploy/secrets.example` to an external location (or gitignored `deploy/.env.demo`):
+   - Mandatory domain & off-host restic repo: `CFRMS_DOMAIN`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` (no defaults or placeholders in Git).
+   - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, Google Maps, FCM).
+2. Review `deploy/demo-accounts.md` for platform account roles (AD-26), GCP budget/alert status, and backup key holder designation.
+
+### Validate Compose configuration
+
+```bash
+CFRMS_DOMAIN=demo.example.vn \
+CFRMS_SOURCE_URL=https://github.com/cfrms/wrms \
+CFRMS_COMMIT=0123456789abcdef0123456789abcdef01234567 \
+CFRMS_SIGNING_SECRET=example \
+CFRMS_DB_NAME=cfrms \
+CFRMS_DB_USER=cfrms \
+CFRMS_DB_PASSWORD=example \
+CFRMS_INITIAL_ADMIN_USERNAME=admin \
+CFRMS_INITIAL_ADMIN_PASSWORD=example \
+docker compose -f deploy/compose.demo.yaml config
+```
+
+Only port `443` is published.
+
+### Deploy a commit from `origin/main`
+
+```bash
+DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/deploy.sh <commit_sha>
+```
+
+Fail-fast checks enforced by `deploy/deploy.sh`:
+- Rejects missing required configuration/secrets before modifying Git or containers.
+- Verifies `<commit_sha>` exists on `origin/main`.
+- When `services/ai` installs `ultralytics`, verifies root `LICENSE` is AGPL-3.0 and `CFRMS_SOURCE_URL` is publicly accessible.
+- Injects `CFRMS_COMMIT` into `api` and verifies `/api/v1/health` (and `/api/v1/config` when verify credentials are provided).
+
+### Build Mini App and Android APK from the exact same SHA
+
+```bash
+DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/build-clients.sh <commit_sha>
+```
+
+- Mini App production build enforces `VITE_API_BASE=https://$CFRMS_DOMAIN` and `VITE_BUILD_COMMIT=<commit_sha>` (deploy manually with `zmp deploy` from `apps/mini-app`).
+- Android APK build passes `--dart-define=API_BASE_URL=https://$CFRMS_DOMAIN --dart-define=BUILD_COMMIT=<commit_sha>` (or run Mobile CI `workflow_dispatch` with `api_base_url` on the same commit).
+
+### Daily encrypted backup & restore drill
+
+Initialize the external restic repository once (with the two designated backup key holders present):
+
+```bash
+restic init
+```
+
+Run daily backup (e.g. host cron / systemd timer):
+
+```bash
+DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/backup.sh
+```
+
+- **Key-holder gate:** `backup.sh` stops before creating or pruning snapshots while `deploy/demo-accounts.md` still has `BACKUP_KEY_HOLDERS_STATUS: PENDING`.
+- Snapshots both PostgreSQL (`pg_dump --format=custom`) and `cfrms_demo_uploads` into `RESTIC_REPOSITORY`, enforcing 14-day retention (`--keep-within 14d --prune`). Any error exits non-zero without deleting unexpired snapshots.
+
+Run restore + pre-open purge:
+
+```bash
+DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/restore.sh [snapshot_id]
+```
+
+- Verifies and extracts the encrypted snapshot before stopping services.
+- Stops `caddy`, `api`, and `ai`, restores PostgreSQL and `cfrms_demo_uploads`, runs `PurgeMaintenanceRunner` (`--spring.main.web-application-type=none --cfrms.maintenance.run-purge-and-exit=true`) **before** starting `api` and `caddy`, then brings the stack back up.
+- Record real drill outcomes in `deploy/demo-accounts.md` once executed on provisioned infrastructure.
+

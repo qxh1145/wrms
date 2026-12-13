@@ -14,6 +14,12 @@ const String kDefaultApiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8080',
 );
 
+/// Git commit SHA passed at release build time (`--dart-define=BUILD_COMMIT=<sha>`).
+const String kBuildCommit = String.fromEnvironment(
+  'BUILD_COMMIT',
+  defaultValue: 'local-dev',
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadAppVersion();
