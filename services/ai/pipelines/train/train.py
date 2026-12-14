@@ -105,6 +105,16 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         "- medicine-vial: lớp nguồn `0` và `1` (chưa rõ nghĩa) đều gộp vào `medicine_bottle`.",
         "- battery-automotive: `Bike Battery` (ắc quy xe máy) gộp vào `car_battery`.",
     ]
+    street_notes = {
+        "garbage-dumping": "garbage-dumping: lớp nguồn `0` (xem tay giống đống/túi rác) gộp vào `general_waste`.",
+        "street-photos": "street-photos: chỉ giữ các lớp là rác; bỏ đồ chứa còn dùng (Trash Can, Bucket, Pot...), "
+                         "đá, lá, kênh, người bán hàng.",
+        "garbage-zgdc2": "garbage-zgdc2: có ảnh stock/báo (alamy, depositphotos), bản quyền ảnh gốc chưa rõ dù trang ghi "
+                         "CC BY 4.0.",
+        "illegal-dumping-au": "illegal-dumping-au: `furniture`, `mattress` gộp vào `bulky_waste`; bỏ `pallet`, `trolley`, "
+                              "`tyre`.",
+    }
+    lines += [f"- {note}" for ds_id, note in street_notes.items() if ds_id in cfg["datasets"]]
     if isinstance(bulb := cfg["datasets"].get("ewaste", {}).get("classes", {}).get("Light-bulb"), dict):
         lines.append(f"- E-Waste `Light-bulb`: chỉ giữ {len(bulb['only'])} ảnh gốc đã xem tay là bóng huỳnh quang/compact; "
                      "phần còn lại bỏ.")

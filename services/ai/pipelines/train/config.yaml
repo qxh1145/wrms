@@ -129,3 +129,56 @@ datasets:
     classes:
       "0": medicine_bottle  # nghĩa lớp 0/1 chưa rõ, chờ nhóm xác nhận
       "1": medicine_bottle
+  # Năm bộ ảnh rác ngoài đường (Roboflow Universe, CC BY 4.0, chọn thêm ngày 12/12/2026) cho general_waste.
+  # sha256 và version chép từ MANIFEST.csv 16 dòng (wrms-datasets/len-drive-12-12/MANIFEST.csv).
+  garbage-dumping:
+    version: Roboflow v5
+    sha256: 573a3f5b850697ef56d287daab8d90aa738b2a6e677ced5108e3cc8476a0097f
+    format: yolo
+    classes:
+      garbage: general_waste
+      "0": general_waste  # 12 khung xem tay đều là đống/túi rác; chờ nhóm xác nhận
+  street-photos:
+    version: Roboflow v5
+    sha256: ccc978d1f83b5cbdd4ad1b303e78fe0f921c8619d61eea18919799d509656646
+    format: yolo
+    # 28 lớp; chỉ giữ lớp là rác. Bỏ: Trash Can, Bucket, Pot, Basket, Crate, Container (đồ chứa còn dùng),
+    # Rock, Leaves, Fallen tree, Canal, Open canal, Vendor, Chair. Chờ nhóm xác nhận.
+    classes:
+      Garbage: general_waste
+      Trash: general_waste
+      Sack: general_waste
+      Plastic bag: general_waste
+      Grocery bag: general_waste
+      Plastic: general_waste
+      Plastic Bottle: general_waste
+      Plastic Container: general_waste
+      Bottle: general_waste
+      Cup: general_waste
+      Can: general_waste
+      Cardboard: general_waste
+      Box: general_waste
+      Paper: general_waste
+      Tissue: general_waste
+  garbage-zgdc2:
+    version: Roboflow v8
+    sha256: 5c98ea792cc3516c71b11ee8b2560df6f01e4b92bfb923674641a61556c11d8c
+    format: yolo
+    classes:
+      garbage: general_waste  # có ảnh stock/báo (alamy, depositphotos): bản quyền ảnh gốc chờ nhóm quyết định
+  sampah-jalan:
+    version: Roboflow v2
+    sha256: f367ffbf6763fe8dc3342f7ff35a6a7e87a9436e920986d7ebdc1e4e5ca9a151
+    format: yolo
+    classes:
+      tumpukan_sampah: general_waste  # "đống rác" (tiếng Indonesia)
+  illegal-dumping-au:
+    version: Roboflow v1
+    sha256: b2b4d363204480481ab1e1a298c23daf2640a9cf4d4f52c2be30307f176d8f8f
+    format: yolo
+    classes:
+      dump: general_waste
+      rubbish: general_waste
+      furniture: bulky_waste
+      mattress: bulky_waste
+      # Bỏ pallet, trolley (xe đẩy siêu thị), tyre: chưa có lớp WRMS; chờ nhóm quyết định.
