@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, test } from "node:test";
+
+import { authenticatedShellFetch } from "../http/adapter.js";
+import { resetUpdateGate } from "../http/update-gate.js";
+import { bindGetAccessToken } from "../zalo/auth.js";
+import { clearMemoryStore } from "../zalo/storage.js";
+import { bootstrapResidentSession } from "./bootstrap.js";
+import { readToken, writeToken } from "./store.js";
+
+const BASE = "http://api.test";
+const realFetch = globalThis.fetch;
+
+/** @type {Array<{ url: string, method: string, headers: Headers, body: string | null }>} */
+let calls = [];
+
+function json(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+/** @param {(url: string, init: RequestInit, headers: Headers) => Promise<Response>|Response} handler */
+function stubFetch(handler) {
+  globalThis.fetch = async (input, init = {}) => {
+    const url = String(input);
+    const headers = new Headers(init.headers);
+    const body = typeof init.body === "string" ? init.body : null;
+    calls.push({ url, method: init.method ?? "GET", headers, body });
+    return handler(url, init, headers);
+  };
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+beforeEach(() => {
+  calls = [];
+  delete process.env.VITE_DEV_SESSION;
+  delete process.env.VITE_API_BASE;
+  clearMemoryStore();
+  resetUpdateGate();
+  bindGetAccessToken(null);
+});
+
+afterEach(() => {
+  globalThis.fetch = realFetch;
+  delete process.env.VITE_DEV_SESSION;
+  delete process.env.VITE_API_BASE;
+  clearMemoryStore();
+  resetUpdateGate();
+  bindGetAccessToken(null);
+});
+
+test("lần đầu mở Mini App → gọi getAccessToken + POST /auth/zalo (chỉ accessToken), lưu token và vào /me chưa đăng ký", async () => {
+  let sdkCalls = 0;
+  bindGetAccessToken(async () => {
+    sdkCalls += 1;
+    return "zalo-access-token-1";
+  });
+
+  stubFetch((url, _init, headers) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      return json(200, {
+        token: "cfrms-bearer-1",
+        expiresAt: "2027-01-13T00:00:00Z",
+        user: {
+          id: "11111111-1111-1111-1111-111111111111",
+          role: "RESIDENT",
+          registeredAt: null,
+        },
+      });
+    }
+    if (url.endsWith("/api/v1/me") && headers.get("Authorization") === "Bearer cfrms-bearer-1") {
+      return json(200, {
+        id: "11111111-1111-1111-1111-111111111111",
+        role: "RESIDENT",
+        mustChangePassword: false,
+        registeredAt: null,
+      });
+    }
+    return json(401, { code: "UNAUTHENTICATED" });
+  });
+
+  const result = await authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE });
+
+  assert.equal(sdkCalls, 1);
+  assert.equal(result.status, 200);
+  assert.equal(result.data.registeredAt, null);
+  assert.equal(readToken(), "cfrms-bearer-1");
+
+  const loginCall = calls.find((c) => c.url.endsWith("/api/v1/auth/zalo"));
+  assert.ok(loginCall);
+  assert.equal(loginCall.method, "POST");
+  assert.equal(loginCall.headers.get("X-Client"), "mini_app");
+  assert.ok(loginCall.headers.get("X-App-Version"));
+  assert.deepEqual(JSON.parse(loginCall.body ?? "{}"), {
+    accessToken: "zalo-access-token-1",
+  });
+});
+
+test("token cũ bị 401 → xóa token, gọi lại getAccessToken + POST /auth/zalo ngầm rồi thử lại /me", async () => {
+  writeToken("expired-bearer");
+  let sdkCalls = 0;
+  bindGetAccessToken(async () => {
+    sdkCalls += 1;
+    return { accessToken: "zalo-access-token-2" };
+  });
+
+  stubFetch((url, _init, headers) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      return json(200, {
+        token: "cfrms-bearer-2",
+        expiresAt: "2027-01-13T00:00:00Z",
+        user: { id: "u-2", role: "RESIDENT", registeredAt: null },
+      });
+    }
+    if (headers.get("Authorization") === "Bearer cfrms-bearer-2") {
+      return json(200, { id: "u-2", role: "RESIDENT", registeredAt: null });
+    }
+    return json(401, { code: "UNAUTHENTICATED", message: "Bạn chưa đăng nhập." });
+  });
+
+  const result = await authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE });
+
+  assert.equal(sdkCalls, 1);
+  assert.equal(result.status, 200);
+  assert.equal(readToken(), "cfrms-bearer-2");
+  assert.equal(calls.filter((c) => c.url.endsWith("/api/v1/auth/zalo")).length, 1);
+  assert.equal(calls.filter((c) => c.url.endsWith("/api/v1/me")).length, 2);
+});
+
+test("nhiều request đồng thời khi chưa có token → chỉ gọi getAccessToken và POST /auth/zalo một lần", async () => {
+  let sdkCalls = 0;
+  bindGetAccessToken(async () => {
+    sdkCalls += 1;
+    await sleep(10);
+    return "zalo-shared";
+  });
+
+  stubFetch(async (url, _init, headers) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      await sleep(15);
+      return json(200, { token: "shared-zalo-bearer" });
+    }
+    return headers.get("Authorization") === "Bearer shared-zalo-bearer"
+      ? json(200, { ok: true })
+      : json(401, {});
+  });
+
+  const results = await Promise.all(
+    [1, 2, 3].map(() => authenticatedShellFetch("/api/v1/config", { method: "GET" }, { baseUrl: BASE })),
+  );
+
+  assert.deepEqual(
+    results.map((r) => r.status),
+    [200, 200, 200],
+  );
+  assert.equal(sdkCalls, 1);
+  assert.equal(calls.filter((c) => c.url.endsWith("/api/v1/auth/zalo")).length, 1);
+});
+
+test("ZALO_UNAVAILABLE (503) → không lưu token, trả trạng thái lỗi để hiện nút Thử lại và thử lại thành công", async () => {
+  bindGetAccessToken(async () => "zalo-token-retry");
+
+  let failZalo = true;
+  stubFetch((url, _init, headers) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      if (failZalo) {
+        return json(503, {
+          code: "ZALO_UNAVAILABLE",
+          message: "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau.",
+        });
+      }
+      return json(200, { token: "recovered-bearer" });
+    }
+    if (url.endsWith("/api/v1/me") && headers.get("Authorization") === "Bearer recovered-bearer") {
+      return json(200, {
+        id: "u-retry",
+        role: "RESIDENT",
+        mustChangePassword: false,
+        registeredAt: null,
+      });
+    }
+    return json(401, {});
+  });
+
+  const firstAttempt = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(firstAttempt.status, "error");
+  if (firstAttempt.status === "error") {
+    assert.equal(firstAttempt.code, "ZALO_UNAVAILABLE");
+    assert.equal(firstAttempt.retryable, true);
+    assert.match(firstAttempt.message, /Zalo/);
+  }
+  assert.equal(readToken(), null);
+
+  failZalo = false;
+  const retryAttempt = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(retryAttempt.status, "ready");
+  if (retryAttempt.status === "ready") {
+    assert.equal(retryAttempt.me.registeredAt, null);
+  }
+  assert.equal(readToken(), "recovered-bearer");
+});
+
+test("access token Zalo sai/hết hạn (401 từ /auth/zalo) → không lưu token và trả trạng thái lỗi", async () => {
+  bindGetAccessToken(async () => "bad-zalo-token");
+
+  stubFetch((url) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      return json(401, {
+        code: "UNAUTHENTICATED",
+        message: "Mã truy cập Zalo không hợp lệ hoặc đã hết hạn.",
+      });
+    }
+    return json(500, {});
+  });
+
+  const outcome = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(outcome.status, "error");
+  if (outcome.status === "error") {
+    assert.equal(outcome.code, "UNAUTHENTICATED");
+  }
+  assert.equal(readToken(), null);
+});
+
+test("getAccessToken từ SDK thất bại → trả ZALO_ACCESS_TOKEN_FAILED và không gọi backend", async () => {
+  bindGetAccessToken(async () => {
+    throw new Error("Zalo SDK rejected");
+  });
+
+  stubFetch(() => json(200, { token: "should-not-call" }));
+
+  const outcome = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(outcome.status, "error");
+  if (outcome.status === "error") {
+    assert.equal(outcome.code, "ZALO_ACCESS_TOKEN_FAILED");
+    assert.equal(outcome.retryable, true);
+  }
+  assert.equal(calls.length, 0);
+});

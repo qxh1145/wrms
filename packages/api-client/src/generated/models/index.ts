@@ -41,3 +41,5 @@ export * from './unitType';
 export * from './uploadBody';
 export * from './uploadParams';
 export * from './uploadResponse';
+export * from './zaloLoginRequest';
+export * from './zaloLoginResponse';

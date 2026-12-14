@@ -22,6 +22,11 @@ void main() {
       // TODO
     });
 
+    // DateTime registeredAt
+    test('to test the property `registeredAt`', () async {
+      // TODO
+    });
+
     // Role role
     test('to test the property `role`', () async {
       // TODO

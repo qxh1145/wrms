@@ -40,6 +40,7 @@ const Set<String> kKnownApiErrorCodes = {
   'APP_VERSION_TOO_OLD',
   'LOGIN_LOCKED',
   'TOO_MANY_REQUESTS',
+  'ZALO_UNAVAILABLE',
   'INTERNAL_ERROR',
 };
 

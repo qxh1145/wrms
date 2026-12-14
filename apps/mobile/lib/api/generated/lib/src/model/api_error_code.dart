@@ -51,6 +51,8 @@ enum ApiErrorCode {
   LOGIN_LOCKED(r'LOGIN_LOCKED'),
   @JsonValue(r'TOO_MANY_REQUESTS')
   TOO_MANY_REQUESTS(r'TOO_MANY_REQUESTS'),
+  @JsonValue(r'ZALO_UNAVAILABLE')
+  ZALO_UNAVAILABLE(r'ZALO_UNAVAILABLE'),
   @JsonValue(r'INTERNAL_ERROR')
   INTERNAL_ERROR(r'INTERNAL_ERROR'),
   @JsonValue(r'unknown_default_open_api')

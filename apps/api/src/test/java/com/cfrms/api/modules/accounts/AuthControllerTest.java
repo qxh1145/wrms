@@ -26,6 +26,7 @@ class AuthControllerTest {
 	void logoutClearsSessionCookieEvenWhenServerSideRevocationThrows() {
 		WebLoginUseCase webLoginUseCase = mock(WebLoginUseCase.class);
 		WebLogoutUseCase webLogoutUseCase = mock(WebLogoutUseCase.class);
+		ZaloLoginUseCase zaloLoginUseCase = mock(ZaloLoginUseCase.class);
 		ClientIpResolver clientIpResolver = mock(ClientIpResolver.class);
 		LoginRateLimiter loginRateLimiter = mock(LoginRateLimiter.class);
 		SessionService sessionService = mock(SessionService.class);
@@ -46,7 +47,7 @@ class AuthControllerTest {
 			.logout(actor);
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, zaloLoginUseCase, clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletResponse response = new MockHttpServletResponse();
 

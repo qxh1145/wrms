@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "zmp-ui";
 import "zmp-ui/zaui.css";
@@ -13,6 +13,7 @@ import {
 import { installMiniAppHttpAdapter } from "./http/adapter.js";
 import { getUpdateRequired, subscribeUpdateRequired } from "./http/update-gate.js";
 import { createZaloKvStore } from "./queue/kv-store.js";
+import { bootstrapResidentSession } from "./session/bootstrap.js";
 import { bindZaloSdk } from "./zalo/bind-sdk.js";
 import * as zaloStorage from "./zalo/storage.js";
 
@@ -47,11 +48,51 @@ function useUpdateRequired() {
 
 function ShellHome() {
   const updateRequired = useUpdateRequired();
+  const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
+  const [sessionState, setSessionState] = useState(() => ({
+    status: configError ? "idle" : "loading",
+    me: /** @type {Record<string, unknown> | null} */ (null),
+    error: /** @type {{ code: string, message: string, retryable: boolean } | null} */ (null),
+  }));
   const [tab, setTab] = useState("home");
   const [draftText, setDraftText] = useState("");
   const [draftLocation, setDraftLocation] = useState(null);
   const [draftImages, setDraftImages] = useState([]);
   const [draftNote, setDraftNote] = useState("Đang khôi phục nháp…");
+
+  useEffect(() => {
+    if (configError) {
+      return undefined;
+    }
+    let cancelled = false;
+    (async () => {
+      const outcome = await bootstrapResidentSession();
+      if (cancelled) {
+        return;
+      }
+      if (outcome.status === "ready") {
+        setSessionState({ status: "ready", me: outcome.me, error: null });
+      } else {
+        setSessionState({
+          status: "error",
+          me: null,
+          error: {
+            code: outcome.code,
+            message: outcome.message,
+            retryable: outcome.retryable,
+          },
+        });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [bootstrapAttempt]);
+
+  const onRetrySession = useCallback(() => {
+    setSessionState({ status: "loading", me: null, error: null });
+    setBootstrapAttempt((attempt) => attempt + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,13 +157,45 @@ function ShellHome() {
     );
   }
 
+  if (sessionState.status === "loading") {
+    return (
+      <main style={shellStyle}>
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>WRMS Mini App</h1>
+        <p style={{ margin: 0 }}>Đang kết nối tài khoản Zalo…</p>
+      </main>
+    );
+  }
+
+  if (sessionState.status === "error") {
+    return (
+      <main style={shellStyle} role="alert">
+        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>
+          Không thể kết nối Zalo
+        </h1>
+        <p style={{ margin: "0 0 16px", color: "#8B1E1E" }}>
+          {sessionState.error?.message ?? "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau."}
+        </p>
+        <button type="button" onClick={onRetrySession}>
+          Thử lại
+        </button>
+      </main>
+    );
+  }
+
+  const registrationLabel = sessionState.me?.registeredAt
+    ? "Đã đăng ký"
+    : "Chưa đăng ký thông tin";
+
   return (
     <main style={shellStyle}>
       <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>
         WRMS Mini App
       </h1>
-      <p style={{ margin: "0 0 12px" }}>
+      <p style={{ margin: "0 0 8px" }}>
         React {React.version} · API {apiBaseUrl}
+      </p>
+      <p style={{ margin: "0 0 12px" }}>
+        Trạng thái: {registrationLabel}
       </p>
       <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         <button type="button" onClick={() => setTab("home")}>

@@ -24,6 +24,7 @@ public enum SettingKey {
 	JOB_BATCH_LIMIT("job_batch_limit", SettingValueType.INTEGER),
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	LOGIN_RATE_LIMIT_PER_MINUTE("login_rate_limit_per_minute", SettingValueType.INTEGER),
+	MINI_APP_SESSION_TTL_DAYS("mini_app_session_ttl_days", SettingValueType.INTEGER),
 	HOLIDAYS("holidays", SettingValueType.JSON),
 	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON);
 

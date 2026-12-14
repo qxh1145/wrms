@@ -1,6 +1,9 @@
 import { registerHttpAdapter } from "@cfrms/api-client";
+import { isDevSessionEnabled } from "../config/env.js";
 import { issueResidentDevSession } from "../session/dev-session.js";
+import { issueResidentZaloSession } from "../session/zalo-login.js";
 import { clearToken, readToken } from "../session/store.js";
+import { hasZaloAccessTokenSdk } from "../zalo/auth.js";
 import { getApiBaseUrl } from "./base-url.js";
 import { clientHeadersFor } from "./client-headers.js";
 import { reportAppVersionTooOld } from "./update-gate.js";
@@ -31,7 +34,27 @@ async function parseBody(response) {
 let pendingSession = null;
 
 /**
- * Đảm bảo có Bearer phiên thử RESIDENT. Nếu token mất → mint lại.
+ * Chọn nguồn cấp phiên RESIDENT: dev-session khi VITE_DEV_SESSION=1,
+ * ngược lại dùng đăng nhập ngầm Zalo (Story 1.8).
+ * @param {string} baseUrl
+ */
+function mintResidentSession(baseUrl) {
+  if (isDevSessionEnabled()) {
+    return issueResidentDevSession(baseUrl);
+  }
+  if (hasZaloAccessTokenSdk()) {
+    return issueResidentZaloSession(baseUrl);
+  }
+  /** @type {Error & { code?: string }} */
+  const err = new Error(
+    "Chưa có phiên đăng nhập: chưa gắn SDK Zalo và VITE_DEV_SESSION khác 1.",
+  );
+  err.code = "SESSION_UNAVAILABLE";
+  throw err;
+}
+
+/**
+ * Đảm bảo có Bearer phiên RESIDENT. Nếu token mất → mint lại.
  * Các request đồng thời dùng chung một lần mint.
  * @param {string} [baseUrl]
  * @returns {Promise<{ token: string, minted: boolean, mintStatus?: number }>}
@@ -42,9 +65,11 @@ export async function ensureResidentSession(baseUrl = getApiBaseUrl()) {
     return { token: existing, minted: false };
   }
   if (!pendingSession) {
-    pendingSession = issueResidentDevSession(baseUrl).finally(() => {
-      pendingSession = null;
-    });
+    pendingSession = Promise.resolve()
+      .then(() => mintResidentSession(baseUrl))
+      .finally(() => {
+        pendingSession = null;
+      });
   }
   const minted = await pendingSession;
   return { token: minted.token, minted: true, mintStatus: minted.status };

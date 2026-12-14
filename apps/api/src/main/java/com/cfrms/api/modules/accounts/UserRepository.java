@@ -26,4 +26,6 @@ interface UserRepository extends JpaRepository<UserEntity, UUID>, JpaSpecificati
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT u FROM UserEntity u WHERE u.id = :id")
 	Optional<UserEntity> findByIdForUpdate(@Param("id") UUID id);
+
+	Optional<UserEntity> findByZaloId(String zaloId);
 }

@@ -129,6 +129,7 @@ describe('LoginPage', () => {
       fullName: 'Nguyễn Văn A',
       role: 'WARD_OFFICER' as const,
       mustChangePassword: false,
+      registeredAt: null,
     };
     mockedLoginWeb.mockResolvedValueOnce(me);
 
@@ -195,6 +196,7 @@ describe('LoginPage', () => {
       fullName: 'Nguyễn Văn A',
       role: 'WARD_OFFICER',
       mustChangePassword: false,
+      registeredAt: null,
     });
 
     renderLoginPage(queryClient);

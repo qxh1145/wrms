@@ -22,7 +22,9 @@ import type {
   ResidentCategoriesResponse,
   UploadBody,
   UploadParams,
-  UploadResponse
+  UploadResponse,
+  ZaloLoginRequest,
+  ZaloLoginResponse
 } from './models';
 
 import { customInstance } from '../http-adapter';
@@ -765,6 +767,124 @@ export const logout = async ( options?: Parameters<typeof customInstance>[1]): P
     method: 'POST'
 
 
+  }
+);}
+
+
+
+export type loginWithZaloResponse200 = {
+  data: ZaloLoginResponse
+  status: 200
+}
+
+export type loginWithZaloResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type loginWithZaloResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type loginWithZaloResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type loginWithZaloResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type loginWithZaloResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type loginWithZaloResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type loginWithZaloResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type loginWithZaloResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type loginWithZaloResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type loginWithZaloResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type loginWithZaloResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type loginWithZaloResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type loginWithZaloResponse503 = {
+  data: ApiError
+  status: 503
+}
+
+export type loginWithZaloResponseSuccess = (loginWithZaloResponse200) & {
+  headers: Headers;
+};
+export type loginWithZaloResponseError = (loginWithZaloResponse400 | loginWithZaloResponse401 | loginWithZaloResponse403 | loginWithZaloResponse404 | loginWithZaloResponse405 | loginWithZaloResponse406 | loginWithZaloResponse409 | loginWithZaloResponse413 | loginWithZaloResponse415 | loginWithZaloResponse426 | loginWithZaloResponse429 | loginWithZaloResponse500 | loginWithZaloResponse503) & {
+  headers: Headers;
+};
+
+export type loginWithZaloResponse = (loginWithZaloResponseSuccess | loginWithZaloResponseError)
+
+export const getLoginWithZaloUrl = () => {
+
+
+
+
+  return `/api/v1/auth/zalo`
+}
+
+/**
+ * Verifies a Zalo Mini App user access token against Zalo Graph /v2.0/me, provisions the RESIDENT account if absent, and issues a server-side Bearer session.
+ * @summary Zalo Mini App login
+ */
+export const loginWithZalo = async (zaloLoginRequest: ZaloLoginRequest, options?: Parameters<typeof customInstance>[1]): Promise<loginWithZaloResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<loginWithZaloResponse>(getLoginWithZaloUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(zaloLoginRequest)
   }
 );}
 

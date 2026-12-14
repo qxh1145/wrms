@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -22,6 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.settings.SettingKey;
+import com.cfrms.api.core.settings.SettingsService;
 
 /**
  * Sole writer for server-side {@code session} rows (AD-5, AD-25 rule 2).
@@ -36,17 +39,20 @@ public class SessionService {
 	private final SessionRepository sessionRepository;
 	private final JdbcClient jdbcClient;
 	private final AuthProperties properties;
+	private final SettingsService settingsService;
 	private final Clock clock;
 
 	SessionService(
 		SessionRepository sessionRepository,
 		JdbcClient jdbcClient,
 		AuthProperties properties,
+		SettingsService settingsService,
 		Clock clock
 	) {
 		this.sessionRepository = sessionRepository;
 		this.jdbcClient = jdbcClient;
 		this.properties = properties;
+		this.settingsService = settingsService;
 		this.clock = clock;
 	}
 
@@ -70,8 +76,14 @@ public class SessionService {
 		String rawToken = generateRawToken();
 		String tokenHash = hashToken(rawToken);
 		Instant now = Instant.now(clock);
-		Instant expiresAt = now.plus(properties.ttlFor(actualClientType));
-		Instant maxExpiresAt = now.plus(properties.maxLifetimeFor(actualClientType));
+		Duration ttl = actualClientType == ClientType.MINI_APP
+			? Duration.ofDays(settingsService.getInt(SettingKey.MINI_APP_SESSION_TTL_DAYS))
+			: properties.ttlFor(actualClientType);
+		Duration maxLifetime = actualClientType == ClientType.MINI_APP
+			? ttl
+			: properties.maxLifetimeFor(actualClientType);
+		Instant expiresAt = now.plus(ttl);
+		Instant maxExpiresAt = now.plus(maxLifetime);
 
 		SessionEntity entity = new SessionEntity(
 			UUID.randomUUID(),

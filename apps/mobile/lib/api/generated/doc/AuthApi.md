@@ -10,6 +10,7 @@ All URIs are relative to *http://localhost*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**login**](AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
+[**loginWithZalo**](AuthApi.md#loginwithzalo) | **POST** /api/v1/auth/zalo | Zalo Mini App login
 [**logout**](AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
 
 
@@ -44,6 +45,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**MeResponse**](MeResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **loginWithZalo**
+> ZaloLoginResponse loginWithZalo(zaloLoginRequest)
+
+Zalo Mini App login
+
+Verifies a Zalo Mini App user access token against Zalo Graph /v2.0/me, provisions the RESIDENT account if absent, and issues a server-side Bearer session.
+
+### Example
+```dart
+import 'package:cfrms_api/api.dart';
+
+final api = CfrmsApi().getAuthApi();
+final ZaloLoginRequest zaloLoginRequest = ; // ZaloLoginRequest | 
+
+try {
+    final response = api.loginWithZalo(zaloLoginRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->loginWithZalo: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **zaloLoginRequest** | [**ZaloLoginRequest**](ZaloLoginRequest.md)|  | 
+
+### Return type
+
+[**ZaloLoginResponse**](ZaloLoginResponse.md)
 
 ### Authorization
 

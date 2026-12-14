@@ -148,7 +148,8 @@ public class SettingsService {
 				UNATTACHED_UPLOAD_TTL_HOURS,
 				JOB_BATCH_LIMIT,
 				RETENTION_YEARS,
-				LOGIN_RATE_LIMIT_PER_MINUTE -> parsePositiveInt(key, value);
+				LOGIN_RATE_LIMIT_PER_MINUTE,
+				MINI_APP_SESSION_TTL_DAYS -> parsePositiveInt(key, value);
 			case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> parseTime(key, value);
 			case HOLIDAYS, COMPENSATORY_WORKDAYS -> parseDateArray(key, value);
 		}

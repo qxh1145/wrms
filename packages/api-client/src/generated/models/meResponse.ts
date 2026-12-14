@@ -15,6 +15,8 @@ export interface MeResponse {
   fullName: string | null;
   id: string;
   mustChangePassword: boolean;
+  /** @nullable */
+  registeredAt: string | null;
   role: Role;
   /** @nullable */
   username: string | null;

@@ -47,4 +47,6 @@ export 'package:cfrms_api/src/model/role.dart';
 export 'package:cfrms_api/src/model/unit_mode.dart';
 export 'package:cfrms_api/src/model/unit_type.dart';
 export 'package:cfrms_api/src/model/upload_response.dart';
+export 'package:cfrms_api/src/model/zalo_login_request.dart';
+export 'package:cfrms_api/src/model/zalo_login_response.dart';
 

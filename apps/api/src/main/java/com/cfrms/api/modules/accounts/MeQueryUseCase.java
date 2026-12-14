@@ -36,7 +36,8 @@ public class MeQueryUseCase {
 			user.getUsername(),
 			user.getFullName(),
 			user.getRole(),
-			mustChangePassword
+			mustChangePassword,
+			user.getRegisteredAt()
 		);
 	}
 }

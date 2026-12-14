@@ -20,6 +20,8 @@ import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
+import 'package:cfrms_api/src/model/zalo_login_request.dart';
+import 'package:cfrms_api/src/model/zalo_login_response.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
@@ -101,6 +103,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'UploadResponse':
           return UploadResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ZaloLoginRequest':
+          return ZaloLoginRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ZaloLoginResponse':
+          return ZaloLoginResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         default:
           RegExpMatch? match;
 
