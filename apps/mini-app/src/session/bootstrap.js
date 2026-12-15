@@ -2,6 +2,8 @@ import { getMe } from "@cfrms/api-client";
 
 const DEFAULT_ZALO_UNAVAILABLE_MESSAGE =
   "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau.";
+const DEFAULT_NETWORK_ERROR_MESSAGE =
+  "Không thể kết nối tới máy chủ. Vui lòng thử lại.";
 const DEFAULT_BOOTSTRAP_ERROR_MESSAGE =
   "Không thể kết nối tài khoản Zalo. Vui lòng thử lại.";
 
@@ -46,7 +48,98 @@ export function sessionErrorHeading(code) {
 }
 
 /**
- * Khởi tạo phiên Người dân bằng cách gọi GET /api/v1/me.
+ * Khởi tạo trạng thái giao diện ban đầu:
+ * nếu đã có Bearer token trong nativeStorage thì mở thẳng màn chính để dùng nháp/hàng đợi offline;
+ * chỉ chặn bằng màn loading khi chưa từng có phiên trên máy.
+ * @param {{ hasConfigError: boolean, hasStoredToken: boolean }} params
+ * @returns {{
+ *   status: "idle" | "loading" | "ready" | "error",
+ *   me: Record<string, unknown> | null,
+ *   error: { code: string, message: string, retryable: boolean } | null,
+ *   hasStoredSession: boolean,
+ *   syncing: boolean,
+ * }}
+ */
+export function createInitialSessionState({ hasConfigError, hasStoredToken }) {
+  if (hasConfigError) {
+    return {
+      status: "idle",
+      me: null,
+      error: null,
+      hasStoredSession: false,
+      syncing: false,
+    };
+  }
+  if (hasStoredToken) {
+    return {
+      status: "ready",
+      me: null,
+      error: null,
+      hasStoredSession: true,
+      syncing: true,
+    };
+  }
+  return {
+    status: "loading",
+    me: null,
+    error: null,
+    hasStoredSession: false,
+    syncing: true,
+  };
+}
+
+/**
+ * Chuyển trạng thái sau khi gọi GET /api/v1/me ở nền:
+ * giữ màn chính mở khi đã có token offline và chỉ gặp lỗi tạm thời (mạng/5xx/ZALO_UNAVAILABLE);
+ * chỉ chặn toàn màn khi chưa có phiên hoặc gặp lỗi vĩnh viễn (ACCOUNT_LOCKED, WRONG_PLATFORM).
+ * @param {{ status: "ready", me: Record<string, unknown> } | { status: "error", code: string, message: string, retryable: boolean }} outcome
+ * @param {{ hasStoredToken: boolean }} params
+ * @returns {{
+ *   status: "idle" | "loading" | "ready" | "error",
+ *   me: Record<string, unknown> | null,
+ *   error: { code: string, message: string, retryable: boolean } | null,
+ *   hasStoredSession: boolean,
+ *   syncing: boolean,
+ * }}
+ */
+export function resolveSessionStateAfterBootstrap(outcome, { hasStoredToken }) {
+  if (outcome.status === "ready") {
+    return {
+      status: "ready",
+      me: outcome.me,
+      error: null,
+      hasStoredSession: true,
+      syncing: false,
+    };
+  }
+
+  const errorPayload = {
+    code: outcome.code,
+    message: outcome.message,
+    retryable: outcome.retryable,
+  };
+
+  if (outcome.retryable && hasStoredToken) {
+    return {
+      status: "ready",
+      me: null,
+      error: errorPayload,
+      hasStoredSession: true,
+      syncing: false,
+    };
+  }
+
+  return {
+    status: "error",
+    me: null,
+    error: errorPayload,
+    hasStoredSession: false,
+    syncing: false,
+  };
+}
+
+/**
+ * Khởi tạo/đồng bộ phiên Người dân bằng cách gọi GET /api/v1/me.
  * HTTP adapter tự gọi getAccessToken() và POST /api/v1/auth/zalo nếu chưa có phiên hoặc bị 401.
  * Người dân chưa đăng ký (registeredAt == null) vẫn vào được màn hình chính.
  *
@@ -88,6 +181,15 @@ export async function bootstrapResidentSession(options = {}) {
       retryable: isRetryableSessionError(code, result?.status),
     };
   } catch (error) {
+    if (error instanceof TypeError) {
+      return {
+        status: "error",
+        code: "NETWORK_ERROR",
+        message: DEFAULT_NETWORK_ERROR_MESSAGE,
+        retryable: true,
+      };
+    }
+
     const err = /** @type {any} */ (error);
     const code =
       typeof err?.code === "string" && err.code !== ""

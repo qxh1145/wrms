@@ -13,7 +13,13 @@ import {
 import { installMiniAppHttpAdapter } from "./http/adapter.js";
 import { getUpdateRequired, subscribeUpdateRequired } from "./http/update-gate.js";
 import { createZaloKvStore } from "./queue/kv-store.js";
-import { bootstrapResidentSession, sessionErrorHeading } from "./session/bootstrap.js";
+import {
+  bootstrapResidentSession,
+  createInitialSessionState,
+  resolveSessionStateAfterBootstrap,
+  sessionErrorHeading,
+} from "./session/bootstrap.js";
+import { readToken } from "./session/store.js";
 import { bindZaloSdk } from "./zalo/bind-sdk.js";
 import * as zaloStorage from "./zalo/storage.js";
 
@@ -49,11 +55,12 @@ function useUpdateRequired() {
 function ShellHome() {
   const updateRequired = useUpdateRequired();
   const [bootstrapAttempt, setBootstrapAttempt] = useState(0);
-  const [sessionState, setSessionState] = useState(() => ({
-    status: configError ? "idle" : "loading",
-    me: /** @type {Record<string, unknown> | null} */ (null),
-    error: /** @type {{ code: string, message: string, retryable: boolean } | null} */ (null),
-  }));
+  const [sessionState, setSessionState] = useState(() =>
+    createInitialSessionState({
+      hasConfigError: Boolean(configError),
+      hasStoredToken: Boolean(readToken()),
+    }),
+  );
   const [tab, setTab] = useState("home");
   const [draftText, setDraftText] = useState("");
   const [draftLocation, setDraftLocation] = useState(null);
@@ -70,19 +77,11 @@ function ShellHome() {
       if (cancelled) {
         return;
       }
-      if (outcome.status === "ready") {
-        setSessionState({ status: "ready", me: outcome.me, error: null });
-      } else {
-        setSessionState({
-          status: "error",
-          me: null,
-          error: {
-            code: outcome.code,
-            message: outcome.message,
-            retryable: outcome.retryable,
-          },
-        });
-      }
+      setSessionState(
+        resolveSessionStateAfterBootstrap(outcome, {
+          hasStoredToken: Boolean(readToken()),
+        }),
+      );
     })();
     return () => {
       cancelled = true;
@@ -90,7 +89,17 @@ function ShellHome() {
   }, [bootstrapAttempt]);
 
   const onRetrySession = useCallback(() => {
-    setSessionState({ status: "loading", me: null, error: null });
+    setSessionState((prev) =>
+      prev.hasStoredSession
+        ? { ...prev, syncing: true, error: null }
+        : {
+            status: "loading",
+            me: null,
+            error: null,
+            hasStoredSession: false,
+            syncing: true,
+          },
+    );
     setBootstrapAttempt((attempt) => attempt + 1);
   }, []);
 
@@ -184,9 +193,13 @@ function ShellHome() {
     );
   }
 
-  const registrationLabel = sessionState.me?.registeredAt
-    ? "Đã đăng ký"
-    : "Chưa đăng ký thông tin";
+  const registrationLabel = sessionState.me
+    ? sessionState.me.registeredAt
+      ? "Đã đăng ký"
+      : "Chưa đăng ký thông tin"
+    : sessionState.syncing
+      ? "Đang đồng bộ tài khoản…"
+      : "Chế độ ngoại tuyến (đang dùng phiên đã lưu)";
 
   return (
     <main style={shellStyle}>
@@ -199,6 +212,29 @@ function ShellHome() {
       <p style={{ margin: "0 0 12px" }}>
         Trạng thái: {registrationLabel}
       </p>
+      {sessionState.error ? (
+        <div
+          role="status"
+          style={{
+            margin: "0 0 12px",
+            padding: "8px 12px",
+            borderRadius: 8,
+            background: "#FFF3E0",
+            color: "#8B1E1E",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 8,
+          }}
+        >
+          <span>{sessionState.error.message}</span>
+          {sessionState.error.retryable ? (
+            <button type="button" onClick={onRetrySession}>
+              Thử lại
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         <button type="button" onClick={() => setTab("home")}>
           Trang chủ

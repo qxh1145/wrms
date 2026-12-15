@@ -5,7 +5,12 @@ import { authenticatedShellFetch } from "../http/adapter.js";
 import { resetUpdateGate } from "../http/update-gate.js";
 import { bindGetAccessToken } from "../zalo/auth.js";
 import { clearMemoryStore } from "../zalo/storage.js";
-import { bootstrapResidentSession, sessionErrorHeading } from "./bootstrap.js";
+import {
+  bootstrapResidentSession,
+  createInitialSessionState,
+  resolveSessionStateAfterBootstrap,
+  sessionErrorHeading,
+} from "./bootstrap.js";
 import { readToken, writeToken } from "./store.js";
 
 const BASE = "http://api.test";
@@ -317,4 +322,70 @@ test("429 TOO_MANY_REQUESTS từ /auth/zalo → retryable true và tiêu đề l
   }
   assert.equal(sessionErrorHeading("ZALO_UNAVAILABLE"), "Không thể kết nối Zalo");
   assert.equal(sessionErrorHeading("WRONG_PLATFORM"), "Không hỗ trợ nền tảng này");
+});
+
+test("đã có token trong nativeStorage nhưng mất mạng lúc mở app → vẫn vào màn chính dùng nháp offline", async () => {
+  writeToken("cached-valid-bearer");
+
+  const initialState = createInitialSessionState({
+    hasConfigError: false,
+    hasStoredToken: Boolean(readToken()),
+  });
+  assert.equal(initialState.status, "ready");
+  assert.equal(initialState.hasStoredSession, true);
+
+  globalThis.fetch = async () => {
+    throw new TypeError("Load failed");
+  };
+
+  const outcome = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(outcome.status, "error");
+  if (outcome.status === "error") {
+    assert.equal(outcome.code, "NETWORK_ERROR");
+    assert.equal(outcome.retryable, true);
+  }
+  assert.equal(readToken(), "cached-valid-bearer");
+
+  const nextState = resolveSessionStateAfterBootstrap(outcome, {
+    hasStoredToken: Boolean(readToken()),
+  });
+  assert.equal(nextState.status, "ready");
+  assert.equal(nextState.hasStoredSession, true);
+  assert.equal(nextState.error?.code, "NETWORK_ERROR");
+  assert.equal(nextState.error?.retryable, true);
+});
+
+test("đã có token nhưng bị 403 ACCOUNT_LOCKED → chặn màn hình lỗi và ẩn nút Thử lại", () => {
+  const firstLaunchState = createInitialSessionState({
+    hasConfigError: false,
+    hasStoredToken: false,
+  });
+  assert.equal(firstLaunchState.status, "loading");
+
+  const blocked = resolveSessionStateAfterBootstrap(
+    {
+      status: "error",
+      code: "ACCOUNT_LOCKED",
+      message: "Tài khoản của bạn đã bị khóa.",
+      retryable: false,
+    },
+    { hasStoredToken: true },
+  );
+  assert.equal(blocked.status, "error");
+  assert.equal(blocked.error?.retryable, false);
+
+  const firstLaunchUnavailable = resolveSessionStateAfterBootstrap(
+    {
+      status: "error",
+      code: "ZALO_UNAVAILABLE",
+      message: "Không thể kết nối tới Zalo lúc này.",
+      retryable: true,
+    },
+    { hasStoredToken: false },
+  );
+  assert.equal(firstLaunchUnavailable.status, "error");
+  assert.equal(firstLaunchUnavailable.error?.retryable, true);
 });

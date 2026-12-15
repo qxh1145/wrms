@@ -65,8 +65,13 @@ class ZaloGraphRestClientTest {
 			switch (mode.get()) {
 				case "error-452" -> writeJson(exchange, 200, "{\"error\":452,\"message\":\"Session key invalid\"}");
 				case "error-minus-216" -> writeJson(exchange, 200, "{\"error\":-216,\"message\":\"Access token invalid\"}");
-				case "error-quota" -> writeJson(exchange, 200, "{\"error\":-201,\"message\":\"Quota exceeded\"}");
-				case "error-rate" -> writeJson(exchange, 200, "{\"error\":4,\"message\":\"App request limit reached\"}");
+				case "error-100" -> writeJson(exchange, 200, "{\"error\":100,\"message\":\"Invalid parameter\"}");
+				case "error-unknown" -> writeJson(exchange, 200, "{\"error\":9999,\"message\":\"Unrecognized error\"}");
+				case "error-quota" -> writeJson(exchange, 200, "{\"error\":-211,\"message\":\"Out of quota\"}");
+				case "error-quota-daily" -> writeJson(exchange, 200, "{\"error\":12002,\"message\":\"Daily quota reached\"}");
+				case "error-rate" -> writeJson(exchange, 200, "{\"error\":-32,\"message\":\"Your application reached limit call api\"}");
+				case "error-system" -> writeJson(exchange, 200, "{\"error\":-500,\"message\":\"System error\"}");
+				case "error-minus-1" -> writeJson(exchange, 200, "{\"error\":-1,\"message\":\"General error\"}");
 				case "empty-id" -> writeJson(exchange, 200, "{\"error\":0,\"id\":\"\"}");
 				case "http-401" -> writeJson(exchange, 401, "{\"error\":-1,\"message\":\"Unauthorized\"}");
 				case "http-403" -> writeJson(exchange, 403, "{\"error\":-1,\"message\":\"Forbidden\"}");
@@ -96,10 +101,25 @@ class ZaloGraphRestClientTest {
 		mode.set("error-minus-216");
 		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
 
+		mode.set("error-100");
+		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
+
+		mode.set("error-unknown");
+		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
+
 		mode.set("error-quota");
 		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
 
+		mode.set("error-quota-daily");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
 		mode.set("error-rate");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
+		mode.set("error-system");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
+		mode.set("error-minus-1");
 		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
 
 		mode.set("empty-id");

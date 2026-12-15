@@ -27,8 +27,21 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 	private static final String HMAC_ALGORITHM = "HmacSHA256";
 	private static final HexFormat HEX = HexFormat.of();
 	private static final String GRAPH_ME_PATH = "/v2.0/me?fields=id";
-	/** Zalo Graph / Open API error codes that mean the user access token itself is invalid/expired (S0/S4 saw 452). */
-	private static final Set<Integer> INVALID_TOKEN_GRAPH_ERROR_CODES = Set.of(452, 190, 102, -216, -124);
+	/**
+	 * Documented Zalo token-rejection codes:
+	 * 452 ("Session key invalid", observed in Story 0.1 spike S0/S4),
+	 * -216 ("Access token is invalid", Zalo Open API docs),
+	 * 100 ("Invalid parameter", Zalo Social API docs).
+	 */
+	private static final Set<Integer> INVALID_TOKEN_GRAPH_ERROR_CODES = Set.of(452, -216, 100);
+	/**
+	 * Documented Zalo transient/system/quota error codes (developers.zalo.me):
+	 * -1 / -500 / 500 (system errors), -32 (rate limit),
+	 * -211 / 12002 / 12003 / 12004 / 12010 (app/user quota), 2004 (temporarily disabled).
+	 */
+	private static final Set<Integer> TRANSIENT_GRAPH_ERROR_CODES = Set.of(
+		-1, -32, -211, -500, 500, 2004, 12002, 12003, 12004, 12010
+	);
 
 	private final RestClient restClient;
 	private final ZaloProperties properties;
@@ -99,12 +112,16 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 			return new ZaloIdentityResult.Unavailable();
 		}
 		if (payload.error() != null && payload.error() != 0) {
+			if (TRANSIENT_GRAPH_ERROR_CODES.contains(payload.error())) {
+				log.warn("Zalo Graph /v2.0/me returned transient/quota error code {}", payload.error());
+				return new ZaloIdentityResult.Unavailable();
+			}
 			if (INVALID_TOKEN_GRAPH_ERROR_CODES.contains(payload.error())) {
 				log.info("Zalo Graph /v2.0/me rejected token with error code {}", payload.error());
 				return new ZaloIdentityResult.InvalidToken();
 			}
-			log.warn("Zalo Graph /v2.0/me returned non-token error code {}", payload.error());
-			return new ZaloIdentityResult.Unavailable();
+			log.warn("Zalo Graph /v2.0/me returned unrecognized error code {}; treating as invalid token", payload.error());
+			return new ZaloIdentityResult.InvalidToken();
 		}
 		if (payload.id() == null || payload.id().isBlank()) {
 			log.warn("Zalo Graph /v2.0/me succeeded without id field");
