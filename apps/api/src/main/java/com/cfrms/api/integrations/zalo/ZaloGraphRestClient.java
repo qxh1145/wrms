@@ -3,6 +3,7 @@ package com.cfrms.api.integrations.zalo;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.HexFormat;
+import java.util.Set;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -26,6 +27,8 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 	private static final String HMAC_ALGORITHM = "HmacSHA256";
 	private static final HexFormat HEX = HexFormat.of();
 	private static final String GRAPH_ME_PATH = "/v2.0/me?fields=id";
+	/** Zalo Graph / Open API error codes that mean the user access token itself is invalid/expired (S0/S4 saw 452). */
+	private static final Set<Integer> INVALID_TOKEN_GRAPH_ERROR_CODES = Set.of(452, 190, 102, -216, -124);
 
 	private final RestClient restClient;
 	private final ZaloProperties properties;
@@ -65,13 +68,17 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 		HttpStatusCode status,
 		RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse response
 	) {
-		if (status.is5xxServerError()) {
-			log.warn("Zalo Graph /v2.0/me returned server status {}", status.value());
+		if (status.is5xxServerError() || status.value() == 408 || status.value() == 429) {
+			log.warn("Zalo Graph /v2.0/me returned transient status {}", status.value());
 			return new ZaloIdentityResult.Unavailable();
 		}
-		if (status.is4xxClientError()) {
+		if (status.value() == 401 || status.value() == 403) {
 			log.info("Zalo Graph /v2.0/me rejected token with status {}", status.value());
 			return new ZaloIdentityResult.InvalidToken();
+		}
+		if (status.is4xxClientError()) {
+			log.warn("Zalo Graph /v2.0/me returned non-auth 4xx status {}", status.value());
+			return new ZaloIdentityResult.Unavailable();
 		}
 		if (!status.is2xxSuccessful()) {
 			log.warn("Zalo Graph /v2.0/me returned unexpected status {}", status.value());
@@ -92,11 +99,16 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 			return new ZaloIdentityResult.Unavailable();
 		}
 		if (payload.error() != null && payload.error() != 0) {
-			log.info("Zalo Graph /v2.0/me returned error code {}", payload.error());
-			return new ZaloIdentityResult.InvalidToken();
+			if (INVALID_TOKEN_GRAPH_ERROR_CODES.contains(payload.error())) {
+				log.info("Zalo Graph /v2.0/me rejected token with error code {}", payload.error());
+				return new ZaloIdentityResult.InvalidToken();
+			}
+			log.warn("Zalo Graph /v2.0/me returned non-token error code {}", payload.error());
+			return new ZaloIdentityResult.Unavailable();
 		}
 		if (payload.id() == null || payload.id().isBlank()) {
-			return new ZaloIdentityResult.InvalidToken();
+			log.warn("Zalo Graph /v2.0/me succeeded without id field");
+			return new ZaloIdentityResult.Unavailable();
 		}
 		return new ZaloIdentityResult.Verified(payload.id().trim());
 	}

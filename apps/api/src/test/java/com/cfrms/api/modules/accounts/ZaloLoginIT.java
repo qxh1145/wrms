@@ -44,6 +44,7 @@ import com.cfrms.api.TestcontainersConfiguration;
 import com.cfrms.api.core.auth.AuthProbeSupport;
 import com.cfrms.api.core.auth.ClientType;
 import com.cfrms.api.core.auth.GuardProbeControllers;
+import com.cfrms.api.core.auth.LoginRateLimiter;
 import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.auth.SessionAuthenticationFilter;
 import com.cfrms.api.core.settings.SettingKey;
@@ -100,9 +101,13 @@ class ZaloLoginIT {
 	@Autowired
 	private SettingsService settingsService;
 
+	@Autowired
+	private LoginRateLimiter loginRateLimiter;
+
 	@BeforeEach
 	void resetState() {
 		authProbeSupport.cleanAuthTables();
+		loginRateLimiter.clear();
 		GRAPH_CALL_COUNT.set(0);
 		STUB_BEHAVIOR.set(StubBehavior.valid("zalo-resident-1001"));
 	}
@@ -357,6 +362,49 @@ class ZaloLoginIT {
 					.header(SessionAuthenticationFilter.CLIENT_HEADER, ClientType.MINI_APP.wireValue()))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.code").value("FORBIDDEN"));
+		}
+	}
+
+	@Test
+	void enforcesRateLimitPerClientIpBeforeCallingZaloGraph() throws Exception {
+		String originalLimit = settingsService.getString(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE);
+		STUB_BEHAVIOR.set(StubBehavior.valid("zalo-ratelimit-user"));
+		try {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = '2' WHERE key = ?",
+				SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE.key()
+			);
+
+			for (int i = 0; i < 2; i++) {
+				mockMvc.perform(post("/api/v1/auth/zalo")
+						.with(req -> {
+							req.setRemoteAddr("198.51.100.88");
+							return req;
+						})
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"accessToken\":\"ratelimit-token-" + i + "\"}"))
+					.andExpect(status().isOk());
+			}
+
+			mockMvc.perform(post("/api/v1/auth/zalo")
+					.with(req -> {
+						req.setRemoteAddr("198.51.100.88");
+						return req;
+					})
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("{\"accessToken\":\"ratelimit-token-blocked\"}"))
+				.andExpect(status().isTooManyRequests())
+				.andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+
+			assertThat(GRAPH_CALL_COUNT.get()).isEqualTo(2);
+		}
+		finally {
+			jdbcTemplate.update(
+				"UPDATE setting SET value = ? WHERE key = ?",
+				originalLimit,
+				SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE.key()
+			);
+			loginRateLimiter.clear();
 		}
 	}
 

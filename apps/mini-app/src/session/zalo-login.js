@@ -64,6 +64,8 @@ export async function issueResidentZaloSession(baseUrl) {
     err.retryable =
       response.status === 503 ||
       code === "ZALO_UNAVAILABLE" ||
+      response.status === 429 ||
+      code === "TOO_MANY_REQUESTS" ||
       response.status >= 500 ||
       response.status === 401;
     throw err;

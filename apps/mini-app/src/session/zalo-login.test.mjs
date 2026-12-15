@@ -5,7 +5,7 @@ import { authenticatedShellFetch } from "../http/adapter.js";
 import { resetUpdateGate } from "../http/update-gate.js";
 import { bindGetAccessToken } from "../zalo/auth.js";
 import { clearMemoryStore } from "../zalo/storage.js";
-import { bootstrapResidentSession } from "./bootstrap.js";
+import { bootstrapResidentSession, sessionErrorHeading } from "./bootstrap.js";
 import { readToken, writeToken } from "./store.js";
 
 const BASE = "http://api.test";
@@ -250,4 +250,71 @@ test("getAccessToken từ SDK thất bại → trả ZALO_ACCESS_TOKEN_FAILED v�
     assert.equal(outcome.retryable, true);
   }
   assert.equal(calls.length, 0);
+});
+
+test("403 ACCOUNT_LOCKED từ /auth/zalo hoặc /me → retryable false và tiêu đề đúng nguyên nhân", async () => {
+  bindGetAccessToken(async () => "zalo-locked-user");
+
+  stubFetch((url) => {
+    if (url.endsWith("/api/v1/auth/zalo")) {
+      return json(403, {
+        code: "ACCOUNT_LOCKED",
+        message: "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.",
+      });
+    }
+    return json(500, {});
+  });
+
+  const lockedOnAuth = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(lockedOnAuth.status, "error");
+  if (lockedOnAuth.status === "error") {
+    assert.equal(lockedOnAuth.code, "ACCOUNT_LOCKED");
+    assert.equal(lockedOnAuth.retryable, false);
+    assert.equal(sessionErrorHeading(lockedOnAuth.code), "Tài khoản đã bị khóa");
+  }
+  assert.equal(readToken(), null);
+
+  writeToken("existing-locked-bearer");
+  stubFetch(() =>
+    json(403, {
+      code: "ACCOUNT_LOCKED",
+      message: "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.",
+    }),
+  );
+
+  const lockedOnMe = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+  assert.equal(lockedOnMe.status, "error");
+  if (lockedOnMe.status === "error") {
+    assert.equal(lockedOnMe.code, "ACCOUNT_LOCKED");
+    assert.equal(lockedOnMe.retryable, false);
+  }
+});
+
+test("429 TOO_MANY_REQUESTS từ /auth/zalo → retryable true và tiêu đề lỗi đăng nhập", async () => {
+  bindGetAccessToken(async () => "zalo-rate-limited");
+
+  stubFetch(() =>
+    json(429, {
+      code: "TOO_MANY_REQUESTS",
+      message: "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
+    }),
+  );
+
+  const outcome = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+
+  assert.equal(outcome.status, "error");
+  if (outcome.status === "error") {
+    assert.equal(outcome.code, "TOO_MANY_REQUESTS");
+    assert.equal(outcome.retryable, true);
+    assert.equal(sessionErrorHeading(outcome.code), "Không thể đăng nhập");
+  }
+  assert.equal(sessionErrorHeading("ZALO_UNAVAILABLE"), "Không thể kết nối Zalo");
+  assert.equal(sessionErrorHeading("WRONG_PLATFORM"), "Không hỗ trợ nền tảng này");
 });

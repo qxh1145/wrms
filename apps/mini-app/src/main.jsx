@@ -13,7 +13,7 @@ import {
 import { installMiniAppHttpAdapter } from "./http/adapter.js";
 import { getUpdateRequired, subscribeUpdateRequired } from "./http/update-gate.js";
 import { createZaloKvStore } from "./queue/kv-store.js";
-import { bootstrapResidentSession } from "./session/bootstrap.js";
+import { bootstrapResidentSession, sessionErrorHeading } from "./session/bootstrap.js";
 import { bindZaloSdk } from "./zalo/bind-sdk.js";
 import * as zaloStorage from "./zalo/storage.js";
 
@@ -170,14 +170,16 @@ function ShellHome() {
     return (
       <main style={shellStyle} role="alert">
         <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>
-          Không thể kết nối Zalo
+          {sessionErrorHeading(sessionState.error?.code)}
         </h1>
         <p style={{ margin: "0 0 16px", color: "#8B1E1E" }}>
           {sessionState.error?.message ?? "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau."}
         </p>
-        <button type="button" onClick={onRetrySession}>
-          Thử lại
-        </button>
+        {sessionState.error?.retryable !== false ? (
+          <button type="button" onClick={onRetrySession}>
+            Thử lại
+          </button>
+        ) : null}
       </main>
     );
   }

@@ -59,12 +59,19 @@ class ZaloGraphRestClientTest {
 	}
 
 	@Test
-	void mapsGraphErrorCodesAnd4xxToInvalidTokenAndServerErrorsOrTimeoutsToUnavailable() throws Exception {
+	void mapsGraphErrorCodesAndHttpStatusesBetweenInvalidTokenAndUnavailable() throws Exception {
 		AtomicReference<String> mode = new AtomicReference<>("error-452");
 		String baseUrl = startServer(exchange -> {
 			switch (mode.get()) {
 				case "error-452" -> writeJson(exchange, 200, "{\"error\":452,\"message\":\"Session key invalid\"}");
+				case "error-minus-216" -> writeJson(exchange, 200, "{\"error\":-216,\"message\":\"Access token invalid\"}");
+				case "error-quota" -> writeJson(exchange, 200, "{\"error\":-201,\"message\":\"Quota exceeded\"}");
+				case "error-rate" -> writeJson(exchange, 200, "{\"error\":4,\"message\":\"App request limit reached\"}");
+				case "empty-id" -> writeJson(exchange, 200, "{\"error\":0,\"id\":\"\"}");
 				case "http-401" -> writeJson(exchange, 401, "{\"error\":-1,\"message\":\"Unauthorized\"}");
+				case "http-403" -> writeJson(exchange, 403, "{\"error\":-1,\"message\":\"Forbidden\"}");
+				case "http-408" -> writeJson(exchange, 408, "{\"error\":-1,\"message\":\"Request timeout\"}");
+				case "http-429" -> writeJson(exchange, 429, "{\"error\":-1,\"message\":\"Too many requests\"}");
 				case "http-503" -> writeJson(exchange, 503, "{\"error\":-1,\"message\":\"Service unavailable\"}");
 				case "timeout" -> {
 					try {
@@ -86,8 +93,29 @@ class ZaloGraphRestClientTest {
 
 		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
 
+		mode.set("error-minus-216");
+		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
+
+		mode.set("error-quota");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
+		mode.set("error-rate");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
+		mode.set("empty-id");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
 		mode.set("http-401");
 		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
+
+		mode.set("http-403");
+		assertThat(client.fetchUserId("bad-token")).isInstanceOf(ZaloIdentityResult.InvalidToken.class);
+
+		mode.set("http-408");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
+
+		mode.set("http-429");
+		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);
 
 		mode.set("http-503");
 		assertThat(client.fetchUserId("any-token")).isInstanceOf(ZaloIdentityResult.Unavailable.class);

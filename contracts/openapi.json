@@ -1788,7 +1788,7 @@
                 }
               }
             },
-            "description" : "ApiError for HTTP 429"
+            "description" : "Rate limit exceeded"
           },
           "500" : {
             "content" : {

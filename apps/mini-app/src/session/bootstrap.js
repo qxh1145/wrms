@@ -6,6 +6,46 @@ const DEFAULT_BOOTSTRAP_ERROR_MESSAGE =
   "Không thể kết nối tài khoản Zalo. Vui lòng thử lại.";
 
 /**
+ * Xác định lỗi khởi tạo phiên có cho phép người dùng bấm "Thử lại" hay không.
+ * Lỗi tài khoản bị khóa hoặc sai nền tảng là vĩnh viễn đối với phiên hiện tại.
+ * @param {string} code
+ * @param {number | undefined} status
+ * @returns {boolean}
+ */
+function isRetryableSessionError(code, status) {
+  if (
+    code === "ACCOUNT_LOCKED" ||
+    code === "WRONG_PLATFORM" ||
+    status === 403 ||
+    status === 400
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Trả về tiêu đề màn lỗi phù hợp với mã lỗi khởi tạo phiên.
+ * @param {string | undefined} code
+ * @returns {string}
+ */
+export function sessionErrorHeading(code) {
+  switch (code) {
+    case "ACCOUNT_LOCKED":
+      return "Tài khoản đã bị khóa";
+    case "WRONG_PLATFORM":
+      return "Không hỗ trợ nền tảng này";
+    case "ZALO_UNAVAILABLE":
+    case "NETWORK_ERROR":
+    case "ZALO_ACCESS_TOKEN_FAILED":
+    case "ZALO_ACCESS_TOKEN_UNAVAILABLE":
+      return "Không thể kết nối Zalo";
+    default:
+      return "Không thể đăng nhập";
+  }
+}
+
+/**
  * Khởi tạo phiên Người dân bằng cách gọi GET /api/v1/me.
  * HTTP adapter tự gọi getAccessToken() và POST /api/v1/auth/zalo nếu chưa có phiên hoặc bị 401.
  * Người dân chưa đăng ký (registeredAt == null) vẫn vào được màn hình chính.
@@ -45,7 +85,7 @@ export async function bootstrapResidentSession(options = {}) {
       status: "error",
       code,
       message,
-      retryable: true,
+      retryable: isRetryableSessionError(code, result?.status),
     };
   } catch (error) {
     const err = /** @type {any} */ (error);
@@ -65,7 +105,7 @@ export async function bootstrapResidentSession(options = {}) {
       status: "error",
       code,
       message,
-      retryable: err?.retryable !== false,
+      retryable: err?.retryable !== false && isRetryableSessionError(code, err?.status),
     };
   }
 }

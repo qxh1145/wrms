@@ -137,11 +137,20 @@ public class AuthController {
 		@ApiResponse(responseCode = "403", description = "Account locked or wrong platform",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "429", description = "Rate limit exceeded",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
 		@ApiResponse(responseCode = "503", description = "Zalo Graph API unavailable",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
-	public ZaloLoginResponse loginWithZalo(@Valid @RequestBody ZaloLoginRequest request) {
+	public ZaloLoginResponse loginWithZalo(
+		@Valid @RequestBody ZaloLoginRequest request,
+		HttpServletRequest httpRequest
+	) {
+		String rateLimitKey = "zalo:" + clientIpResolver.resolveRateLimitKey(httpRequest);
+		loginRateLimiter.consumeOrThrow(rateLimitKey);
+
 		ZaloLoginUseCase.Outcome outcome = zaloLoginUseCase.authenticate(request);
 		return switch (outcome) {
 			case ZaloLoginUseCase.Outcome.Authenticated authenticated -> authenticated.response();
