@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createAdminUser as createAdminUserRequest,
-  listAdminUnits as listAdminUnitsRequest,
+  listAdminUnitAssignmentOptions as listAdminUnitAssignmentOptionsRequest,
   listAdminUsers as listAdminUsersRequest,
   updateAdminUser as updateAdminUserRequest,
 } from '@cfrms/api-client';
@@ -16,20 +16,22 @@ import { ApiRequestError } from './errors';
 
 vi.mock('@cfrms/api-client', () => ({
   listAdminUsers: vi.fn(),
-  listAdminUnits: vi.fn(),
+  listAdminUnitAssignmentOptions: vi.fn(),
   createAdminUser: vi.fn(),
   updateAdminUser: vi.fn(),
 }));
 
 const mockedListAdminUsers = vi.mocked(listAdminUsersRequest);
-const mockedListAdminUnits = vi.mocked(listAdminUnitsRequest);
+const mockedListAdminUnitAssignmentOptions = vi.mocked(
+  listAdminUnitAssignmentOptionsRequest,
+);
 const mockedCreateAdminUser = vi.mocked(createAdminUserRequest);
 const mockedUpdateAdminUser = vi.mocked(updateAdminUserRequest);
 
 describe('adminUsers api wrappers', () => {
   beforeEach(() => {
     mockedListAdminUsers.mockReset();
-    mockedListAdminUnits.mockReset();
+    mockedListAdminUnitAssignmentOptions.mockReset();
     mockedCreateAdminUser.mockReset();
     mockedUpdateAdminUser.mockReset();
   });
@@ -82,7 +84,7 @@ describe('adminUsers api wrappers', () => {
       unitType: 'SPECIALIZED_DEPARTMENT' as const,
       mode: 'IN_SYSTEM' as const,
     };
-    mockedListAdminUnits.mockResolvedValueOnce({
+    mockedListAdminUnitAssignmentOptions.mockResolvedValueOnce({
       data: { items: [unit] },
       status: 200,
       headers: new Headers(),

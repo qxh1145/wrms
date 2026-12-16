@@ -15,7 +15,8 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.AccountActionPayload,
 	HistoryEventPayload.AccountCreatedPayload,
 	HistoryEventPayload.AccountUpdatedPayload,
-	HistoryEventPayload.InitialAdminCreatedPayload {
+	HistoryEventPayload.InitialAdminCreatedPayload,
+	HistoryEventPayload.UnitConfigChangedPayload {
 
 	HistoryEventType eventType();
 
@@ -133,6 +134,19 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.INITIAL_ADMIN_CREATED;
+		}
+	}
+
+	record UnitConfigChangedPayload(UUID unitId, String action) implements HistoryEventPayload {
+
+		public UnitConfigChangedPayload {
+			Objects.requireNonNull(unitId, "unitId");
+			Objects.requireNonNull(action, "action");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.UNIT_CONFIG_CHANGED;
 		}
 	}
 }

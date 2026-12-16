@@ -155,7 +155,7 @@ class OpenApiFieldNameIT {
 			CreatedSession session = authProbeSupport.createSession(adminId, Role.ADMIN);
 			Cookie sessionCookie = new Cookie(authProperties.cookieName(), session.rawToken());
 
-			MvcResult unitsResult = mockMvc.perform(get("/api/v1/admin/units").cookie(sessionCookie))
+			MvcResult unitsResult = mockMvc.perform(get("/api/v1/admin/units/assignment-options").cookie(sessionCookie))
 				.andExpect(status().isOk())
 				.andReturn();
 			JsonNode unitsBody = OpenApiJsonSupport.parse(

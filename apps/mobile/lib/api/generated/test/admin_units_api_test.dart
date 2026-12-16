@@ -7,12 +7,56 @@ void main() {
   final instance = CfrmsApi().getAdminUnitsApi();
 
   group(AdminUnitsApi, () {
-    // List active in-system units
+    // Create processing unit
     //
-    // Returns visible IN_SYSTEM processing units ordered by name for TASK_ASSIGNEE assignment.
+    //Future createAdminUnit(AdminCreateUnitRequest adminCreateUnitRequest) async
+    test('test createAdminUnit', () async {
+      // TODO
+    });
+
+    // Get processing unit and assigned staff
     //
-    //Future<AdminUnitsResponse> listAdminUnits() async
+    //Future<AdminUnitDetailsResponse> getAdminUnit(String id) async
+    test('test getAdminUnit', () async {
+      // TODO
+    });
+
+    // Hide processing unit
+    //
+    //Future hideAdminUnit(String id) async
+    test('test hideAdminUnit', () async {
+      // TODO
+    });
+
+    // List assignable processing units
+    //
+    // Returns visible IN_SYSTEM units for TASK_ASSIGNEE account creation and editing.
+    //
+    //Future<AdminUnitsResponse> listAdminUnitAssignmentOptions() async
+    test('test listAdminUnitAssignmentOptions', () async {
+      // TODO
+    });
+
+    // List processing units
+    //
+    // Returns all processing units, including hidden units, with account counts.
+    //
+    //Future<AdminUnitsManagementResponse> listAdminUnits() async
     test('test listAdminUnits', () async {
+      // TODO
+    });
+
+    // Unhide processing unit
+    //
+    //Future unhideAdminUnit(String id) async
+    test('test unhideAdminUnit', () async {
+      // TODO
+    });
+
+    // Update processing unit
+    //
+    //Future updateAdminUnit(String id, AdminUpdateUnitRequest adminUpdateUnitRequest) async
+    test('test updateAdminUnit', () async {
       // TODO
     });
 

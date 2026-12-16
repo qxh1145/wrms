@@ -49,12 +49,12 @@ import 'package:cfrms_api/cfrms_api.dart';
 
 
 final api = CfrmsApi().getAdminUnitsApi();
+final AdminCreateUnitRequest adminCreateUnitRequest = ; // AdminCreateUnitRequest | 
 
 try {
-    final response = await api.listAdminUnits();
-    print(response);
+    api.createAdminUnit(adminCreateUnitRequest);
 } on DioException catch (e) {
-    print("Exception when calling AdminUnitsApi->listAdminUnits: $e\n");
+    print("Exception when calling AdminUnitsApi->createAdminUnit: $e\n");
 }
 
 ```
@@ -65,7 +65,13 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**listAdminUnits**](doc/AdminUnitsApi.md#listadminunits) | **GET** /api/v1/admin/units | List active in-system units
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**createAdminUnit**](doc/AdminUnitsApi.md#createadminunit) | **POST** /api/v1/admin/units | Create processing unit
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**getAdminUnit**](doc/AdminUnitsApi.md#getadminunit) | **GET** /api/v1/admin/units/{id} | Get processing unit and assigned staff
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**hideAdminUnit**](doc/AdminUnitsApi.md#hideadminunit) | **POST** /api/v1/admin/units/{id}/hide | Hide processing unit
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**listAdminUnitAssignmentOptions**](doc/AdminUnitsApi.md#listadminunitassignmentoptions) | **GET** /api/v1/admin/units/assignment-options | List assignable processing units
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**listAdminUnits**](doc/AdminUnitsApi.md#listadminunits) | **GET** /api/v1/admin/units | List processing units
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**unhideAdminUnit**](doc/AdminUnitsApi.md#unhideadminunit) | **POST** /api/v1/admin/units/{id}/unhide | Unhide processing unit
+[*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**updateAdminUnit**](doc/AdminUnitsApi.md#updateadminunit) | **PATCH** /api/v1/admin/units/{id} | Update processing unit
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**createAdminUser**](doc/AdminUsersApi.md#createadminuser) | **POST** /api/v1/admin/users | Create staff account
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**getAdminUser**](doc/AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**listAdminUsers**](doc/AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
@@ -83,9 +89,15 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AdminCreateUnitRequest](doc/AdminCreateUnitRequest.md)
  - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
+ - [AdminUnitDetailsResponse](doc/AdminUnitDetailsResponse.md)
+ - [AdminUnitManagementItem](doc/AdminUnitManagementItem.md)
+ - [AdminUnitMemberResponse](doc/AdminUnitMemberResponse.md)
  - [AdminUnitOptionResponse](doc/AdminUnitOptionResponse.md)
+ - [AdminUnitsManagementResponse](doc/AdminUnitsManagementResponse.md)
  - [AdminUnitsResponse](doc/AdminUnitsResponse.md)
+ - [AdminUpdateUnitRequest](doc/AdminUpdateUnitRequest.md)
  - [AdminUpdateUserRequest](doc/AdminUpdateUserRequest.md)
  - [AdminUserResponse](doc/AdminUserResponse.md)
  - [ApiError](doc/ApiError.md)

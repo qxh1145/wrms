@@ -85,7 +85,7 @@ export function AdminUsersPage() {
   });
 
   const unitsQuery = useQuery({
-    queryKey: ['admin-units'],
+    queryKey: ['admin-unit-assignment-options'],
     queryFn: fetchAdminUnits,
   });
 
