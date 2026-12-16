@@ -54,6 +54,8 @@ class SettingKeyAndVersionTest {
 			assertThat(holidays).anyMatch(d -> d.getYear() == 2026).anyMatch(d -> d.getYear() == 2027);
 			assertThat(holidays).contains(LocalDate.of(2026, 2, 16), LocalDate.of(2026, 4, 27), LocalDate.of(2027, 2, 8));
 			assertThat(byKey.get("compensatory_workdays")).contains("2026-08-22");
+			assertThat(byKey.get("consent_version")).isEqualTo("1");
+			assertThat(byKey.get("consent_text")).isNotBlank();
 		}
 	}
 }
