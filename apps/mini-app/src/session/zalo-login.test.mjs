@@ -324,7 +324,7 @@ test("429 TOO_MANY_REQUESTS từ /auth/zalo → retryable true và tiêu đề l
   assert.equal(sessionErrorHeading("WRONG_PLATFORM"), "Không hỗ trợ nền tảng này");
 });
 
-test("đã có token trong nativeStorage nhưng mất mạng lúc mở app → vẫn vào màn chính dùng nháp offline", async () => {
+test("đã có token trong nativeStorage nhưng mất mạng lúc mở app → vẫn vào màn chính, giữ me cũ và token", async () => {
   writeToken("cached-valid-bearer");
 
   const initialState = createInitialSessionState({
@@ -349,31 +349,64 @@ test("đã có token trong nativeStorage nhưng mất mạng lúc mở app → v
   }
   assert.equal(readToken(), "cached-valid-bearer");
 
+  const cachedMe = { id: "u-cached", role: "RESIDENT", registeredAt: null };
   const nextState = resolveSessionStateAfterBootstrap(outcome, {
     hasStoredToken: Boolean(readToken()),
+    prevMe: cachedMe,
   });
   assert.equal(nextState.status, "ready");
   assert.equal(nextState.hasStoredSession, true);
+  assert.deepEqual(nextState.me, cachedMe);
   assert.equal(nextState.error?.code, "NETWORK_ERROR");
   assert.equal(nextState.error?.retryable, true);
 });
 
-test("đã có token nhưng bị 403 ACCOUNT_LOCKED → chặn màn hình lỗi và ẩn nút Thử lại", () => {
+test("TypeError nội bộ ngoài fetch không bị phân loại nhầm thành NETWORK_ERROR", async () => {
+  const originalConsoleError = console.error;
+  let logged = false;
+  console.error = () => {
+    logged = true;
+  };
+  try {
+    const outcome = await bootstrapResidentSession({
+      fetchMe: async () => {
+        throw new TypeError("Cannot read properties of undefined (reading 'foo')");
+      },
+    });
+    assert.equal(outcome.status, "error");
+    if (outcome.status === "error") {
+      assert.equal(outcome.code, "SESSION_BOOTSTRAP_FAILED");
+    }
+    assert.equal(logged, true);
+  } finally {
+    console.error = originalConsoleError;
+  }
+});
+
+test("đã có token nhưng bị 403 ACCOUNT_LOCKED → xóa token trong nativeStorage và chặn màn hình lỗi", async () => {
   const firstLaunchState = createInitialSessionState({
     hasConfigError: false,
     hasStoredToken: false,
   });
   assert.equal(firstLaunchState.status, "loading");
 
-  const blocked = resolveSessionStateAfterBootstrap(
-    {
-      status: "error",
+  writeToken("locked-cached-bearer");
+  stubFetch(() =>
+    json(403, {
       code: "ACCOUNT_LOCKED",
       message: "Tài khoản của bạn đã bị khóa.",
-      retryable: false,
-    },
-    { hasStoredToken: true },
+    }),
   );
+
+  const outcome = await bootstrapResidentSession({
+    fetchMe: () => authenticatedShellFetch("/api/v1/me", { method: "GET" }, { baseUrl: BASE }),
+  });
+  assert.equal(outcome.status, "error");
+  assert.equal(readToken(), null);
+
+  const blocked = resolveSessionStateAfterBootstrap(outcome, {
+    hasStoredToken: Boolean(readToken()),
+  });
   assert.equal(blocked.status, "error");
   assert.equal(blocked.error?.retryable, false);
 

@@ -77,9 +77,10 @@ function ShellHome() {
       if (cancelled) {
         return;
       }
-      setSessionState(
+      setSessionState((prev) =>
         resolveSessionStateAfterBootstrap(outcome, {
           hasStoredToken: Boolean(readToken()),
+          prevMe: prev.me,
         }),
       );
     })();

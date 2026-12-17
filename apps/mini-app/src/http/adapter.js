@@ -96,10 +96,21 @@ export async function shellFetch(url, init = {}, opts = {}) {
   if (typeof FormData !== "undefined" && init?.body instanceof FormData) {
     headers.delete("Content-Type");
   }
-  const response = await fetch(absolute, {
-    ...init,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(absolute, {
+      ...init,
+      headers,
+    });
+  } catch (cause) {
+    /** @type {Error & { code?: string, isNetworkError?: boolean, retryable?: boolean, cause?: unknown }} */
+    const err = new Error("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
+    err.code = "NETWORK_ERROR";
+    err.isNetworkError = true;
+    err.retryable = true;
+    err.cause = cause;
+    throw err;
+  }
   const data = await parseBody(response);
   if (response.status === 426) {
     reportAppVersionTooOld(data);

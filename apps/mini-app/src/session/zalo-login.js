@@ -30,9 +30,10 @@ export async function issueResidentZaloSession(baseUrl) {
       body: JSON.stringify({ accessToken }),
     });
   } catch (cause) {
-    /** @type {Error & { code?: string, retryable?: boolean, cause?: unknown }} */
+    /** @type {Error & { code?: string, isNetworkError?: boolean, retryable?: boolean, cause?: unknown }} */
     const err = new Error("Không thể kết nối tới máy chủ. Vui lòng thử lại.");
     err.code = "NETWORK_ERROR";
+    err.isNetworkError = true;
     err.retryable = true;
     err.cause = cause;
     throw err;

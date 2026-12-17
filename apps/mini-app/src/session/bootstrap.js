@@ -1,9 +1,8 @@
 import { getMe } from "@cfrms/api-client";
+import { clearToken } from "./store.js";
 
 const DEFAULT_ZALO_UNAVAILABLE_MESSAGE =
   "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau.";
-const DEFAULT_NETWORK_ERROR_MESSAGE =
-  "Không thể kết nối tới máy chủ. Vui lòng thử lại.";
 const DEFAULT_BOOTSTRAP_ERROR_MESSAGE =
   "Không thể kết nối tài khoản Zalo. Vui lòng thử lại.";
 
@@ -90,10 +89,10 @@ export function createInitialSessionState({ hasConfigError, hasStoredToken }) {
 
 /**
  * Chuyển trạng thái sau khi gọi GET /api/v1/me ở nền:
- * giữ màn chính mở khi đã có token offline và chỉ gặp lỗi tạm thời (mạng/5xx/ZALO_UNAVAILABLE);
+ * giữ màn chính mở (và giữ nguyên `prevMe` nếu đã tải được) khi gặp lỗi tạm thời (mạng/5xx/ZALO_UNAVAILABLE);
  * chỉ chặn toàn màn khi chưa có phiên hoặc gặp lỗi vĩnh viễn (ACCOUNT_LOCKED, WRONG_PLATFORM).
  * @param {{ status: "ready", me: Record<string, unknown> } | { status: "error", code: string, message: string, retryable: boolean }} outcome
- * @param {{ hasStoredToken: boolean }} params
+ * @param {{ hasStoredToken: boolean, prevMe?: Record<string, unknown> | null }} params
  * @returns {{
  *   status: "idle" | "loading" | "ready" | "error",
  *   me: Record<string, unknown> | null,
@@ -102,7 +101,7 @@ export function createInitialSessionState({ hasConfigError, hasStoredToken }) {
  *   syncing: boolean,
  * }}
  */
-export function resolveSessionStateAfterBootstrap(outcome, { hasStoredToken }) {
+export function resolveSessionStateAfterBootstrap(outcome, { hasStoredToken, prevMe = null }) {
   if (outcome.status === "ready") {
     return {
       status: "ready",
@@ -122,7 +121,7 @@ export function resolveSessionStateAfterBootstrap(outcome, { hasStoredToken }) {
   if (outcome.retryable && hasStoredToken) {
     return {
       status: "ready",
-      me: null,
+      me: prevMe ?? null,
       error: errorPayload,
       hasStoredSession: true,
       syncing: false,
@@ -173,41 +172,47 @@ export async function bootstrapResidentSession(options = {}) {
         : code === "ZALO_UNAVAILABLE" || result?.status === 503
           ? DEFAULT_ZALO_UNAVAILABLE_MESSAGE
           : DEFAULT_BOOTSTRAP_ERROR_MESSAGE;
+    const retryable = isRetryableSessionError(code, result?.status);
+    if (!retryable) {
+      clearToken();
+    }
 
     return {
       status: "error",
       code,
       message,
-      retryable: isRetryableSessionError(code, result?.status),
+      retryable,
     };
   } catch (error) {
-    if (error instanceof TypeError) {
-      return {
-        status: "error",
-        code: "NETWORK_ERROR",
-        message: DEFAULT_NETWORK_ERROR_MESSAGE,
-        retryable: true,
-      };
+    const err = /** @type {any} */ (error);
+    const isNetwork = err?.code === "NETWORK_ERROR" || err?.isNetworkError === true;
+    const hasExplicitCode = typeof err?.code === "string" && err.code !== "";
+    if (!isNetwork && !hasExplicitCode) {
+      console.error("Unexpected error during resident session bootstrap:", error);
     }
 
-    const err = /** @type {any} */ (error);
-    const code =
-      typeof err?.code === "string" && err.code !== ""
+    const code = isNetwork
+      ? "NETWORK_ERROR"
+      : hasExplicitCode
         ? err.code
         : "SESSION_BOOTSTRAP_FAILED";
     const rawMessage = typeof err?.message === "string" ? err.message.trim() : "";
     const message =
-      rawMessage !== ""
+      hasExplicitCode && rawMessage !== ""
         ? rawMessage
         : code === "ZALO_UNAVAILABLE"
           ? DEFAULT_ZALO_UNAVAILABLE_MESSAGE
           : DEFAULT_BOOTSTRAP_ERROR_MESSAGE;
+    const retryable = err?.retryable !== false && isRetryableSessionError(code, err?.status);
+    if (!retryable) {
+      clearToken();
+    }
 
     return {
       status: "error",
       code,
       message,
-      retryable: err?.retryable !== false && isRetryableSessionError(code, err?.status),
+      retryable,
     };
   }
 }
