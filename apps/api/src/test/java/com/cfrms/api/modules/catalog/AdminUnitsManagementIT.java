@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -77,6 +78,12 @@ class AdminUnitsManagementIT {
 		);
 		CreatedSession session = authProbeSupport.createSession(adminId, Role.ADMIN);
 		adminCookie = new Cookie(authProperties.cookieName(), session.rawToken());
+	}
+
+	@AfterEach
+	void tearDown() {
+		authProbeSupport.cleanAuthTables();
+		jdbcTemplate.update("DELETE FROM unit WHERE code LIKE 'IT_%'");
 	}
 
 	@Test

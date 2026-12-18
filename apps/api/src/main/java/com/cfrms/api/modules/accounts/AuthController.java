@@ -40,6 +40,7 @@ public class AuthController {
 
 	private final WebLoginUseCase webLoginUseCase;
 	private final WebLogoutUseCase webLogoutUseCase;
+	private final ZaloLoginUseCase zaloLoginUseCase;
 	private final ClientIpResolver clientIpResolver;
 	private final LoginRateLimiter loginRateLimiter;
 	private final SessionService sessionService;
@@ -47,12 +48,14 @@ public class AuthController {
 	public AuthController(
 		WebLoginUseCase webLoginUseCase,
 		WebLogoutUseCase webLogoutUseCase,
+		ZaloLoginUseCase zaloLoginUseCase,
 		ClientIpResolver clientIpResolver,
 		LoginRateLimiter loginRateLimiter,
 		SessionService sessionService
 	) {
 		this.webLoginUseCase = webLoginUseCase;
 		this.webLogoutUseCase = webLogoutUseCase;
+		this.zaloLoginUseCase = zaloLoginUseCase;
 		this.clientIpResolver = clientIpResolver;
 		this.loginRateLimiter = loginRateLimiter;
 		this.sessionService = sessionService;
@@ -109,6 +112,61 @@ public class AuthController {
 				ApiErrorMessages.ACCOUNT_LOCKED
 			);
 			case WebLoginUseCase.Outcome.WrongPlatform wrongPlatform -> throw new BusinessException(
+				ApiErrorCode.WRONG_PLATFORM,
+				wrongPlatform.expectedClient().wrongPlatformMessage()
+			);
+		};
+	}
+
+	@PostMapping(value = "/zalo", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(
+		operationId = "loginWithZalo",
+		summary = "Zalo Mini App login",
+		description = "Verifies a Zalo Mini App user access token against Zalo Graph /v2.0/me, provisions the RESIDENT account if absent, and issues a server-side Bearer session."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Zalo authentication succeeded and Mini App session issued",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ZaloLoginResponse.class))),
+		@ApiResponse(responseCode = "400", description = "Validation failed or disallowed client identity field",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "401", description = "Invalid or expired Zalo access token",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "403", description = "Account locked or wrong platform",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "429", description = "Rate limit exceeded",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "503", description = "Zalo Graph API unavailable",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
+	})
+	public ZaloLoginResponse loginWithZalo(
+		@Valid @RequestBody ZaloLoginRequest request,
+		HttpServletRequest httpRequest
+	) {
+		String rateLimitKey = "zalo:" + clientIpResolver.resolveRateLimitKey(httpRequest);
+		loginRateLimiter.consumeOrThrow(rateLimitKey);
+
+		ZaloLoginUseCase.Outcome outcome = zaloLoginUseCase.authenticate(request);
+		return switch (outcome) {
+			case ZaloLoginUseCase.Outcome.Authenticated authenticated -> authenticated.response();
+			case ZaloLoginUseCase.Outcome.InvalidToken ignored -> throw new BusinessException(
+				ApiErrorCode.UNAUTHENTICATED,
+				ApiErrorMessages.UNAUTHENTICATED
+			);
+			case ZaloLoginUseCase.Outcome.Unavailable ignored -> throw new BusinessException(
+				ApiErrorCode.ZALO_UNAVAILABLE,
+				ApiErrorMessages.ZALO_UNAVAILABLE
+			);
+			case ZaloLoginUseCase.Outcome.AccountLocked ignored -> throw new BusinessException(
+				ApiErrorCode.ACCOUNT_LOCKED,
+				ApiErrorMessages.ACCOUNT_LOCKED
+			);
+			case ZaloLoginUseCase.Outcome.WrongPlatform wrongPlatform -> throw new BusinessException(
 				ApiErrorCode.WRONG_PLATFORM,
 				wrongPlatform.expectedClient().wrongPlatformMessage()
 			);

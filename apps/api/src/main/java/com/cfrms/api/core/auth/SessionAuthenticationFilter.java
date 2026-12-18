@@ -58,6 +58,7 @@ public class SessionAuthenticationFilter extends OncePerRequestFilter {
 		PARSER.parse("/api/v1/files"),
 		PARSER.parse("/api/v1/files/{*rest}"),
 		PARSER.parse("/api/v1/auth/login"),
+		PARSER.parse("/api/v1/auth/zalo"),
 		PARSER.parse("/api/v1/auth/dev-session"),
 		PARSER.parse("/api/v1/auth/__test-login"),
 		PARSER.parse("/error")

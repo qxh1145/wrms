@@ -281,6 +281,7 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | 0.10 | Done: `POST /uploads` (re-encode/strip metadata), `GET /files/:id` HMAC download, daily quotas |
 | 0.11 | Done: `core/notification`, `device_token`, `jobs/` (`pg_try_advisory_xact_lock`, `job_run`, `job_batch_limit`), 3-step FCM HTTP v1 push (`integrations/push`), unattached image cleanup, `/health` latest `jobs` |
 | 1.2 | Done: initial `ADMIN` bootstrap (`modules/accounts` + `core/auth` `credential` Argon2id), idempotent on restart, fail-fast missing deployment config |
+| 1.8 | Done: `POST /api/v1/auth/zalo` silent resident login (`integrations/zalo` Graph `/v2.0/me` + `appsecret_proof`, IP rate limit, fail-fast `CFRMS_ZALO_APP_SECRET` outside `local`), `"user"` resident registration columns, `setting` key `mini_app_session_ttl_days`, `ZALO_UNAVAILABLE`, `MeResponse.registeredAt`, and `apps/mini-app` silent Zalo login + retry UI |
 | later | Business entities/workflows, staff web login/password change (Story 1.3), real Zalo/map/AI model inference, user notification inbox endpoints |
 
 ## Initial Admin bootstrap (Story 1.2)

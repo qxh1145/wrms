@@ -105,6 +105,9 @@ cfrms:
       username: ${CFRMS_INITIAL_ADMIN_USERNAME:}
       password: ${CFRMS_INITIAL_ADMIN_PASSWORD:}
       full-name: ${CFRMS_INITIAL_ADMIN_FULL_NAME:Quản trị viên hệ thống}
+  zalo:
+    graph-base-url: ${CFRMS_ZALO_GRAPH_BASE_URL:https://graph.zalo.me}
+    app-secret: ${CFRMS_ZALO_APP_SECRET:}
 
 # Story 0.6 / AD-1: OpenAPI document settings.
 # AD-26 rule 4: api-docs (and Swagger UI) stay disabled here; enable only in

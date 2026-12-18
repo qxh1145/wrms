@@ -12,7 +12,7 @@
     "typecheck": "tsc -p jsconfig.json --noEmit",
     "check:zmp-imports": "node scripts/check-zmp-sdk-imports.mjs",
     "size": "node scripts/size.mjs",
-    "test:unit": "tsx --test src/queue/command-queue.test.mjs src/draft/draft-store.test.mjs src/http/adapter.test.mjs",
+    "test:unit": "tsx --test src/queue/command-queue.test.mjs src/draft/draft-store.test.mjs src/http/adapter.test.mjs src/session/zalo-login.test.mjs",
     "test:local-http": "tsx --test src/http/adapter.local.test.mjs src/about/about.local.test.mjs src/upload/upload-image.local.test.mjs",
     "test": "pnpm test:unit"
   },

@@ -88,7 +88,8 @@ public class WebLoginCommitUseCase {
 			user.getUsername(),
 			user.getFullName(),
 			user.getRole(),
-			credential.mustChangePassword()
+			credential.mustChangePassword(),
+			user.getRegisteredAt()
 		);
 		return new WebLoginUseCase.Outcome.Authenticated(session, me);
 	}

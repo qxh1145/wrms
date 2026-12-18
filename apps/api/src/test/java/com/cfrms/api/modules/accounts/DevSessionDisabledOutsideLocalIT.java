@@ -23,7 +23,7 @@ import com.cfrms.api.TestcontainersConfiguration;
  */
 @ActiveProfiles("demo")
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@SpringBootTest(properties = "cfrms.zalo.app-secret=test-only-zalo-app-secret")
 @AutoConfigureMockMvc
 class DevSessionDisabledOutsideLocalIT {
 

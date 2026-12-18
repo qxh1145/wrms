@@ -46,6 +46,8 @@ doc/UnitMode.md
 doc/UnitType.md
 doc/UploadResponse.md
 doc/UploadsApi.md
+doc/ZaloLoginRequest.md
+doc/ZaloLoginResponse.md
 lib/cfrms_api.dart
 lib/src/api.dart
 lib/src/api/admin_units_api.dart
@@ -97,6 +99,8 @@ lib/src/model/role.dart
 lib/src/model/unit_mode.dart
 lib/src/model/unit_type.dart
 lib/src/model/upload_response.dart
+lib/src/model/zalo_login_request.dart
+lib/src/model/zalo_login_response.dart
 pubspec.yaml
 test/admin_create_unit_request_test.dart
 test/admin_create_user_request_test.dart
@@ -141,3 +145,5 @@ test/unit_mode_test.dart
 test/unit_type_test.dart
 test/upload_response_test.dart
 test/uploads_api_test.dart
+test/zalo_login_request_test.dart
+test/zalo_login_response_test.dart

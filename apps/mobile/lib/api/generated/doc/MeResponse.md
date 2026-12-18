@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **fullName** | **String** |  | 
 **id** | **String** |  | 
 **mustChangePassword** | **bool** |  | 
+**registeredAt** | [**DateTime**](DateTime.md) |  | 
 **role** | [**Role**](Role.md) |  | 
 **username** | **String** |  | 
 
