@@ -1,6 +1,12 @@
+import 'package:cfrms_api/src/model/admin_create_unit_request.dart';
 import 'package:cfrms_api/src/model/admin_create_user_request.dart';
+import 'package:cfrms_api/src/model/admin_unit_details_response.dart';
+import 'package:cfrms_api/src/model/admin_unit_management_item.dart';
+import 'package:cfrms_api/src/model/admin_unit_member_response.dart';
 import 'package:cfrms_api/src/model/admin_unit_option_response.dart';
+import 'package:cfrms_api/src/model/admin_units_management_response.dart';
 import 'package:cfrms_api/src/model/admin_units_response.dart';
+import 'package:cfrms_api/src/model/admin_update_unit_request.dart';
 import 'package:cfrms_api/src/model/admin_update_user_request.dart';
 import 'package:cfrms_api/src/model/admin_user_response.dart';
 import 'package:cfrms_api/src/model/api_error.dart';
@@ -41,12 +47,24 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AdminCreateUnitRequest':
+          return AdminCreateUnitRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCreateUserRequest':
           return AdminCreateUserRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUnitDetailsResponse':
+          return AdminUnitDetailsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUnitManagementItem':
+          return AdminUnitManagementItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUnitMemberResponse':
+          return AdminUnitMemberResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUnitOptionResponse':
           return AdminUnitOptionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUnitsManagementResponse':
+          return AdminUnitsManagementResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUnitsResponse':
           return AdminUnitsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUpdateUnitRequest':
+          return AdminUpdateUnitRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUpdateUserRequest':
           return AdminUpdateUserRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUserResponse':

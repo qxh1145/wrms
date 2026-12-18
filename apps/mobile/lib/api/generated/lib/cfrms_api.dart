@@ -19,9 +19,15 @@ export 'package:cfrms_api/src/api/me_api.dart';
 export 'package:cfrms_api/src/api/resident_catalog_api.dart';
 export 'package:cfrms_api/src/api/uploads_api.dart';
 
+export 'package:cfrms_api/src/model/admin_create_unit_request.dart';
 export 'package:cfrms_api/src/model/admin_create_user_request.dart';
+export 'package:cfrms_api/src/model/admin_unit_details_response.dart';
+export 'package:cfrms_api/src/model/admin_unit_management_item.dart';
+export 'package:cfrms_api/src/model/admin_unit_member_response.dart';
 export 'package:cfrms_api/src/model/admin_unit_option_response.dart';
+export 'package:cfrms_api/src/model/admin_units_management_response.dart';
 export 'package:cfrms_api/src/model/admin_units_response.dart';
+export 'package:cfrms_api/src/model/admin_update_unit_request.dart';
 export 'package:cfrms_api/src/model/admin_update_user_request.dart';
 export 'package:cfrms_api/src/model/admin_user_response.dart';
 export 'package:cfrms_api/src/model/api_error.dart';

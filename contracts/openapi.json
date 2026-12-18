@@ -1,6 +1,28 @@
 {
   "components" : {
     "schemas" : {
+      "AdminCreateUnitRequest" : {
+        "description" : "Fields for creating a processing unit",
+        "properties" : {
+          "code" : {
+            "description" : "Unique unit code",
+            "type" : "string"
+          },
+          "mode" : {
+            "enum" : [ "IN_SYSTEM", "EXTERNAL" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "unitType" : {
+            "enum" : [ "SPECIALIZED_DEPARTMENT", "PUBLIC_SERVICE_UNIT", "EXTERNAL_AGENCY" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "mode", "name", "unitType" ],
+        "type" : "object"
+      },
       "AdminCreateUserRequest" : {
         "description" : "Payload for creating a staff account",
         "properties" : {
@@ -35,6 +57,96 @@
         "required" : [ "fullName", "initialPassword", "role", "username" ],
         "type" : "object"
       },
+      "AdminUnitDetailsResponse" : {
+        "description" : "Processing unit and its assigned staff accounts",
+        "properties" : {
+          "assignees" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminUnitMemberResponse"
+            },
+            "type" : "array"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "hiddenAt" : {
+            "format" : "date-time",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mode" : {
+            "$ref" : "#/components/schemas/UnitMode"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "unitType" : {
+            "$ref" : "#/components/schemas/UnitType"
+          }
+        },
+        "required" : [ "assignees", "code", "hiddenAt", "id", "mode", "name", "unitType" ],
+        "type" : "object"
+      },
+      "AdminUnitManagementItem" : {
+        "description" : "Processing unit and its assigned-account counts",
+        "properties" : {
+          "assigneeCount" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "hiddenAt" : {
+            "format" : "date-time",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mode" : {
+            "$ref" : "#/components/schemas/UnitMode"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "unitType" : {
+            "$ref" : "#/components/schemas/UnitType"
+          },
+          "unlockedAssigneeCount" : {
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "assigneeCount", "code", "hiddenAt", "id", "mode", "name", "unitType", "unlockedAssigneeCount" ],
+        "type" : "object"
+      },
+      "AdminUnitMemberResponse" : {
+        "description" : "Staff account assigned to a processing unit",
+        "properties" : {
+          "fullName" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "locked" : {
+            "type" : "boolean"
+          },
+          "username" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "locked", "username" ],
+        "type" : "object"
+      },
       "AdminUnitOptionResponse" : {
         "description" : "Active in-system processing unit option",
         "properties" : {
@@ -58,8 +170,21 @@
         "required" : [ "code", "id", "mode", "name", "unitType" ],
         "type" : "object"
       },
+      "AdminUnitsManagementResponse" : {
+        "description" : "All processing units for admin management",
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AdminUnitManagementItem"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "items" ],
+        "type" : "object"
+      },
       "AdminUnitsResponse" : {
-        "description" : "Active in-system processing units for admin assignment",
+        "description" : "Visible in-system processing units for admin account assignment",
         "properties" : {
           "items" : {
             "items" : {
@@ -69,6 +194,31 @@
           }
         },
         "required" : [ "items" ],
+        "type" : "object"
+      },
+      "AdminUpdateUnitRequest" : {
+        "description" : "Mutable fields for a processing unit",
+        "properties" : {
+          "code" : {
+            "description" : "Unit code is immutable",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "mode" : {
+            "enum" : [ "IN_SYSTEM", "EXTERNAL" ],
+            "nullable" : true,
+            "type" : "string"
+          },
+          "name" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "unitType" : {
+            "enum" : [ "SPECIALIZED_DEPARTMENT", "PUBLIC_SERVICE_UNIT", "EXTERNAL_AGENCY" ],
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "AdminUpdateUserRequest" : {
@@ -159,7 +309,7 @@
       },
       "ApiErrorCode" : {
         "description" : "Technical API error code",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "INVALID_STATE", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "ZALO_UNAVAILABLE", "INTERNAL_ERROR" ],
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "UNIT_HAS_ASSIGNEES", "INVALID_STATE", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "ZALO_UNAVAILABLE", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ApiErrorField" : {
@@ -589,18 +739,18 @@
   "paths" : {
     "/api/v1/admin/units" : {
       "get" : {
-        "description" : "Returns visible IN_SYSTEM processing units ordered by name for TASK_ASSIGNEE assignment.",
+        "description" : "Returns all processing units, including hidden units, with account counts.",
         "operationId" : "listAdminUnits",
         "responses" : {
           "200" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AdminUnitsResponse"
+                  "$ref" : "#/components/schemas/AdminUnitsManagementResponse"
                 }
               }
             },
-            "description" : "Active in-system processing units"
+            "description" : "All processing units"
           },
           "400" : {
             "content" : {
@@ -723,7 +873,866 @@
             "description" : "ApiError for HTTP 500"
           }
         },
-        "summary" : "List active in-system units",
+        "summary" : "List processing units",
+        "tags" : [ "Admin Units" ]
+      },
+      "post" : {
+        "operationId" : "createAdminUnit",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminCreateUnitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Processing unit created"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unit code already exists"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Create processing unit",
+        "tags" : [ "Admin Units" ]
+      }
+    },
+    "/api/v1/admin/units/assignment-options" : {
+      "get" : {
+        "description" : "Returns visible IN_SYSTEM units for TASK_ASSIGNEE account creation and editing.",
+        "operationId" : "listAdminUnitAssignmentOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUnitsResponse"
+                }
+              }
+            },
+            "description" : "Assignable processing units"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "List assignable processing units",
+        "tags" : [ "Admin Units" ]
+      }
+    },
+    "/api/v1/admin/units/{id}" : {
+      "get" : {
+        "operationId" : "getAdminUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUnitDetailsResponse"
+                }
+              }
+            },
+            "description" : "Processing unit details"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Processing unit not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Get processing unit and assigned staff",
+        "tags" : [ "Admin Units" ]
+      },
+      "patch" : {
+        "operationId" : "updateAdminUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminUpdateUnitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Processing unit updated"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed or code is immutable"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Processing unit not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unit still has active assignees"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Update processing unit",
+        "tags" : [ "Admin Units" ]
+      }
+    },
+    "/api/v1/admin/units/{id}/hide" : {
+      "post" : {
+        "operationId" : "hideAdminUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Processing unit hidden"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Processing unit not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unit is already hidden"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Hide processing unit",
+        "tags" : [ "Admin Units" ]
+      }
+    },
+    "/api/v1/admin/units/{id}/unhide" : {
+      "post" : {
+        "operationId" : "unhideAdminUnit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Processing unit unhidden"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Processing unit not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unit is not hidden"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Unhide processing unit",
         "tags" : [ "Admin Units" ]
       }
     },

@@ -19,6 +19,7 @@ public final class ApiErrorMessages {
 	public static final String NOT_ACCEPTABLE = "Máy chủ không thể trả về định dạng được chấp nhận.";
 	public static final String CONFLICT = "Yêu cầu xung đột với trạng thái hiện tại.";
 	public static final String ALREADY_EXISTS = "Giá trị đã tồn tại trong hệ thống.";
+	public static final String UNIT_HAS_ASSIGNEES = "Đơn vị vẫn còn Cán bộ phòng ban chưa bị khóa.";
 	public static final String INVALID_STATE = "Thao tác không hợp lệ ở trạng thái hiện tại.";
 	public static final String GROUP_MERGED = "Nhóm phản ánh đã được gộp vào nhóm khác.";
 	public static final String IDEMPOTENCY_KEY_REUSED = "Khóa chống gửi trùng đã được dùng cho nội dung khác.";
@@ -52,6 +53,7 @@ public final class ApiErrorMessages {
 			case NOT_ACCEPTABLE -> NOT_ACCEPTABLE;
 			case CONFLICT -> CONFLICT;
 			case ALREADY_EXISTS -> ALREADY_EXISTS;
+			case UNIT_HAS_ASSIGNEES -> UNIT_HAS_ASSIGNEES;
 			case INVALID_STATE -> INVALID_STATE;
 			case GROUP_MERGED -> GROUP_MERGED;
 			case IDEMPOTENCY_KEY_REUSED -> IDEMPOTENCY_KEY_REUSED;

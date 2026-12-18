@@ -1,6 +1,6 @@
 import {
   createAdminUser as createAdminUserRequest,
-  listAdminUnits as listAdminUnitsRequest,
+  listAdminUnitAssignmentOptions as listAdminUnitAssignmentOptionsRequest,
   listAdminUsers as listAdminUsersRequest,
   updateAdminUser as updateAdminUserRequest,
   type AdminCreateUserRequest,
@@ -78,7 +78,7 @@ export async function fetchAdminUsers(
 }
 
 export async function fetchAdminUnits(): Promise<AdminUnitOptionResponse[]> {
-  const response = unwrapApiResponse(await listAdminUnitsRequest());
+  const response = unwrapApiResponse(await listAdminUnitAssignmentOptionsRequest());
   return response.items;
 }
 

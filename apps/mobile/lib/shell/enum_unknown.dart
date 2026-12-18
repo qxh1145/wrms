@@ -31,6 +31,7 @@ const Set<String> kKnownApiErrorCodes = {
   'NOT_ACCEPTABLE',
   'CONFLICT',
   'ALREADY_EXISTS',
+  'UNIT_HAS_ASSIGNEES',
   'INVALID_STATE',
   'GROUP_MERGED',
   'IDEMPOTENCY_KEY_REUSED',
