@@ -39,3 +39,8 @@ export function isDevSessionEnabled() {
 export function getAppVersion() {
   return readEnv("VITE_APP_VERSION") ?? "0.0.0-dev";
 }
+
+/** SHA commit lúc build (khi deploy demo truyền `VITE_BUILD_COMMIT`); fallback `local-dev`. */
+export function getBuildCommit() {
+  return readEnv("VITE_BUILD_COMMIT") ?? "local-dev";
+}
