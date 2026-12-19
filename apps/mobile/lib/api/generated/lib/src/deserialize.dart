@@ -11,9 +11,12 @@ import 'package:cfrms_api/src/model/boundary_geometry.dart';
 import 'package:cfrms_api/src/model/boundary_properties.dart';
 import 'package:cfrms_api/src/model/change_password_request.dart';
 import 'package:cfrms_api/src/model/config_projection_response.dart';
+import 'package:cfrms_api/src/model/device_token_request.dart';
 import 'package:cfrms_api/src/model/health_response.dart';
 import 'package:cfrms_api/src/model/job_health_summary.dart';
 import 'package:cfrms_api/src/model/login_request.dart';
+import 'package:cfrms_api/src/model/login_response.dart';
+import 'package:cfrms_api/src/model/logout_request.dart';
 import 'package:cfrms_api/src/model/me_response.dart';
 import 'package:cfrms_api/src/model/page_result_admin_user_response.dart';
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
@@ -68,6 +71,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ChangePasswordRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfigProjectionResponse':
           return ConfigProjectionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DeviceTokenRequest':
+          return DeviceTokenRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthResponse':
           return HealthResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthStatus':
@@ -80,6 +85,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'LoginRequest':
           return LoginRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LoginResponse':
+          return LoginResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'LogoutRequest':
+          return LogoutRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MeResponse':
           return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageResultAdminUserResponse':

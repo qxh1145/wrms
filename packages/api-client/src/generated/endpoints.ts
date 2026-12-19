@@ -13,10 +13,13 @@ import type {
   ApiError,
   ChangePasswordRequest,
   ConfigProjectionResponse,
+  DeviceTokenRequest,
   DownloadParams,
   HealthResponse,
   ListAdminUsersParams,
   LoginRequest,
+  LoginResponse,
+  LogoutRequest,
   MeResponse,
   PageResultAdminUserResponse,
   ResidentCategoriesResponse,
@@ -559,7 +562,7 @@ return customInstance<updateAdminUserResponse>(getUpdateAdminUserUrl(id),
 
 
 export type loginResponse200 = {
-  data: MeResponse
+  data: LoginResponse
   status: 200
 }
 
@@ -641,8 +644,8 @@ export const getLoginUrl = () => {
 }
 
 /**
- * Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.
- * @summary Web login
+ * Authenticates staff accounts with username and password. Web (`X-Client: web` or omitted) issues a session cookie; mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. Enforces IP rate limit and lockout.
+ * @summary Staff login
  */
 export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof customInstance>[1]): Promise<loginResponse> => {
 
@@ -754,17 +757,144 @@ export const getLogoutUrl = () => {
 }
 
 /**
- * Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
- * @summary Web logout
+ * Idempotent logout: revokes the active server-side session if present, optionally deletes this device's FCM token when still owned by the actor, and always clears the web session cookie.
+ * @summary Logout
  */
-export const logout = async ( options?: Parameters<typeof customInstance>[1]): Promise<logoutResponse> => {
+export const logout = async (logoutRequest?: LogoutRequest, options?: Parameters<typeof customInstance>[1]): Promise<logoutResponse> => {
 
-  return customInstance<logoutResponse>(getLogoutUrl(),
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<logoutResponse>(getLogoutUrl(),
   {
     ...options,
-    method: 'POST'
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(logoutRequest)
+  }
+);}
 
 
+
+export type registerDeviceTokenResponse204 = {
+  data: void
+  status: 204
+}
+
+export type registerDeviceTokenResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type registerDeviceTokenResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type registerDeviceTokenResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type registerDeviceTokenResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type registerDeviceTokenResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type registerDeviceTokenResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type registerDeviceTokenResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type registerDeviceTokenResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type registerDeviceTokenResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type registerDeviceTokenResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type registerDeviceTokenResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type registerDeviceTokenResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type registerDeviceTokenResponseSuccess = (registerDeviceTokenResponse204) & {
+  headers: Headers;
+};
+export type registerDeviceTokenResponseError = (registerDeviceTokenResponse400 | registerDeviceTokenResponse401 | registerDeviceTokenResponse403 | registerDeviceTokenResponse404 | registerDeviceTokenResponse405 | registerDeviceTokenResponse406 | registerDeviceTokenResponse409 | registerDeviceTokenResponse413 | registerDeviceTokenResponse415 | registerDeviceTokenResponse426 | registerDeviceTokenResponse429 | registerDeviceTokenResponse500) & {
+  headers: Headers;
+};
+
+export type registerDeviceTokenResponse = (registerDeviceTokenResponseSuccess | registerDeviceTokenResponseError)
+
+export const getRegisterDeviceTokenUrl = () => {
+
+
+
+
+  return `/api/v1/assignee/device-token`
+}
+
+/**
+ * Registers the device FCM token for the authenticated TASK_ASSIGNEE. If the token already exists for another account, it is reassigned to this account.
+ * @summary Register FCM device token
+ */
+export const registerDeviceToken = async (deviceTokenRequest: DeviceTokenRequest, options?: Parameters<typeof customInstance>[1]): Promise<registerDeviceTokenResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<registerDeviceTokenResponse>(getRegisterDeviceTokenUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(deviceTokenRequest)
   }
 );}
 

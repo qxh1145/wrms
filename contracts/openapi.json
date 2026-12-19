@@ -387,8 +387,21 @@
         "enum" : [ "SUCCEEDED", "FAILED" ],
         "type" : "string"
       },
+      "DeviceTokenRequest" : {
+        "description" : "Register or reassign an FCM device token",
+        "properties" : {
+          "token" : {
+            "description" : "Native FCM registration token",
+            "maxLength" : 512,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "LoginRequest" : {
-        "description" : "Web username and password login request",
+        "description" : "Username and password login request for web or mobile staff clients",
         "properties" : {
           "password" : {
             "description" : "Account password",
@@ -404,6 +417,48 @@
           }
         },
         "required" : [ "password", "username" ],
+        "type" : "object"
+      },
+      "LoginResponse" : {
+        "description" : "Login result with optional Bearer token for mobile",
+        "properties" : {
+          "fullName" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "mustChangePassword" : {
+            "type" : "boolean"
+          },
+          "role" : {
+            "$ref" : "#/components/schemas/Role"
+          },
+          "token" : {
+            "description" : "Opaque Bearer session token for mobile; omitted for web cookie sessions",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "username" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "required" : [ "fullName", "id", "mustChangePassword", "role", "username" ],
+        "type" : "object"
+      },
+      "LogoutRequest" : {
+        "description" : "Optional device token to unregister on logout",
+        "properties" : {
+          "deviceToken" : {
+            "description" : "FCM device token for this device; omit when unavailable",
+            "maxLength" : 512,
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "MeResponse" : {
@@ -1341,7 +1396,7 @@
     },
     "/api/v1/auth/login" : {
       "post" : {
-        "description" : "Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.",
+        "description" : "Authenticates staff accounts with username and password. Web (`X-Client: web` or omitted) issues a session cookie; mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. Enforces IP rate limit and lockout.",
         "operationId" : "login",
         "requestBody" : {
           "content" : {
@@ -1358,11 +1413,11 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/MeResponse"
+                  "$ref" : "#/components/schemas/LoginResponse"
                 }
               }
             },
-            "description" : "Login succeeded and session cookie issued"
+            "description" : "Login succeeded"
           },
           "400" : {
             "content" : {
@@ -1485,17 +1540,27 @@
             "description" : "ApiError for HTTP 500"
           }
         },
-        "summary" : "Web login",
+        "summary" : "Staff login",
         "tags" : [ "Auth" ]
       }
     },
     "/api/v1/auth/logout" : {
       "post" : {
-        "description" : "Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.",
+        "description" : "Idempotent logout: revokes the active server-side session if present, optionally deletes this device's FCM token when still owned by the actor, and always clears the web session cookie.",
         "operationId" : "logout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required" : false
+        },
         "responses" : {
           "204" : {
-            "description" : "Logged out and session cookie cleared"
+            "description" : "Logged out"
           },
           "400" : {
             "content" : {
@@ -1618,8 +1683,151 @@
             "description" : "ApiError for HTTP 500"
           }
         },
-        "summary" : "Web logout",
+        "summary" : "Logout",
         "tags" : [ "Auth" ]
+      }
+    },
+    "/api/v1/assignee/device-token" : {
+      "post" : {
+        "description" : "Registers the device FCM token for the authenticated TASK_ASSIGNEE. If the token already exists for another account, it is reassigned to this account.",
+        "operationId" : "registerDeviceToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Device token registered"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not TASK_ASSIGNEE"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Register FCM device token",
+        "tags" : [ "Assignee" ]
       }
     },
     "/api/v1/config" : {

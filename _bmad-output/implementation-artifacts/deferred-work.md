@@ -1,5 +1,11 @@
 # Việc hoãn lại
 
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: Chạy `MobileAuthLoginLogoutIT` (và regen OpenAPI từ Springdoc) khi Docker Desktop daemon sẵn sàng.
+  evidence: IT đã viết nhưng chưa chạy trên máy implement vì Docker API không kết nối được; unit test Docker-free đã phủ nhánh chính.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: Sửa generated Dart/TS AuthApi.logout khi body optional null bị `jsonEncode(null)` + Content-Type JSON; AuthSession hiện dùng Dio thô nên chưa bị.
+  evidence: Review blind/edge/verification-gap; client sinh ra vẫn lệch encode — cần fix generator template hoặc wrapper khi chuyển sang generated API.
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-1-kiem-chung-dang-nhap-zalo.md`
   summary: Thêm kiểm tra trong `--selftest` rằng ba request S4 đặt proof đúng chỗ theo nhãn (`header-proof` có header, `query-proof` có tham số query, `no-proof` không có).
   evidence: Selftest chỉ kiểm HMAC; nếu proof gắn nhầm builder thì mọi lệnh Verification vẫn qua nhưng S4 ghi sai. Cần tách việc dựng request ra khỏi `callGraph`.

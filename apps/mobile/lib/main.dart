@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'auth/auth_session.dart';
 import 'shell/app_version.dart';
 import 'shell/session/secure_session_store.dart';
 import 'shell/shell_scope.dart';
@@ -27,18 +26,21 @@ Future<void> main() async {
     ),
   );
 
+  late final AuthSession authSession;
   // Use ShellScope's default HttpAppConfigSource so GET /config keeps
   // skipUnauthenticated: true (401 must not wipe the stored session).
+  // FakePushTokenSource remains the default until Firebase (M6) is wired.
   final scope = ShellScope.create(
     baseUrl: kDefaultApiBaseUrl,
     sessionStore: sessionStore,
     dio: dio,
-    onUnauthenticated: () => unawaited(sessionStore.clear()),
+    onUnauthenticated: () => authSession.onUnauthenticated(),
+  );
+  authSession = AuthSession(
+    sessionStore: sessionStore,
+    api: scope.api,
+    pushService: scope.pushService,
   );
 
-  // Session + FCM registration: real login is Story 1.6. For local shell checks,
-  // call `scope.devSessionClient.issueTaskAssigneeSession()` then
-  // `scope.pushService.syncTokenAfterSession()` (fake token until Firebase M6).
-
-  runApp(WrmsApp(scope: scope));
+  runApp(WrmsApp(scope: scope, authSession: authSession));
 }

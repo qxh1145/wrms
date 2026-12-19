@@ -54,7 +54,6 @@ class ShellScope {
     Dio? dio,
   }) {
     final force = forceUpdate ?? ForceUpdateController();
-    final registrar = deviceTokenRegistrar ?? FakeDeviceTokenRegistrar();
     final router = NotificationRouter(onOpenRelated: onOpenRelated);
     final sharedDio = dio ??
         Dio(
@@ -71,6 +70,8 @@ class ShellScope {
       onUnauthenticated: onUnauthenticated,
       dio: sharedDio,
     );
+    final registrar =
+        deviceTokenRegistrar ?? HttpDeviceTokenRegistrar(api.dio);
     return ShellScope(
       baseUrl: baseUrl,
       sessionStore: sessionStore,

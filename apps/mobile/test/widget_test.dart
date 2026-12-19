@@ -1,24 +1,84 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wrms/app.dart';
+import 'package:wrms/auth/auth_copy.dart';
+import 'package:wrms/auth/auth_session.dart';
 import 'package:wrms/shell/config/app_config.dart';
+import 'package:wrms/shell/push/device_token_registrar.dart';
+import 'package:wrms/shell/push/push_service.dart';
 import 'package:wrms/shell/session/memory_session_store.dart';
 import 'package:wrms/shell/shell_scope.dart';
 
+class _MeAdapter implements HttpClientAdapter {
+  _MeAdapter(this.body, {this.statusCode = 200, this.logoutStatus = 204});
+
+  final String body;
+  final int statusCode;
+  final int logoutStatus;
+  int logoutCalls = 0;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (options.path.contains('/auth/logout') && options.method == 'POST') {
+      logoutCalls++;
+      return ResponseBody.fromString('', logoutStatus);
+    }
+    if (options.path.contains('/me') && options.method == 'GET') {
+      return ResponseBody.fromString(
+        body,
+        statusCode,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
+    return ResponseBody.fromString('{}', 404);
+  }
+}
+
 void main() {
-  testWidgets('shell home renders without About when logged out', (tester) async {
+  testWidgets('shows login when there is no session', (tester) async {
+    final store = MemorySessionStore();
+    late AuthSession authSession;
     final scope = ShellScope.create(
       baseUrl: 'http://example.test',
-      sessionStore: MemorySessionStore(),
+      sessionStore: store,
       configSource: FakeAppConfigSource(),
+      deviceTokenRegistrar: FakeDeviceTokenRegistrar(),
+      pushTokenSource: FakePushTokenSource(null),
+      onUnauthenticated: () => authSession.onUnauthenticated(),
     );
-    await tester.pumpWidget(WrmsApp(scope: scope));
+    authSession = AuthSession(
+      sessionStore: store,
+      api: scope.api,
+      pushService: scope.pushService,
+    );
+
+    await tester.pumpWidget(WrmsApp(scope: scope, authSession: authSession));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Vỏ mobile sẵn sàng'), findsOneWidget);
-    expect(find.byTooltip('Giới thiệu'), findsNothing);
+
+    expect(find.text(AuthCopy.loginButton), findsOneWidget);
+    expect(find.textContaining('Vỏ mobile sẵn sàng'), findsNothing);
   });
 
-  testWidgets('shell home shows About after session is written', (tester) async {
+  testWidgets('shows shell home after bootstrap with valid session',
+      (tester) async {
     final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final adapter = _MeAdapter(
+      '{"id":"11111111-1111-1111-1111-111111111111","username":"a","fullName":"A","role":"TASK_ASSIGNEE","mustChangePassword":false}',
+    );
+    dio.httpClientAdapter = adapter;
+
+    late AuthSession authSession;
     final scope = ShellScope.create(
       baseUrl: 'http://example.test',
       sessionStore: store,
@@ -26,17 +86,29 @@ void main() {
         sourceUrl: 'https://git.example/wrms',
         commit: 'deadbeef',
       ),
+      deviceTokenRegistrar: FakeDeviceTokenRegistrar(),
+      pushTokenSource: FakePushTokenSource(null),
+      dio: dio,
+      onUnauthenticated: () => authSession.onUnauthenticated(),
     );
-    await tester.pumpWidget(WrmsApp(scope: scope));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Giới thiệu'), findsNothing);
+    authSession = AuthSession(
+      sessionStore: store,
+      api: scope.api,
+      pushService: scope.pushService,
+    );
 
-    await store.writeToken('tok');
+    await tester.pumpWidget(WrmsApp(scope: scope, authSession: authSession));
     await tester.pumpAndSettle();
+
+    expect(find.textContaining('Vỏ mobile sẵn sàng'), findsOneWidget);
+    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
     expect(find.byTooltip('Giới thiệu'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Giới thiệu'));
+    await tester.tap(find.text(AuthCopy.logoutButton));
     await tester.pumpAndSettle();
-    expect(find.text('deadbeef'), findsOneWidget);
+
+    expect(adapter.logoutCalls, 1);
+    expect(await store.readToken(), isNull);
+    expect(find.text(AuthCopy.loginButton), findsOneWidget);
   });
 }

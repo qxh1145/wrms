@@ -5,13 +5,21 @@ import {
   logout,
   type ChangePasswordRequest,
   type LoginRequest,
+  type LoginResponse,
   type MeResponse,
 } from '@cfrms/api-client';
 
 import { unwrapApiResponse } from './errors';
 
 export async function loginWeb(payload: LoginRequest): Promise<MeResponse> {
-  return unwrapApiResponse(await login(payload));
+  const result: LoginResponse = unwrapApiResponse(await login(payload));
+  return {
+    id: result.id,
+    username: result.username,
+    fullName: result.fullName,
+    role: result.role,
+    mustChangePassword: result.mustChangePassword,
+  };
 }
 
 export async function logoutWeb(): Promise<void> {

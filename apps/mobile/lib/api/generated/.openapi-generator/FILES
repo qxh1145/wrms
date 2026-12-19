@@ -13,6 +13,7 @@ doc/AdminUsersApi.md
 doc/ApiError.md
 doc/ApiErrorCode.md
 doc/ApiErrorField.md
+doc/AssigneeApi.md
 doc/AuthApi.md
 doc/BoundaryFeature.md
 doc/BoundaryFeatureCollection.md
@@ -21,6 +22,7 @@ doc/BoundaryProperties.md
 doc/ChangePasswordRequest.md
 doc/ConfigApi.md
 doc/ConfigProjectionResponse.md
+doc/DeviceTokenRequest.md
 doc/FilesApi.md
 doc/HealthApi.md
 doc/HealthResponse.md
@@ -28,6 +30,8 @@ doc/HealthStatus.md
 doc/JobHealthSummary.md
 doc/JobRunStatus.md
 doc/LoginRequest.md
+doc/LoginResponse.md
+doc/LogoutRequest.md
 doc/MeApi.md
 doc/MeResponse.md
 doc/PageResultAdminUserResponse.md
@@ -44,6 +48,7 @@ lib/cfrms_api.dart
 lib/src/api.dart
 lib/src/api/admin_units_api.dart
 lib/src/api/admin_users_api.dart
+lib/src/api/assignee_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/config_api.dart
 lib/src/api/files_api.dart
@@ -71,11 +76,14 @@ lib/src/model/boundary_geometry.dart
 lib/src/model/boundary_properties.dart
 lib/src/model/change_password_request.dart
 lib/src/model/config_projection_response.dart
+lib/src/model/device_token_request.dart
 lib/src/model/health_response.dart
 lib/src/model/health_status.dart
 lib/src/model/job_health_summary.dart
 lib/src/model/job_run_status.dart
 lib/src/model/login_request.dart
+lib/src/model/login_response.dart
+lib/src/model/logout_request.dart
 lib/src/model/me_response.dart
 lib/src/model/page_result_admin_user_response.dart
 lib/src/model/resident_categories_response.dart
@@ -96,6 +104,7 @@ test/admin_users_api_test.dart
 test/api_error_code_test.dart
 test/api_error_field_test.dart
 test/api_error_test.dart
+test/assignee_api_test.dart
 test/auth_api_test.dart
 test/boundary_feature_collection_test.dart
 test/boundary_feature_test.dart
@@ -104,6 +113,7 @@ test/boundary_properties_test.dart
 test/change_password_request_test.dart
 test/config_api_test.dart
 test/config_projection_response_test.dart
+test/device_token_request_test.dart
 test/files_api_test.dart
 test/health_api_test.dart
 test/health_response_test.dart
@@ -111,6 +121,8 @@ test/health_status_test.dart
 test/job_health_summary_test.dart
 test/job_run_status_test.dart
 test/login_request_test.dart
+test/login_response_test.dart
+test/logout_request_test.dart
 test/me_api_test.dart
 test/me_response_test.dart
 test/page_result_admin_user_response_test.dart

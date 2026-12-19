@@ -7,20 +7,20 @@ void main() {
   final instance = CfrmsApi().getAuthApi();
 
   group(AuthApi, () {
-    // Web login
+    // Staff login
     //
-    // Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.
+    // Authenticates staff accounts with username and password. Web (`X-Client: web` or omitted) issues a session cookie; mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. Enforces IP rate limit and lockout.
     //
-    //Future<MeResponse> login(LoginRequest loginRequest) async
+    //Future<LoginResponse> login(LoginRequest loginRequest) async
     test('test login', () async {
       // TODO
     });
 
-    // Web logout
+    // Logout
     //
-    // Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
+    // Idempotent logout: revokes the active server-side session if present, optionally deletes this device's FCM token when still owned by the actor, and always clears the web session cookie.
     //
-    //Future logout() async
+    //Future logout({ LogoutRequest logoutRequest }) async
     test('test logout', () async {
       // TODO
     });

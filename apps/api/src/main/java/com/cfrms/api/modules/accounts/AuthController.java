@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cfrms.api.core.auth.AuthenticatedActor;
 import com.cfrms.api.core.auth.ClientIpResolver;
+import com.cfrms.api.core.auth.ClientType;
 import com.cfrms.api.core.auth.LoginRateLimiter;
+import com.cfrms.api.core.auth.SessionAuthenticationFilter;
 import com.cfrms.api.core.auth.SessionService;
 import com.cfrms.api.core.error.ApiError;
 import com.cfrms.api.core.error.ApiErrorCode;
@@ -30,8 +32,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 /**
- * Web authentication endpoints: login with IP rate limiting and session cookie issuance, and
- * idempotent logout (Story 1.3, AD-5, AD-14, AD-22).
+ * Authentication endpoints: username/password login (web cookie or mobile Bearer token)
+ * and idempotent logout (Stories 1.3 and 1.6, AD-5, AD-14, AD-22).
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -61,13 +63,16 @@ public class AuthController {
 	@PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	@Operation(
 		operationId = "login",
-		summary = "Web login",
-		description = "Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout."
+		summary = "Staff login",
+		description = "Authenticates staff accounts with username and password. "
+			+ "Web (`X-Client: web` or omitted) issues a session cookie; "
+			+ "mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. "
+			+ "Enforces IP rate limit and lockout."
 	)
 	@ApiResponses({
-		@ApiResponse(responseCode = "200", description = "Login succeeded and session cookie issued",
+		@ApiResponse(responseCode = "200", description = "Login succeeded",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
-				schema = @Schema(implementation = MeResponse.class))),
+				schema = @Schema(implementation = LoginResponse.class))),
 		@ApiResponse(responseCode = "400", description = "Validation failed",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
@@ -81,21 +86,29 @@ public class AuthController {
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
-	public ResponseEntity<MeResponse> login(
+	public ResponseEntity<LoginResponse> login(
 		@Valid @RequestBody LoginRequest request,
 		HttpServletRequest httpRequest
 	) {
 		String rateLimitKey = clientIpResolver.resolveRateLimitKey(httpRequest);
 		loginRateLimiter.consumeOrThrow(rateLimitKey);
 
-		WebLoginUseCase.Outcome outcome = webLoginUseCase.authenticate(request);
+		ClientType requestedClient = resolveLoginClient(httpRequest);
+		WebLoginUseCase.Outcome outcome = webLoginUseCase.authenticate(request, requestedClient);
 		return switch (outcome) {
-			case WebLoginUseCase.Outcome.Authenticated authenticated -> ResponseEntity.ok()
-				.header(
-					HttpHeaders.SET_COOKIE,
-					sessionService.buildWebSessionCookie(authenticated.session().rawToken()).toString()
-				)
-				.body(authenticated.me());
+			case WebLoginUseCase.Outcome.Authenticated authenticated -> {
+				LoginResponse body = LoginResponse.from(authenticated.me(),
+					requestedClient.usesBearerToken() ? authenticated.session().rawToken() : null);
+				if (requestedClient.usesCookie()) {
+					yield ResponseEntity.ok()
+						.header(
+							HttpHeaders.SET_COOKIE,
+							sessionService.buildWebSessionCookie(authenticated.session().rawToken()).toString()
+						)
+						.body(body);
+				}
+				yield ResponseEntity.ok(body);
+			}
 			case WebLoginUseCase.Outcome.InvalidCredentials ignored -> throw new BusinessException(
 				ApiErrorCode.UNAUTHENTICATED,
 				ApiErrorMessages.INVALID_CREDENTIALS
@@ -118,17 +131,20 @@ public class AuthController {
 	@PostMapping("/logout")
 	@Operation(
 		operationId = "logout",
-		summary = "Web logout",
-		description = "Idempotent logout: deletes the active server-side session if present and always clears the web session cookie."
+		summary = "Logout",
+		description = "Idempotent logout: revokes the active server-side session if present, "
+			+ "optionally deletes this device's FCM token when still owned by the actor, "
+			+ "and always clears the web session cookie."
 	)
 	@ApiResponses({
-		@ApiResponse(responseCode = "204", description = "Logged out and session cookie cleared"),
+		@ApiResponse(responseCode = "204", description = "Logged out"),
 		@ApiResponse(responseCode = "403", description = "Missing X-Client header or forbidden",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
 	public ResponseEntity<Void> logout(
 		@AuthenticationPrincipal AuthenticatedActor actor,
+		@Valid @RequestBody(required = false) LogoutRequest request,
 		HttpServletResponse httpResponse
 	) {
 		httpResponse.addHeader(
@@ -136,8 +152,23 @@ public class AuthController {
 			sessionService.buildClearedWebSessionCookie().toString()
 		);
 		if (actor != null) {
-			webLogoutUseCase.logout(actor);
+			String deviceToken = request != null ? request.deviceToken() : null;
+			webLogoutUseCase.logout(actor, deviceToken);
 		}
 		return ResponseEntity.noContent().build();
+	}
+
+	private static ClientType resolveLoginClient(HttpServletRequest request) {
+		String headerValue = request.getHeader(SessionAuthenticationFilter.CLIENT_HEADER);
+		if (headerValue == null || headerValue.isBlank()) {
+			return ClientType.WEB;
+		}
+		ClientType client = ClientType.fromWireValue(headerValue)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN));
+		// Password login is only for staff web/mobile clients (not Mini App Zalo).
+		if (client != ClientType.WEB && client != ClientType.MOBILE) {
+			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
+		}
+		return client;
 	}
 }

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 21:33
-last_updated: 12-06-2026 12:00
+last_updated: 12-16-2026 21:44
 project: DATN
 project_key: NOKEY
 tracking_system: file-system
@@ -55,13 +55,13 @@ development_status:
   0-17-dữ-liệu-mẫu-và-tài-khoản-đóng-vai-cho-buổi-bảo-vệ: backlog
   epic-0-retrospective: optional
 
-  epic-1: backlog
+  epic-1: in-progress
   1-1-nạp-danh-mục-và-đơn-vị-xử-lý-mặc-định: backlog
   1-2-tạo-admin-đầu-tiên-khi-cài-hệ-thống: backlog
   1-3-đăng-nhập-và-đăng-xuất-trên-web: backlog
   1-4-admin-tạo-và-sửa-tài-khoản-cán-bộ: backlog
   1-5-admin-khóa-mở-khóa-và-đặt-lại-mật-khẩu-tài-khoản-cán-bộ: backlog
-  1-6-đăng-nhập-và-đăng-xuất-trên-app-mobile: backlog
+  1-6-đăng-nhập-và-đăng-xuất-trên-app-mobile: review
   1-7-cán-bộ-đổi-mật-khẩu-và-sửa-hồ-sơ-cá-nhân: backlog
   1-8-người-dân-vào-mini-app-bằng-tài-khoản-zalo: backlog
   1-9-người-dân-đăng-ký-tài-khoản-bằng-số-điện-thoại: backlog
