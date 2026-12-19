@@ -16,7 +16,8 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.AccountCreatedPayload,
 	HistoryEventPayload.AccountUpdatedPayload,
 	HistoryEventPayload.InitialAdminCreatedPayload,
-	HistoryEventPayload.UnitConfigChangedPayload {
+	HistoryEventPayload.UnitConfigChangedPayload,
+	HistoryEventPayload.SettingConfigChangedPayload {
 
 	HistoryEventType eventType();
 
@@ -147,6 +148,25 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.UNIT_CONFIG_CHANGED;
+		}
+	}
+
+	record SettingConfigChangedPayload(
+		String key,
+		String oldValue,
+		String newValue,
+		Integer consentVersion
+	) implements HistoryEventPayload {
+
+		public SettingConfigChangedPayload {
+			Objects.requireNonNull(key, "key");
+			Objects.requireNonNull(oldValue, "oldValue");
+			Objects.requireNonNull(newValue, "newValue");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.SETTING_CONFIG_CHANGED;
 		}
 	}
 }
