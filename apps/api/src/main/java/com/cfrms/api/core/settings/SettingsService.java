@@ -47,6 +47,21 @@ public class SettingsService {
 	private static final String DEFAULT_SEED_RESOURCE = "config/seed/settings-default.json";
 	private static final DateTimeFormatter HH_MM_FORMATTER = DateTimeFormatter.ofPattern("HH:mm")
 		.withResolverStyle(ResolverStyle.STRICT);
+	private static final Map<SettingKey, Integer> MAX_INT_VALUES = Map.ofEntries(
+		Map.entry(SettingKey.DEFAULT_PROCESSING_WORKING_DAYS, 365),
+		Map.entry(SettingKey.DUPLICATE_RADIUS_METERS, 10_000),
+		Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, 50),
+		Map.entry(SettingKey.MAX_UPLOAD_SIZE_MB, 100),
+		Map.entry(SettingKey.MAX_IMAGE_PIXELS, 200_000_000),
+		Map.entry(SettingKey.UPLOAD_DAILY_LIMIT, 5_000),
+		Map.entry(SettingKey.UPLOAD_DAILY_QUOTA_MB, 10_000),
+		Map.entry(SettingKey.SIGNED_URL_TTL_SECONDS, 3_600),
+		Map.entry(SettingKey.REVEAL_SIGNED_URL_TTL_SECONDS, 600),
+		Map.entry(SettingKey.UNATTACHED_UPLOAD_TTL_HOURS, 720),
+		Map.entry(SettingKey.JOB_BATCH_LIMIT, 1_000),
+		Map.entry(SettingKey.RETENTION_YEARS, 20),
+		Map.entry(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE, 1_000)
+	);
 
 	private final SettingRepository settingRepository;
 	private final HistoryService historyService;
@@ -188,12 +203,20 @@ public class SettingsService {
 			}
 
 			String oldValue = entity.getValue();
+			if (normalizedValue.equals(oldValue)) {
+				return new AdminSettingItemResponse(
+					key.key(),
+					entity.getValueType(),
+					entity.getValue(),
+					entity.getUpdatedAt()
+				);
+			}
 			Instant now = clock.instant();
 			entity.updateValue(normalizedValue, now);
 			settingRepository.save(entity);
 
 			Integer recordedConsentVersion = null;
-			if (key == SettingKey.CONSENT_TEXT && !normalizedValue.equals(oldValue)) {
+			if (key == SettingKey.CONSENT_TEXT) {
 				SettingEntity versionEntity = requireLockedSetting(lockedByKey, SettingKey.CONSENT_VERSION);
 				int currentVersion = Integer.parseInt(versionEntity.getValue().trim());
 				int nextVersion = Math.addExact(currentVersion, 1);
@@ -249,29 +272,32 @@ public class SettingsService {
 		if (value == null) {
 			throw new IllegalStateException("Null value for setting '" + key.key() + "'");
 		}
-		switch (key) {
-			case MIN_MOBILE_APP_VERSION -> SemverVersion.parse(value)
-				.orElseThrow(() -> new IllegalStateException(
-					"Invalid semver value for setting '" + key.key() + "': " + value
-				));
-			case DEFAULT_PROCESSING_WORKING_DAYS,
-				DUPLICATE_RADIUS_METERS,
-				MAX_PHOTOS_PER_REPORT,
-				MAX_UPLOAD_SIZE_MB,
-				MAX_IMAGE_PIXELS,
-				UPLOAD_DAILY_LIMIT,
-				UPLOAD_DAILY_QUOTA_MB,
-				SIGNED_URL_TTL_SECONDS,
-				REVEAL_SIGNED_URL_TTL_SECONDS,
-				UNATTACHED_UPLOAD_TTL_HOURS,
-				JOB_BATCH_LIMIT,
-				RETENTION_YEARS,
-				LOGIN_RATE_LIMIT_PER_MINUTE,
-				CONSENT_VERSION -> parsePositiveInt(key, value);
-			case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> parseTime(key, value);
-			case HOLIDAYS, COMPENSATORY_WORKDAYS -> parseDateArray(key, value);
-			case CONSENT_TEXT -> parseNonBlankText(key, value);
-		}
+		validateAndNormalizeSetting(key, value);
+	}
+
+	private String validateAndNormalizeSetting(SettingKey key, String value) {
+		return switch (key.valueType()) {
+			case INTEGER -> Integer.toString(parsePositiveInt(key, value));
+			case BOOLEAN -> parseBoolean(key, value);
+			case JSON -> {
+				parseDateArray(key, value);
+				yield value.trim();
+			}
+			case STRING -> switch (key) {
+				case MIN_MOBILE_APP_VERSION -> {
+					SemverVersion.parse(value)
+						.orElseThrow(() -> new IllegalStateException(
+							"Invalid semver value for setting '" + key.key() + "': " + value
+						));
+					yield value.trim();
+				}
+				case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> {
+					parseTime(key, value);
+					yield value.trim();
+				}
+				default -> parseNonBlankText(key, value);
+			};
+		};
 	}
 
 	private static SettingEntity requireLockedSetting(
@@ -288,44 +314,13 @@ public class SettingsService {
 		if (rawValue == null) {
 			throw validationFailed("Vui lòng nhập giá trị cấu hình.");
 		}
+		if (key == SettingKey.CONSENT_VERSION) {
+			throw validationFailed(
+				"Khóa consent_version được hệ thống tự động cập nhật khi thay đổi consent_text."
+			);
+		}
 		try {
-			return switch (key) {
-				case MIN_MOBILE_APP_VERSION -> {
-					SemverVersion.parse(rawValue)
-						.orElseThrow(() -> validationFailed(
-							"Phiên bản ứng dụng phải đúng định dạng semver MAJOR.MINOR.PATCH (ví dụ 0.1.0)."
-						));
-					yield rawValue.trim();
-				}
-				case DEFAULT_PROCESSING_WORKING_DAYS,
-					DUPLICATE_RADIUS_METERS,
-					MAX_PHOTOS_PER_REPORT,
-					MAX_UPLOAD_SIZE_MB,
-					MAX_IMAGE_PIXELS,
-					UPLOAD_DAILY_LIMIT,
-					UPLOAD_DAILY_QUOTA_MB,
-					SIGNED_URL_TTL_SECONDS,
-					REVEAL_SIGNED_URL_TTL_SECONDS,
-					UNATTACHED_UPLOAD_TTL_HOURS,
-					JOB_BATCH_LIMIT,
-					RETENTION_YEARS,
-					LOGIN_RATE_LIMIT_PER_MINUTE -> {
-					int parsed = parsePositiveInt(key, rawValue);
-					yield Integer.toString(parsed);
-				}
-				case NIGHT_WINDOW_START, NIGHT_WINDOW_END -> {
-					parseTime(key, rawValue);
-					yield rawValue.trim();
-				}
-				case HOLIDAYS, COMPENSATORY_WORKDAYS -> {
-					parseDateArray(key, rawValue);
-					yield rawValue.trim();
-				}
-				case CONSENT_TEXT -> parseNonBlankText(key, rawValue);
-				case CONSENT_VERSION -> throw validationFailed(
-					"Khóa consent_version được hệ thống tự động cập nhật khi thay đổi consent_text."
-				);
-			};
+			return validateAndNormalizeSetting(key, rawValue);
 		}
 		catch (BusinessException ex) {
 			throw ex;
@@ -345,8 +340,18 @@ public class SettingsService {
 				"Giá trị phải là mảng JSON chứa các ngày ISO yyyy-MM-dd hợp lệ.";
 			case CONSENT_TEXT ->
 				"Nội dung đồng ý không được để trống.";
-			default ->
-				"Giá trị phải là số nguyên dương lớn hơn 0.";
+			default -> {
+				if (key.valueType() == SettingValueType.INTEGER) {
+					int max = maxIntValueFor(key);
+					yield max == Integer.MAX_VALUE
+						? "Giá trị phải là số nguyên dương lớn hơn 0."
+						: "Giá trị phải là số nguyên trong khoảng từ 1 đến " + max + ".";
+				}
+				if (key.valueType() == SettingValueType.BOOLEAN) {
+					yield "Giá trị phải là true hoặc false.";
+				}
+				yield "Giá trị cấu hình không hợp lệ.";
+			}
 		};
 	}
 
@@ -369,6 +374,19 @@ public class SettingsService {
 		);
 	}
 
+	private static String parseBoolean(SettingKey key, String value) {
+		String trimmed = value.trim();
+		if ("true".equalsIgnoreCase(trimmed)) {
+			return "true";
+		}
+		if ("false".equalsIgnoreCase(trimmed)) {
+			return "false";
+		}
+		throw new IllegalStateException(
+			"Invalid boolean value for setting '" + key.key() + "': " + value
+		);
+	}
+
 	private static String parseNonBlankText(SettingKey key, String value) {
 		if (value == null || value.isBlank()) {
 			throw new IllegalStateException("Setting '" + key.key() + "' must not be blank");
@@ -376,12 +394,17 @@ public class SettingsService {
 		return value.trim();
 	}
 
+	private static int maxIntValueFor(SettingKey key) {
+		return MAX_INT_VALUES.getOrDefault(key, Integer.MAX_VALUE);
+	}
+
 	private static int parsePositiveInt(SettingKey key, String value) {
 		try {
 			int parsed = Integer.parseInt(value.trim());
-			if (parsed <= 0) {
+			int max = maxIntValueFor(key);
+			if (parsed <= 0 || parsed > max) {
 				throw new IllegalStateException(
-					"Setting '" + key.key() + "' must be a positive integer, got: " + value
+					"Setting '" + key.key() + "' must be between 1 and " + max + ", got: " + value
 				);
 			}
 			return parsed;

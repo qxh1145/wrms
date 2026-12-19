@@ -32,7 +32,7 @@ export const ADMIN_SETTING_META: Record<string, AdminSettingMeta> = {
   default_processing_working_days: {
     label: 'Hạn xử lý mặc định (ngày làm việc)',
     description: 'Số ngày làm việc mặc định để tính hạn hoàn thành xử lý phản ánh.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 365.',
   },
   night_window_start: {
     label: 'Giờ bắt đầu khung giờ ban đêm',
@@ -47,61 +47,66 @@ export const ADMIN_SETTING_META: Record<string, AdminSettingMeta> = {
   duplicate_radius_meters: {
     label: 'Bán kính phát hiện trùng lặp (mét)',
     description: 'Khoảng cách tối đa tính bằng mét để gợi ý phản ánh gần nhau.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 10000.',
   },
   max_photos_per_report: {
     label: 'Số ảnh tối đa mỗi phản ánh',
     description: 'Giới hạn số ảnh đính kèm cho một phản ánh.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 50.',
   },
   max_upload_size_mb: {
     label: 'Dung lượng tối đa mỗi tệp tải lên (MB)',
     description: 'Giới hạn dung lượng tối đa tính theo MB cho một tệp ảnh.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 100.',
   },
   max_image_pixels: {
     label: 'Số điểm ảnh tối đa',
     description: 'Giới hạn tổng số pixel của một ảnh tải lên.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 200000000.',
   },
   upload_daily_limit: {
     label: 'Giới hạn lượt tải ảnh mỗi ngày',
     description: 'Số lượng ảnh tối đa một tài khoản được tải lên trong ngày.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 5000.',
   },
   upload_daily_quota_mb: {
     label: 'Hạn mức dung lượng tải ảnh mỗi ngày (MB)',
     description: 'Tổng dung lượng tối đa tính theo MB trong ngày cho một tài khoản.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 10000.',
   },
   signed_url_ttl_seconds: {
     label: 'Thời hạn URL tải ảnh (giây)',
     description: 'Thời gian hiệu lực tính bằng giây của liên kết xem ảnh có chữ ký.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 3600.',
   },
   reveal_signed_url_ttl_seconds: {
     label: 'Thời hạn URL xem thông tin nhạy cảm (giây)',
     description: 'Thời gian hiệu lực tính bằng giây của liên kết xem thông tin nhạy cảm.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 600.',
   },
   unattached_upload_ttl_hours: {
     label: 'Thời hạn giữ ảnh chưa gắn phản ánh (giờ)',
     description: 'Số giờ giữ ảnh tạm trước khi tác vụ dọn dẹp xóa bỏ.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 720.',
   },
   job_batch_limit: {
     label: 'Số bản ghi mỗi lượt chạy tác vụ nền',
     description: 'Giới hạn kích thước lô xử lý của các tác vụ nền định kỳ.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 1000.',
   },
   retention_years: {
     label: 'Thời hạn lưu trữ dữ liệu (năm)',
     description: 'Số năm lưu trữ hồ sơ phản ánh trước khi hết hạn lưu trữ.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 20.',
   },
   login_rate_limit_per_minute: {
     label: 'Giới hạn đăng nhập mỗi phút',
     description: 'Số lần thử đăng nhập tối đa trong một phút.',
+    hint: 'Số nguyên từ 1 đến 1000.',
+  },
+  mini_app_session_ttl_days: {
+    label: 'Thời hạn phiên đăng nhập Mini App (ngày)',
+    description: 'Số ngày duy trì phiên đăng nhập của Người dân trên Zalo Mini App.',
     hint: 'Số nguyên dương (> 0).',
   },
   holidays: {

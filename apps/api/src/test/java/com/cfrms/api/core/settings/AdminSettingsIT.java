@@ -245,7 +245,12 @@ class AdminSettingsIT {
 		List<Map.Entry<SettingKey, String>> invalidInputs = List.of(
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "0"),
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "-3"),
+			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "51"),
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "abc"),
+			Map.entry(SettingKey.SIGNED_URL_TTL_SECONDS, "3601"),
+			Map.entry(SettingKey.REVEAL_SIGNED_URL_TTL_SECONDS, "601"),
+			Map.entry(SettingKey.JOB_BATCH_LIMIT, "1001"),
+			Map.entry(SettingKey.RETENTION_YEARS, "21"),
 			Map.entry(SettingKey.NIGHT_WINDOW_START, "25:00"),
 			Map.entry(SettingKey.NIGHT_WINDOW_START, "22:00:00"),
 			Map.entry(SettingKey.NIGHT_WINDOW_END, "6:00"),
@@ -313,7 +318,13 @@ class AdminSettingsIT {
 		String originalText = baselineSettings.get(SettingKey.CONSENT_TEXT);
 		int originalVersion = Integer.parseInt(baselineSettings.get(SettingKey.CONSENT_VERSION));
 
-		// Saving identical consent text must not bump consent_version
+		// Saving identical consent text must not bump consent_version, update updatedAt, or record history
+		Instant originalUpdatedAt = jdbcTemplate.queryForObject(
+			"SELECT updated_at FROM setting WHERE key = ?",
+			Instant.class,
+			SettingKey.CONSENT_TEXT.key()
+		);
+		int eventsBefore = countConfigChangeEvents();
 		mockMvc.perform(webPatch(
 				"/api/v1/admin/settings/" + SettingKey.CONSENT_TEXT.key(),
 				jsonMapper.writeValueAsString(Map.of("value", originalText))
@@ -321,6 +332,12 @@ class AdminSettingsIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.value").value(originalText));
 		assertThat(settingsService.getInt(SettingKey.CONSENT_VERSION)).isEqualTo(originalVersion);
+		assertThat(countConfigChangeEvents()).isEqualTo(eventsBefore);
+		assertThat(jdbcTemplate.queryForObject(
+			"SELECT updated_at FROM setting WHERE key = ?",
+			Instant.class,
+			SettingKey.CONSENT_TEXT.key()
+		)).isEqualTo(originalUpdatedAt);
 
 		String updatedText = originalText + " (Phiên bản cập nhật)";
 		mockMvc.perform(webPatch(

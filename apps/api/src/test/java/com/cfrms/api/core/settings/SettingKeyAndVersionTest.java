@@ -55,7 +55,11 @@ class SettingKeyAndVersionTest {
 			assertThat(holidays).contains(LocalDate.of(2026, 2, 16), LocalDate.of(2026, 4, 27), LocalDate.of(2027, 2, 8));
 			assertThat(byKey.get("compensatory_workdays")).contains("2026-08-22");
 			assertThat(byKey.get("consent_version")).isEqualTo("1");
-			assertThat(byKey.get("consent_text")).isNotBlank();
+			assertThat(byKey.get("consent_text"))
+				.isNotBlank()
+				.contains(byKey.get("retention_years") + " năm")
+				.doesNotContain("24 tháng")
+				.doesNotContain("đặt trong setting");
 		}
 	}
 }
