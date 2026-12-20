@@ -1,11 +1,18 @@
+import 'package:cfrms_api/src/model/admin_category_item.dart';
+import 'package:cfrms_api/src/model/admin_create_category_request.dart';
+import 'package:cfrms_api/src/model/admin_create_domain_request.dart';
 import 'package:cfrms_api/src/model/admin_create_unit_request.dart';
 import 'package:cfrms_api/src/model/admin_create_user_request.dart';
+import 'package:cfrms_api/src/model/admin_domain_item.dart';
+import 'package:cfrms_api/src/model/admin_domains_response.dart';
 import 'package:cfrms_api/src/model/admin_unit_details_response.dart';
 import 'package:cfrms_api/src/model/admin_unit_management_item.dart';
 import 'package:cfrms_api/src/model/admin_unit_member_response.dart';
 import 'package:cfrms_api/src/model/admin_unit_option_response.dart';
 import 'package:cfrms_api/src/model/admin_units_management_response.dart';
 import 'package:cfrms_api/src/model/admin_units_response.dart';
+import 'package:cfrms_api/src/model/admin_update_category_request.dart';
+import 'package:cfrms_api/src/model/admin_update_domain_request.dart';
 import 'package:cfrms_api/src/model/admin_update_unit_request.dart';
 import 'package:cfrms_api/src/model/admin_update_user_request.dart';
 import 'package:cfrms_api/src/model/admin_user_response.dart';
@@ -45,10 +52,20 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AdminCategoryItem':
+          return AdminCategoryItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminCreateCategoryRequest':
+          return AdminCreateCategoryRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminCreateDomainRequest':
+          return AdminCreateDomainRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCreateUnitRequest':
           return AdminCreateUnitRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCreateUserRequest':
           return AdminCreateUserRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminDomainItem':
+          return AdminDomainItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminDomainsResponse':
+          return AdminDomainsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUnitDetailsResponse':
           return AdminUnitDetailsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUnitManagementItem':
@@ -61,6 +78,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminUnitsManagementResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUnitsResponse':
           return AdminUnitsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUpdateCategoryRequest':
+          return AdminUpdateCategoryRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminUpdateDomainRequest':
+          return AdminUpdateDomainRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUpdateUnitRequest':
           return AdminUpdateUnitRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminUpdateUserRequest':

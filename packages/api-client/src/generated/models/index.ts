@@ -6,16 +6,23 @@
  * OpenAPI spec version: v1
  */
 
+export * from './adminCategoryItem';
+export * from './adminCreateCategoryRequest';
+export * from './adminCreateDomainRequest';
 export * from './adminCreateUnitRequest';
 export * from './adminCreateUnitRequestMode';
 export * from './adminCreateUnitRequestUnitType';
 export * from './adminCreateUserRequest';
+export * from './adminDomainItem';
+export * from './adminDomainsResponse';
 export * from './adminUnitDetailsResponse';
 export * from './adminUnitManagementItem';
 export * from './adminUnitMemberResponse';
 export * from './adminUnitOptionResponse';
 export * from './adminUnitsManagementResponse';
 export * from './adminUnitsResponse';
+export * from './adminUpdateCategoryRequest';
+export * from './adminUpdateDomainRequest';
 export * from './adminUpdateUnitRequest';
 export * from './adminUpdateUnitRequestMode';
 export * from './adminUpdateUnitRequestUnitType';

@@ -456,6 +456,25 @@ button:focus-visible,
   gap: 8px;
 }
 
+.admin-catalog-page {
+  width: 100%;
+}
+
+.admin-catalog-row-hidden td {
+  background-color: #faf7f0;
+  color: #6b5c4c;
+}
+
+.admin-catalog-code,
+.admin-catalog-status-note,
+.admin-catalog-lock-note {
+  font-size: 12px;
+}
+
+.admin-catalog-hide-note {
+  margin-bottom: 0;
+}
+
 .admin-unit-detail-loading {
   display: flex;
   justify-content: center;
