@@ -467,3 +467,16 @@ button:focus-visible,
   font-size: 16px;
   font-weight: 600;
 }
+
+.account-events-page {
+  width: 100%;
+}
+
+.account-events-secondary {
+  color: #6b5c4c;
+  font-size: 13px;
+}
+
+.admin-lock-modal-description {
+  margin-bottom: 12px;
+}

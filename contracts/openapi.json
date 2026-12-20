@@ -1,6 +1,61 @@
 {
   "components" : {
     "schemas" : {
+      "AdminAccountEventResponse" : {
+        "description" : "Account history event visible to ADMIN",
+        "properties" : {
+          "actorFullName" : {
+            "description" : "Actor full name when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "actorType" : {
+            "$ref" : "#/components/schemas/HistoryActorType"
+          },
+          "actorUserId" : {
+            "description" : "Actor account ID when actorType is USER",
+            "format" : "uuid",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "actorUsername" : {
+            "description" : "Actor username when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "eventType" : {
+            "$ref" : "#/components/schemas/HistoryEventType"
+          },
+          "id" : {
+            "description" : "History event ID",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "description" : "Event timestamp in UTC (ISO-8601)",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "targetFullName" : {
+            "description" : "Target full name when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "targetUserId" : {
+            "description" : "Target account ID",
+            "format" : "uuid",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "targetUsername" : {
+            "description" : "Target username when available",
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "required" : [ "actorType", "eventType", "id", "occurredAt" ],
+        "type" : "object"
+      },
       "AdminCreateUnitRequest" : {
         "description" : "Fields for creating a processing unit",
         "properties" : {
@@ -55,6 +110,19 @@
           }
         },
         "required" : [ "fullName", "initialPassword", "role", "username" ],
+        "type" : "object"
+      },
+      "AdminResetPasswordRequest" : {
+        "description" : "Payload for resetting a staff account password",
+        "properties" : {
+          "newPassword" : {
+            "description" : "New password (minimum 8 characters); user must change it on next login",
+            "maxLength" : 256,
+            "minLength" : 8,
+            "type" : "string"
+          }
+        },
+        "required" : [ "newPassword" ],
         "type" : "object"
       },
       "AdminUnitDetailsResponse" : {
@@ -309,7 +377,7 @@
       },
       "ApiErrorCode" : {
         "description" : "Technical API error code",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "UNIT_HAS_ASSIGNEES", "INVALID_STATE", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "INTERNAL_ERROR" ],
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "UNIT_HAS_ASSIGNEES", "INVALID_STATE", "CANNOT_LOCK_SELF", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ApiErrorField" : {
@@ -511,6 +579,16 @@
         "enum" : [ "UP", "DOWN" ],
         "type" : "string"
       },
+      "HistoryActorType" : {
+        "description" : "Actor category that triggered a history event",
+        "enum" : [ "USER", "SYSTEM", "AI" ],
+        "type" : "string"
+      },
+      "HistoryEventType" : {
+        "description" : "Domain history event type",
+        "enum" : [ "GROUP_CREATED", "GROUP_STATE_CHANGED", "CONFIG_SEEDED", "ACCOUNT_ACTION", "ACCOUNT_CREATED", "ACCOUNT_UPDATED", "ACCOUNT_LOCKED", "ACCOUNT_UNLOCKED", "ACCOUNT_PASSWORD_RESET", "INITIAL_ADMIN_CREATED", "UNIT_CONFIG_CHANGED" ],
+        "type" : "string"
+      },
       "JobHealthSummary" : {
         "description" : "Latest execution record of a background job",
         "properties" : {
@@ -581,6 +659,93 @@
         "required" : [ "fullName", "id", "mustChangePassword", "role", "username" ],
         "type" : "object"
       },
+      "OfficerAccountEventResponse" : {
+        "description" : "Account history event visible to WARD_OFFICER and WARD_LEADER",
+        "properties" : {
+          "actorFullName" : {
+            "description" : "Actor full name when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "actorType" : {
+            "$ref" : "#/components/schemas/HistoryActorType"
+          },
+          "actorUserId" : {
+            "description" : "Actor account ID when actorType is USER",
+            "format" : "uuid",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "actorUsername" : {
+            "description" : "Actor username when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "eventType" : {
+            "$ref" : "#/components/schemas/HistoryEventType"
+          },
+          "id" : {
+            "description" : "History event ID",
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "occurredAt" : {
+            "description" : "Event timestamp in UTC (ISO-8601)",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "targetFullName" : {
+            "description" : "Target full name when available",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "targetUserId" : {
+            "description" : "Target account ID",
+            "format" : "uuid",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "targetUsername" : {
+            "description" : "Target username when available",
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "required" : [ "actorType", "eventType", "id", "occurredAt" ],
+        "type" : "object"
+      },
+      "PageResultAdminAccountEventResponse" : {
+        "description" : "Standard paginated result envelope",
+        "properties" : {
+          "items" : {
+            "description" : "Page items",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminAccountEventResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "Current 1-based page number",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "description" : "Requested page size",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "total" : {
+            "description" : "Total matching items",
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "pageSize", "total" ],
+        "type" : "object"
+      },
       "PageResultAdminUserResponse" : {
         "description" : "Standard paginated result envelope",
         "properties" : {
@@ -588,6 +753,38 @@
             "description" : "Page items",
             "items" : {
               "$ref" : "#/components/schemas/AdminUserResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "description" : "Current 1-based page number",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "pageSize" : {
+            "description" : "Requested page size",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "total" : {
+            "description" : "Total matching items",
+            "format" : "int64",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "pageSize", "total" ],
+        "type" : "object"
+      },
+      "PageResultOfficerAccountEventResponse" : {
+        "description" : "Standard paginated result envelope",
+        "properties" : {
+          "items" : {
+            "description" : "Page items",
+            "items" : {
+              "$ref" : "#/components/schemas/OfficerAccountEventResponse"
             },
             "type" : "array"
           },
@@ -704,6 +901,170 @@
   },
   "openapi" : "3.0.3",
   "paths" : {
+    "/api/v1/admin/account-events" : {
+      "get" : {
+        "description" : "Returns a paginated list of ACCOUNT-scoped history events, newest first.",
+        "operationId" : "listAdminAccountEvents",
+        "parameters" : [ {
+          "description" : "1-based page number",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Items per page (1-100)",
+          "in" : "query",
+          "name" : "pageSize",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResultAdminAccountEventResponse"
+                }
+              }
+            },
+            "description" : "Paginated account history events"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Invalid pagination parameters"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "List account history events (admin)",
+        "tags" : [ "Admin Account Events" ]
+      }
+    },
     "/api/v1/admin/units" : {
       "get" : {
         "description" : "Returns all processing units, including hidden units, with account counts.",
@@ -2348,6 +2709,463 @@
         "tags" : [ "Admin Users" ]
       }
     },
+    "/api/v1/admin/users/{id}/lock" : {
+      "post" : {
+        "description" : "Locks a staff account, revokes all active sessions and push device tokens, and records an ACCOUNT_LOCKED history event.",
+        "operationId" : "lockAdminUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            },
+            "description" : "Staff account locked"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Staff account not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Account already locked or admin attempted self-lock"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Lock staff account",
+        "tags" : [ "Admin Users" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/reset-password" : {
+      "post" : {
+        "description" : "Stores a new Argon2id password hash, forces password change on next login, clears failed login attempts and temporary lockout, revokes all active sessions, and records an ACCOUNT_PASSWORD_RESET history event.",
+        "operationId" : "resetAdminUserPassword",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdminResetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            },
+            "description" : "Staff account password reset"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Staff account not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Reset staff account password",
+        "tags" : [ "Admin Users" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/unlock" : {
+      "post" : {
+        "description" : "Clears lockedAt on a locked staff account so it can sign in again with its existing password, and records an ACCOUNT_UNLOCKED history event.",
+        "operationId" : "unlockAdminUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUserResponse"
+                }
+              }
+            },
+            "description" : "Staff account unlocked"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not an admin or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Staff account not found"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Account is not locked"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Unlock staff account",
+        "tags" : [ "Admin Users" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "description" : "Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.",
@@ -3376,6 +4194,170 @@
         },
         "summary" : "Change password",
         "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/officer/account-events" : {
+      "get" : {
+        "description" : "Returns a paginated list of ACCOUNT-scoped history events, newest first, for WARD_OFFICER and WARD_LEADER.",
+        "operationId" : "listOfficerAccountEvents",
+        "parameters" : [ {
+          "description" : "1-based page number",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 1,
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Items per page (1-100)",
+          "in" : "query",
+          "name" : "pageSize",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResultOfficerAccountEventResponse"
+                }
+              }
+            },
+            "description" : "Paginated account history events"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Invalid pagination parameters"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not WARD_OFFICER or WARD_LEADER, or password change is pending"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "List account history events (officer/leader)",
+        "tags" : [ "Officer Account Events" ]
       }
     },
     "/api/v1/resident/categories" : {

@@ -196,4 +196,24 @@ public class CredentialService {
 			throw new IllegalStateException("Expected credential row for user " + userId + ", updated=" + updated);
 		}
 	}
+
+	/**
+	 * Persists a pre-encoded Argon2id {@code preEncodedHash}, sets {@code must_change_password = TRUE},
+	 * and resets failed-attempt counters and temporary login lockout inside the caller's active transaction.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void resetPasswordHashAndRequireChange(UUID userId, String preEncodedHash) {
+		Objects.requireNonNull(userId, "userId");
+		if (preEncodedHash == null || preEncodedHash.isBlank()) {
+			throw new IllegalArgumentException("preEncodedHash must not be null or blank");
+		}
+		int updated = credentialRepository.resetPasswordAndRequireChange(
+			userId,
+			preEncodedHash,
+			Instant.now(clock)
+		);
+		if (updated != 1) {
+			throw new IllegalStateException("Expected credential row for user " + userId + ", updated=" + updated);
+		}
+	}
 }

@@ -70,4 +70,20 @@ interface CredentialRepository extends JpaRepository<CredentialEntity, UUID> {
 		@Param("passwordHash") String passwordHash,
 		@Param("now") Instant now
 	);
+
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+		UPDATE credential
+		SET password_hash = :passwordHash,
+			must_change_password = TRUE,
+			failed_attempts = 0,
+			locked_until = CAST(NULL AS timestamptz),
+			updated_at = :now
+		WHERE user_id = :userId
+		""", nativeQuery = true)
+	int resetPasswordAndRequireChange(
+		@Param("userId") UUID userId,
+		@Param("passwordHash") String passwordHash,
+		@Param("now") Instant now
+	);
 }
