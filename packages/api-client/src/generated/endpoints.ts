@@ -6,8 +6,12 @@
  * OpenAPI spec version: v1
  */
 import type {
+  AdminCreateUnitRequest,
   AdminCreateUserRequest,
+  AdminUnitDetailsResponse,
+  AdminUnitsManagementResponse,
   AdminUnitsResponse,
+  AdminUpdateUnitRequest,
   AdminUpdateUserRequest,
   AdminUserResponse,
   ApiError,
@@ -31,7 +35,7 @@ import type {
 import { customInstance } from '../http-adapter';
 
 export type listAdminUnitsResponse200 = {
-  data: AdminUnitsResponse
+  data: AdminUnitsManagementResponse
   status: 200
 }
 
@@ -113,8 +117,8 @@ export const getListAdminUnitsUrl = () => {
 }
 
 /**
- * Returns visible IN_SYSTEM processing units ordered by name for TASK_ASSIGNEE assignment.
- * @summary List active in-system units
+ * Returns all processing units, including hidden units, with account counts.
+ * @summary List processing units
  */
 export const listAdminUnits = async ( options?: Parameters<typeof customInstance>[1]): Promise<listAdminUnitsResponse> => {
 
@@ -122,6 +126,624 @@ export const listAdminUnits = async ( options?: Parameters<typeof customInstance
   {
     ...options,
     method: 'GET'
+
+
+  }
+);}
+
+
+
+export type createAdminUnitResponse201 = {
+  data: void
+  status: 201
+}
+
+export type createAdminUnitResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type createAdminUnitResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type createAdminUnitResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type createAdminUnitResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type createAdminUnitResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type createAdminUnitResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type createAdminUnitResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type createAdminUnitResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type createAdminUnitResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type createAdminUnitResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type createAdminUnitResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type createAdminUnitResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type createAdminUnitResponseSuccess = (createAdminUnitResponse201) & {
+  headers: Headers;
+};
+export type createAdminUnitResponseError = (createAdminUnitResponse400 | createAdminUnitResponse401 | createAdminUnitResponse403 | createAdminUnitResponse404 | createAdminUnitResponse405 | createAdminUnitResponse406 | createAdminUnitResponse409 | createAdminUnitResponse413 | createAdminUnitResponse415 | createAdminUnitResponse426 | createAdminUnitResponse429 | createAdminUnitResponse500) & {
+  headers: Headers;
+};
+
+export type createAdminUnitResponse = (createAdminUnitResponseSuccess | createAdminUnitResponseError)
+
+export const getCreateAdminUnitUrl = () => {
+
+
+
+
+  return `/api/v1/admin/units`
+}
+
+/**
+ * @summary Create processing unit
+ */
+export const createAdminUnit = async (adminCreateUnitRequest: AdminCreateUnitRequest, options?: Parameters<typeof customInstance>[1]): Promise<createAdminUnitResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<createAdminUnitResponse>(getCreateAdminUnitUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminCreateUnitRequest)
+  }
+);}
+
+
+
+export type listAdminUnitAssignmentOptionsResponse200 = {
+  data: AdminUnitsResponse
+  status: 200
+}
+
+export type listAdminUnitAssignmentOptionsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type listAdminUnitAssignmentOptionsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listAdminUnitAssignmentOptionsResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type listAdminUnitAssignmentOptionsResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type listAdminUnitAssignmentOptionsResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type listAdminUnitAssignmentOptionsResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type listAdminUnitAssignmentOptionsResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type listAdminUnitAssignmentOptionsResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type listAdminUnitAssignmentOptionsResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type listAdminUnitAssignmentOptionsResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type listAdminUnitAssignmentOptionsResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type listAdminUnitAssignmentOptionsResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type listAdminUnitAssignmentOptionsResponseSuccess = (listAdminUnitAssignmentOptionsResponse200) & {
+  headers: Headers;
+};
+export type listAdminUnitAssignmentOptionsResponseError = (listAdminUnitAssignmentOptionsResponse400 | listAdminUnitAssignmentOptionsResponse401 | listAdminUnitAssignmentOptionsResponse403 | listAdminUnitAssignmentOptionsResponse404 | listAdminUnitAssignmentOptionsResponse405 | listAdminUnitAssignmentOptionsResponse406 | listAdminUnitAssignmentOptionsResponse409 | listAdminUnitAssignmentOptionsResponse413 | listAdminUnitAssignmentOptionsResponse415 | listAdminUnitAssignmentOptionsResponse426 | listAdminUnitAssignmentOptionsResponse429 | listAdminUnitAssignmentOptionsResponse500) & {
+  headers: Headers;
+};
+
+export type listAdminUnitAssignmentOptionsResponse = (listAdminUnitAssignmentOptionsResponseSuccess | listAdminUnitAssignmentOptionsResponseError)
+
+export const getListAdminUnitAssignmentOptionsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/units/assignment-options`
+}
+
+/**
+ * Returns visible IN_SYSTEM units for TASK_ASSIGNEE account creation and editing.
+ * @summary List assignable processing units
+ */
+export const listAdminUnitAssignmentOptions = async ( options?: Parameters<typeof customInstance>[1]): Promise<listAdminUnitAssignmentOptionsResponse> => {
+
+  return customInstance<listAdminUnitAssignmentOptionsResponse>(getListAdminUnitAssignmentOptionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type getAdminUnitResponse200 = {
+  data: AdminUnitDetailsResponse
+  status: 200
+}
+
+export type getAdminUnitResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getAdminUnitResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getAdminUnitResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getAdminUnitResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getAdminUnitResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getAdminUnitResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getAdminUnitResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getAdminUnitResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getAdminUnitResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getAdminUnitResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getAdminUnitResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getAdminUnitResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getAdminUnitResponseSuccess = (getAdminUnitResponse200) & {
+  headers: Headers;
+};
+export type getAdminUnitResponseError = (getAdminUnitResponse400 | getAdminUnitResponse401 | getAdminUnitResponse403 | getAdminUnitResponse404 | getAdminUnitResponse405 | getAdminUnitResponse406 | getAdminUnitResponse409 | getAdminUnitResponse413 | getAdminUnitResponse415 | getAdminUnitResponse426 | getAdminUnitResponse429 | getAdminUnitResponse500) & {
+  headers: Headers;
+};
+
+export type getAdminUnitResponse = (getAdminUnitResponseSuccess | getAdminUnitResponseError)
+
+export const getGetAdminUnitUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/units/${id}`
+}
+
+/**
+ * @summary Get processing unit and assigned staff
+ */
+export const getAdminUnit = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<getAdminUnitResponse> => {
+
+  return customInstance<getAdminUnitResponse>(getGetAdminUnitUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type updateAdminUnitResponse204 = {
+  data: void
+  status: 204
+}
+
+export type updateAdminUnitResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateAdminUnitResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateAdminUnitResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateAdminUnitResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateAdminUnitResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateAdminUnitResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateAdminUnitResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateAdminUnitResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateAdminUnitResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateAdminUnitResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateAdminUnitResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateAdminUnitResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateAdminUnitResponseSuccess = (updateAdminUnitResponse204) & {
+  headers: Headers;
+};
+export type updateAdminUnitResponseError = (updateAdminUnitResponse400 | updateAdminUnitResponse401 | updateAdminUnitResponse403 | updateAdminUnitResponse404 | updateAdminUnitResponse405 | updateAdminUnitResponse406 | updateAdminUnitResponse409 | updateAdminUnitResponse413 | updateAdminUnitResponse415 | updateAdminUnitResponse426 | updateAdminUnitResponse429 | updateAdminUnitResponse500) & {
+  headers: Headers;
+};
+
+export type updateAdminUnitResponse = (updateAdminUnitResponseSuccess | updateAdminUnitResponseError)
+
+export const getUpdateAdminUnitUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/units/${id}`
+}
+
+/**
+ * @summary Update processing unit
+ */
+export const updateAdminUnit = async (id: string,
+    adminUpdateUnitRequest: AdminUpdateUnitRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateAdminUnitResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateAdminUnitResponse>(getUpdateAdminUnitUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUpdateUnitRequest)
+  }
+);}
+
+
+
+export type hideAdminUnitResponse204 = {
+  data: void
+  status: 204
+}
+
+export type hideAdminUnitResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type hideAdminUnitResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type hideAdminUnitResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type hideAdminUnitResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type hideAdminUnitResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type hideAdminUnitResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type hideAdminUnitResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type hideAdminUnitResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type hideAdminUnitResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type hideAdminUnitResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type hideAdminUnitResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type hideAdminUnitResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type hideAdminUnitResponseSuccess = (hideAdminUnitResponse204) & {
+  headers: Headers;
+};
+export type hideAdminUnitResponseError = (hideAdminUnitResponse400 | hideAdminUnitResponse401 | hideAdminUnitResponse403 | hideAdminUnitResponse404 | hideAdminUnitResponse405 | hideAdminUnitResponse406 | hideAdminUnitResponse409 | hideAdminUnitResponse413 | hideAdminUnitResponse415 | hideAdminUnitResponse426 | hideAdminUnitResponse429 | hideAdminUnitResponse500) & {
+  headers: Headers;
+};
+
+export type hideAdminUnitResponse = (hideAdminUnitResponseSuccess | hideAdminUnitResponseError)
+
+export const getHideAdminUnitUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/units/${id}/hide`
+}
+
+/**
+ * @summary Hide processing unit
+ */
+export const hideAdminUnit = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<hideAdminUnitResponse> => {
+
+  return customInstance<hideAdminUnitResponse>(getHideAdminUnitUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export type unhideAdminUnitResponse204 = {
+  data: void
+  status: 204
+}
+
+export type unhideAdminUnitResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type unhideAdminUnitResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type unhideAdminUnitResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type unhideAdminUnitResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type unhideAdminUnitResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type unhideAdminUnitResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type unhideAdminUnitResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type unhideAdminUnitResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type unhideAdminUnitResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type unhideAdminUnitResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type unhideAdminUnitResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type unhideAdminUnitResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type unhideAdminUnitResponseSuccess = (unhideAdminUnitResponse204) & {
+  headers: Headers;
+};
+export type unhideAdminUnitResponseError = (unhideAdminUnitResponse400 | unhideAdminUnitResponse401 | unhideAdminUnitResponse403 | unhideAdminUnitResponse404 | unhideAdminUnitResponse405 | unhideAdminUnitResponse406 | unhideAdminUnitResponse409 | unhideAdminUnitResponse413 | unhideAdminUnitResponse415 | unhideAdminUnitResponse426 | unhideAdminUnitResponse429 | unhideAdminUnitResponse500) & {
+  headers: Headers;
+};
+
+export type unhideAdminUnitResponse = (unhideAdminUnitResponseSuccess | unhideAdminUnitResponseError)
+
+export const getUnhideAdminUnitUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/units/${id}/unhide`
+}
+
+/**
+ * @summary Unhide processing unit
+ */
+export const unhideAdminUnit = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<unhideAdminUnitResponse> => {
+
+  return customInstance<unhideAdminUnitResponse>(getUnhideAdminUnitUrl(id),
+  {
+    ...options,
+    method: 'POST'
 
 
   }

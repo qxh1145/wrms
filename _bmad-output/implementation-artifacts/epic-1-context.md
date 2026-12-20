@@ -5,6 +5,7 @@
 ## Goal
 
 Người dân đăng ký bằng tài khoản Zalo trên Mini App. Cán bộ đăng nhập đúng nền tảng của mình (web hoặc app mobile). Admin tạo và khóa tài khoản cán bộ, quản lý Lĩnh vực, Loại phản ánh, Đơn vị xử lý và setting. Sau epic này hệ thống có đủ người dùng và danh mục để nhận phản ánh.
+Cung cấp nền tảng danh tính, phiên đăng nhập và danh mục vận hành cho toàn hệ thống: Người dân đăng nhập bằng Zalo, cán bộ đăng nhập theo nền tảng và vai trò của mình, Admin quản trị tài khoản, Lĩnh vực, Loại phản ánh, Đơn vị xử lý và cấu hình. Epic này phải tạo dữ liệu khởi tạo an toàn, phân quyền rõ ràng và đủ tài khoản/danh mục để các epic nghiệp vụ tiếp nhận và xử lý phản ánh.
 
 ## Stories
 
@@ -25,30 +26,47 @@ Người dân đăng ký bằng tài khoản Zalo trên Mini App. Cán bộ đă
 
 ## Requirements & Constraints
 
-- **Người dân (FR-1):** vào Mini App bằng Zalo, không mật khẩu/SMS; mỗi ID Zalo một tài khoản `RESIDENT`; đăng ký = xác nhận Zalo + số điện thoại trước khi gửi phản ánh; nguồn SĐT cấu hình triển khai `ZALO` (mặc định) hoặc `SELF_ENTRY`; tài khoản chưa đăng ký mở được Mini App nhưng không gửi phản ánh; không tự đổi vai trò.
-- **Đăng nhập / hồ sơ (FR-2):** cán bộ đăng nhập mật khẩu đúng nền tảng (`WARD_OFFICER`/`WARD_LEADER`/`ADMIN` → web; `TASK_ASSIGNEE` → mobile); sai nền tảng → `WRONG_PLATFORM`; khóa Admin → không đăng nhập kể cả phiên cũ; quên mật khẩu → Admin đặt lại; Người dân sửa hồ sơ trên Mini App.
-- **Admin tài khoản (FR-3):** tạo/sửa/khóa/mở khóa/đặt lại mật khẩu cho cán bộ và Admin khác; Cán bộ phòng ban phải gắn Đơn vị `IN_SYSTEM`; không xóa tài khoản (chỉ khóa); khóa Cán bộ phòng ban còn Nhiệm vụ đang mở → hiện số Nhiệm vụ và báo Cán bộ phụ trách.
-- **Danh mục (FR-4):** thêm/sửa/ẩn Lĩnh vực và Loại phản ánh (mỗi Loại thuộc một Lĩnh vực); seed 5 Lĩnh vực môi trường sống + 16 Loại (không vỉa hè/đường/đèn); loại ẩn không hiện khi gửi mới nhưng phản ánh cũ vẫn đúng tên; Lĩnh vực thí điểm không ẩn được; không nút bật/tắt AI.
-- **Đơn vị (FR-5):** thêm/sửa/ẩn, đặt chế độ `IN_SYSTEM`/`EXTERNAL`, xem cán bộ thuộc đơn vị; seed 4 đơn vị trong hệ thống + Công an phường `EXTERNAL`; chỉ đơn vị tại phường; đơn vị ẩn không vào giao việc/gợi ý mới; `IN_SYSTEM` chưa có cán bộ không khóa → cảnh báo.
-- **Phân quyền / bảo mật (NFR-4, NFR-5):** kiểm vai trò mọi API; Lãnh đạo chỉ đổi mật khẩu/hồ sơ của mình; HTTPS; mật khẩu băm; phiên web hết sau 8 giờ không hoạt động; khóa đăng nhập 15 phút sau 5 lần sai liên tiếp.
+- Người dân phải có tài khoản Zalo WRMS trước khi gửi; mỗi ID Zalo ánh xạ đúng một tài khoản, không có mật khẩu, SMS xác minh hoặc nâng vai trò tự động.
+- Tài khoản cán bộ chỉ do Admin tạo. Vai trò không đổi qua API hồ sơ; tài khoản Người dân không tham gia đăng nhập/màn hình cân bộ.
+- Cán bộ dùng đúng nền tảng: web cho Admin, Cán bộ phường và Lãnh đạo; Flutter cho Cán bộ phòng ban. Đăng nhập sai nền tảng phải trả lỗi mô tả nền tảng đúng.
+- Tài khoản bị khóa không đăng nhập được, kể cả còn phiên cũ. Khóa là trạng thái mềm, không xóa tài khoản có lịch sử.
+- Phiên web hết sau 8 giờ không hoạt động; đăng nhập sai giới hạn 5 lần trong 15 phút. Mật khẩu mới phải tối thiểu 8 ký tự và khác mật khẩu hiện tại trong hướng triển khai hiện hành.
+- Tài khoản Admin đầu tiên phải buộc đổi mật khẩu. Tài khoản cán bộ khác do Admin đặt lại mật khẩu cũng buộc đổi lần đầu.
+- Danh mục khởi tạo có 5 Lĩnh vực môi trường và 16 Loại phản ánh; không tạo các danh mục vỉa hè, đường hoặc đèn. Có 5 Đơn vị mặc định với mã và chế độ trong hệ thống hoặc phối hợp ngoài hệ thống.
+- Hàng ẩn không xuất hiện ở luồng gửi, chọn tài khoản hoặc giao việc mới; dữ liệu cũ vẫn hiện tên/ký danh được lưu.
+- Lĩnh vực thí điểm được bảo vệ khỏi ẩn và đổi mã; không có công tắc AI trên giao diện Admin.
+- Loại phản ánh mới nhận mã do backend tự sinh; mã Lĩnh vực và mã Đơn vị do seed/quản trị tạo, không đổi sau khi tạo.
+- Số điện thoại Người dân là bắt buộc và có thể lấy qua Zalo hoặc nhập dự phòng theo cấu hình; không có bước xác minh SMS.
+- Thay đổi danh mục và setting phải ghi lịch sử cấu hình; không được ghi đè giá trị đã quản trị sửa khi khởi động lại.
 
 ## Technical Decisions
 
-- **Nơi sở hữu:** `user` → `modules/accounts`; `domain`/`category`/`unit` → `modules/catalog`; `credential`/`session` → `core/auth`; Zalo Graph → `integrations/zalo`; setting → `core/settings`. Đổi `core/auth` gửi PR cho chủ `core`.
-- **Phiên một cơ chế ba client:** token opaque, DB lưu băm; web cookie `HttpOnly`/`Secure`/`SameSite=Strict` + `X-Client` (CSRF); Mini App/mobile `Authorization: Bearer`; ánh xạ vai trò↔client cố định; thời hạn phiên mobile/Mini App là setting.
-- **Zalo:** `POST /auth/zalo` — backend đổi access token lấy `id` (kèm `appsecret_proof`); không nhận `id` do client gửi; một `zaloId` duy nhất; tạo `RESIDENT` với `registeredAt` rỗng; đăng ký qua `POST /resident/phone`.
-- **Seed / cấu hình:** `config/seed` nạp lúc khởi động chỉ chèn dòng thiếu theo mã, không ghi đè/không Flyway; sự kiện `CONFIG` tác nhân `SYSTEM`; Admin đầu tiên từ cấu hình triển khai (Argon2, buộc đổi mật khẩu); mã Lĩnh vực thí điểm và nguồn SĐT là cấu hình triển khai, không sửa qua UI.
-- **Bất biến:** không xóa cứng `user`/`unit`/`domain`/`category` — khóa/ẩn bằng cột thời điểm; FK `RESTRICT`; danh sách `PageResult`; mật khẩu không vào log/sự kiện.
-- **Admin quản trị:** route dưới `/admin`; tạo/khóa/đặt lại mật khẩu ghi sự kiện `ACCOUNT`; mật khẩu do Admin đặt phải đổi lần đăng nhập đầu (`PASSWORD_CHANGE_REQUIRED`).
+- Toàn bộ quy tắc nghiệp vụ và kiểm quyền thuộc backend; API nằm dưới `/api/v1`, chia route theo `/resident`, `/assignee`, `/officer`, `/admin`, `/auth`, `/me` và `/config`.
+- Dùng phiên phía server, lưu tài khoản và phiên trong DB; web dùng cookie `HttpOnly`, `Secure`, `SameSite=Strict`, mobile/Mini App dùng bearer token/native secure storage. Không dùng JWT, `HttpSession` hoặc JWT tự chứa.
+- Mật khẩu lưu bằng Argon2. Tên đăng nhập cán bộ và số điện thoại là bất biến/được kiểm tra theo story; chỉ mục duy nhất bảo đảm một tài khoản cho mỗi ID Zalo.
+- Các bảng `domain`, `category`, `unit`, `user`, `credential`, `session`, `device_token` thuộc phạm vi account/catalog/core auth; không xóa cứng dữ liệu gốc. Khóa ngoại dùng `RESTRICT`.
+- Đơn vị IN_SYSTEM chỉ chọn cho Cán bộ phòng ban. Không cho chuyển đơn vị còn cán bộ sang EXTERNAL; ẩn thay cho xóa.
+- Phiên, danh mục và setting là dữ liệu cấu hình có use case riêng, mỗi use case ghi trong một giao dịch. Cập nhật session activity ngoài giao dịch chỉ-đọc của GET.
+- Địa chỉ email/secret không xuất hiện trong response hay log. OpenAPI được sinh bởi backend và commit; client web/Mini App dùng API client sinh ra, mobile dùng Dart client sinh ra.
+- Setting Admin sửa được và cấu hình triển khai không sửa qua UI. Giá trị mặc định thuộc seed/config, không nạp bằng Flyway.
+- GET không được ghi dữ liệu nghiệp vụ hay lịch sử; ghi activity của phiên là exception riêng; mọi ghi nghiệp vụ/CONFIG dùng giao dịch use case một lần.
 
 ## UX & Interaction Patterns
 
-- **Web:** `web-login` (sai 5 lần → khóa 15 phút); buộc đổi mật khẩu chỉ thấy màn đổi; đăng xuất từ menu tài khoản trên `web-header`; Admin quản trị tài khoản/danh mục/Đơn vị/setting qua menu Quản trị và hộp thoại (tạo/sửa/khóa/đặt lại mật khẩu, thêm Lĩnh vực, sửa Đơn vị…).
-- **Mobile:** `mobile-login`; token trong secure storage; buộc đổi mật khẩu khóa tới khi đổi xong; vai trò web → thông báo dùng web.
-- **Mini App:** không màn đăng nhập — vào ngầm bằng Zalo; 401 → đăng nhập lại ngầm; bước đăng ký (SĐT) trước gửi lần đầu; hồ sơ: họ tên + SĐT, không mật khẩu; chỉ light mode, hướng “Giấy kem”.
+- Web không dùng khung thẻ cho đăng nhập. Trình bày trang đầu theo vai trò sau đăng nhập; sai nền tảng và khóa tài khoản có thông báo rõ ràng.
+- Màn đổi mật khẩu bắt buộc hiển thị trước các màn khác khi cờ đổi mật khẩu đang bật; lỗi hiển thị theo trường và giữ dữ liệu nhập.
+- Mini App không có màn đăng nhập riêng: đăng nhập Zalo chạy ngầm. Lần đầu gửi mở cổng xác nhận số điện thoại, rồi bước đồng ý dữ liệu cá nhân; từ chối số điện thoại không cho gửi.
+- Hồ sơ Mini App cho Người dân chỉnh họ tên và xem số điện thoại; hồ sơ cán bộ chỉ cho chỉnh họ tên, các trường vai trò/tài khoản/đơn vị do Admin quản lý.
+- Màn quản trị web gồm tài khoản, danh mục, Đơn vị xử lý và setting. Luôn dùng xác nhận trước khóa tài khoản, ẩn dữ liệu và các thao tác bảo vệ; cho phép bỏ ẩn danh mục/đơn vị đã ẩn.
+- Bố cục web thoáng, light mode, điều khiển 44px; Admin thấy cảnh báo khi Đơn vị IN_SYSTEM chưa có cán bộ; khóa tài khoản có hiện số Nhiệm vụ đang mở của cán bộ nếu dữ liệu Epic 4 đã sẵn sàng.
 
 ## Cross-Story Dependencies
 
-- Nền: vỏ web/Mini App/mobile và khung phiên/guard từ Epic 0; spike Zalo phải đạt trước đăng nhập Người dân.
-- Trong epic: seed/danh mục và Admin đầu tiên trước đăng nhập web; tạo tài khoản trước mobile; Zalo vào trước đăng ký SĐT và hồ sơ Người dân; quản lý danh mục/Đơn vị sau seed; khóa mở rộng báo Nhiệm vụ sau khóa cơ bản.
-- Ngoài epic: `GET /resident/categories` phục vụ Epic 2; bộ quy tắc phân luồng mặc định thuộc Epic 12; số Nhóm đang mở khi khóa Cán bộ phường thuộc Epic 4 (chỉ hiển thị ở đây); Story 1.14 cần bảng Nhiệm vụ/Epic 6 và làm sau Epic 6; câu chữ/màn thông báo thuộc Epic 9.
+- Story 1.1 cung cấp dữ liệu danh mục cho route Resident dùng ở Epic 2 và danh mục quản trị dùng ở Epic 12.
+- Story 1.2 tạo Admin đầu tiên, phụ thuộc cấu hình triển khai và là tiền đề cho Story 1.3 và quản trị tài khoản.
+- Story 1.3 sở hữu đăng nhập web, hồ sơ và đổi mật khẩu; Story 1.6 và 1.7 tái dùng cơ chế `/me/password`.
+- Story 1.4 cung cấp tài khoản cán bộ cho Story 1.5, 1.6 và 1.12.
+- Story 1.8 phải hoàn tất trước Story 1.9 và xác định tài khoản Zalo cho Mini App.
+- Story 1.11 cung cấp danh mục cho luồng gửi Epic 2 và Gợi ý phân luồng Epic 12.
+- Story 1.12 cung cấp Đơn vị cho tài khoản cán bộ, giao việc Epic 6 và phân luồng Epic 12.
+- Story 1.14 đọc dữ liệu task/Nhiệm vụ thuộc Epic 4 nhưng chỉ khóa tài khoản và thông báo trong Epic 1; Story 4.11 cung cấp truy vấn số Nhóm khi khóa Cán bộ phường.

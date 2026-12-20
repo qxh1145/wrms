@@ -76,4 +76,21 @@ class UnitEntity {
 	Instant getHiddenAt() {
 		return hiddenAt;
 	}
+
+	void update(String name, UnitType unitType, UnitMode mode, Instant updatedAt) {
+		this.name = name;
+		this.unitType = unitType;
+		this.mode = mode;
+		this.updatedAt = updatedAt;
+	}
+
+	void hide(Instant hiddenAt) {
+		this.hiddenAt = hiddenAt;
+		this.updatedAt = hiddenAt;
+	}
+
+	void unhide(Instant updatedAt) {
+		this.hiddenAt = null;
+		this.updatedAt = updatedAt;
+	}
 }

@@ -237,7 +237,7 @@ class AdminUsersIT {
 
 		jdbcTemplate.update("UPDATE unit SET hidden_at = now() WHERE id = ?", hiddenTestUnitId);
 		try {
-			MvcResult unitsResult = mockMvc.perform(get("/api/v1/admin/units").cookie(adminCookie))
+			MvcResult unitsResult = mockMvc.perform(get("/api/v1/admin/units/assignment-options").cookie(adminCookie))
 				.andExpect(status().isOk())
 				.andReturn();
 			JsonNode unitsJson = jsonMapper.readTree(

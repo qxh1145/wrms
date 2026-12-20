@@ -8,7 +8,7 @@
 import type { AdminUnitOptionResponse } from './adminUnitOptionResponse';
 
 /**
- * Active in-system processing units for admin assignment
+ * Visible in-system processing units for admin account assignment
  */
 export interface AdminUnitsResponse {
   items: AdminUnitOptionResponse[];

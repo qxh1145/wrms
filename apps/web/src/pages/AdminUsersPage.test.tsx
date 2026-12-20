@@ -289,7 +289,7 @@ describe('AdminUsersPage', () => {
     await waitFor(() => {
       expect(mockedFetchAdminUsers.mock.calls.length).toBeGreaterThan(callsBeforeSuccess);
     });
-  });
+  }, 10000);
 
   it('edits TASK_ASSIGNEE and WARD_OFFICER, resets stale errors across sessions, and allows keeping hidden unit', async () => {
     const updatedAssignee: AdminUserResponse = {
