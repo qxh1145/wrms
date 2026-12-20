@@ -34,7 +34,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
- * Admin endpoints for creating, listing, reading, and updating staff accounts (Story 1.4).
+ * Admin endpoints for creating, listing, reading, updating, locking, unlocking, and resetting
+ * passwords for staff accounts (Stories 1.4 &amp; 1.5).
  */
 @RestController
 @RequestMapping("/api/v1/admin/users")
@@ -44,15 +45,21 @@ public class AdminUsersController {
 	private final AdminUsersQueryUseCase queryUseCase;
 	private final AdminCreateUserUseCase createUseCase;
 	private final AdminUpdateUserUseCase updateUseCase;
+	private final AdminAccountLockUseCase lockUseCase;
+	private final AdminResetPasswordUseCase resetPasswordUseCase;
 
 	public AdminUsersController(
 		AdminUsersQueryUseCase queryUseCase,
 		AdminCreateUserUseCase createUseCase,
-		AdminUpdateUserUseCase updateUseCase
+		AdminUpdateUserUseCase updateUseCase,
+		AdminAccountLockUseCase lockUseCase,
+		AdminResetPasswordUseCase resetPasswordUseCase
 	) {
 		this.queryUseCase = queryUseCase;
 		this.createUseCase = createUseCase;
 		this.updateUseCase = updateUseCase;
+		this.lockUseCase = lockUseCase;
+		this.resetPasswordUseCase = resetPasswordUseCase;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -178,5 +185,105 @@ public class AdminUsersController {
 			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
 		}
 		return updateUseCase.updateUser(actor, id, request);
+	}
+
+	@PostMapping(value = "/{id}/lock", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(
+		operationId = "lockAdminUser",
+		summary = "Lock staff account",
+		description = "Locks a staff account, revokes all active sessions and push device tokens, and records an ACCOUNT_LOCKED history event."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Staff account locked",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = AdminUserResponse.class))),
+		@ApiResponse(responseCode = "401", description = "Unauthenticated caller",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "403", description = "Caller is not an admin or password change is pending",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "404", description = "Staff account not found",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "409", description = "Account already locked or admin attempted self-lock",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
+	})
+	public AdminUserResponse lockUser(
+		@AuthenticationPrincipal AuthenticatedActor actor,
+		@PathVariable UUID id
+	) {
+		if (actor == null) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+		return lockUseCase.lockUser(actor, id);
+	}
+
+	@PostMapping(value = "/{id}/unlock", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(
+		operationId = "unlockAdminUser",
+		summary = "Unlock staff account",
+		description = "Clears lockedAt on a locked staff account so it can sign in again with its existing password, and records an ACCOUNT_UNLOCKED history event."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Staff account unlocked",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = AdminUserResponse.class))),
+		@ApiResponse(responseCode = "401", description = "Unauthenticated caller",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "403", description = "Caller is not an admin or password change is pending",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "404", description = "Staff account not found",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "409", description = "Account is not locked",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
+	})
+	public AdminUserResponse unlockUser(
+		@AuthenticationPrincipal AuthenticatedActor actor,
+		@PathVariable UUID id
+	) {
+		if (actor == null) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+		return lockUseCase.unlockUser(actor, id);
+	}
+
+	@PostMapping(value = "/{id}/reset-password", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(
+		operationId = "resetAdminUserPassword",
+		summary = "Reset staff account password",
+		description = "Stores a new Argon2id password hash, forces password change on next login, clears failed login attempts and temporary lockout, revokes all active sessions, and records an ACCOUNT_PASSWORD_RESET history event."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "200", description = "Staff account password reset",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = AdminUserResponse.class))),
+		@ApiResponse(responseCode = "400", description = "Validation failed",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "401", description = "Unauthenticated caller",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "403", description = "Caller is not an admin or password change is pending",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "404", description = "Staff account not found",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
+	})
+	public AdminUserResponse resetPassword(
+		@AuthenticationPrincipal AuthenticatedActor actor,
+		@PathVariable UUID id,
+		@Valid @RequestBody AdminResetPasswordRequest request
+	) {
+		if (actor == null) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
+		return resetPasswordUseCase.resetPassword(actor, id, request);
 	}
 }

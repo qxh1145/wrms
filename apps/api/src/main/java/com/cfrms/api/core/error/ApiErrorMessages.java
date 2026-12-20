@@ -22,6 +22,7 @@ public final class ApiErrorMessages {
 	public static final String UNIT_HAS_ASSIGNEES = "Đơn vị vẫn còn Cán bộ phòng ban chưa bị khóa.";
 	public static final String PILOT_DOMAIN_PROTECTED = "Lĩnh vực thí điểm không ẩn được; chỉ đổi được tên hiển thị.";
 	public static final String INVALID_STATE = "Thao tác không hợp lệ ở trạng thái hiện tại.";
+	public static final String CANNOT_LOCK_SELF = "Không thể tự khóa tài khoản của chính mình.";
 	public static final String GROUP_MERGED = "Nhóm phản ánh đã được gộp vào nhóm khác.";
 	public static final String IDEMPOTENCY_KEY_REUSED = "Khóa chống gửi trùng đã được dùng cho nội dung khác.";
 	public static final String UPLOAD_EXPIRED = "Ảnh tải lên đã hết hạn hoặc không còn tồn tại.";
@@ -56,6 +57,7 @@ public final class ApiErrorMessages {
 			case UNIT_HAS_ASSIGNEES -> UNIT_HAS_ASSIGNEES;
 			case PILOT_DOMAIN_PROTECTED -> PILOT_DOMAIN_PROTECTED;
 			case INVALID_STATE -> INVALID_STATE;
+			case CANNOT_LOCK_SELF -> CANNOT_LOCK_SELF;
 			case GROUP_MERGED -> GROUP_MERGED;
 			case IDEMPOTENCY_KEY_REUSED -> IDEMPOTENCY_KEY_REUSED;
 			case UPLOAD_EXPIRED -> UPLOAD_EXPIRED;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, Select, Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import type { MeResponse } from '@cfrms/api-client';
 import { useSearchParams } from 'react-router';
 
 import {
@@ -13,6 +14,8 @@ import {
   type ListAdminUsersRole,
   type StaffRole,
 } from '../api/adminUsers';
+import { AdminLockConfirmModal } from '../components/AdminLockConfirmModal';
+import { AdminResetPasswordModal } from '../components/AdminResetPasswordModal';
 import { AdminUserModal } from '../components/AdminUserModal';
 import { ApiErrorPanel } from '../components/ApiErrorPanel';
 
@@ -64,7 +67,15 @@ export function AdminUsersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
   const [editingUser, setEditingUser] = useState<AdminUserResponse | null>(null);
+  const [lockModalOpen, setLockModalOpen] = useState(false);
+  const [lockModalAction, setLockModalAction] = useState<'lock' | 'unlock'>('lock');
+  const [lockTargetUser, setLockTargetUser] = useState<AdminUserResponse | null>(null);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetTargetUser, setResetTargetUser] = useState<AdminUserResponse | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+
+  const currentUser = queryClient.getQueryData<MeResponse>(['me']);
+  const currentUserId = currentUser?.id;
 
   const lockedBoolean =
     lockedFilter === 'locked' ? true : lockedFilter === 'active' ? false : undefined;
@@ -191,7 +202,51 @@ export function AdminUsersPage() {
         ? `Đã tạo tài khoản ${saved.username ?? saved.fullName ?? ''}.`
         : `Đã cập nhật tài khoản ${saved.username ?? saved.fullName ?? ''}.`,
     );
-    await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+      queryClient.invalidateQueries({ queryKey: ['account-events'] }),
+    ]);
+  }
+
+  function handleOpenLockModal(record: AdminUserResponse, action: 'lock' | 'unlock') {
+    setLockTargetUser(record);
+    setLockModalAction(action);
+    setLockModalOpen(true);
+  }
+
+  async function handleLockModalSuccess(
+    updated: AdminUserResponse,
+    action: 'lock' | 'unlock',
+  ) {
+    setLockModalOpen(false);
+    setLockTargetUser(null);
+    const label = updated.username ?? updated.fullName ?? '';
+    setFeedbackMessage(
+      action === 'lock'
+        ? `Đã khóa tài khoản ${label}.`
+        : `Đã mở khóa tài khoản ${label}.`,
+    );
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+      queryClient.invalidateQueries({ queryKey: ['account-events'] }),
+    ]);
+  }
+
+  function handleOpenResetModal(record: AdminUserResponse) {
+    setResetTargetUser(record);
+    setResetModalOpen(true);
+  }
+
+  async function handleResetModalSuccess(updated: AdminUserResponse) {
+    setResetModalOpen(false);
+    setResetTargetUser(null);
+    setFeedbackMessage(
+      `Đã đặt lại mật khẩu cho tài khoản ${updated.username ?? updated.fullName ?? ''}. Người dùng phải đổi mật khẩu ở lần đăng nhập kế tiếp.`,
+    );
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
+      queryClient.invalidateQueries({ queryKey: ['account-events'] }),
+    ]);
   }
 
   const activeUnits = unitsQuery.data ?? [];
@@ -273,16 +328,49 @@ export function AdminUsersPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 110,
-      render: (_, record) => (
-        <Button
-          size="small"
-          aria-label={`Sửa… ${record.fullName ?? record.username ?? ''}`.trim()}
-          onClick={() => handleOpenEdit(record)}
-        >
-          Sửa…
-        </Button>
-      ),
+      width: 280,
+      render: (_, record) => {
+        const displayName = record.fullName ?? record.username ?? '';
+        const isSelf = currentUserId !== undefined && record.id === currentUserId;
+        return (
+          <Space size={[6, 6]} wrap>
+            <Button
+              size="small"
+              aria-label={`Sửa… ${displayName}`.trim()}
+              onClick={() => handleOpenEdit(record)}
+            >
+              Sửa…
+            </Button>
+            <Button
+              size="small"
+              aria-label={`Đặt lại mật khẩu… ${displayName}`.trim()}
+              onClick={() => handleOpenResetModal(record)}
+            >
+              Đặt lại mật khẩu…
+            </Button>
+            {record.locked ? (
+              <Button
+                size="small"
+                aria-label={`Mở khóa… ${displayName}`.trim()}
+                onClick={() => handleOpenLockModal(record, 'unlock')}
+              >
+                Mở khóa…
+              </Button>
+            ) : (
+              <Button
+                size="small"
+                danger
+                disabled={isSelf}
+                title={isSelf ? 'Không thể tự khóa tài khoản của chính mình' : undefined}
+                aria-label={`Khóa… ${displayName}`.trim()}
+                onClick={() => handleOpenLockModal(record, 'lock')}
+              >
+                Khóa…
+              </Button>
+            )}
+          </Space>
+        );
+      },
     },
   ];
 
@@ -418,7 +506,7 @@ export function AdminUsersPage() {
             columns={columns}
             dataSource={usersQuery.data?.items ?? []}
             loading={usersQuery.isLoading || usersQuery.isFetching}
-            scroll={{ x: 760 }}
+            scroll={{ x: 960 }}
             rowClassName={(_, index) => (index % 2 === 1 ? 'admin-users-row-alt' : '')}
             locale={{ emptyText: 'Chưa có tài khoản cán bộ phù hợp.' }}
             pagination={{
@@ -452,6 +540,27 @@ export function AdminUsersPage() {
           setEditingUser(null);
         }}
         onSuccess={handleModalSuccess}
+      />
+
+      <AdminLockConfirmModal
+        open={lockModalOpen}
+        action={lockModalAction}
+        user={lockTargetUser}
+        onCancel={() => {
+          setLockModalOpen(false);
+          setLockTargetUser(null);
+        }}
+        onSuccess={handleLockModalSuccess}
+      />
+
+      <AdminResetPasswordModal
+        open={resetModalOpen}
+        user={resetTargetUser}
+        onCancel={() => {
+          setResetModalOpen(false);
+          setResetTargetUser(null);
+        }}
+        onSuccess={handleResetModalSuccess}
       />
     </Space>
   );
