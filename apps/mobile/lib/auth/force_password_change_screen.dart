@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth_copy.dart';
 import 'auth_session.dart';
+import 'auth_ui.dart';
 
 /// Mobile-2 — forced password change (cannot leave via Back without logout).
 class ForcePasswordChangeScreen extends StatefulWidget {
@@ -15,6 +16,10 @@ class ForcePasswordChangeScreen extends StatefulWidget {
 }
 
 class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
+  static const _currentField = 'currentPassword';
+  static const _newField = 'newPassword';
+  static const _confirmField = 'confirmPassword';
+
   final _currentController = TextEditingController();
   final _newController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -24,8 +29,10 @@ class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
   bool _obscureConfirm = true;
   bool _submitting = false;
   bool _loggingOut = false;
-  String? _errorMessage;
-  String? _backHint;
+  String? _formError;
+  Map<String, String> _fieldErrors = const {};
+
+  bool get _busy => _submitting || _loggingOut;
 
   @override
   void dispose() {
@@ -35,30 +42,44 @@ class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
     super.dispose();
   }
 
+  Map<String, String> _validate(String current, String next, String confirm) {
+    final errors = <String, String>{};
+    if (current.isEmpty) {
+      errors[_currentField] = AuthCopy.currentPasswordRequired;
+    }
+    if (next.length < 8 || next == current) {
+      errors[_newField] = AuthCopy.passwordRule;
+    }
+    if (next != confirm) {
+      errors[_confirmField] = AuthCopy.passwordMismatch;
+    }
+    return errors;
+  }
+
   Future<void> _submit() async {
-    if (_submitting || _loggingOut) {
+    if (_busy) {
       return;
     }
     final current = _currentController.text;
     final next = _newController.text;
     final confirm = _confirmController.text;
 
-    if (next.length < 8 || next == current) {
-      setState(() => _errorMessage = AuthCopy.passwordRule);
-      return;
-    }
-    if (next != confirm) {
-      setState(() => _errorMessage = AuthCopy.passwordMismatch);
+    final errors = _validate(current, next, confirm);
+    if (errors.isNotEmpty) {
+      setState(() {
+        _fieldErrors = errors;
+        _formError = null;
+      });
       return;
     }
 
     setState(() {
       _submitting = true;
-      _errorMessage = null;
-      _backHint = null;
+      _fieldErrors = const {};
+      _formError = null;
     });
 
-    final error = await widget.authSession.changePassword(
+    final failure = await widget.authSession.changePassword(
       currentPassword: current,
       newPassword: next,
     );
@@ -66,7 +87,7 @@ class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
     if (!mounted) {
       return;
     }
-    if (error == null) {
+    if (failure == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text(AuthCopy.passwordChanged)),
       );
@@ -74,12 +95,21 @@ class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
     }
     setState(() {
       _submitting = false;
-      _errorMessage = error;
+      _fieldErrors = failure.fieldErrors;
+      _formError = failure.message;
     });
   }
 
+  void _clearFieldError(String field) {
+    if (_fieldErrors.containsKey(field)) {
+      setState(() {
+        _fieldErrors = Map.of(_fieldErrors)..remove(field);
+      });
+    }
+  }
+
   Future<void> _logout() async {
-    if (_loggingOut || _submitting) {
+    if (_busy) {
       return;
     }
     setState(() => _loggingOut = true);
@@ -95,132 +125,114 @@ class _ForcePasswordChangeScreenState extends State<ForcePasswordChangeScreen> {
     }
   }
 
+  void _onBackBlocked() {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text(AuthCopy.passwordRequired)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) {
-          return;
+        if (!didPop) {
+          _onBackBlocked();
         }
-        setState(() => _backHint = AuthCopy.passwordRequired);
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-              Text(
-                AuthCopy.loginTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                AuthCopy.changePasswordButton,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 16),
-              if (_backHint != null) ...[
-                Text(_backHint!),
-                TextButton(
-                  onPressed: _loggingOut ? null : _logout,
-                  child: const Text(AuthCopy.logoutButton),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (_errorMessage != null) ...[
-                Text(
-                  _errorMessage!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                const SizedBox(height: 12),
-              ],
-              AutofillGroup(
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _currentController,
-                      enabled: !_submitting && !_loggingOut,
-                      obscureText: _obscureCurrent,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: AuthCopy.currentPasswordLabel,
-                        suffixIcon: IconButton(
-                          tooltip: AuthCopy.passwordToggle,
-                          onPressed: () => setState(
-                            () => _obscureCurrent = !_obscureCurrent,
-                          ),
-                          icon: Icon(
-                            _obscureCurrent
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _newController,
-                      enabled: !_submitting && !_loggingOut,
-                      obscureText: _obscureNew,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
-                        labelText: AuthCopy.newPasswordLabel,
-                        helperText: AuthCopy.passwordHint,
-                        suffixIcon: IconButton(
-                          tooltip: AuthCopy.passwordToggle,
-                          onPressed: () =>
-                              setState(() => _obscureNew = !_obscureNew),
-                          icon: Icon(
-                            _obscureNew
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: _confirmController,
-                      enabled: !_submitting && !_loggingOut,
-                      obscureText: _obscureConfirm,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
-                        labelText: AuthCopy.confirmPasswordLabel,
-                        suffixIcon: IconButton(
-                          tooltip: AuthCopy.passwordToggle,
-                          onPressed: () => setState(
-                            () => _obscureConfirm = !_obscureConfirm,
-                          ),
-                          icon: Icon(
-                            _obscureConfirm
-                                ? Icons.visibility
-                                : Icons.visibility_off,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+      child: AuthPage(
+        title: AuthCopy.changePasswordTitle,
+        titleSize: 20,
+        topSpacing: 16,
+        titleSpacing: 24,
+        children: [
+          AuthCallout(
+            icon: Icons.warning_amber_rounded,
+            message: AuthCopy.passwordRequired,
+            isAlert: false,
+            fontSize: 16,
+            action: TextButton(
+              onPressed: _busy ? null : _logout,
+              style: TextButton.styleFrom(
+                foregroundColor: AuthColors.accent,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: (_submitting || _loggingOut) ? null : _submit,
-                child: Text(
-                  _submitting ? AuthCopy.sending : AuthCopy.changePasswordButton,
-                ),
-              ),
-                ],
-              ),
+              child: const Text(AuthCopy.logoutButton),
             ),
           ),
-        ),
+          const SizedBox(height: 32),
+          AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthTextField(
+                  label: AuthCopy.currentPasswordLabel,
+                  controller: _currentController,
+                  enabled: !_busy,
+                  obscureText: _obscureCurrent,
+                  toggleTooltip: AuthCopy.passwordToggle,
+                  onToggleObscure: () =>
+                      setState(() => _obscureCurrent = !_obscureCurrent),
+                  errorText: _fieldErrors[_currentField],
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.password],
+                  onChanged: (_) => _clearFieldError(_currentField),
+                ),
+                const SizedBox(height: 24),
+                AuthTextField(
+                  label: AuthCopy.newPasswordLabel,
+                  controller: _newController,
+                  enabled: !_busy,
+                  obscureText: _obscureNew,
+                  toggleTooltip: AuthCopy.passwordToggle,
+                  onToggleObscure: () =>
+                      setState(() => _obscureNew = !_obscureNew),
+                  errorText: _fieldErrors[_newField],
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => _clearFieldError(_newField),
+                ),
+                const SizedBox(height: 24),
+                AuthTextField(
+                  label: AuthCopy.confirmPasswordLabel,
+                  controller: _confirmController,
+                  enabled: !_busy,
+                  obscureText: _obscureConfirm,
+                  toggleTooltip: AuthCopy.passwordToggle,
+                  onToggleObscure: () =>
+                      setState(() => _obscureConfirm = !_obscureConfirm),
+                  errorText: _fieldErrors[_confirmField],
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                  onChanged: (_) => _clearFieldError(_confirmField),
+                  onSubmitted: (_) => _submit(),
+                ),
+              ],
+            ),
+          ),
+          if (_formError != null) ...[
+            const SizedBox(height: 24),
+            AuthCallout(
+              icon: Icons.cancel_outlined,
+              message: _formError!,
+            ),
+          ],
+          const SizedBox(height: 36),
+          AuthPrimaryButton(
+            label: _submitting
+                ? AuthCopy.sending
+                : AuthCopy.changePasswordButton,
+            onPressed: _busy ? null : _submit,
+          ),
+        ],
       ),
     );
   }

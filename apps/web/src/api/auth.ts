@@ -13,13 +13,7 @@ import { unwrapApiResponse } from './errors';
 
 export async function loginWeb(payload: LoginRequest): Promise<MeResponse> {
   const result: LoginResponse = unwrapApiResponse(await login(payload));
-  return {
-    id: result.id,
-    username: result.username,
-    fullName: result.fullName,
-    role: result.role,
-    mustChangePassword: result.mustChangePassword,
-  };
+  return result.user;
 }
 
 export async function logoutWeb(): Promise<void> {

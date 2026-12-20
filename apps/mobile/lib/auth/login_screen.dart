@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth_copy.dart';
 import 'auth_session.dart';
+import 'auth_ui.dart';
 
 /// Mobile-1 — username/password login.
 class LoginScreen extends StatefulWidget {
@@ -22,6 +23,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _submitting = false;
   String? _errorMessage;
+  bool _usernameInvalid = false;
+  bool _passwordInvalid = false;
 
   @override
   void dispose() {
@@ -39,12 +42,20 @@ class _LoginScreenState extends State<LoginScreen> {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
     if (username.isEmpty) {
-      setState(() => _errorMessage = 'Vui lòng nhập tên đăng nhập.');
+      setState(() {
+        _errorMessage = AuthCopy.usernameRequired;
+        _usernameInvalid = true;
+        _passwordInvalid = false;
+      });
       _usernameFocus.requestFocus();
       return;
     }
     if (password.trim().isEmpty) {
-      setState(() => _errorMessage = 'Vui lòng nhập mật khẩu.');
+      setState(() {
+        _errorMessage = AuthCopy.passwordEmpty;
+        _usernameInvalid = false;
+        _passwordInvalid = true;
+      });
       _passwordFocus.requestFocus();
       return;
     }
@@ -52,6 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _submitting = true;
       _errorMessage = null;
+      _usernameInvalid = false;
+      _passwordInvalid = false;
     });
 
     final error = await widget.authSession.login(
@@ -65,90 +78,93 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _submitting = false;
       if (error != null) {
-        _passwordController.clear();
         _errorMessage = error;
-        _passwordFocus.requestFocus();
+        // Offline keeps what the user typed; server rejections mark both fields.
+        if (error != AuthCopy.offlineAction) {
+          _usernameInvalid = true;
+          _passwordInvalid = true;
+        }
       }
     });
+    if (error != null) {
+      _passwordFocus.requestFocus();
+    }
+  }
+
+  void _clearFieldError() {
+    if (_usernameInvalid || _passwordInvalid) {
+      setState(() {
+        _usernameInvalid = false;
+        _passwordInvalid = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-            Text(
-              AuthCopy.loginTitle,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: 24),
-            if (_errorMessage != null) ...[
-              Text(
-                _errorMessage!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+    return AuthPage(
+      title: AuthCopy.loginTitle,
+      children: [
+        AutofillGroup(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AuthTextField(
+                label: AuthCopy.usernameLabel,
+                controller: _usernameController,
+                focusNode: _usernameFocus,
+                enabled: !_submitting,
+                hasError: _usernameInvalid,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.username],
+                onChanged: (_) => _clearFieldError(),
+                onSubmitted: (_) => _passwordFocus.requestFocus(),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
+              AuthTextField(
+                label: AuthCopy.passwordLabel,
+                controller: _passwordController,
+                focusNode: _passwordFocus,
+                enabled: !_submitting,
+                obscureText: _obscurePassword,
+                toggleTooltip: AuthCopy.passwordToggle,
+                onToggleObscure: () =>
+                    setState(() => _obscurePassword = !_obscurePassword),
+                hasError: _passwordInvalid,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                onChanged: (_) => _clearFieldError(),
+                onSubmitted: (_) => _submit(),
+              ),
             ],
-            TextField(
-              controller: _usernameController,
-              focusNode: _usernameFocus,
-              enabled: !_submitting,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.username],
-              decoration: const InputDecoration(
-                labelText: AuthCopy.usernameLabel,
-              ),
-              onSubmitted: (_) => _passwordFocus.requestFocus(),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordController,
-              focusNode: _passwordFocus,
-              enabled: !_submitting,
-              obscureText: _obscurePassword,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.password],
-              decoration: InputDecoration(
-                labelText: AuthCopy.passwordLabel,
-                suffixIcon: IconButton(
-                  tooltip: AuthCopy.passwordToggle,
-                  onPressed: _submitting
-                      ? null
-                      : () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                  icon: Icon(
-                    _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                  ),
-                ),
-              ),
-              onSubmitted: (_) => _submit(),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _submitting ? null : _submit,
-              child: Text(
-                _submitting ? AuthCopy.sending : AuthCopy.loginButton,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              AuthCopy.helpAdmin,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-              ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        if (_errorMessage != null) ...[
+          AuthCallout(
+            icon: Icons.cancel_outlined,
+            message: _errorMessage!,
+          ),
+          const SizedBox(height: 28),
+        ],
+        AuthPrimaryButton(
+          label: _submitting ? AuthCopy.sending : AuthCopy.loginButton,
+          onPressed: _submitting ? null : _submit,
+        ),
+        const SizedBox(height: 24),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            AuthCopy.helpAdmin,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AuthColors.muted,
+              fontSize: 14,
+              height: 1.5,
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

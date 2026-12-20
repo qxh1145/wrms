@@ -93,11 +93,12 @@ class WebAuthLoginLogoutIT {
 					.contentType(MediaType.APPLICATION_JSON)
 					.content(loginJson(username, TEST_CREDENTIAL)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(userId.toString()))
-				.andExpect(jsonPath("$.username").value(username))
-				.andExpect(jsonPath("$.fullName").value(fullName))
-				.andExpect(jsonPath("$.role").value(role.name()))
-				.andExpect(jsonPath("$.mustChangePassword").value(false))
+				.andExpect(jsonPath("$.user.id").value(userId.toString()))
+				.andExpect(jsonPath("$.user.username").value(username))
+				.andExpect(jsonPath("$.user.fullName").value(fullName))
+				.andExpect(jsonPath("$.user.role").value(role.name()))
+				.andExpect(jsonPath("$.user.mustChangePassword").value(false))
+				.andExpect(jsonPath("$.token").doesNotExist())
 				.andExpect(header().exists(HttpHeaders.SET_COOKIE))
 				.andReturn();
 
@@ -129,8 +130,8 @@ class WebAuthLoginLogoutIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(loginJson("  bootstrap.admin  ", TEST_CREDENTIAL)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(bootstrapId.toString()))
-			.andExpect(jsonPath("$.mustChangePassword").value(true));
+			.andExpect(jsonPath("$.user.id").value(bootstrapId.toString()))
+			.andExpect(jsonPath("$.user.mustChangePassword").value(true));
 	}
 
 	@Test
@@ -153,7 +154,7 @@ class WebAuthLoginLogoutIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(loginJson("stale.cookie.user", TEST_CREDENTIAL)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(officerId.toString()));
+			.andExpect(jsonPath("$.user.id").value(officerId.toString()));
 
 		// Unauthenticated GET /me returns 401; idempotent POST /logout with X-Client returns 204 and clears cookie,
 		// while POST /logout without X-Client is rejected with 403 and emits no Set-Cookie (logout CSRF guard).

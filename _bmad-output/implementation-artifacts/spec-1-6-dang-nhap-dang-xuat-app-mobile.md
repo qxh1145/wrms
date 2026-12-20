@@ -20,7 +20,7 @@ context:
 
 **Decisions:**
 - Thời hạn phiên mobile mặc định: giữ `cfrms.auth.mobile-session-ttl: 30d` (đã xác nhận trên nhánh `feat/1-6-mobile-login-logout` trong `application.yaml` và `AuthProperties.DEFAULT_MOBILE_SESSION_TTL`).
-- Logout khi mất mạng / lỗi gọi API: giữ phiên local, báo thử lại; chỉ clear local và về Mobile-1 khi logout API thành công.
+- Logout best-effort (chốt lại theo review 2026-12-20): chỉ khi mất mạng (request không tới server) mới giữ phiên local và báo thử lại; mọi lỗi khác (5xx, 4xx, lỗi xử lý response) vẫn clear local và về Mobile-1.
 - Nút Đăng xuất đặt trên shell/home hiện tại; màn Hồ sơ (Mobile-12) để Story 1.7.
 - Logout luôn chạy được khi máy chưa có FCM token (chỉ revoke session). Khi client gửi device token: chỉ xóa nếu bản ghi vẫn thuộc tài khoản đang logout; nếu token đã gắn lại cho tài khoản khác thì giữ nguyên bản ghi.
 - Bootstrap/cold start: vào Mobile-2 khi `mustChangePassword=true` trên `GET /me` **hoặc** khi `GET /me` trả 403 `PASSWORD_CHANGE_REQUIRED` (kể cả khi body không có cờ).
@@ -57,8 +57,9 @@ context:
 | Buộc đổi MK | `mustChangePassword=true` sau login/bootstrap | Chỉ Mobile-2; Back không thoát được (copy UX) | Lỗi field từ `POST /me/password` |
 | Logout online | Có phiên; có hoặc không FCM; API OK | Revoke session; xóa device_token chỉ khi token vẫn thuộc actor; clear local; về Mobile-1 | Không có FCM vẫn logout OK; token đã thuộc user khác → không xóa |
 | Logout offline | Có phiên; logout API lỗi mạng | Giữ phiên + token local; ở shell; báo thử lại | Không clear local |
+| Logout server lỗi | Có phiên; logout API 5xx/4xx hoặc response lỗi | Clear local; về Mobile-1 (best-effort, ghi log) | Không báo offline |
 | 401 giữa phiên | Admin khóa hoặc hết TTL mobile (30d) | Clear local token → Mobile-1 | Không clear nếu chỉ lỗi mạng |
-| Cold start | Token còn trong secure storage | `GET /me` → chính hoặc Mobile-2; không hỏi MK login nếu phiên hợp lệ | 401 → Mobile-1; 403 `PASSWORD_CHANGE_REQUIRED` → Mobile-2; lỗi mạng giữ token |
+| Cold start | Token còn trong secure storage | `GET /me` → chính hoặc Mobile-2; không hỏi MK login nếu phiên hợp lệ | 401 → Mobile-1; 403 `PASSWORD_CHANGE_REQUIRED` → Mobile-2; lỗi mạng / 5xx / response lỗi giữ token + Thử lại |
 
 </frozen-after-approval>
 
@@ -119,6 +120,7 @@ context:
 - 2026-12-16: Mobile — `AuthSession` + `AuthGate` (Mobile-1/2, bootstrap `GET /me`, 403 `PASSWORD_CHANGE_REQUIRED` → Mobile-2); `HttpDeviceTokenRegistrar`; FCM vẫn `FakePushTokenSource`; nút Đăng xuất trên `ShellHomeScreen`; logout lỗi mạng giữ phiên + SnackBar `mobile.err.offline-action`. Auth HTTP dùng Dio + map (generated `jsonEncode(model)` lỗi encode).
 - 2026-12-16: Kiểm thử — unit Java `MobileLoginLogoutUnitTest` (+ `WebLoginUseCaseTest`, `AuthControllerTest`) PASS với JDK 25. IT `MobileAuthLoginLogoutIT` viết sẵn nhưng chưa chạy (Docker Desktop daemon tắt). Flutter `auth_session_test` + `device_token_registrar_test` PASS (gồm WRONG_PLATFORM, ACCOUNT_LOCKED, logout không FCM, 403 `PASSWORD_CHANGE_REQUIRED`, logout offline). Firebase thật vẫn chờ M6.
 - 2026-12-16 (review patch): `deleteByTokenAndUserId` atomic; OpenAPI `DeviceTokenRequest.minLength=1`; login chỉ WEB/MOBILE; AuthSession giữ token trên 426, trim token, bắt lỗi non-Dio, bootstrap in-flight; thêm unit/widget tests (web omit token, invalid X-Client, login mustChangePassword, changePassword, LOGIN_LOCKED, tap logout).
+- 2026-12-20 (review PR): `ShellScope` mặc định `FakeDeviceTokenRegistrar` (không gửi `fake-fcm-token` lên backend); logout chỉ gửi `deviceToken` khi registrar ghi lên backend (`PushService.backendRegisteredToken`). Logout best-effort: mất mạng giữ phiên, lỗi khác clear local. Phân loại lỗi: chỉ connection/timeout hoặc `SocketException` là mất mạng; lỗi khác ghi log (`dart:developer`, `wrms.auth`); bootstrap 5xx/response lỗi giữ token và hiện `AuthStatus.bootstrapFailed`. `LoginResponse` đổi thành `{ token?, user: MeResponse }` giống `ZaloLoginResponse` (PR #33); web `loginWeb` trả `result.user`; regen TS + Dart. Tách theme `TextButton`/`OutlinedButton` khỏi nút chính. Revert `pubspec.lock` về baseline (nâng package không chủ đích). Literal mật khẩu test Flutter đổi sang tiền tố `test-only-`.
 
 ## Spec Change Log
 

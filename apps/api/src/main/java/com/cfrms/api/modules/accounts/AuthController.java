@@ -97,8 +97,10 @@ public class AuthController {
 		WebLoginUseCase.Outcome outcome = webLoginUseCase.authenticate(request, requestedClient);
 		return switch (outcome) {
 			case WebLoginUseCase.Outcome.Authenticated authenticated -> {
-				LoginResponse body = LoginResponse.from(authenticated.me(),
-					requestedClient.usesBearerToken() ? authenticated.session().rawToken() : null);
+				LoginResponse body = new LoginResponse(
+					requestedClient.usesBearerToken() ? authenticated.session().rawToken() : null,
+					authenticated.me()
+				);
 				if (requestedClient.usesCookie()) {
 					yield ResponseEntity.ok()
 						.header(

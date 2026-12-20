@@ -28,7 +28,7 @@ class AuthGate extends StatelessWidget {
             return const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             );
-          case AuthStatus.bootstrapNetworkError:
+          case AuthStatus.bootstrapFailed:
             return Scaffold(
               body: SafeArea(
                 child: Center(
@@ -39,7 +39,7 @@ class AuthGate extends StatelessWidget {
                       children: [
                         Text(
                           authSession.bootstrapError ??
-                              AuthCopy.bootstrapNetworkError,
+                              AuthCopy.bootstrapFailed,
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 16),

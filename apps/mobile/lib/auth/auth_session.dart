@@ -1,3 +1,6 @@
+import 'dart:developer' as developer;
+import 'dart:io';
+
 import 'package:cfrms_api/cfrms_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -10,10 +13,22 @@ import 'auth_copy.dart';
 
 enum AuthStatus {
   bootstrapping,
-  bootstrapNetworkError,
+  bootstrapFailed,
   unauthenticated,
   mustChangePassword,
   authenticated,
+}
+
+/// Failed `POST /me/password`: per-field messages keyed by request field
+/// (`currentPassword`, `newPassword`) and/or a form-level [message].
+class ChangePasswordFailure {
+  const ChangePasswordFailure({
+    this.message,
+    this.fieldErrors = const {},
+  });
+
+  final String? message;
+  final Map<String, String> fieldErrors;
 }
 
 /// Owns mobile auth bootstrap, login, forced password change, logout, and 401 reset.
@@ -91,17 +106,31 @@ class AuthSession extends ChangeNotifier {
       }
       // Keep token on network errors and force-update (426); shell handles 426 overlay.
       if (statusCode == 426 || _isNetworkError(error)) {
-        _status = AuthStatus.bootstrapNetworkError;
-        _bootstrapError = AuthCopy.bootstrapNetworkError;
-        _safeNotify();
+        _enterBootstrapFailed(AuthCopy.bootstrapNetworkError);
+        return;
+      }
+      // A server fault says nothing about the session, so keep the token and let the user retry.
+      if (statusCode != null && statusCode >= 500) {
+        _logUnexpected('GET /me failed with $statusCode', error, error.stackTrace);
+        _enterBootstrapFailed(AuthCopy.bootstrapFailed);
+        return;
+      }
+      if (statusCode == null) {
+        _logUnexpected('GET /me failed without response', error, error.stackTrace);
+        _enterBootstrapFailed(AuthCopy.bootstrapFailed);
         return;
       }
       await _clearToLogin();
-    } catch (_) {
-      _status = AuthStatus.bootstrapNetworkError;
-      _bootstrapError = AuthCopy.bootstrapNetworkError;
-      _safeNotify();
+    } catch (error, stackTrace) {
+      _logUnexpected('GET /me response could not be handled', error, stackTrace);
+      _enterBootstrapFailed(AuthCopy.bootstrapFailed);
     }
+  }
+
+  void _enterBootstrapFailed(String message) {
+    _status = AuthStatus.bootstrapFailed;
+    _bootstrapError = message;
+    _safeNotify();
   }
 
   /// Login Mobile-1. Returns an error message to show, or null on success.
@@ -128,7 +157,7 @@ class AuthSession extends ChangeNotifier {
         return 'Đăng nhập không thành công. Vui lòng thử lại.';
       }
       await _sessionStore.writeToken(token);
-      await _enterAfterMe(body.mustChangePassword);
+      await _enterAfterMe(body.user.mustChangePassword);
       return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
@@ -144,13 +173,14 @@ class AuthSession extends ChangeNotifier {
         return body.message;
       }
       return 'Đăng nhập không thành công. Vui lòng thử lại.';
-    } catch (_) {
+    } catch (error, stackTrace) {
+      _logUnexpected('Login response could not be handled', error, stackTrace);
       return 'Đăng nhập không thành công. Vui lòng thử lại.';
     }
   }
 
-  /// Forced password change (Mobile-2). Returns error message or null.
-  Future<String?> changePassword({
+  /// Forced password change (Mobile-2). Returns null on success.
+  Future<ChangePasswordFailure?> changePassword({
     required String currentPassword,
     required String newPassword,
   }) async {
@@ -166,25 +196,27 @@ class AuthSession extends ChangeNotifier {
       return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
-        return AuthCopy.offlineAction;
+        return const ChangePasswordFailure(message: AuthCopy.offlineAction);
       }
       final body = shellApiErrorOf(error);
-      final fieldMessage = _firstFieldMessage(body);
-      if (fieldMessage != null) {
-        return fieldMessage;
+      final fieldErrors = _fieldMessages(body);
+      if (fieldErrors.isNotEmpty) {
+        return ChangePasswordFailure(fieldErrors: fieldErrors);
       }
       if (body != null && body.message.isNotEmpty) {
-        return body.message;
+        return ChangePasswordFailure(message: body.message);
       }
-      return 'Đổi mật khẩu không thành công. Vui lòng thử lại.';
-    } catch (_) {
-      return 'Đổi mật khẩu không thành công. Vui lòng thử lại.';
+      return const ChangePasswordFailure(message: AuthCopy.changePasswordFailed);
+    } catch (error, stackTrace) {
+      _logUnexpected('Password change could not be handled', error, stackTrace);
+      return const ChangePasswordFailure(message: AuthCopy.changePasswordFailed);
     }
   }
 
-  /// Logout from shell. Returns offline/error message when local session must stay.
+  /// Best-effort logout from shell. Returns the offline message only when the
+  /// request never reached the server; any other failure still clears locally.
   Future<String?> logout() async {
-    final deviceToken = _pushService.lastToken;
+    final deviceToken = _pushService.backendRegisteredToken;
     try {
       final payload = <String, dynamic>{};
       if (deviceToken != null && deviceToken.isNotEmpty) {
@@ -194,20 +226,16 @@ class AuthSession extends ChangeNotifier {
         '/api/v1/auth/logout',
         data: payload,
       );
-      await _clearToLogin();
-      return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
         return AuthCopy.offlineAction;
       }
-      final body = shellApiErrorOf(error);
-      if (body != null && body.message.isNotEmpty) {
-        return body.message;
-      }
-      return 'Đăng xuất không thành công. Vui lòng thử lại.';
-    } catch (_) {
-      return 'Đăng xuất không thành công. Vui lòng thử lại.';
+      _logUnexpected('Logout failed; clearing local session', error, error.stackTrace);
+    } catch (error, stackTrace) {
+      _logUnexpected('Logout failed; clearing local session', error, stackTrace);
     }
+    await _clearToLogin();
+    return null;
   }
 
   void onUnauthenticated() {
@@ -258,26 +286,41 @@ class AuthSession extends ChangeNotifier {
     }
   }
 
-  static String? _firstFieldMessage(ApiErrorBody? body) {
-    final fields = body?.fields;
-    if (fields == null) {
-      return null;
-    }
-    for (final field in fields) {
+  static Map<String, String> _fieldMessages(ApiErrorBody? body) {
+    final result = <String, String>{};
+    for (final field in body?.fields ?? const <Map<String, dynamic>>[]) {
+      final name = field['field']?.toString();
       final message = field['message']?.toString();
-      if (message != null && message.isNotEmpty) {
-        return message;
+      if (name != null && message != null && message.isNotEmpty) {
+        result.putIfAbsent(name, () => message);
       }
     }
-    return null;
+    return result;
   }
 
   static bool _isNetworkError(DioException error) {
-    return error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout ||
-        (error.type == DioExceptionType.unknown && error.response == null);
+    return switch (error.type) {
+      DioExceptionType.connectionError ||
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.sendTimeout =>
+        true,
+      DioExceptionType.unknown => error.error is SocketException,
+      _ => false,
+    };
+  }
+
+  static void _logUnexpected(
+    String message,
+    Object error,
+    StackTrace? stackTrace,
+  ) {
+    developer.log(
+      message,
+      name: 'wrms.auth',
+      error: error,
+      stackTrace: stackTrace,
+    );
   }
 
   @override

@@ -10,11 +10,9 @@ import 'package:wrms/shell/session/memory_session_store.dart';
 import 'package:wrms/shell/shell_scope.dart';
 
 class _MeAdapter implements HttpClientAdapter {
-  _MeAdapter(this.body, {this.statusCode = 200, this.logoutStatus = 204});
+  _MeAdapter(this.body);
 
   final String body;
-  final int statusCode;
-  final int logoutStatus;
   int logoutCalls = 0;
 
   @override
@@ -28,12 +26,12 @@ class _MeAdapter implements HttpClientAdapter {
   ) async {
     if (options.path.contains('/auth/logout') && options.method == 'POST') {
       logoutCalls++;
-      return ResponseBody.fromString('', logoutStatus);
+      return ResponseBody.fromString('', 204);
     }
     if (options.path.contains('/me') && options.method == 'GET') {
       return ResponseBody.fromString(
         body,
-        statusCode,
+        200,
         headers: {
           Headers.contentTypeHeader: [Headers.jsonContentType],
         },

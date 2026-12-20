@@ -5,22 +5,16 @@
  * Handed-off HTTP contract generated from apps/api (Story 0.6 / AD-1).
  * OpenAPI spec version: v1
  */
-import type { Role } from './role';
+import type { MeResponse } from './meResponse';
 
 /**
  * Login result with optional Bearer token for mobile
  */
 export interface LoginResponse {
-  /** @nullable */
-  fullName: string | null;
-  id: string;
-  mustChangePassword: boolean;
-  role: Role;
   /**
      * Opaque Bearer session token for mobile; omitted for web cookie sessions
      * @nullable
      */
   token?: string | null;
-  /** @nullable */
-  username: string | null;
+  user: MeResponse;
 }

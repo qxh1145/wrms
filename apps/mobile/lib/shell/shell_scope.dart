@@ -70,8 +70,9 @@ class ShellScope {
       onUnauthenticated: onUnauthenticated,
       dio: sharedDio,
     );
-    final registrar =
-        deviceTokenRegistrar ?? HttpDeviceTokenRegistrar(api.dio);
+    // Swap to HttpDeviceTokenRegistrar(api.dio) together with a real FCM
+    // token source in M6; FakePushTokenSource tokens must not reach the API.
+    final registrar = deviceTokenRegistrar ?? FakeDeviceTokenRegistrar();
     return ShellScope(
       baseUrl: baseUrl,
       sessionStore: sessionStore,

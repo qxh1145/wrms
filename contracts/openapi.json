@@ -422,31 +422,16 @@
       "LoginResponse" : {
         "description" : "Login result with optional Bearer token for mobile",
         "properties" : {
-          "fullName" : {
-            "nullable" : true,
-            "type" : "string"
-          },
-          "id" : {
-            "format" : "uuid",
-            "type" : "string"
-          },
-          "mustChangePassword" : {
-            "type" : "boolean"
-          },
-          "role" : {
-            "$ref" : "#/components/schemas/Role"
-          },
           "token" : {
             "description" : "Opaque Bearer session token for mobile; omitted for web cookie sessions",
             "nullable" : true,
             "type" : "string"
           },
-          "username" : {
-            "nullable" : true,
-            "type" : "string"
+          "user" : {
+            "$ref" : "#/components/schemas/MeResponse"
           }
         },
-        "required" : [ "fullName", "id", "mustChangePassword", "role", "username" ],
+        "required" : [ "user" ],
         "type" : "object"
       },
       "LogoutRequest" : {

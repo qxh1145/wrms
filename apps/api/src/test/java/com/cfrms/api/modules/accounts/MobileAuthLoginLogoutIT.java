@@ -108,9 +108,9 @@ class MobileAuthLoginLogoutIT {
 				.content(loginJson("mobile.assignee", TEST_CREDENTIAL)))
 			.andExpect(status().isOk())
 			.andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
-			.andExpect(jsonPath("$.id").value(userId.toString()))
-			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"))
-			.andExpect(jsonPath("$.mustChangePassword").value(false))
+			.andExpect(jsonPath("$.user.id").value(userId.toString()))
+			.andExpect(jsonPath("$.user.role").value("TASK_ASSIGNEE"))
+			.andExpect(jsonPath("$.user.mustChangePassword").value(false))
 			.andExpect(jsonPath("$.token").isString())
 			.andReturn();
 

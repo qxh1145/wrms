@@ -17,6 +17,19 @@ void main() {
 
     expect(registrar.registeredTokens, ['fcm-abc']);
     expect(service.lastToken, 'fcm-abc');
+    expect(service.backendRegisteredToken, isNull);
+  });
+
+  test('backendRegisteredToken is set only for backend registrars', () async {
+    final service = PushService(
+      tokenSource: FakePushTokenSource('fcm-real'),
+      registrar: FakeDeviceTokenRegistrar(registersWithBackend: true),
+      router: NotificationRouter(),
+    );
+
+    await service.syncTokenAfterSession();
+
+    expect(service.backendRegisteredToken, 'fcm-real');
   });
 
   test('duplicate notification id is dropped', () {

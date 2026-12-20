@@ -7,6 +7,7 @@ import 'package:wrms/shell/app_version.dart';
 import 'package:wrms/shell/config/app_config.dart';
 import 'package:wrms/shell/http/force_update_controller.dart';
 import 'package:wrms/shell/http/shell_interceptor.dart';
+import 'package:wrms/shell/push/device_token_registrar.dart';
 import 'package:wrms/shell/session/memory_session_store.dart';
 import 'package:wrms/shell/shell_scope.dart';
 
@@ -107,6 +108,8 @@ void main() {
     );
 
     expect(scope.configSource, isA<HttpAppConfigSource>());
+    expect(scope.deviceTokenRegistrar, isA<FakeDeviceTokenRegistrar>());
+    expect(scope.deviceTokenRegistrar.registersWithBackend, isFalse);
     final config = await scope.configSource.load();
     expect(config.sourceUrl, 'https://git.cfrms.test/wrms');
     expect(config.commit, 'abcdef12');

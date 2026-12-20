@@ -53,7 +53,7 @@ class _WrmsAppState extends State<WrmsApp> {
           final textTheme = ThemeData.light(useMaterial3: true)
               .textTheme
               .apply(bodyColor: _kTextColor, displayColor: _kTextColor);
-          final buttonStyle = ButtonStyle(
+          final primaryButtonStyle = ButtonStyle(
             backgroundColor: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.disabled)) {
                 return _kButtonAccentColor.withValues(alpha: 0.5);
@@ -68,6 +68,27 @@ class _WrmsAppState extends State<WrmsApp> {
             }),
             side: const WidgetStatePropertyAll(BorderSide.none),
           );
+          final secondaryForeground =
+              WidgetStateProperty.resolveWith<Color>((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return _kButtonAccentColor.withValues(alpha: 0.5);
+            }
+            return _kButtonAccentColor;
+          });
+          final textButtonStyle = ButtonStyle(
+            foregroundColor: secondaryForeground,
+          );
+          final outlinedButtonStyle = ButtonStyle(
+            foregroundColor: secondaryForeground,
+            side: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.disabled)) {
+                return BorderSide(
+                  color: _kButtonAccentColor.withValues(alpha: 0.5),
+                );
+              }
+              return const BorderSide(color: _kButtonAccentColor);
+            }),
+          );
 
           return MaterialApp(
             title: 'WRMS',
@@ -75,10 +96,11 @@ class _WrmsAppState extends State<WrmsApp> {
               useMaterial3: true,
               colorScheme: colorScheme,
               textTheme: textTheme,
-              filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
-              elevatedButtonTheme: ElevatedButtonThemeData(style: buttonStyle),
-              outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
-              textButtonTheme: TextButtonThemeData(style: buttonStyle),
+              filledButtonTheme: FilledButtonThemeData(style: primaryButtonStyle),
+              elevatedButtonTheme: ElevatedButtonThemeData(style: primaryButtonStyle),
+              outlinedButtonTheme:
+                  OutlinedButtonThemeData(style: outlinedButtonStyle),
+              textButtonTheme: TextButtonThemeData(style: textButtonStyle),
               inputDecorationTheme: InputDecorationTheme(
                 labelStyle: const TextStyle(color: _kTextColor),
                 floatingLabelStyle: const TextStyle(color: _kTextColor),

@@ -33,6 +33,25 @@ class _ScriptedAdapter implements HttpClientAdapter {
   }
 }
 
+Map<String, dynamic> _loginBody({required bool mustChangePassword}) => {
+      'token': 'session-tok',
+      'user': {
+        'id': '11111111-1111-1111-1111-111111111111',
+        'username': 'assignee',
+        'fullName': 'A',
+        'role': 'TASK_ASSIGNEE',
+        'mustChangePassword': mustChangePassword,
+      },
+    };
+
+ResponseBody _json(Object body, int status) => ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+
 AuthSession _buildSession({
   required MemorySessionStore store,
   required Dio dio,
@@ -133,14 +152,7 @@ void main() {
     final registrar = FakeDeviceTokenRegistrar();
     final adapter = _ScriptedAdapter([
       (_) => ResponseBody.fromString(
-            jsonEncode({
-              'id': '11111111-1111-1111-1111-111111111111',
-              'username': 'assignee',
-              'fullName': 'A',
-              'role': 'TASK_ASSIGNEE',
-              'mustChangePassword': true,
-              'token': 'session-tok',
-            }),
+            jsonEncode(_loginBody(mustChangePassword: true)),
             200,
             headers: {
               Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -157,7 +169,7 @@ void main() {
     );
     await session.bootstrap();
 
-    final error = await session.login(username: 'assignee', password: 'secret');
+    final error = await session.login(username: 'assignee', password: 'test-only-pass');
 
     expect(error, isNull);
     expect(session.status, AuthStatus.mustChangePassword);
@@ -186,8 +198,8 @@ void main() {
     // Simulate Mobile-2 without going through bootstrap GET /me.
     expect(
       await session.changePassword(
-        currentPassword: 'old-secret',
-        newPassword: 'new-secret1',
+        currentPassword: 'test-only-old',
+        newPassword: 'test-only-new1',
       ),
       isNull,
     );
@@ -195,19 +207,43 @@ void main() {
     expect(registrar.registeredTokens, ['fcm-after']);
   });
 
+  test('changePassword maps server field errors per field', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({
+            'code': 'VALIDATION_FAILED',
+            'message': 'Dữ liệu không hợp lệ.',
+            'fields': [
+              {
+                'field': 'currentPassword',
+                'message': 'Mật khẩu hiện tại không đúng.',
+              },
+            ],
+          }, 400),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+
+    final failure = await session.changePassword(
+      currentPassword: 'test-only-old',
+      newPassword: 'test-only-new1',
+    );
+
+    expect(failure, isNotNull);
+    expect(failure!.fieldErrors, {
+      'currentPassword': 'Mật khẩu hiện tại không đúng.',
+    });
+    expect(failure.message, isNull);
+    expect(session.status, isNot(AuthStatus.authenticated));
+  });
+
   test('login stores token and syncs FCM after password gate', () async {
     final store = MemorySessionStore();
     final registrar = FakeDeviceTokenRegistrar();
     final adapter = _ScriptedAdapter([
       (_) => ResponseBody.fromString(
-            jsonEncode({
-              'id': '11111111-1111-1111-1111-111111111111',
-              'username': 'assignee',
-              'fullName': 'A',
-              'role': 'TASK_ASSIGNEE',
-              'mustChangePassword': false,
-              'token': 'session-tok',
-            }),
+            jsonEncode(_loginBody(mustChangePassword: false)),
             200,
             headers: {
               Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -223,7 +259,7 @@ void main() {
       tokenSource: FakePushTokenSource('fcm-1'),
     );
 
-    final error = await session.login(username: 'assignee', password: 'secret');
+    final error = await session.login(username: 'assignee', password: 'test-only-pass');
 
     expect(error, isNull);
     expect(session.status, AuthStatus.authenticated);
@@ -266,7 +302,11 @@ void main() {
     ]);
     final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
     dio.httpClientAdapter = adapter;
-    final session = _buildSession(store: store, dio: dio);
+    final session = _buildSession(
+      store: store,
+      dio: dio,
+      registrar: FakeDeviceTokenRegistrar(registersWithBackend: true),
+    );
     await session.pushService.syncTokenAfterSession();
     session.debugMarkAuthenticated();
 
@@ -292,8 +332,97 @@ void main() {
 
     await session.bootstrap();
 
-    expect(session.status, AuthStatus.bootstrapNetworkError);
+    expect(session.status, AuthStatus.bootstrapFailed);
+    expect(session.bootstrapError, AuthCopy.bootstrapNetworkError);
     expect(await store.readToken(), 'tok');
+  });
+
+  test('bootstrap 5xx keeps token without network copy', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({'code': 'INTERNAL_ERROR', 'message': 'boom'}, 500),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+
+    await session.bootstrap();
+
+    expect(session.status, AuthStatus.bootstrapFailed);
+    expect(session.bootstrapError, AuthCopy.bootstrapFailed);
+    expect(await store.readToken(), 'tok');
+  });
+
+  test('bootstrap malformed /me body is not reported as offline', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({'unexpected': true}, 200),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+
+    await session.bootstrap();
+
+    expect(session.status, AuthStatus.bootstrapFailed);
+    expect(session.bootstrapError, AuthCopy.bootstrapFailed);
+    expect(await store.readToken(), 'tok');
+  });
+
+  test('logout 5xx still clears local session (best-effort)', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({'code': 'INTERNAL_ERROR', 'message': 'boom'}, 500),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    session.debugMarkAuthenticated();
+
+    final error = await session.logout();
+
+    expect(error, isNull);
+    expect(await store.readToken(), isNull);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  test('logout non-network Dio failure clears local session', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => throw DioException(
+            requestOptions: RequestOptions(path: '/api/v1/auth/logout'),
+            type: DioExceptionType.unknown,
+            error: const FormatException('bad payload'),
+          ),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    session.debugMarkAuthenticated();
+
+    final error = await session.logout();
+
+    expect(error, isNull);
+    expect(await store.readToken(), isNull);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  test('logout never sends placeholder FCM token kept only locally', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (options) {
+        expect((options.data as Map).containsKey('deviceToken'), isFalse);
+        return ResponseBody.fromString('', 204);
+      },
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    await session.pushService.syncTokenAfterSession();
+    session.debugMarkAuthenticated();
+
+    expect(await session.logout(), isNull);
+    expect(session.status, AuthStatus.unauthenticated);
   });
 
   test('login WRONG_PLATFORM keeps login and shows ApiError message', () async {
@@ -315,7 +444,7 @@ void main() {
     final session = _buildSession(store: store, dio: dio);
     await session.bootstrap();
 
-    final error = await session.login(username: 'officer', password: 'secret');
+    final error = await session.login(username: 'officer', password: 'test-only-pass');
 
     expect(error, 'Tài khoản này dùng trên web.');
     expect(session.status, AuthStatus.unauthenticated);
@@ -341,7 +470,7 @@ void main() {
     final session = _buildSession(store: store, dio: dio);
     await session.bootstrap();
 
-    final error = await session.login(username: 'locked', password: 'secret');
+    final error = await session.login(username: 'locked', password: 'test-only-pass');
 
     expect(error, 'Tạm khóa đăng nhập 15 phút.');
     expect(session.status, AuthStatus.unauthenticated);
@@ -367,7 +496,7 @@ void main() {
     final session = _buildSession(store: store, dio: dio);
     await session.bootstrap();
 
-    final error = await session.login(username: 'locked', password: 'secret');
+    final error = await session.login(username: 'locked', password: 'test-only-pass');
 
     expect(error, 'Tài khoản đã bị khóa.');
     expect(session.status, AuthStatus.unauthenticated);

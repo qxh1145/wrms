@@ -139,7 +139,7 @@ class MobileLoginLogoutUnitTest {
 		assertThat(response.getHeaders().get(HttpHeaders.SET_COOKIE)).isNull();
 		assertThat(response.getBody()).isNotNull();
 		assertThat(response.getBody().token()).isEqualTo("bearer-token");
-		assertThat(response.getBody().role()).isEqualTo(Role.TASK_ASSIGNEE);
+		assertThat(response.getBody().user().role()).isEqualTo(Role.TASK_ASSIGNEE);
 	}
 
 	@Test

@@ -33,12 +33,19 @@ class PushService {
 
   String? lastToken;
 
-  /// Call once a session exists (Story 0.14 AC / Story 1.6 will own login timing).
+  /// Token the backend currently holds for this device; null when nothing was
+  /// registered remotely (e.g. fake registrar before M6).
+  String? backendRegisteredToken;
+
+  /// Call once a session exists (Story 0.14 AC / Story 1.6 owns login timing).
   Future<void> syncTokenAfterSession() async {
     final token = await _tokenSource.getToken();
     lastToken = token;
     if (token != null && token.isNotEmpty) {
       await _registrar.register(token);
+      if (_registrar.registersWithBackend) {
+        backendRegisteredToken = token;
+      }
     }
   }
 
