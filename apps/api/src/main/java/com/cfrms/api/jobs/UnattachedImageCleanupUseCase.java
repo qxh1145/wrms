@@ -37,7 +37,11 @@ public class UnattachedImageCleanupUseCase {
 	}
 
 	public int cleanExpiredUploads() {
-		JobExecutionResult result = jobExecutor.executeLocked(
+		return cleanExpiredUploadsWithResult().processedCount();
+	}
+
+	public JobExecutionResult cleanExpiredUploadsWithResult() {
+		return jobExecutor.executeLocked(
 			JobAdvisoryLock.UNATTACHED_IMAGE_CLEANUP,
 			batchLimit -> {
 				int ttlHours = settingsService.getInt(SettingKey.UNATTACHED_UPLOAD_TTL_HOURS);
@@ -50,6 +54,5 @@ public class UnattachedImageCleanupUseCase {
 				return expiredIds.size();
 			}
 		);
-		return result.processedCount();
 	}
 }
