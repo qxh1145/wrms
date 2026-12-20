@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { getConfig } from "@cfrms/api-client";
+import { getBuildCommit } from "../config/env.js";
 import { openExternalLink } from "../zalo/open-link.js";
 
 /**
@@ -93,12 +94,27 @@ export function AboutPanel() {
 
   const hasSource =
     typeof state.sourceUrl === "string" && state.sourceUrl.trim() !== "";
+  const buildCommit = getBuildCommit();
+  const hasServerCommit =
+    typeof state.commit === "string" && state.commit.trim() !== "";
+  const isCommitMismatch =
+    hasServerCommit && buildCommit !== "local-dev" && state.commit !== buildCommit;
+  const isCommitMatch = hasServerCommit && state.commit === buildCommit;
 
   return (
     <section aria-label="Giới thiệu">
       <p style={{ margin: "0 0 8px" }}>
-        Phiên bản (commit): <code>{state.commit || "(trống)"}</code>
+        Phiên bản máy chủ (commit): <code>{state.commit || "(trống)"}</code>
       </p>
+      <p style={{ margin: "0 0 8px" }}>
+        Phiên bản ứng dụng (build): <code>{buildCommit}</code>
+        {isCommitMatch ? " (khớp với máy chủ)" : null}
+      </p>
+      {isCommitMismatch ? (
+        <p style={{ margin: "0 0 8px", color: "#8B1E1E", fontSize: 14 }}>
+          Lệch commit giữa Mini App và máy chủ.
+        </p>
+      ) : null}
       {hasSource ? (
         <p style={{ margin: "0 0 8px" }}>
           <button type="button" onClick={onOpenSource}>

@@ -8,6 +8,8 @@ import 'shell/app_version.dart';
 import 'shell/session/secure_session_store.dart';
 import 'shell/shell_scope.dart';
 
+export 'shell/app_version.dart' show kBuildCommit;
+
 /// Default API base for local Compose / emulator → host loopback.
 const String kDefaultApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',

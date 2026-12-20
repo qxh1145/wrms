@@ -1,9 +1,16 @@
 # Activated with SPRING_PROFILES_ACTIVE=local (Docker Compose local stack).
 # Datasource credentials come from environment variables — see deploy/.env.example.
-# Demo and pilot profiles will be added in later stories; keep them separate.
+# Demo profile lives in application-demo.yaml; pilot is outside v1 scope.
 
 server:
   port: ${SERVER_PORT:8080}
+
+# AD-22 rule 2: local allows Mini App over ngrok plus localhost web dev.
+cfrms:
+  cors:
+    allowed-origins: ${CFRMS_CORS_ALLOWED_ORIGINS:https://h5.zdn.vn,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000}
+    allowed-headers: ${CFRMS_CORS_ALLOWED_HEADERS:Authorization,Content-Type,X-Client,X-App-Version,Idempotency-Key,ngrok-skip-browser-warning}
+    allow-credentials: false
 
 # AD-26 rule 4: springdoc documentation endpoints only in local (and test profile).
 springdoc:

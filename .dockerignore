@@ -1,0 +1,16 @@
+.git
+.github
+_bmad-output
+**/node_modules
+**/target
+**/dist
+**/www
+**/build
+**/.venv
+**/.dart_tool
+deploy/.env
+deploy/.env.*
+!**/.env.example
+!deploy/secrets.example
+*.log
+*.apk
