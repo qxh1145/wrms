@@ -12,7 +12,8 @@ usage() {
   cat >&2 <<'EOF'
 Usage: deploy/deploy.sh [commit_sha]
 
-Deploys a commit that is already published on origin/main to the demo Docker Compose stack.
+Deploys a commit that is already published on origin/<branch> (default: main,
+override via CFRMS_DEPLOY_BRANCH) to the demo Docker Compose stack.
 If services/ai installs ultralytics, verifies that CFRMS_SOURCE_URL is public and AGPL-3.0 LICENSE exists.
 EOF
 }
@@ -22,14 +23,15 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-TARGET_REF="${1:-origin/main}"
-
 if [[ -f "$ENV_FILE" ]]; then
   set -a
   # shellcheck disable=SC1090
   source "$ENV_FILE"
   set +a
 fi
+
+DEPLOY_BRANCH="${CFRMS_DEPLOY_BRANCH:-main}"
+TARGET_REF="${1:-origin/${DEPLOY_BRANCH}}"
 
 require_non_empty() {
   local name="$1"
@@ -47,6 +49,7 @@ require_non_empty "CFRMS_DB_USER"
 require_non_empty "CFRMS_DB_PASSWORD"
 require_non_empty "CFRMS_INITIAL_ADMIN_USERNAME"
 require_non_empty "CFRMS_INITIAL_ADMIN_PASSWORD"
+require_non_empty "CFRMS_ZALO_APP_SECRET"
 
 if [[ -n "${CFRMS_VERIFY_USERNAME:-}" && -z "${CFRMS_VERIFY_PASSWORD:-}" ]] \
   || [[ -z "${CFRMS_VERIFY_USERNAME:-}" && -n "${CFRMS_VERIFY_PASSWORD:-}" ]]; then
@@ -74,15 +77,21 @@ if [[ ! "$CFRMS_SOURCE_URL" =~ ^https?:// ]]; then
   exit 1
 fi
 
-cd "$REPO_ROOT"
-
-if ! git fetch --prune origin main; then
-  echo "ERROR: Failed to fetch origin/main." >&2
+if [[ "$DEPLOY_BRANCH" == -* || ! "$DEPLOY_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] \
+  || ! git check-ref-format --branch "$DEPLOY_BRANCH" >/dev/null 2>&1; then
+  echo "ERROR: Invalid CFRMS_DEPLOY_BRANCH '$DEPLOY_BRANCH'." >&2
   exit 1
 fi
 
-if ! git rev-parse --verify "refs/remotes/origin/main^{commit}" >/dev/null 2>&1; then
-  echo "ERROR: origin/main ref not found." >&2
+cd "$REPO_ROOT"
+
+if ! git fetch --prune origin "$DEPLOY_BRANCH"; then
+  echo "ERROR: Failed to fetch origin/${DEPLOY_BRANCH}." >&2
+  exit 1
+fi
+
+if ! git rev-parse --verify "refs/remotes/origin/${DEPLOY_BRANCH}^{commit}" >/dev/null 2>&1; then
+  echo "ERROR: origin/${DEPLOY_BRANCH} ref not found." >&2
   exit 1
 fi
 
@@ -91,8 +100,8 @@ if ! RESOLVED_SHA="$(git rev-parse --verify "${TARGET_REF}^{commit}" 2>/dev/null
   exit 1
 fi
 
-if ! git merge-base --is-ancestor "$RESOLVED_SHA" "refs/remotes/origin/main"; then
-  echo "ERROR: Commit '$RESOLVED_SHA' is not on origin/main. Refusing to deploy unpublished commit." >&2
+if ! git merge-base --is-ancestor "$RESOLVED_SHA" "refs/remotes/origin/${DEPLOY_BRANCH}"; then
+  echo "ERROR: Commit '$RESOLVED_SHA' is not on origin/${DEPLOY_BRANCH}. Refusing to deploy unpublished commit." >&2
   exit 1
 fi
 
@@ -231,7 +240,7 @@ if [[ -n "${CFRMS_VERIFY_USERNAME:-}" && -n "${CFRMS_VERIFY_PASSWORD:-}" ]]; the
   escaped_user="$(json_escape "$CFRMS_VERIFY_USERNAME")"
   escaped_pass="$(json_escape "$CFRMS_VERIFY_PASSWORD")"
   login_payload="{\"username\":\"${escaped_user}\",\"password\":\"${escaped_pass}\"}"
-  if ! curl -fsS --max-time 10 -c "$cookie_jar" -H "Content-Type: application/json" -H "X-Client: web" -d "$login_payload" "https://${CFRMS_DOMAIN}/api/v1/auth/login" >/dev/null; then
+  if ! printf '%s' "$login_payload" | curl -fsS --max-time 10 -c "$cookie_jar" -H "Content-Type: application/json" -H "X-Client: web" --data-binary @- "https://${CFRMS_DOMAIN}/api/v1/auth/login" >/dev/null; then
     echo "ERROR: Verification login to https://${CFRMS_DOMAIN}/api/v1/auth/login failed." >&2
     exit 1
   fi

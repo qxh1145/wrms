@@ -39,10 +39,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate demo Docker Compose config (only port 443 published)
+      - name: Validate demo Docker Compose config (only ports 80 and 443 published)
         env:
           CFRMS_DOMAIN: demo.example.vn
-          CFRMS_SOURCE_URL: https://github.com/cfrms/wrms
+          CFRMS_SOURCE_URL: https://github.com/qxh1145/wrms
           CFRMS_COMMIT: 0123456789abcdef0123456789abcdef01234567
           CFRMS_SIGNING_SECRET: ci-compose-check-placeholder
           CFRMS_DB_NAME: cfrms
@@ -50,11 +50,12 @@ jobs:
           CFRMS_DB_PASSWORD: ci-compose-check-placeholder
           CFRMS_INITIAL_ADMIN_USERNAME: admin
           CFRMS_INITIAL_ADMIN_PASSWORD: ci-compose-check-placeholder
+          CFRMS_ZALO_APP_SECRET: ci-compose-check-placeholder
         run: |
           docker compose -f deploy/compose.demo.yaml config --quiet
-          published_ports="$(docker compose -f deploy/compose.demo.yaml config | awk '/published:/ {print $2}' | tr -d '\"' | sort -u)"
-          if [[ "$published_ports" != "443" ]]; then
-            echo "ERROR: Expected only port 443 published in compose.demo.yaml, found: $published_ports" >&2
+          published_ports="$(docker compose -f deploy/compose.demo.yaml config | awk '/published:/ {print $2}' | tr -d '\"' | sort -un | paste -sd, -)"
+          if [[ "$published_ports" != "80,443" ]]; then
+            echo "ERROR: Expected only ports 80 and 443 published in compose.demo.yaml, found: $published_ports" >&2
             exit 1
           fi
 

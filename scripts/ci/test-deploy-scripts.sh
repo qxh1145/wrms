@@ -40,6 +40,18 @@ grep -qE '^RESTIC_REPOSITORY=$' "$REPO_ROOT/deploy/secrets.example" \
   || fail "RESTIC_REPOSITORY must be blank in deploy/secrets.example"
 grep -qE '^CFRMS_DOMAIN=$' "$REPO_ROOT/deploy/secrets.example" \
   || fail "CFRMS_DOMAIN must be blank in deploy/secrets.example"
+grep -qE '^CFRMS_SOURCE_URL=https://github\.com/qxh1145/wrms$' "$REPO_ROOT/deploy/secrets.example" \
+  || fail "CFRMS_SOURCE_URL must point to https://github.com/qxh1145/wrms in deploy/secrets.example"
+! grep -qE '^CFRMS_ZALO_APP_ID=' "$REPO_ROOT/deploy/secrets.example" \
+  || fail "Unused CFRMS_ZALO_APP_ID should not be in deploy/secrets.example"
+(
+  set -a
+  # shellcheck disable=SC1090
+  source "$REPO_ROOT/deploy/secrets.example"
+  set +a
+  [[ "$CFRMS_INITIAL_ADMIN_FULL_NAME" == "Quản trị viên hệ thống" ]] \
+    || exit 1
+) || fail "deploy/secrets.example must be sourceable by bash"
 echo "PASS: deploy/demo-accounts.md and deploy/secrets.example hygiene checks"
 
 # 2. Prepare an isolated git repo with local bare 'origin' remote + mock tools
@@ -74,7 +86,14 @@ git -C "$WORK_DIR" commit -m "main base commit" >/dev/null
 git -C "$WORK_DIR" push -u origin main >/dev/null 2>&1
 MAIN_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
 
-git -C "$WORK_DIR" checkout -b unmerged-feature >/dev/null 2>&1
+git -C "$WORK_DIR" checkout -b develop >/dev/null 2>&1
+echo "# develop commit" >> "$WORK_DIR/README.md"
+git -C "$WORK_DIR" add README.md
+git -C "$WORK_DIR" commit -m "develop commit" >/dev/null
+git -C "$WORK_DIR" push -u origin develop >/dev/null 2>&1
+DEVELOP_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
+
+git -C "$WORK_DIR" checkout -b unmerged-feature main >/dev/null 2>&1
 echo "# unpublished change" >> "$WORK_DIR/README.md"
 git -C "$WORK_DIR" add README.md
 git -C "$WORK_DIR" commit -m "unpublished commit" >/dev/null
@@ -141,6 +160,10 @@ if [[ "$url" == *"/api/v1/health"* ]]; then
   exit 0
 fi
 if [[ "$url" == *"/api/v1/auth/login"* ]]; then
+  stdin_body="$(cat)"
+  if [[ "$*" == *"--data-binary @-"* ]]; then
+    echo "curl-stdin $stdin_body" >> "$MOCK_LOG"
+  fi
   echo '{"role":"ADMIN"}'
   exit 0
 fi
@@ -212,13 +235,14 @@ export DEPLOY_HEALTH_INTERVAL=0
 
 base_deploy_env() {
   export CFRMS_DOMAIN="demo.example.vn"
-  export CFRMS_SOURCE_URL="https://github.com/cfrms/wrms"
+  export CFRMS_SOURCE_URL="https://github.com/qxh1145/wrms"
   export CFRMS_SIGNING_SECRET="test-signing-secret"
   export CFRMS_DB_NAME="cfrms"
   export CFRMS_DB_USER="cfrms"
   export CFRMS_DB_PASSWORD="test-db-password"
   export CFRMS_INITIAL_ADMIN_USERNAME="admin"
   export CFRMS_INITIAL_ADMIN_PASSWORD="test-admin-password"
+  export CFRMS_ZALO_APP_SECRET="test-zalo-app-secret"
   export CFRMS_VERIFY_USERNAME="admin"
   export CFRMS_VERIFY_PASSWORD="test-admin-password"
 }
@@ -255,6 +279,21 @@ grep -q "docker compose -f $WORK_DIR/deploy/compose.demo.yaml up -d --build" "$M
   || fail "deploy.sh did not run docker compose up"
 grep -q "https://demo.example.vn/" "$MOCK_LOG" \
   || fail "deploy.sh did not check https://demo.example.vn/ web SPA"
+! grep -qE '^curl .*test-admin-password' "$MOCK_LOG" \
+  || fail "deploy.sh must not pass verify password on curl command line"
+grep -qE '^curl-stdin .*"password":"test-admin-password"' "$MOCK_LOG" \
+  || fail "deploy.sh must pass login JSON payload via curl stdin (--data-binary @-)"
+
+# 6b. Test deploy.sh supports CFRMS_DEPLOY_BRANCH=develop and rejects invalid branch names
+: > "$MOCK_LOG"
+base_deploy_env
+CFRMS_DEPLOY_BRANCH="-bad" assert_fails "deploy.sh rejects invalid CFRMS_DEPLOY_BRANCH" \
+  bash "$WORK_DIR/deploy/deploy.sh" "$DEVELOP_SHA"
+assert_fails "deploy.sh rejects develop-only commit when CFRMS_DEPLOY_BRANCH defaults to main" \
+  bash "$WORK_DIR/deploy/deploy.sh" "$DEVELOP_SHA"
+MOCK_REPO_PRIVATE=false CFRMS_DEPLOY_BRANCH="develop" assert_succeeds "deploy.sh deploys valid origin/develop commit when CFRMS_DEPLOY_BRANCH=develop" \
+  bash "$WORK_DIR/deploy/deploy.sh" "$DEVELOP_SHA"
+git -C "$WORK_DIR" checkout --quiet "$MAIN_SHA"
 
 # 7. Test backup.sh stops when demo-accounts.md has BACKUP_KEY_HOLDERS_STATUS: PENDING or missing DESIGNATED
 : > "$MOCK_LOG"
@@ -319,10 +358,13 @@ MOCK_FAIL_PURGE=1 assert_fails "restore.sh stops before starting api/caddy when 
   bash "$WORK_DIR/deploy/restore.sh" latest
 ! grep -q "up -d ai api caddy" "$MOCK_LOG" || fail "api/caddy must not start when purge fails"
 
-# 12. Test restore.sh full sequence: tag/host restic snapshots+restore -> find delete -> purge -> start api/caddy
+# 12. Test restore.sh full sequence with unset CFRMS_COMMIT (resolved via git rev-parse HEAD)
 : > "$MOCK_LOG"
-assert_succeeds "restore.sh restores DB + uploads and runs purge before opening API" \
-  bash "$WORK_DIR/deploy/restore.sh" latest
+(
+  unset CFRMS_COMMIT
+  assert_succeeds "restore.sh resolves CFRMS_COMMIT from HEAD, restores DB + uploads, and runs purge before opening API" \
+    bash "$WORK_DIR/deploy/restore.sh" latest
+)
 
 grep -q "restic snapshots --tag cfrms-demo --host cfrms-demo --latest 1 --json" "$MOCK_LOG" \
   || fail "restore.sh missing --tag/--host --latest 1 restic snapshots check"
@@ -352,6 +394,9 @@ rm -f "$WORK_DIR/dirty-untracked.txt"
 assert_fails "build-clients.sh rejects unpublished commit" \
   bash "$WORK_DIR/deploy/build-clients.sh" "$UNPUBLISHED_SHA"
 
+assert_fails "build-clients.sh rejects develop-only commit when CFRMS_DEPLOY_BRANCH defaults to main" \
+  bash "$WORK_DIR/deploy/build-clients.sh" "$DEVELOP_SHA"
+
 : > "$MOCK_LOG"
 assert_succeeds "build-clients.sh builds Mini App and APK with exact deployed SHA and HTTPS domain" \
   bash "$WORK_DIR/deploy/build-clients.sh" "$MAIN_SHA"
@@ -359,5 +404,11 @@ grep -q "VITE_API_BASE=https://demo.example.vn VITE_BUILD_COMMIT=${MAIN_SHA} VIT
   || fail "build-clients.sh did not pass expected VITE_* env vars to pnpm"
 grep -q "flutter build apk --release --dart-define=API_BASE_URL=https://demo.example.vn --dart-define=BUILD_COMMIT=${MAIN_SHA}" "$MOCK_LOG" \
   || fail "build-clients.sh did not pass expected --dart-define flags to flutter"
+
+: > "$MOCK_LOG"
+git -C "$WORK_DIR" checkout --quiet "$DEVELOP_SHA"
+CFRMS_DEPLOY_BRANCH="develop" assert_succeeds "build-clients.sh builds commit on origin/develop when CFRMS_DEPLOY_BRANCH=develop" \
+  bash "$WORK_DIR/deploy/build-clients.sh" "$DEVELOP_SHA"
+git -C "$WORK_DIR" checkout --quiet "$MAIN_SHA"
 
 echo "ALL DEPLOY/BACKUP/RESTORE/CLIENT SCRIPT CHECKS PASSED."

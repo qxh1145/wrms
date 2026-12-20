@@ -118,9 +118,9 @@ Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.loca
 
 | Service | Network | Public Ports | Notes |
 | --- | --- | --- | --- |
-| `caddy` | `demo_edge` (`172.30.10.10`) | `443:443` only | Serves `@cfrms/web` SPA `/` and proxies `/api/*` to `api:8080`. Never mounts or serves storage. |
+| `caddy` | `demo_edge` (`172.30.10.10`) | `80:80`, `443:443` | Serves `@cfrms/web` SPA `/` and proxies `/api/*` to `api:8080`. Port 80 redirects HTTP → HTTPS and supports HTTP-01 certificate challenges. Never mounts or serves storage. |
 | `api` | `demo_edge`, `demo_internal` | None | Spring Boot `demo` profile, JSON stdout logs with `requestId`, CORS `https://h5.zdn.vn` only (no credentials), springdoc disabled, trusts `X-Forwarded-For` only from Caddy `172.30.10.10/32`, uploads stored in `cfrms_demo_uploads`. |
-| `ai` | `demo_internal` (`internal: true`) | None | FastAPI AI Module on internal network only. |
+| `ai` | `demo_internal` (`internal: true`) | None | FastAPI AI Module on internal network only. Mounts `${CFRMS_AI_WEIGHTS_DIR:-./models}` read-only at `/models`. |
 | `postgres` | `demo_internal` (`internal: true`) | None | PostgreSQL 18 on internal network only (`cfrms_demo_pgdata`). |
 
 ### Required external inputs
@@ -130,11 +130,19 @@ Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.loca
    - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, Google Maps, FCM).
 2. Review `deploy/demo-accounts.md` for platform account roles (AD-26), GCP budget/alert status, and backup key holder designation.
 
+### Optional: install YOLOv8n model weights
+
+Because `demo_internal` is `internal: true`, the `ai` container cannot download weights at runtime. To enable YOLO inference:
+
+1. Copy the trained weights file (e.g. `best.pt`) into `deploy/models/best.pt` on the VPS (gitignored), or place it in an external directory and set `CFRMS_AI_WEIGHTS_DIR=/path/to/models`.
+2. Set `CFRMS_AI_YOLO_WEIGHTS=/models/best.pt` in `.env.demo`.
+3. Leave `CFRMS_AI_YOLO_WEIGHTS` empty to start the AI service without a model (`GET /health` returns `"modelVersion": null`).
+
 ### Validate Compose configuration
 
 ```bash
 CFRMS_DOMAIN=demo.example.vn \
-CFRMS_SOURCE_URL=https://github.com/cfrms/wrms \
+CFRMS_SOURCE_URL=https://github.com/qxh1145/wrms \
 CFRMS_COMMIT=0123456789abcdef0123456789abcdef01234567 \
 CFRMS_SIGNING_SECRET=example \
 CFRMS_DB_NAME=cfrms \
@@ -142,22 +150,46 @@ CFRMS_DB_USER=cfrms \
 CFRMS_DB_PASSWORD=example \
 CFRMS_INITIAL_ADMIN_USERNAME=admin \
 CFRMS_INITIAL_ADMIN_PASSWORD=example \
+CFRMS_ZALO_APP_SECRET=example \
 docker compose -f deploy/compose.demo.yaml config
 ```
 
-Only port `443` is published.
+Only ports `80` (HTTP→HTTPS redirect / HTTP-01) and `443` (HTTPS) are published.
 
-### Deploy a commit from `origin/main`
+### Deploy a commit from `origin/<branch>` (default: `main`)
 
 ```bash
 DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/deploy.sh <commit_sha>
 ```
 
-Fail-fast checks enforced by `deploy/deploy.sh`:
+Fail-fast checks enforced by `deploy/deploy.sh` (and mirrored by `deploy/build-clients.sh`):
 - Rejects missing required configuration/secrets before modifying Git or containers.
-- Verifies `<commit_sha>` exists on `origin/main`.
+- Verifies `<commit_sha>` exists on `origin/${CFRMS_DEPLOY_BRANCH:-main}` (rejects invalid branch names).
 - When `services/ai` installs `ultralytics`, verifies root `LICENSE` is AGPL-3.0 and `CFRMS_SOURCE_URL` is publicly accessible.
 - Injects `CFRMS_COMMIT` into `api` and verifies `/api/v1/health` (and `/api/v1/config` when verify credentials are provided).
+
+#### Branch strategy while `main` only has the initial skeleton
+
+Currently `origin/main` only holds the 11/11 skeleton without application code or root `LICENSE`. You have two supported options:
+
+1. **Deploy directly from `develop` during demo bring-up** (no changes to `main` yet):
+   ```bash
+   CFRMS_DEPLOY_BRANCH=develop DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/deploy.sh <commit_sha>
+   CFRMS_DEPLOY_BRANCH=develop DEPLOY_ENV_FILE=/path/to/.env.demo bash deploy/build-clients.sh <commit_sha>
+   ```
+   (Or set `CFRMS_DEPLOY_BRANCH=develop` in `.env.demo`.)
+2. **Promote `develop` → `main` for release deploys** (default `CFRMS_DEPLOY_BRANCH=main`):
+   - Bring application code from `develop` onto `main` **without** internal planning/agent directories (`_bmad`, `_bmad-output`, `.agent`, `.agents`, `.claude`, `.cursor`, `HUONG-DAN-BMAD.md`, `handoff`).
+   - **Keep root `LICENSE` (AGPL-3.0)** on `main` — `deploy.sh` requires `${sha}:LICENSE` whenever `services/ai` installs `ultralytics`.
+   - Example promotion flow (from a clean checkout of `main`):
+     ```bash
+     git checkout main
+     git checkout origin/develop -- .
+     git rm -r --ignore-unmatch _bmad _bmad-output .agent .agents .claude .cursor HUONG-DAN-BMAD.md handoff
+     test -f LICENSE && grep -Fq "GNU AFFERO GENERAL PUBLIC LICENSE" LICENSE
+     git commit -m "chore(release): promote develop to main (exclude BMAD artifacts, keep AGPL LICENSE)"
+     ```
+     (Verify the diff before pushing to `origin/main`.)
 
 ### Build Mini App and Android APK from the exact same SHA
 

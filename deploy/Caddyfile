@@ -1,7 +1,3 @@
-{
-	auto_https disable_redirects
-}
-
 {$CFRMS_DOMAIN} {
 	encode zstd gzip
 

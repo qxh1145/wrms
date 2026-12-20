@@ -88,19 +88,21 @@ jobs:
         run: flutter test
 
       - name: Build release APK
+        env:
+          API_BASE_URL: ${{ inputs.api_base_url }}
+          BUILD_COMMIT: ${{ github.sha }}
         run: |
-          API_BASE="${{ inputs.api_base_url }}"
-          if [[ -n "$API_BASE" ]]; then
-            if [[ "$API_BASE" != https://* ]]; then
+          if [[ -n "$API_BASE_URL" ]]; then
+            if [[ "$API_BASE_URL" != https://* ]]; then
               echo "ERROR: api_base_url must use https:// for demo APK builds" >&2
               exit 1
             fi
             flutter build apk --release \
-              --dart-define="API_BASE_URL=$API_BASE" \
-              --dart-define="BUILD_COMMIT=${{ github.sha }}"
+              --dart-define="API_BASE_URL=$API_BASE_URL" \
+              --dart-define="BUILD_COMMIT=$BUILD_COMMIT"
           else
             flutter build apk --release \
-              --dart-define="BUILD_COMMIT=${{ github.sha }}"
+              --dart-define="BUILD_COMMIT=$BUILD_COMMIT"
           fi
 
       - name: Upload APK

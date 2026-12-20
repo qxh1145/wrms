@@ -12,6 +12,7 @@ if [[ -f "$ENV_FILE" ]]; then
   set +a
 fi
 
+DEPLOY_BRANCH="${CFRMS_DEPLOY_BRANCH:-main}"
 TARGET_REF="${1:-HEAD}"
 
 if [[ -z "${CFRMS_DOMAIN:-}" ]]; then
@@ -31,10 +32,16 @@ if [[ -n "$(git status --porcelain -- ':(exclude)deploy/.env*')" ]]; then
   exit 1
 fi
 
-git fetch --prune origin main
+if [[ "$DEPLOY_BRANCH" == -* || ! "$DEPLOY_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] \
+  || ! git check-ref-format --branch "$DEPLOY_BRANCH" >/dev/null 2>&1; then
+  echo "ERROR: Invalid CFRMS_DEPLOY_BRANCH '$DEPLOY_BRANCH'." >&2
+  exit 1
+fi
+
+git fetch --prune origin "$DEPLOY_BRANCH"
 RESOLVED_SHA="$(git rev-parse --verify "${TARGET_REF}^{commit}")"
-if ! git merge-base --is-ancestor "$RESOLVED_SHA" "refs/remotes/origin/main"; then
-  echo "ERROR: Commit '$RESOLVED_SHA' is not on origin/main. Refusing to build demo clients." >&2
+if ! git merge-base --is-ancestor "$RESOLVED_SHA" "refs/remotes/origin/${DEPLOY_BRANCH}"; then
+  echo "ERROR: Commit '$RESOLVED_SHA' is not on origin/${DEPLOY_BRANCH}. Refusing to build demo clients." >&2
   exit 1
 fi
 

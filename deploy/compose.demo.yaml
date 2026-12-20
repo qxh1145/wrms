@@ -1,5 +1,5 @@
 # Demo HTTPS stack for CFRMS (WRMS) (AD-22, AD-26, Story 0.16).
-# Only Caddy publishes port 443; API, AI, PostgreSQL, and uploads storage remain internal.
+# Only Caddy publishes ports 80 and 443 (port 80 redirects HTTP to HTTPS and supports HTTP-01); API, AI, PostgreSQL, and uploads storage remain internal.
 # Use deploy/deploy.sh rather than invoking this directly so origin/main and AGPL-3.0 checks run first.
 
 name: cfrms-demo
@@ -32,6 +32,8 @@ services:
       dockerfile: Dockerfile
     environment:
       CFRMS_AI_YOLO_WEIGHTS: ${CFRMS_AI_YOLO_WEIGHTS:-}
+    volumes:
+      - ${CFRMS_AI_WEIGHTS_DIR:-./models}:/models:ro
     expose:
       - "8000"
     networks:
@@ -72,6 +74,8 @@ services:
       CFRMS_FCM_ENABLED: ${CFRMS_FCM_ENABLED:-false}
       CFRMS_FCM_CREDENTIALS_JSON: ${CFRMS_FCM_CREDENTIALS_JSON:-}
       CFRMS_FCM_PROJECT_ID: ${CFRMS_FCM_PROJECT_ID:-}
+      CFRMS_ZALO_GRAPH_BASE_URL: ${CFRMS_ZALO_GRAPH_BASE_URL:-https://graph.zalo.me}
+      CFRMS_ZALO_APP_SECRET: ${CFRMS_ZALO_APP_SECRET:?CFRMS_ZALO_APP_SECRET is required}
     expose:
       - "8080"
     volumes:
@@ -97,6 +101,7 @@ services:
       context: ..
       dockerfile: apps/web/Dockerfile
     ports:
+      - "80:80"
       - "443:443"
     environment:
       CFRMS_DOMAIN: ${CFRMS_DOMAIN:?CFRMS_DOMAIN is required}
