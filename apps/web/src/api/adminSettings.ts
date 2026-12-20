@@ -57,7 +57,7 @@ export const ADMIN_SETTING_META: Record<string, AdminSettingMeta> = {
   max_upload_size_mb: {
     label: 'Dung lượng tối đa mỗi tệp tải lên (MB)',
     description: 'Giới hạn dung lượng tối đa tính theo MB cho một tệp ảnh.',
-    hint: 'Số nguyên từ 1 đến 100.',
+    hint: 'Số nguyên dương, tối đa theo giới hạn tải lên của máy chủ (mặc định 25 MB).',
   },
   max_image_pixels: {
     label: 'Số điểm ảnh tối đa',

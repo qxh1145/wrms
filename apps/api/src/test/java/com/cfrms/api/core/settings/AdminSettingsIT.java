@@ -247,6 +247,7 @@ class AdminSettingsIT {
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "-3"),
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "51"),
 			Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, "abc"),
+			Map.entry(SettingKey.MAX_UPLOAD_SIZE_MB, "26"),
 			Map.entry(SettingKey.SIGNED_URL_TTL_SECONDS, "3601"),
 			Map.entry(SettingKey.REVEAL_SIGNED_URL_TTL_SECONDS, "601"),
 			Map.entry(SettingKey.JOB_BATCH_LIMIT, "1001"),
@@ -376,6 +377,7 @@ class AdminSettingsIT {
 	@Test
 	void updatesMinMobileVersionNightWindowHolidaysAndCompensatoryWorkdays() throws Exception {
 		List<Map.Entry<SettingKey, String>> validUpdates = List.of(
+			Map.entry(SettingKey.MAX_UPLOAD_SIZE_MB, "25"),
 			Map.entry(SettingKey.MIN_MOBILE_APP_VERSION, "1.2.3"),
 			Map.entry(SettingKey.NIGHT_WINDOW_START, "21:30"),
 			Map.entry(SettingKey.HOLIDAYS, "[\"2026-01-01\",\"2026-05-01\"]"),

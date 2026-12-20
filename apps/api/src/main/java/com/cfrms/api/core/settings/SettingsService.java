@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -24,6 +25,7 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.unit.DataSize;
 
 import com.cfrms.api.core.auth.AuthenticatedActor;
 import com.cfrms.api.core.error.ApiErrorCode;
@@ -45,13 +47,14 @@ import tools.jackson.databind.json.JsonMapper;
 public class SettingsService {
 
 	private static final String DEFAULT_SEED_RESOURCE = "config/seed/settings-default.json";
+	private static final long BYTES_PER_MIB = 1024L * 1024L;
+	private static final int DEFAULT_MAX_UPLOAD_SIZE_MB = 100;
 	private static final DateTimeFormatter HH_MM_FORMATTER = DateTimeFormatter.ofPattern("HH:mm")
 		.withResolverStyle(ResolverStyle.STRICT);
 	private static final Map<SettingKey, Integer> MAX_INT_VALUES = Map.ofEntries(
 		Map.entry(SettingKey.DEFAULT_PROCESSING_WORKING_DAYS, 365),
 		Map.entry(SettingKey.DUPLICATE_RADIUS_METERS, 10_000),
 		Map.entry(SettingKey.MAX_PHOTOS_PER_REPORT, 50),
-		Map.entry(SettingKey.MAX_UPLOAD_SIZE_MB, 100),
 		Map.entry(SettingKey.MAX_IMAGE_PIXELS, 200_000_000),
 		Map.entry(SettingKey.UPLOAD_DAILY_LIMIT, 5_000),
 		Map.entry(SettingKey.UPLOAD_DAILY_QUOTA_MB, 10_000),
@@ -68,13 +71,16 @@ public class SettingsService {
 	private final JsonMapper jsonMapper;
 	private final Clock clock;
 	private final TransactionTemplate writeTx;
+	private final int maxUploadSizeMb;
 
 	public SettingsService(
 			SettingRepository settingRepository,
 			HistoryService historyService,
 			JsonMapper jsonMapper,
 			Clock clock,
-			PlatformTransactionManager transactionManager) {
+			PlatformTransactionManager transactionManager,
+			@Value("${spring.servlet.multipart.max-file-size:25MB}") DataSize multipartMaxFileSize,
+			@Value("${spring.servlet.multipart.max-request-size:25MB}") DataSize multipartMaxRequestSize) {
 		this.settingRepository = settingRepository;
 		this.historyService = historyService;
 		this.jsonMapper = jsonMapper;
@@ -82,6 +88,7 @@ public class SettingsService {
 		this.writeTx = new TransactionTemplate(transactionManager);
 		this.writeTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
 		this.writeTx.setReadOnly(false);
+		this.maxUploadSizeMb = resolveMaxUploadSizeMb(multipartMaxFileSize, multipartMaxRequestSize);
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)
@@ -330,7 +337,7 @@ public class SettingsService {
 		}
 	}
 
-	private static String validationMessageForKey(SettingKey key) {
+	private String validationMessageForKey(SettingKey key) {
 		return switch (key) {
 			case MIN_MOBILE_APP_VERSION ->
 				"Phiên bản ứng dụng phải đúng định dạng semver MAJOR.MINOR.PATCH (ví dụ 0.1.0).";
@@ -394,11 +401,34 @@ public class SettingsService {
 		return value.trim();
 	}
 
-	private static int maxIntValueFor(SettingKey key) {
+	static int resolveMaxUploadSizeMb(DataSize maxFileSize, DataSize maxRequestSize) {
+		long effectiveBytes = Long.MAX_VALUE;
+		if (maxFileSize != null && maxFileSize.toBytes() >= 0) {
+			effectiveBytes = Math.min(effectiveBytes, maxFileSize.toBytes());
+		}
+		if (maxRequestSize != null && maxRequestSize.toBytes() >= 0) {
+			effectiveBytes = Math.min(effectiveBytes, maxRequestSize.toBytes());
+		}
+		if (effectiveBytes == Long.MAX_VALUE) {
+			return DEFAULT_MAX_UPLOAD_SIZE_MB;
+		}
+		long limitMb = effectiveBytes / BYTES_PER_MIB;
+		if (limitMb <= 0) {
+			throw new IllegalStateException(
+				"Configured multipart limit must be at least 1MB, got " + effectiveBytes + " bytes"
+			);
+		}
+		return (int) Math.min(limitMb, Integer.MAX_VALUE);
+	}
+
+	private int maxIntValueFor(SettingKey key) {
+		if (key == SettingKey.MAX_UPLOAD_SIZE_MB) {
+			return maxUploadSizeMb;
+		}
 		return MAX_INT_VALUES.getOrDefault(key, Integer.MAX_VALUE);
 	}
 
-	private static int parsePositiveInt(SettingKey key, String value) {
+	private int parsePositiveInt(SettingKey key, String value) {
 		try {
 			int parsed = Integer.parseInt(value.trim());
 			int max = maxIntValueFor(key);
