@@ -12,6 +12,9 @@ Method | HTTP request | Description
 [**createAdminUser**](AdminUsersApi.md#createadminuser) | **POST** /api/v1/admin/users | Create staff account
 [**getAdminUser**](AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
 [**listAdminUsers**](AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
+[**lockAdminUser**](AdminUsersApi.md#lockadminuser) | **POST** /api/v1/admin/users/{id}/lock | Lock staff account
+[**resetAdminUserPassword**](AdminUsersApi.md#resetadminuserpassword) | **POST** /api/v1/admin/users/{id}/reset-password | Reset staff account password
+[**unlockAdminUser**](AdminUsersApi.md#unlockadminuser) | **POST** /api/v1/admin/users/{id}/unlock | Unlock staff account
 [**updateAdminUser**](AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
 
 
@@ -140,6 +143,137 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PageResultAdminUserResponse**](PageResultAdminUserResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **lockAdminUser**
+> AdminUserResponse lockAdminUser(id)
+
+Lock staff account
+
+Locks a staff account, revokes all active sessions and push device tokens, and records an ACCOUNT_LOCKED history event.
+
+### Example
+```dart
+import 'package:cfrms_api/api.dart';
+
+final api = CfrmsApi().getAdminUsersApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.lockAdminUser(id);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AdminUsersApi->lockAdminUser: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+[**AdminUserResponse**](AdminUserResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **resetAdminUserPassword**
+> AdminUserResponse resetAdminUserPassword(id, adminResetPasswordRequest)
+
+Reset staff account password
+
+Stores a new Argon2id password hash, forces password change on next login, clears failed login attempts and temporary lockout, revokes all active sessions, and records an ACCOUNT_PASSWORD_RESET history event.
+
+### Example
+```dart
+import 'package:cfrms_api/api.dart';
+
+final api = CfrmsApi().getAdminUsersApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final AdminResetPasswordRequest adminResetPasswordRequest = ; // AdminResetPasswordRequest | 
+
+try {
+    final response = api.resetAdminUserPassword(id, adminResetPasswordRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AdminUsersApi->resetAdminUserPassword: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+ **adminResetPasswordRequest** | [**AdminResetPasswordRequest**](AdminResetPasswordRequest.md)|  | 
+
+### Return type
+
+[**AdminUserResponse**](AdminUserResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **unlockAdminUser**
+> AdminUserResponse unlockAdminUser(id)
+
+Unlock staff account
+
+Clears lockedAt on a locked staff account so it can sign in again with its existing password, and records an ACCOUNT_UNLOCKED history event.
+
+### Example
+```dart
+import 'package:cfrms_api/api.dart';
+
+final api = CfrmsApi().getAdminUsersApi();
+final String id = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final response = api.unlockAdminUser(id);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AdminUsersApi->unlockAdminUser: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **id** | **String**|  | 
+
+### Return type
+
+[**AdminUserResponse**](AdminUserResponse.md)
 
 ### Authorization
 

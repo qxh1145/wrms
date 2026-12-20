@@ -2,8 +2,12 @@ import {
   createAdminUser as createAdminUserRequest,
   listAdminUnitAssignmentOptions as listAdminUnitAssignmentOptionsRequest,
   listAdminUsers as listAdminUsersRequest,
+  lockAdminUser as lockAdminUserRequest,
+  resetAdminUserPassword as resetAdminUserPasswordRequest,
+  unlockAdminUser as unlockAdminUserRequest,
   updateAdminUser as updateAdminUserRequest,
   type AdminCreateUserRequest,
+  type AdminResetPasswordRequest,
   type AdminUnitOptionResponse,
   type AdminUnitsResponse,
   type AdminUpdateUserRequest,
@@ -18,6 +22,7 @@ import { unwrapApiResponse } from './errors';
 
 export type {
   AdminCreateUserRequest,
+  AdminResetPasswordRequest,
   AdminUnitOptionResponse,
   AdminUnitsResponse,
   AdminUpdateUserRequest,
@@ -93,4 +98,19 @@ export async function updateAdminUser(
   payload: AdminUpdateUserRequest,
 ): Promise<AdminUserResponse> {
   return unwrapApiResponse(await updateAdminUserRequest(id, payload));
+}
+
+export async function lockAdminUser(id: string): Promise<AdminUserResponse> {
+  return unwrapApiResponse(await lockAdminUserRequest(id));
+}
+
+export async function unlockAdminUser(id: string): Promise<AdminUserResponse> {
+  return unwrapApiResponse(await unlockAdminUserRequest(id));
+}
+
+export async function resetAdminUserPassword(
+  id: string,
+  payload: AdminResetPasswordRequest,
+): Promise<AdminUserResponse> {
+  return unwrapApiResponse(await resetAdminUserPasswordRequest(id, payload));
 }

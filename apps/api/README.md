@@ -281,7 +281,8 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | 0.10 | Done: `POST /uploads` (re-encode/strip metadata), `GET /files/:id` HMAC download, daily quotas |
 | 0.11 | Done: `core/notification`, `device_token`, `jobs/` (`pg_try_advisory_xact_lock`, `job_run`, `job_batch_limit`), 3-step FCM HTTP v1 push (`integrations/push`), unattached image cleanup, `/health` latest `jobs` |
 | 1.2 | Done: initial `ADMIN` bootstrap (`modules/accounts` + `core/auth` `credential` Argon2id), idempotent on restart, fail-fast missing deployment config |
-| later | Business entities/workflows, staff web login/password change (Story 1.3), real Zalo/map/AI model inference, user notification inbox endpoints |
+| 1.5 | Done: Admin lock/unlock (`POST /admin/users/{id}/lock`, `unlock` revoking sessions & `device_token`, `CANNOT_LOCK_SELF`), password reset (`reset-password` forcing change + clearing lockout), `ACCOUNT` history queries (`GET /admin/account-events`, `GET /officer/account-events`), explicit `ON DELETE RESTRICT` on `image.uploader_id` |
+| later | Business entities/workflows, real Zalo/map/AI model inference, user notification inbox endpoints |
 
 ## Initial Admin bootstrap (Story 1.2)
 

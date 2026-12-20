@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { AccountEventsPage } from '../pages/AccountEventsPage';
 import { AdminUnitsPage } from '../pages/AdminUnitsPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { WorkspacePage } from '../pages/WorkspacePage';
@@ -41,6 +42,12 @@ export const roleScreenRegistry: Record<WebRole, readonly WebScreen[]> = {
       menuGroup: 'Quản trị',
       element: <AdminUnitsPage />,
     },
+    {
+      path: 'admin/account-events',
+      label: 'Nhật ký tài khoản',
+      menuGroup: 'Quản trị',
+      element: <AccountEventsPage scope="admin" />,
+    },
   ],
   WARD_OFFICER: [
     {
@@ -48,12 +55,22 @@ export const roleScreenRegistry: Record<WebRole, readonly WebScreen[]> = {
       label: 'Trang chủ',
       element: <WorkspacePage role="WARD_OFFICER" />,
     },
+    {
+      path: 'officer/account-events',
+      label: 'Nhật ký tài khoản',
+      element: <AccountEventsPage scope="officer" />,
+    },
   ],
   WARD_LEADER: [
     {
       path: '',
       label: 'Trang chủ',
       element: <WorkspacePage role="WARD_LEADER" />,
+    },
+    {
+      path: 'officer/account-events',
+      label: 'Nhật ký tài khoản',
+      element: <AccountEventsPage scope="officer" />,
     },
   ],
 };

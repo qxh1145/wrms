@@ -48,13 +48,15 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getAdminUnitsApi();
-final AdminCreateUnitRequest adminCreateUnitRequest = ; // AdminCreateUnitRequest | 
+final api = CfrmsApi().getAdminAccountEventsApi();
+final int page = 56; // int | 1-based page number
+final int pageSize = 56; // int | Items per page (1-100)
 
 try {
-    api.createAdminUnit(adminCreateUnitRequest);
+    final response = await api.listAdminAccountEvents(page, pageSize);
+    print(response);
 } on DioException catch (e) {
-    print("Exception when calling AdminUnitsApi->createAdminUnit: $e\n");
+    print("Exception when calling AdminAccountEventsApi->listAdminAccountEvents: $e\n");
 }
 
 ```
@@ -65,6 +67,7 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminAccountEventsApi*](doc/AdminAccountEventsApi.md) | [**listAdminAccountEvents**](doc/AdminAccountEventsApi.md#listadminaccountevents) | **GET** /api/v1/admin/account-events | List account history events (admin)
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**createAdminUnit**](doc/AdminUnitsApi.md#createadminunit) | **POST** /api/v1/admin/units | Create processing unit
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**getAdminUnit**](doc/AdminUnitsApi.md#getadminunit) | **GET** /api/v1/admin/units/{id} | Get processing unit and assigned staff
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**hideAdminUnit**](doc/AdminUnitsApi.md#hideadminunit) | **POST** /api/v1/admin/units/{id}/hide | Hide processing unit
@@ -75,6 +78,9 @@ Class | Method | HTTP request | Description
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**createAdminUser**](doc/AdminUsersApi.md#createadminuser) | **POST** /api/v1/admin/users | Create staff account
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**getAdminUser**](doc/AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**listAdminUsers**](doc/AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**lockAdminUser**](doc/AdminUsersApi.md#lockadminuser) | **POST** /api/v1/admin/users/{id}/lock | Lock staff account
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**resetAdminUserPassword**](doc/AdminUsersApi.md#resetadminuserpassword) | **POST** /api/v1/admin/users/{id}/reset-password | Reset staff account password
+[*AdminUsersApi*](doc/AdminUsersApi.md) | [**unlockAdminUser**](doc/AdminUsersApi.md#unlockadminuser) | **POST** /api/v1/admin/users/{id}/unlock | Unlock staff account
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**updateAdminUser**](doc/AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
 [*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
@@ -83,14 +89,17 @@ Class | Method | HTTP request | Description
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
 [*MeApi*](doc/MeApi.md) | [**changePassword**](doc/MeApi.md#changepassword) | **POST** /api/v1/me/password | Change password
 [*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
+[*OfficerAccountEventsApi*](doc/OfficerAccountEventsApi.md) | [**listOfficerAccountEvents**](doc/OfficerAccountEventsApi.md#listofficeraccountevents) | **GET** /api/v1/officer/account-events | List account history events (officer/leader)
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
 ## Documentation For Models
 
+ - [AdminAccountEventResponse](doc/AdminAccountEventResponse.md)
  - [AdminCreateUnitRequest](doc/AdminCreateUnitRequest.md)
  - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
+ - [AdminResetPasswordRequest](doc/AdminResetPasswordRequest.md)
  - [AdminUnitDetailsResponse](doc/AdminUnitDetailsResponse.md)
  - [AdminUnitManagementItem](doc/AdminUnitManagementItem.md)
  - [AdminUnitMemberResponse](doc/AdminUnitMemberResponse.md)
@@ -111,11 +120,16 @@ Class | Method | HTTP request | Description
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
+ - [HistoryActorType](doc/HistoryActorType.md)
+ - [HistoryEventType](doc/HistoryEventType.md)
  - [JobHealthSummary](doc/JobHealthSummary.md)
  - [JobRunStatus](doc/JobRunStatus.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MeResponse](doc/MeResponse.md)
+ - [OfficerAccountEventResponse](doc/OfficerAccountEventResponse.md)
+ - [PageResultAdminAccountEventResponse](doc/PageResultAdminAccountEventResponse.md)
  - [PageResultAdminUserResponse](doc/PageResultAdminUserResponse.md)
+ - [PageResultOfficerAccountEventResponse](doc/PageResultOfficerAccountEventResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)

@@ -7,6 +7,9 @@ import {
   createAdminUser,
   fetchAdminUnits,
   fetchAdminUsers,
+  lockAdminUser,
+  resetAdminUserPassword,
+  unlockAdminUser,
   updateAdminUser,
   type AdminUnitOptionResponse,
   type AdminUserResponse,
@@ -25,6 +28,9 @@ vi.mock('../api/adminUsers', async () => {
     fetchAdminUnits: vi.fn(),
     createAdminUser: vi.fn(),
     updateAdminUser: vi.fn(),
+    lockAdminUser: vi.fn(),
+    unlockAdminUser: vi.fn(),
+    resetAdminUserPassword: vi.fn(),
   };
 });
 
@@ -32,6 +38,9 @@ const mockedFetchAdminUsers = vi.mocked(fetchAdminUsers);
 const mockedFetchAdminUnits = vi.mocked(fetchAdminUnits);
 const mockedCreateAdminUser = vi.mocked(createAdminUser);
 const mockedUpdateAdminUser = vi.mocked(updateAdminUser);
+const mockedLockAdminUser = vi.mocked(lockAdminUser);
+const mockedUnlockAdminUser = vi.mocked(unlockAdminUser);
+const mockedResetAdminUserPassword = vi.mocked(resetAdminUserPassword);
 
 const UNITS: AdminUnitOptionResponse[] = [
   {
@@ -86,12 +95,24 @@ function createPageResult(
   return { page, pageSize, items, total };
 }
 
-function renderAdminUsersPage(initialEntries = ['/admin/users']) {
+function renderAdminUsersPage(
+  initialEntries = ['/admin/users'],
+  currentUserId?: string,
+) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
     },
   });
+  if (currentUserId) {
+    queryClient.setQueryData(['me'], {
+      id: currentUserId,
+      username: 'admin.root',
+      fullName: 'Quản trị viên',
+      role: 'ADMIN',
+      mustChangePassword: false,
+    });
+  }
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={initialEntries}>
@@ -116,6 +137,9 @@ describe('AdminUsersPage', () => {
     mockedFetchAdminUnits.mockReset();
     mockedCreateAdminUser.mockReset();
     mockedUpdateAdminUser.mockReset();
+    mockedLockAdminUser.mockReset();
+    mockedUnlockAdminUser.mockReset();
+    mockedResetAdminUserPassword.mockReset();
 
     mockedFetchAdminUnits.mockResolvedValue(UNITS);
     mockedFetchAdminUsers.mockResolvedValue(createPageResult(INITIAL_USERS));
@@ -242,8 +266,8 @@ describe('AdminUsersPage', () => {
     // Empty submit fails client validation without calling API.
     fireEvent.submit(document.getElementById('admin-user-form')!);
     expect(await within(dialog).findByText('Vui lòng nhập họ và tên.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Vui lòng nhập tên đăng nhập.')).toBeInTheDocument();
-    expect(within(dialog).getByText('Vui lòng nhập mật khẩu ban đầu.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Vui lòng nhập tên đăng nhập.')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Vui lòng nhập mật khẩu ban đầu.')).toBeInTheDocument();
     expect(mockedCreateAdminUser).not.toHaveBeenCalled();
 
     // Select TASK_ASSIGNEE + unit, then switch back to WARD_OFFICER -> unit cleared, unitId: null.
@@ -610,5 +634,112 @@ describe('AdminUsersPage', () => {
       await screen.findByText('Đơn vị đã chọn (đã ẩn / không khả dụng)'),
     ).toBeInTheDocument();
     expect(screen.queryByText(unknownUrlUnitId)).not.toBeInTheDocument();
+  });
+
+  it('locks and unlocks staff accounts via confirm modal, disables self-lock, and exposes no delete button', async () => {
+    const activeUser = INITIAL_USERS[0];
+    const lockedUser = INITIAL_USERS[1];
+    mockedFetchAdminUsers.mockResolvedValue(createPageResult([activeUser, lockedUser]));
+    mockedLockAdminUser.mockResolvedValueOnce({
+      ...activeUser,
+      locked: true,
+      lockedAt: '2026-12-20T06:00:00Z',
+    });
+    mockedUnlockAdminUser.mockResolvedValueOnce({
+      ...lockedUser,
+      locked: false,
+      lockedAt: null,
+    });
+
+    const { unmount } = renderAdminUsersPage(['/admin/users'], '99999999-aaaa-bbbb-cccc-000000000000');
+    await screen.findByText('Nguyễn Văn Phường');
+
+    // No delete button anywhere (AC8).
+    expect(screen.queryByRole('button', { name: /Xóa/i })).not.toBeInTheDocument();
+
+    // Lock active user.
+    fireEvent.click(screen.getByRole('button', { name: `Khóa… ${activeUser.fullName}` }));
+    const lockDialog = await screen.findByRole('dialog');
+    expect(within(lockDialog).getByText('Khóa tài khoản cán bộ')).toBeInTheDocument();
+    expect(within(lockDialog).getByText(activeUser.fullName as string)).toBeInTheDocument();
+    // Before Story 4.11, open group count is omitted.
+    expect(within(lockDialog).queryByText(/Nhóm đang mở/i)).not.toBeInTheDocument();
+    fireEvent.click(within(lockDialog).getByRole('button', { name: 'Xác nhận khóa' }));
+
+    await waitFor(() => {
+      expect(mockedLockAdminUser).toHaveBeenCalledWith(activeUser.id);
+    });
+    expect(await screen.findByText(`Đã khóa tài khoản ${activeUser.username}.`)).toBeInTheDocument();
+
+    // Unlock locked user (wait for modal title to swap from leave-animation lock modal).
+    fireEvent.click(screen.getByRole('button', { name: `Mở khóa… ${lockedUser.fullName}` }));
+    const unlockTitle = await screen.findByText('Mở khóa tài khoản cán bộ');
+    const unlockDialog = unlockTitle.closest('[role="dialog"]') as HTMLElement;
+    fireEvent.click(within(unlockDialog).getByRole('button', { name: /Xác nhận mở khóa/ }));
+
+    await waitFor(() => {
+      expect(mockedUnlockAdminUser).toHaveBeenCalledWith(lockedUser.id);
+    });
+    expect(await screen.findByText(`Đã mở khóa tài khoản ${lockedUser.username}.`)).toBeInTheDocument();
+    unmount();
+
+    // Self-lock button is disabled when logged-in admin matches row id.
+    mockedFetchAdminUsers.mockResolvedValueOnce(createPageResult([activeUser]));
+    renderAdminUsersPage(['/admin/users'], activeUser.id);
+    await screen.findByText('Nguyễn Văn Phường');
+    expect(screen.getByRole('button', { name: `Khóa… ${activeUser.fullName}` })).toBeDisabled();
+  });
+
+  it('validates and submits reset password modal without showing the password in feedback', async () => {
+    const activeUser = INITIAL_USERS[0];
+    const nextSecret = 'test-only-reset-9988';
+    mockedFetchAdminUsers.mockResolvedValue(createPageResult([activeUser]));
+    mockedResetAdminUserPassword.mockResolvedValueOnce({
+      ...activeUser,
+      mustChangePassword: true,
+    });
+
+    renderAdminUsersPage();
+    await screen.findByText('Nguyễn Văn Phường');
+
+    fireEvent.click(screen.getByRole('button', { name: `Đặt lại mật khẩu… ${activeUser.fullName}` }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: 'Đặt lại mật khẩu' })).toBeInTheDocument();
+
+    fireEvent.change(within(dialog).getByLabelText('Mật khẩu mới'), {
+      target: { value: 'short' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: 'mismatch' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đặt lại mật khẩu' }));
+
+    expect(
+      await within(dialog).findByText('Mật khẩu mới phải có tối thiểu 8 ký tự.'),
+    ).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText('Mật khẩu nhập lại không khớp.'),
+    ).toBeInTheDocument();
+    expect(mockedResetAdminUserPassword).not.toHaveBeenCalled();
+
+    fireEvent.change(within(dialog).getByLabelText('Mật khẩu mới'), {
+      target: { value: nextSecret },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: nextSecret },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Đặt lại mật khẩu' }));
+
+    await waitFor(() => {
+      expect(mockedResetAdminUserPassword).toHaveBeenCalledWith(activeUser.id, {
+        newPassword: nextSecret,
+      });
+    });
+
+    const feedback = await screen.findByText(
+      `Đã đặt lại mật khẩu cho tài khoản ${activeUser.username}. Người dùng phải đổi mật khẩu ở lần đăng nhập kế tiếp.`,
+    );
+    expect(feedback).toBeInTheDocument();
+    expect(screen.queryByText(nextSecret)).not.toBeInTheDocument();
   });
 });

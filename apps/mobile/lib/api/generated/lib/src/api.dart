@@ -7,6 +7,7 @@ import 'package:cfrms_api/src/auth/api_key_auth.dart';
 import 'package:cfrms_api/src/auth/basic_auth.dart';
 import 'package:cfrms_api/src/auth/bearer_auth.dart';
 import 'package:cfrms_api/src/auth/oauth.dart';
+import 'package:cfrms_api/src/api/admin_account_events_api.dart';
 import 'package:cfrms_api/src/api/admin_units_api.dart';
 import 'package:cfrms_api/src/api/admin_users_api.dart';
 import 'package:cfrms_api/src/api/auth_api.dart';
@@ -14,6 +15,7 @@ import 'package:cfrms_api/src/api/config_api.dart';
 import 'package:cfrms_api/src/api/files_api.dart';
 import 'package:cfrms_api/src/api/health_api.dart';
 import 'package:cfrms_api/src/api/me_api.dart';
+import 'package:cfrms_api/src/api/officer_account_events_api.dart';
 import 'package:cfrms_api/src/api/resident_catalog_api.dart';
 import 'package:cfrms_api/src/api/uploads_api.dart';
 
@@ -108,6 +110,12 @@ class CfrmsApi {
     }
   }
 
+  /// Get AdminAccountEventsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminAccountEventsApi getAdminAccountEventsApi() {
+    return AdminAccountEventsApi(dio);
+  }
+
   /// Get AdminUnitsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AdminUnitsApi getAdminUnitsApi() {
@@ -148,6 +156,12 @@ class CfrmsApi {
   /// by doing that all interceptors will not be executed
   MeApi getMeApi() {
     return MeApi(dio);
+  }
+
+  /// Get OfficerAccountEventsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OfficerAccountEventsApi getOfficerAccountEventsApi() {
+    return OfficerAccountEventsApi(dio);
   }
 
   /// Get ResidentCatalogApi instance, base route and serializer can be overridden by a given but be careful,
