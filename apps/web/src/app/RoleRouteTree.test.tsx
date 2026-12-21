@@ -279,7 +279,7 @@ describe('role route registry', () => {
       'ant-menu-item-selected',
     );
     expect(
-      await screen.findByRole('heading', { name: 'Danh mục Lĩnh vực và Loại phản ánh' }),
+      await screen.findByRole('heading', { name: 'Danh mục' }),
     ).toBeInTheDocument();
     unmount();
 

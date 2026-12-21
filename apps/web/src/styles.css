@@ -458,17 +458,227 @@ button:focus-visible,
 
 .admin-catalog-page {
   width: 100%;
+  color: #2b2520;
 }
 
-.admin-catalog-row-hidden td {
-  background-color: #faf7f0;
-  color: #6b5c4c;
+.admin-catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
-.admin-catalog-code,
-.admin-catalog-status-note,
-.admin-catalog-lock-note {
+.admin-catalog-btn-secondary {
+  padding: 8px 16px;
+  border: 1px solid #d8cfc4;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #2b2520;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.admin-catalog-btn-secondary:hover:not(:disabled) {
+  background-color: #fcf9f5;
+}
+
+.admin-catalog-btn-primary {
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: #b4532a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.admin-catalog-btn-primary:hover:not(:disabled) {
+  background-color: #9e4622;
+}
+
+.admin-catalog-btn-primary:disabled,
+.admin-catalog-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-catalog-alert {
+  margin-bottom: 16px;
+}
+
+.admin-catalog-error {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-catalog-table-section {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-catalog-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-catalog-table thead tr {
+  border-bottom: 1px solid #eae3d9;
+  color: #787068;
   font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-catalog-table thead th {
+  padding: 12px 16px;
+  font-weight: 600;
+}
+
+.admin-catalog-table thead th:first-child {
+  padding-left: 0;
+}
+
+.admin-catalog-table thead th:last-child {
+  padding-right: 0;
+}
+
+.admin-catalog-col-name {
+  width: 38%;
+}
+
+.admin-catalog-col-kind {
+  width: 16%;
+}
+
+.admin-catalog-col-status {
+  width: 14%;
+}
+
+.admin-catalog-col-actions {
+  width: 32%;
+}
+
+.admin-catalog-table tbody {
+  font-size: 14px;
+}
+
+.admin-catalog-table tbody tr {
+  border-bottom: 1px solid #eae3d9;
+  transition: background-color 150ms ease;
+}
+
+.admin-catalog-row {
+  vertical-align: middle;
+}
+
+.admin-catalog-row:hover {
+  background-color: rgba(252, 249, 245, 0.5);
+}
+
+.admin-catalog-row-pilot {
+  vertical-align: top;
+}
+
+.admin-catalog-row-pilot td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.admin-catalog-table tbody td {
+  padding: 14px 16px;
+}
+
+.admin-catalog-table tbody td:first-child {
+  padding-left: 0;
+}
+
+.admin-catalog-table tbody td:last-child {
+  padding-right: 0;
+}
+
+.admin-catalog-cell-domain {
+  font-weight: 600;
+  color: #2b2520;
+}
+
+.admin-catalog-cell-category {
+  padding-left: 32px !important;
+  font-weight: 400;
+  color: #2b2520;
+}
+
+.admin-catalog-cell-kind {
+  color: #2b2520;
+}
+
+.admin-catalog-pilot-sub {
+  margin-top: 2px;
+  color: #787068;
+  font-size: 12px;
+}
+
+.admin-catalog-cell-status {
+  color: #787068;
+}
+
+.admin-catalog-status-note {
+  margin-top: 2px;
+  color: #787068;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.admin-catalog-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-catalog-row-btn {
+  padding: 6px 12px;
+  border: 1px solid #d8cfc4;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #2b2520;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.admin-catalog-row-btn:hover:not(:disabled) {
+  background-color: #fcf9f5;
+}
+
+.admin-catalog-row-btn:disabled {
+  border-color: transparent;
+  background-color: #eae3d9;
+  color: #787068;
+  cursor: not-allowed;
+}
+
+.admin-catalog-lock-note {
+  margin: 8px 0 0;
+  color: #787068;
+  font-size: 12px;
+  line-height: 1.625;
+}
+
+.admin-catalog-empty {
+  padding: 32px 0;
+  color: #787068;
+  text-align: center;
 }
 
 .admin-catalog-hide-note {
