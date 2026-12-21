@@ -8,6 +8,7 @@ import 'package:cfrms_api/src/auth/basic_auth.dart';
 import 'package:cfrms_api/src/auth/bearer_auth.dart';
 import 'package:cfrms_api/src/auth/oauth.dart';
 import 'package:cfrms_api/src/api/admin_catalog_api.dart';
+import 'package:cfrms_api/src/api/admin_settings_api.dart';
 import 'package:cfrms_api/src/api/admin_units_api.dart';
 import 'package:cfrms_api/src/api/admin_users_api.dart';
 import 'package:cfrms_api/src/api/auth_api.dart';
@@ -113,6 +114,12 @@ class CfrmsApi {
   /// by doing that all interceptors will not be executed
   AdminCatalogApi getAdminCatalogApi() {
     return AdminCatalogApi(dio);
+  }
+
+  /// Get AdminSettingsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AdminSettingsApi getAdminSettingsApi() {
+    return AdminSettingsApi(dio);
   }
 
   /// Get AdminUnitsApi instance, base route and serializer can be overridden by a given but be careful,

@@ -11,11 +11,14 @@ import type {
   AdminCreateUnitRequest,
   AdminCreateUserRequest,
   AdminDomainsResponse,
+  AdminSettingItemResponse,
+  AdminSettingsResponse,
   AdminUnitDetailsResponse,
   AdminUnitsManagementResponse,
   AdminUnitsResponse,
   AdminUpdateCategoryRequest,
   AdminUpdateDomainRequest,
+  AdminUpdateSettingRequest,
   AdminUpdateUnitRequest,
   AdminUpdateUserRequest,
   AdminUserResponse,
@@ -972,6 +975,219 @@ export const unhideAdminDomain = async (id: string, options?: Parameters<typeof 
     method: 'POST'
 
 
+  }
+);}
+
+
+
+export type listAdminSettingsResponse200 = {
+  data: AdminSettingsResponse
+  status: 200
+}
+
+export type listAdminSettingsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type listAdminSettingsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listAdminSettingsResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type listAdminSettingsResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type listAdminSettingsResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type listAdminSettingsResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type listAdminSettingsResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type listAdminSettingsResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type listAdminSettingsResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type listAdminSettingsResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type listAdminSettingsResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type listAdminSettingsResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type listAdminSettingsResponseSuccess = (listAdminSettingsResponse200) & {
+  headers: Headers;
+};
+export type listAdminSettingsResponseError = (listAdminSettingsResponse400 | listAdminSettingsResponse401 | listAdminSettingsResponse403 | listAdminSettingsResponse404 | listAdminSettingsResponse405 | listAdminSettingsResponse406 | listAdminSettingsResponse409 | listAdminSettingsResponse413 | listAdminSettingsResponse415 | listAdminSettingsResponse426 | listAdminSettingsResponse429 | listAdminSettingsResponse500) & {
+  headers: Headers;
+};
+
+export type listAdminSettingsResponse = (listAdminSettingsResponseSuccess | listAdminSettingsResponseError)
+
+export const getListAdminSettingsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/settings`
+}
+
+/**
+ * Returns all non-secret system settings with their value types and last update timestamps.
+ * @summary List system settings
+ */
+export const listAdminSettings = async ( options?: Parameters<typeof customInstance>[1]): Promise<listAdminSettingsResponse> => {
+
+  return customInstance<listAdminSettingsResponse>(getListAdminSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type updateAdminSettingResponse200 = {
+  data: AdminSettingItemResponse
+  status: 200
+}
+
+export type updateAdminSettingResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateAdminSettingResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateAdminSettingResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateAdminSettingResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateAdminSettingResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateAdminSettingResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateAdminSettingResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateAdminSettingResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateAdminSettingResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateAdminSettingResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateAdminSettingResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateAdminSettingResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateAdminSettingResponseSuccess = (updateAdminSettingResponse200) & {
+  headers: Headers;
+};
+export type updateAdminSettingResponseError = (updateAdminSettingResponse400 | updateAdminSettingResponse401 | updateAdminSettingResponse403 | updateAdminSettingResponse404 | updateAdminSettingResponse405 | updateAdminSettingResponse406 | updateAdminSettingResponse409 | updateAdminSettingResponse413 | updateAdminSettingResponse415 | updateAdminSettingResponse426 | updateAdminSettingResponse429 | updateAdminSettingResponse500) & {
+  headers: Headers;
+};
+
+export type updateAdminSettingResponse = (updateAdminSettingResponseSuccess | updateAdminSettingResponseError)
+
+export const getUpdateAdminSettingUrl = (key: string,) => {
+
+
+
+
+  return `/api/v1/admin/settings/${key}`
+}
+
+/**
+ * Updates a single non-secret setting, records a CONFIG history event, and increments consent_version when consent_text changes.
+ * @summary Update system setting
+ */
+export const updateAdminSetting = async (key: string,
+    adminUpdateSettingRequest: AdminUpdateSettingRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateAdminSettingResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateAdminSettingResponse>(getUpdateAdminSettingUrl(key),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUpdateSettingRequest)
   }
 );}
 

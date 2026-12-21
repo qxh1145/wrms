@@ -74,6 +74,8 @@ Class | Method | HTTP request | Description
 [*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**unhideAdminDomain**](doc/AdminCatalogApi.md#unhideadmindomain) | **POST** /api/v1/admin/domains/{id}/unhide | Unhide domain
 [*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**updateAdminCategory**](doc/AdminCatalogApi.md#updateadmincategory) | **PATCH** /api/v1/admin/categories/{id} | Rename category
 [*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**updateAdminDomain**](doc/AdminCatalogApi.md#updateadmindomain) | **PATCH** /api/v1/admin/domains/{id} | Rename domain
+[*AdminSettingsApi*](doc/AdminSettingsApi.md) | [**listAdminSettings**](doc/AdminSettingsApi.md#listadminsettings) | **GET** /api/v1/admin/settings | List system settings
+[*AdminSettingsApi*](doc/AdminSettingsApi.md) | [**updateAdminSetting**](doc/AdminSettingsApi.md#updateadminsetting) | **PATCH** /api/v1/admin/settings/{key} | Update system setting
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**createAdminUnit**](doc/AdminUnitsApi.md#createadminunit) | **POST** /api/v1/admin/units | Create processing unit
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**getAdminUnit**](doc/AdminUnitsApi.md#getadminunit) | **GET** /api/v1/admin/units/{id} | Get processing unit and assigned staff
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**hideAdminUnit**](doc/AdminUnitsApi.md#hideadminunit) | **POST** /api/v1/admin/units/{id}/hide | Hide processing unit
@@ -105,6 +107,8 @@ Class | Method | HTTP request | Description
  - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
  - [AdminDomainItem](doc/AdminDomainItem.md)
  - [AdminDomainsResponse](doc/AdminDomainsResponse.md)
+ - [AdminSettingItemResponse](doc/AdminSettingItemResponse.md)
+ - [AdminSettingsResponse](doc/AdminSettingsResponse.md)
  - [AdminUnitDetailsResponse](doc/AdminUnitDetailsResponse.md)
  - [AdminUnitManagementItem](doc/AdminUnitManagementItem.md)
  - [AdminUnitMemberResponse](doc/AdminUnitMemberResponse.md)
@@ -113,6 +117,7 @@ Class | Method | HTTP request | Description
  - [AdminUnitsResponse](doc/AdminUnitsResponse.md)
  - [AdminUpdateCategoryRequest](doc/AdminUpdateCategoryRequest.md)
  - [AdminUpdateDomainRequest](doc/AdminUpdateDomainRequest.md)
+ - [AdminUpdateSettingRequest](doc/AdminUpdateSettingRequest.md)
  - [AdminUpdateUnitRequest](doc/AdminUpdateUnitRequest.md)
  - [AdminUpdateUserRequest](doc/AdminUpdateUserRequest.md)
  - [AdminUserResponse](doc/AdminUserResponse.md)
@@ -136,6 +141,7 @@ Class | Method | HTTP request | Description
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
  - [Role](doc/Role.md)
+ - [SettingValueType](doc/SettingValueType.md)
  - [UnitMode](doc/UnitMode.md)
  - [UnitType](doc/UnitType.md)
  - [UploadResponse](doc/UploadResponse.md)

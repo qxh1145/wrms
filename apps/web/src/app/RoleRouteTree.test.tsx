@@ -6,10 +6,21 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ConfigProjectionResponse } from '@cfrms/api-client';
 
 import { fetchAdminCatalog } from '../api/adminCatalog';
+import { fetchAdminSettings } from '../api/adminSettings';
 import { fetchAdminUnitManagementList } from '../api/adminUnits';
 import { fetchAdminUnits, fetchAdminUsers } from '../api/adminUsers';
 import { RoleRouteTree } from './RoleRouteTree';
 import type { WebRole, WebScreen } from './roles';
+
+vi.mock('../api/adminSettings', async () => {
+  const actual = await vi.importActual<typeof import('../api/adminSettings')>(
+    '../api/adminSettings',
+  );
+  return {
+    ...actual,
+    fetchAdminSettings: vi.fn(),
+  };
+});
 
 vi.mock('../api/adminUnits', async () => {
   const actual = await vi.importActual<typeof import('../api/adminUnits')>(
@@ -253,6 +264,48 @@ describe('role route registry', () => {
 
       expect(
         screen.queryByRole('menuitem', { name: 'Đơn vị xử lý' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('menuitem', { name: 'Cấu hình hệ thống' }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Không tìm thấy trang' }),
+      ).toBeInTheDocument();
+      unmountNonAdmin();
+    }
+  });
+
+  it('exposes Quản trị / Cấu hình hệ thống menu and /admin/settings route only to ADMIN', async () => {
+    vi.mocked(fetchAdminSettings).mockResolvedValue([]);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { unmount } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/admin/settings']}>
+          <RoleRouteTree role="ADMIN" config={config} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Cấu hình hệ thống' })).toHaveClass(
+      'ant-menu-item-selected',
+    );
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Cấu hình hệ thống' }),
+    ).toBeInTheDocument();
+    unmount();
+
+    for (const nonAdminRole of ['WARD_OFFICER', 'WARD_LEADER'] as const) {
+      const { unmount: unmountNonAdmin } = render(
+        <MemoryRouter initialEntries={['/admin/settings']}>
+          <RoleRouteTree role={nonAdminRole} config={config} />
+        </MemoryRouter>,
+      );
+
+      expect(
+        screen.queryByRole('menuitem', { name: 'Cấu hình hệ thống' }),
       ).not.toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: 'Không tìm thấy trang' }),

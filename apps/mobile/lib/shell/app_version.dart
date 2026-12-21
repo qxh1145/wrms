@@ -4,6 +4,12 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Client type for this shell (AD-5).
 const String kClientType = 'mobile';
 
+/// Git commit SHA passed at release build time (`--dart-define=BUILD_COMMIT=<sha>`).
+const String kBuildCommit = String.fromEnvironment(
+  'BUILD_COMMIT',
+  defaultValue: 'local-dev',
+);
+
 String? _appVersion;
 
 /// App version sent as `X-App-Version` (AD-1 / Conventions Route).
