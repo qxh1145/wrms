@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { AdminSettingsPage } from '../pages/AdminSettingsPage';
 import { AdminUnitsPage } from '../pages/AdminUnitsPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { WorkspacePage } from '../pages/WorkspacePage';
@@ -40,6 +41,12 @@ export const roleScreenRegistry: Record<WebRole, readonly WebScreen[]> = {
       label: 'Đơn vị xử lý',
       menuGroup: 'Quản trị',
       element: <AdminUnitsPage />,
+    },
+    {
+      path: 'admin/settings',
+      label: 'Cấu hình hệ thống',
+      menuGroup: 'Quản trị',
+      element: <AdminSettingsPage />,
     },
   ],
   WARD_OFFICER: [

@@ -467,3 +467,29 @@ button:focus-visible,
   font-size: 16px;
   font-weight: 600;
 }
+
+.admin-settings-page {
+  width: 100%;
+}
+
+.admin-setting-modal-alert {
+  margin-bottom: 16px;
+}
+
+.admin-setting-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-setting-key-code {
+  font-size: 12px;
+  color: #6b5c4c;
+}
+
+.admin-setting-value-cell {
+  max-width: 360px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13px;
+}

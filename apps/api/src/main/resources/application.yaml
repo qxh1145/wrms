@@ -48,6 +48,7 @@ spring:
       add-mappings: false
 
 server:
+  forward-headers-strategy: none
   error:
     whitelabel:
       enabled: false
@@ -55,6 +56,12 @@ server:
     include-stacktrace: never
     include-message: never
     include-binding-errors: never
+
+# JSON stdout logs with MDC requestId (AD-22 rule 4, Conventions).
+logging:
+  structured:
+    format:
+      console: logstash
 
 # Outbound HTTP (AD-27 rule 11). Not lock_timeout / Hikari connection-timeout.
 cfrms:
@@ -71,6 +78,10 @@ cfrms:
     mobile-session-ttl: 30d
     touch-interval: 1m
     trusted-proxy-cidrs: ${CFRMS_TRUSTED_PROXY_CIDRS:127.0.0.1/32,::1/128}
+  cors:
+    allowed-origins: ${CFRMS_CORS_ALLOWED_ORIGINS:https://h5.zdn.vn}
+    allowed-headers: ${CFRMS_CORS_ALLOWED_HEADERS:Authorization,Content-Type,X-Client,X-App-Version,Idempotency-Key}
+    allow-credentials: false
   deployment:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
@@ -92,6 +103,7 @@ cfrms:
     initial-delay: ${CFRMS_JOBS_INITIAL_DELAY:10s}
     notification-push-interval: ${CFRMS_NOTIFICATION_PUSH_INTERVAL:15s}
     image-cleanup-interval: ${CFRMS_IMAGE_CLEANUP_INTERVAL:1h}
+    image-purge-interval: ${CFRMS_IMAGE_PURGE_INTERVAL:1h}
     push-lease: ${CFRMS_PUSH_LEASE:2m}
     push-max-age: ${CFRMS_PUSH_MAX_AGE:24h}
     push-max-attempts: ${CFRMS_PUSH_MAX_ATTEMPTS:5}

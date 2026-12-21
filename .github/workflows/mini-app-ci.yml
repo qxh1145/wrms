@@ -63,12 +63,24 @@ jobs:
       - name: Unit tests (queue, draft, HTTP shell; no remote deploy)
         run: pnpm --filter @cfrms/mini-app test:unit
 
-      - name: Production build refuses missing VITE_API_BASE
+      - name: Production build refuses missing, non-HTTPS VITE_API_BASE, or missing SHA when required
         run: |
           if pnpm --filter @cfrms/mini-app build; then
             echo "vite build production phải lỗi khi thiếu VITE_API_BASE" >&2
             exit 1
           fi
+          if VITE_API_BASE="http://demo.example.vn" pnpm --filter @cfrms/mini-app build; then
+            echo "vite build production phải lỗi khi VITE_API_BASE không dùng HTTPS" >&2
+            exit 1
+          fi
+          if VITE_API_BASE="https://demo.example.vn" VITE_REQUIRE_BUILD_COMMIT=1 pnpm --filter @cfrms/mini-app build; then
+            echo "vite build production phải lỗi khi VITE_REQUIRE_BUILD_COMMIT=1 nhưng thiếu VITE_BUILD_COMMIT" >&2
+            exit 1
+          fi
+          VITE_API_BASE="https://demo.example.vn" \
+          VITE_BUILD_COMMIT="${{ github.sha }}" \
+          VITE_REQUIRE_BUILD_COMMIT=1 \
+            pnpm --filter @cfrms/mini-app build
 
       # `--mode check`: same bundle as production minus the API address; never deployed.
       - name: Build Mini App (check mode)

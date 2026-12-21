@@ -25,7 +25,9 @@ public enum SettingKey {
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	LOGIN_RATE_LIMIT_PER_MINUTE("login_rate_limit_per_minute", SettingValueType.INTEGER),
 	HOLIDAYS("holidays", SettingValueType.JSON),
-	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON);
+	COMPENSATORY_WORKDAYS("compensatory_workdays", SettingValueType.JSON),
+	CONSENT_TEXT("consent_text", SettingValueType.STRING),
+	CONSENT_VERSION("consent_version", SettingValueType.INTEGER);
 
 	private final String key;
 	private final SettingValueType valueType;

@@ -57,4 +57,9 @@ class SettingEntity {
 	Instant getUpdatedAt() {
 		return updatedAt;
 	}
+
+	void updateValue(String value, Instant updatedAt) {
+		this.value = Objects.requireNonNull(value, "value");
+		this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt");
+	}
 }

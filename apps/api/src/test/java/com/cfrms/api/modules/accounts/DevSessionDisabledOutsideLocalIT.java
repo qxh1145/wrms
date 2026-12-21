@@ -23,7 +23,14 @@ import com.cfrms.api.TestcontainersConfiguration;
  */
 @ActiveProfiles("demo")
 @Import(TestcontainersConfiguration.class)
-@SpringBootTest
+@SpringBootTest(properties = {
+	"cfrms.accounts.initial-admin.username=test-admin",
+	"cfrms.accounts.initial-admin.password=test-only-bootstrap-fixture",
+	"cfrms.deployment.source-url=https://github.com/cfrms/wrms",
+	"cfrms.deployment.signing-secret=test-only-signing-secret",
+	"cfrms.storage.root-dir=${java.io.tmpdir}/cfrms-dev-session-disabled-uploads",
+	"cfrms.jobs.enabled=false"
+})
 @AutoConfigureMockMvc
 class DevSessionDisabledOutsideLocalIT {
 
