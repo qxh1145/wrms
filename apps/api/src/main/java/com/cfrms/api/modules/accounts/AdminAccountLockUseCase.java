@@ -63,9 +63,25 @@ public class AdminAccountLockUseCase {
 			throw new BusinessException(ApiErrorCode.CANNOT_LOCK_SELF, ApiErrorMessages.CANNOT_LOCK_SELF);
 		}
 
+		Role targetRole = userRepository.findRoleById(userId)
+			.filter(candidate -> candidate != Role.RESIDENT)
+			.orElseThrow(() -> new BusinessException(
+				ApiErrorCode.NOT_FOUND,
+				"Không tìm thấy tài khoản cán bộ."
+			));
+		if (targetRole == Role.ADMIN) {
+			userRepository.acquireAdminLockGuard();
+		}
+
 		UserEntity user = loadStaffUserForUpdate(userId);
 		if (user.getLockedAt() != null) {
 			throw new BusinessException(ApiErrorCode.INVALID_STATE, "Tài khoản đã bị khóa.");
+		}
+		if (user.getRole() == Role.ADMIN && userRepository.countByRoleAndLockedAtIsNull(Role.ADMIN) <= 1) {
+			throw new BusinessException(
+				ApiErrorCode.INVALID_STATE,
+				"Không thể khóa tài khoản Admin đang hoạt động cuối cùng."
+			);
 		}
 
 		Instant lockedAt = Instant.now(clock);

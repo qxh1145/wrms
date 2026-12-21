@@ -52,6 +52,13 @@ public class AdminResetPasswordCommitUseCase {
 		Objects.requireNonNull(actor, "actor");
 		Objects.requireNonNull(userId, "userId");
 
+		if (actor.userId().equals(userId)) {
+			throw new BusinessException(
+				ApiErrorCode.CONFLICT,
+				"Không thể tự đặt lại mật khẩu của chính mình. Vui lòng dùng chức năng đổi mật khẩu."
+			);
+		}
+
 		UserEntity user = userRepository.findByIdForUpdate(userId)
 			.filter(candidate -> candidate.getRole() != Role.RESIDENT)
 			.orElseThrow(() -> new BusinessException(

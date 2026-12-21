@@ -274,6 +274,9 @@ public class AdminUsersController {
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
 		@ApiResponse(responseCode = "404", description = "Staff account not found",
 			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA))),
+		@ApiResponse(responseCode = "409", description = "Admin attempted to reset own password",
+			content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
 				schema = @Schema(implementation = ApiError.class, name = OpenApiConfiguration.API_ERROR_SCHEMA)))
 	})
 	public AdminUserResponse resetPassword(
