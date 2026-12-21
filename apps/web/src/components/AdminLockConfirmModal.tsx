@@ -77,9 +77,10 @@ export function AdminLockConfirmModal({
     }
   }
 
-  const displayName = user
-    ? user.fullName?.trim() || user.username?.trim() || user.id
-    : '';
+  const trimmedFullName = user?.fullName?.trim() ?? '';
+  const trimmedUsername = user?.username?.trim() ?? '';
+  const displayName = trimmedFullName || trimmedUsername || user?.id || '';
+  const showUsernameSuffix = Boolean(trimmedFullName && trimmedUsername);
   const roleLabel = user ? (STAFF_ROLE_LABELS[user.role] ?? user.role) : '';
 
   return (
@@ -122,7 +123,7 @@ export function AdminLockConfirmModal({
           <Typography.Paragraph className="admin-lock-modal-description">
             {isLock ? 'Bạn có chắc chắn muốn khóa tài khoản ' : 'Bạn có chắc chắn muốn mở khóa tài khoản '}
             <Typography.Text strong>{displayName}</Typography.Text>
-            {user.username ? ` (${user.username})` : ''}
+            {showUsernameSuffix ? ` (${trimmedUsername})` : ''}
             {roleLabel ? ` — ${roleLabel}` : ''}?
           </Typography.Paragraph>
           {/* Story 4.11 will display open group count from GET /admin/owner-officers?userId= for WARD_OFFICER. */}

@@ -75,9 +75,8 @@ class AdminAccountLockUseCaseTest {
 
 		UUID missingId = UUID.randomUUID();
 		UUID residentId = UUID.randomUUID();
-		when(userRepository.findByIdForUpdate(missingId)).thenReturn(Optional.empty());
-		when(userRepository.findByIdForUpdate(residentId))
-			.thenReturn(Optional.of(new UserEntity(residentId, Role.RESIDENT, null, "zalo-1")));
+		when(userRepository.findRoleById(missingId)).thenReturn(Optional.empty());
+		when(userRepository.findRoleById(residentId)).thenReturn(Optional.of(Role.RESIDENT));
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
@@ -108,6 +107,7 @@ class AdminAccountLockUseCaseTest {
 
 		UUID alreadyLockedId = UUID.randomUUID();
 		UUID activeId = UUID.randomUUID();
+		when(userRepository.findRoleById(alreadyLockedId)).thenReturn(Optional.of(Role.WARD_OFFICER));
 		when(userRepository.findByIdForUpdate(alreadyLockedId))
 			.thenReturn(Optional.of(new UserEntity(alreadyLockedId, Role.WARD_OFFICER, FIXED_NOW, null, "cb.locked", "Locked")));
 		when(userRepository.findByIdForUpdate(activeId))
@@ -142,6 +142,7 @@ class AdminAccountLockUseCaseTest {
 
 		UUID staffId = UUID.randomUUID();
 		UserEntity staff = new UserEntity(staffId, Role.WARD_OFFICER, null, null, "cb.phuong", "Cán bộ Phường");
+		when(userRepository.findRoleById(staffId)).thenReturn(Optional.of(Role.WARD_OFFICER));
 		when(userRepository.findByIdForUpdate(staffId)).thenReturn(Optional.of(staff));
 		when(credentialService.findCredential(staffId))
 			.thenReturn(Optional.of(new CredentialSnapshot(staffId, "$argon2id$hash", false, 0, null)));
@@ -196,6 +197,55 @@ class AdminAccountLockUseCaseTest {
 		verify(historyService).recordAccount(
 			HistoryActor.user(ADMIN_ACTOR.userId()),
 			new HistoryEventPayload.AccountUnlockedPayload(staffId)
+		);
+	}
+
+	@Test
+	void lockAdminGuardsLastActiveAdminWithAdvisoryLock() {
+		UserRepository userRepository = mock(UserRepository.class);
+		CredentialService credentialService = mock(CredentialService.class);
+		SessionService sessionService = mock(SessionService.class);
+		NotificationService notificationService = mock(NotificationService.class);
+		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		HistoryService historyService = mock(HistoryService.class);
+
+		UUID otherAdminId = UUID.randomUUID();
+		UserEntity otherAdmin = new UserEntity(otherAdminId, Role.ADMIN, null, null, "admin.2", "Admin 2");
+		when(userRepository.findRoleById(otherAdminId)).thenReturn(Optional.of(Role.ADMIN));
+		when(userRepository.findByIdForUpdate(otherAdminId)).thenReturn(Optional.of(otherAdmin));
+		when(credentialService.findCredential(otherAdminId)).thenReturn(Optional.empty());
+
+		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
+			userRepository, credentialService, sessionService, notificationService,
+			unitLookupReader, historyService, FIXED_CLOCK
+		);
+
+		// Reject when locking would leave zero active admins.
+		when(userRepository.countByRoleAndLockedAtIsNull(Role.ADMIN)).thenReturn(1L);
+		assertThatThrownBy(() -> useCase.lockUser(ADMIN_ACTOR, otherAdminId))
+			.isInstanceOf(BusinessException.class)
+			.extracting(ex -> ((BusinessException) ex).getCode())
+			.isEqualTo(ApiErrorCode.INVALID_STATE);
+
+		verify(userRepository).acquireAdminLockGuard();
+		verify(userRepository, never()).saveAndFlush(otherAdmin);
+		verifyNoInteractions(sessionService, notificationService, historyService);
+
+		// Succeed when another active admin remains.
+		when(userRepository.countByRoleAndLockedAtIsNull(Role.ADMIN)).thenReturn(2L);
+		AdminUserResponse response = useCase.lockUser(ADMIN_ACTOR, otherAdminId);
+		assertThat(response.locked()).isTrue();
+
+		InOrder order = inOrder(userRepository, sessionService, notificationService, historyService);
+		order.verify(userRepository).acquireAdminLockGuard();
+		order.verify(userRepository).findByIdForUpdate(otherAdminId);
+		order.verify(userRepository).countByRoleAndLockedAtIsNull(Role.ADMIN);
+		order.verify(userRepository).saveAndFlush(otherAdmin);
+		order.verify(sessionService).revokeAllForUser(otherAdminId);
+		order.verify(notificationService).removeDeviceTokensForUser(otherAdminId);
+		order.verify(historyService).recordAccount(
+			HistoryActor.user(ADMIN_ACTOR.userId()),
+			new HistoryEventPayload.AccountLockedPayload(otherAdminId, FIXED_NOW)
 		);
 	}
 }

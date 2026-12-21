@@ -35,56 +35,54 @@ public class AccountEventsQueryUseCase {
 
 	@Transactional(readOnly = true)
 	public PageResult<AdminAccountEventResponse> listAdminAccountEvents(int page, int pageSize) {
+		return queryAccountEvents(page, pageSize, (event, actor, target) -> new AdminAccountEventResponse(
+			event.id(),
+			event.eventType(),
+			event.actorType(),
+			event.actorUserId(),
+			actor == null ? null : actor.getUsername(),
+			actor == null ? null : actor.getFullName(),
+			event.targetUserId(),
+			target == null ? null : target.getUsername(),
+			target == null ? null : target.getFullName(),
+			event.occurredAt()
+		));
+	}
+
+	@Transactional(readOnly = true)
+	public PageResult<OfficerAccountEventResponse> listOfficerAccountEvents(int page, int pageSize) {
+		return queryAccountEvents(page, pageSize, (event, actor, target) -> new OfficerAccountEventResponse(
+			event.id(),
+			event.eventType(),
+			event.actorType(),
+			event.actorUserId(),
+			actor == null ? null : actor.getUsername(),
+			actor == null ? null : actor.getFullName(),
+			event.targetUserId(),
+			target == null ? null : target.getUsername(),
+			target == null ? null : target.getFullName(),
+			event.occurredAt()
+		));
+	}
+
+	private <T> PageResult<T> queryAccountEvents(int page, int pageSize, EnrichedEventMapper<T> mapper) {
 		validatePagination(page, pageSize);
 		PageResult<AccountHistoryEvent> rawPage = historyService.findAccountEvents(page, pageSize);
 		Map<UUID, UserEntity> usersById = loadReferencedUsers(rawPage.items());
 
-		List<AdminAccountEventResponse> items = rawPage.items().stream()
+		List<T> items = rawPage.items().stream()
 			.map(event -> {
 				UserEntity actor = event.actorUserId() == null ? null : usersById.get(event.actorUserId());
 				UserEntity target = event.targetUserId() == null ? null : usersById.get(event.targetUserId());
-				return new AdminAccountEventResponse(
-					event.id(),
-					event.eventType(),
-					event.actorType(),
-					event.actorUserId(),
-					actor == null ? null : actor.getUsername(),
-					actor == null ? null : actor.getFullName(),
-					event.targetUserId(),
-					target == null ? null : target.getUsername(),
-					target == null ? null : target.getFullName(),
-					event.occurredAt()
-				);
+				return mapper.map(event, actor, target);
 			})
 			.toList();
 		return new PageResult<>(rawPage.page(), rawPage.pageSize(), items, rawPage.total());
 	}
 
-	@Transactional(readOnly = true)
-	public PageResult<OfficerAccountEventResponse> listOfficerAccountEvents(int page, int pageSize) {
-		validatePagination(page, pageSize);
-		PageResult<AccountHistoryEvent> rawPage = historyService.findAccountEvents(page, pageSize);
-		Map<UUID, UserEntity> usersById = loadReferencedUsers(rawPage.items());
-
-		List<OfficerAccountEventResponse> items = rawPage.items().stream()
-			.map(event -> {
-				UserEntity actor = event.actorUserId() == null ? null : usersById.get(event.actorUserId());
-				UserEntity target = event.targetUserId() == null ? null : usersById.get(event.targetUserId());
-				return new OfficerAccountEventResponse(
-					event.id(),
-					event.eventType(),
-					event.actorType(),
-					event.actorUserId(),
-					actor == null ? null : actor.getUsername(),
-					actor == null ? null : actor.getFullName(),
-					event.targetUserId(),
-					target == null ? null : target.getUsername(),
-					target == null ? null : target.getFullName(),
-					event.occurredAt()
-				);
-			})
-			.toList();
-		return new PageResult<>(rawPage.page(), rawPage.pageSize(), items, rawPage.total());
+	@FunctionalInterface
+	private interface EnrichedEventMapper<T> {
+		T map(AccountHistoryEvent event, UserEntity actor, UserEntity target);
 	}
 
 	private void validatePagination(int page, int pageSize) {

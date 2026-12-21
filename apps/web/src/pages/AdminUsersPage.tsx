@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, Select, Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import type { MeResponse } from '@cfrms/api-client';
 import { useSearchParams } from 'react-router';
 
 import {
@@ -14,6 +13,7 @@ import {
   type ListAdminUsersRole,
   type StaffRole,
 } from '../api/adminUsers';
+import { fetchMe } from '../api/auth';
 import { AdminLockConfirmModal } from '../components/AdminLockConfirmModal';
 import { AdminResetPasswordModal } from '../components/AdminResetPasswordModal';
 import { AdminUserModal } from '../components/AdminUserModal';
@@ -74,8 +74,12 @@ export function AdminUsersPage() {
   const [resetTargetUser, setResetTargetUser] = useState<AdminUserResponse | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
-  const currentUser = queryClient.getQueryData<MeResponse>(['me']);
-  const currentUserId = currentUser?.id;
+  const meQuery = useQuery({
+    queryKey: ['me'],
+    queryFn: fetchMe,
+    enabled: false,
+  });
+  const currentUserId = meQuery.data?.id;
 
   const lockedBoolean =
     lockedFilter === 'locked' ? true : lockedFilter === 'active' ? false : undefined;
@@ -330,7 +334,7 @@ export function AdminUsersPage() {
       key: 'actions',
       width: 280,
       render: (_, record) => {
-        const displayName = record.fullName ?? record.username ?? '';
+        const displayName = record.fullName?.trim() || record.username?.trim() || '';
         const isSelf = currentUserId !== undefined && record.id === currentUserId;
         return (
           <Space size={[6, 6]} wrap>
@@ -343,6 +347,8 @@ export function AdminUsersPage() {
             </Button>
             <Button
               size="small"
+              disabled={isSelf}
+              title={isSelf ? 'Không thể tự đặt lại mật khẩu của chính mình' : undefined}
               aria-label={`Đặt lại mật khẩu… ${displayName}`.trim()}
               onClick={() => handleOpenResetModal(record)}
             >

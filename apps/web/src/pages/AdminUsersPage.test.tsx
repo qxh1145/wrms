@@ -683,11 +683,31 @@ describe('AdminUsersPage', () => {
     expect(await screen.findByText(`Đã mở khóa tài khoản ${lockedUser.username}.`)).toBeInTheDocument();
     unmount();
 
-    // Self-lock button is disabled when logged-in admin matches row id.
+    // Self-lock and self-reset-password buttons are disabled when logged-in admin matches row id.
     mockedFetchAdminUsers.mockResolvedValueOnce(createPageResult([activeUser]));
     renderAdminUsersPage(['/admin/users'], activeUser.id);
     await screen.findByText('Nguyễn Văn Phường');
     expect(screen.getByRole('button', { name: `Khóa… ${activeUser.fullName}` })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: `Đặt lại mật khẩu… ${activeUser.fullName}` }),
+    ).toBeDisabled();
+  });
+
+  it('omits duplicate username suffix in lock confirm modal when fullName is empty', async () => {
+    const namelessUser: AdminUserResponse = {
+      ...INITIAL_USERS[0],
+      id: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+      username: 'cb.noname',
+      fullName: '',
+    };
+    mockedFetchAdminUsers.mockResolvedValue(createPageResult([namelessUser]));
+    renderAdminUsersPage(['/admin/users'], '99999999-aaaa-bbbb-cccc-000000000000');
+
+    await screen.findByText('cb.noname');
+    fireEvent.click(screen.getByRole('button', { name: 'Khóa… cb.noname' }));
+    const lockDialog = await screen.findByRole('dialog');
+    expect(within(lockDialog).getByText('cb.noname')).toBeInTheDocument();
+    expect(within(lockDialog).queryByText(/\(cb\.noname\)/)).not.toBeInTheDocument();
   });
 
   it('validates and submits reset password modal without showing the password in feedback', async () => {

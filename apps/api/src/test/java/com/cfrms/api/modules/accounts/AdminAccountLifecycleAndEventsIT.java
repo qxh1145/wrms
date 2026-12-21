@@ -14,6 +14,11 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -308,6 +313,18 @@ class AdminAccountLifecycleAndEventsIT {
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("CANNOT_LOCK_SELF"));
 
+		// Admin cannot self-reset password (must use change-password flow).
+		String adminHashBefore = authProbeSupport.getPasswordHash(adminId);
+		int adminSessionsBefore = authProbeSupport.countSessionsForUser(adminId);
+		mockMvc.perform(withWebClientHeader(post("/api/v1/admin/users/{id}/reset-password", adminId))
+				.cookie(adminCookie)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(resetPayload(RESET_CREDENTIAL)))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.code").value("CONFLICT"));
+		assertThat(authProbeSupport.getPasswordHash(adminId)).isEqualTo(adminHashBefore);
+		assertThat(authProbeSupport.countSessionsForUser(adminId)).isEqualTo(adminSessionsBefore);
+
 		// AC7: Unknown ID and RESIDENT ID return 404 on lock, unlock, and reset-password.
 		UUID unknownId = UUID.randomUUID();
 		UUID residentId = authProbeSupport.insertUser(Role.RESIDENT, "zalo-resident-15");
@@ -535,5 +552,59 @@ class AdminAccountLifecycleAndEventsIT {
 		mockMvc.perform(get("/api/v1/admin/account-events?page=0&pageSize=101").cookie(adminCookie))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+	}
+
+	@Test
+	void concurrentMutualAdminLockKeepsAtLeastOneActiveAdmin() throws Exception {
+		UUID secondAdminId = authProbeSupport.insertStaffUser(
+			Role.ADMIN,
+			"admin.second",
+			"Quản trị viên thứ hai",
+			ADMIN_CREDENTIAL,
+			false
+		);
+		CreatedSession secondSession = authProbeSupport.createSession(secondAdminId, Role.ADMIN);
+		Cookie secondAdminCookie = new Cookie(authProperties.cookieName(), secondSession.rawToken());
+
+		CountDownLatch ready = new CountDownLatch(2);
+		CountDownLatch start = new CountDownLatch(1);
+		ExecutorService pool = Executors.newFixedThreadPool(2);
+		try {
+			Future<Integer> lockSecondFuture = pool.submit(() -> {
+				ready.countDown();
+				start.await(5, TimeUnit.SECONDS);
+				return mockMvc.perform(withWebClientHeader(post("/api/v1/admin/users/{id}/lock", secondAdminId))
+						.cookie(adminCookie))
+					.andReturn()
+					.getResponse()
+					.getStatus();
+			});
+			Future<Integer> lockFirstFuture = pool.submit(() -> {
+				ready.countDown();
+				start.await(5, TimeUnit.SECONDS);
+				return mockMvc.perform(withWebClientHeader(post("/api/v1/admin/users/{id}/lock", adminId))
+						.cookie(secondAdminCookie))
+					.andReturn()
+					.getResponse()
+					.getStatus();
+			});
+
+			assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
+			start.countDown();
+
+			int status1 = lockSecondFuture.get(15, TimeUnit.SECONDS);
+			int status2 = lockFirstFuture.get(15, TimeUnit.SECONDS);
+			assertThat(List.of(status1, status2)).containsExactlyInAnyOrder(200, 409);
+
+			Integer activeAdmins = jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM \"user\" WHERE role = 'ADMIN' AND locked_at IS NULL",
+				Integer.class
+			);
+			assertThat(activeAdmins).isEqualTo(1);
+		}
+		finally {
+			pool.shutdownNow();
+			pool.awaitTermination(5, TimeUnit.SECONDS);
+		}
 	}
 }

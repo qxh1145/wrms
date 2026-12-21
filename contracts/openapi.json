@@ -2960,7 +2960,7 @@
                 }
               }
             },
-            "description" : "ApiError for HTTP 409"
+            "description" : "Admin attempted to reset own password"
           },
           "413" : {
             "content" : {

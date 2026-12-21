@@ -115,4 +115,24 @@ class AdminResetPasswordUseCaseTest {
 		order.verify(credentialService).encodePassword(REPLACEMENT_CREDENTIAL);
 		order.verify(commitUseCase).commitResetPassword(ADMIN_ACTOR, staffId, "$argon2id$reset-hash");
 	}
+
+	@Test
+	void rejectsSelfResetPasswordWithoutTouchingDatabaseOrEncoder() {
+		UserRepository userRepository = mock(UserRepository.class);
+		CredentialService credentialService = mock(CredentialService.class);
+		AdminResetPasswordCommitUseCase commitUseCase = mock(AdminResetPasswordCommitUseCase.class);
+
+		AdminResetPasswordUseCase useCase = new AdminResetPasswordUseCase(
+			userRepository, credentialService, commitUseCase
+		);
+
+		assertThatThrownBy(() -> useCase.resetPassword(
+			ADMIN_ACTOR, ADMIN_ACTOR.userId(), new AdminResetPasswordRequest(REPLACEMENT_CREDENTIAL)
+		))
+			.isInstanceOf(BusinessException.class)
+			.extracting(ex -> ((BusinessException) ex).getCode())
+			.isEqualTo(ApiErrorCode.CONFLICT);
+
+		verifyNoInteractions(userRepository, credentialService, commitUseCase);
+	}
 }

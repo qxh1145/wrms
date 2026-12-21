@@ -45,6 +45,13 @@ public class AdminResetPasswordUseCase {
 		Objects.requireNonNull(userId, "userId");
 		Objects.requireNonNull(request, "request");
 
+		if (actor.userId().equals(userId)) {
+			throw new BusinessException(
+				ApiErrorCode.CONFLICT,
+				"Không thể tự đặt lại mật khẩu của chính mình. Vui lòng dùng chức năng đổi mật khẩu."
+			);
+		}
+
 		List<ApiErrorField> errors = new ArrayList<>();
 		String newPassword = request.newPassword();
 		if (newPassword == null || newPassword.isBlank()) {

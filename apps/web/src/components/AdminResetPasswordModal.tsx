@@ -48,10 +48,12 @@ export function AdminResetPasswordModal({
   const submittingRef = useRef(false);
 
   useEffect(() => {
-    form.resetFields();
     submittingRef.current = false;
     setSubmitting(false);
     setSubmitError(null);
+    if (open) {
+      form.resetFields();
+    }
   }, [open, user, form]);
 
   async function handleFinish(values: ResetPasswordFormValues) {
@@ -94,9 +96,10 @@ export function AdminResetPasswordModal({
     }
   }
 
-  const displayName = user
-    ? user.fullName?.trim() || user.username?.trim() || user.id
-    : '';
+  const trimmedFullName = user?.fullName?.trim() ?? '';
+  const trimmedUsername = user?.username?.trim() ?? '';
+  const displayName = trimmedFullName || trimmedUsername || user?.id || '';
+  const showUsernameSuffix = Boolean(trimmedFullName && trimmedUsername);
 
   return (
     <Modal
@@ -135,7 +138,7 @@ export function AdminResetPasswordModal({
         <Typography.Paragraph className="admin-lock-modal-description">
           Đặt mật khẩu mới cho tài khoản{' '}
           <Typography.Text strong>{displayName}</Typography.Text>
-          {user.username ? ` (${user.username})` : ''}. Tài khoản sẽ bị đăng xuất khỏi mọi phiên hiện tại và phải đổi mật khẩu ở lần đăng nhập kế tiếp.
+          {showUsernameSuffix ? ` (${trimmedUsername})` : ''}. Tài khoản sẽ bị đăng xuất khỏi mọi phiên hiện tại và phải đổi mật khẩu ở lần đăng nhập kế tiếp.
         </Typography.Paragraph>
       ) : null}
 
