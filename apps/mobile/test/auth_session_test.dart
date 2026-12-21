@@ -446,7 +446,8 @@ void main() {
 
     final error = await session.login(username: 'officer', password: 'test-only-pass');
 
-    expect(error, 'Tài khoản này dùng trên web.');
+    expect(error?.message, 'Tài khoản này dùng trên web.');
+    expect(error?.invalidFields, isEmpty);
     expect(session.status, AuthStatus.unauthenticated);
     expect(await store.readToken(), isNull);
   });
@@ -472,7 +473,8 @@ void main() {
 
     final error = await session.login(username: 'locked', password: 'test-only-pass');
 
-    expect(error, 'Tạm khóa đăng nhập 15 phút.');
+    expect(error?.message, 'Tạm khóa đăng nhập 15 phút.');
+    expect(error?.invalidFields, isEmpty);
     expect(session.status, AuthStatus.unauthenticated);
     expect(await store.readToken(), isNull);
   });
@@ -498,9 +500,65 @@ void main() {
 
     final error = await session.login(username: 'locked', password: 'test-only-pass');
 
-    expect(error, 'Tài khoản đã bị khóa.');
+    expect(error?.message, 'Tài khoản đã bị khóa.');
+    expect(error?.invalidFields, isEmpty);
     expect(session.status, AuthStatus.unauthenticated);
     expect(await store.readToken(), isNull);
+  });
+
+  test('login 401 invalid credentials marks both fields', () async {
+    final store = MemorySessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({
+            'code': 'UNAUTHENTICATED',
+            'message': 'Tên đăng nhập hoặc mật khẩu không đúng.',
+          }, 401),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    await session.bootstrap();
+
+    final failure =
+        await session.login(username: 'assignee', password: 'test-only-pass');
+
+    expect(failure?.message, 'Tên đăng nhập hoặc mật khẩu không đúng.');
+    expect(failure?.invalidFields, {LoginField.username, LoginField.password});
+  });
+
+  test('login 5xx shows message without marking fields', () async {
+    final store = MemorySessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({'code': 'INTERNAL_ERROR', 'message': 'Lỗi hệ thống.'}, 500),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    await session.bootstrap();
+
+    final failure =
+        await session.login(username: 'assignee', password: 'test-only-pass');
+
+    expect(failure?.message, 'Lỗi hệ thống.');
+    expect(failure?.invalidFields, isEmpty);
+    expect(await store.readToken(), isNull);
+  });
+
+  test('login offline does not mark any field', () async {
+    final store = MemorySessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => throw DioException(
+            requestOptions: RequestOptions(path: '/api/v1/auth/login'),
+            type: DioExceptionType.connectionError,
+          ),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    await session.bootstrap();
+
+    final failure =
+        await session.login(username: 'assignee', password: 'test-only-pass');
+
+    expect(failure?.message, AuthCopy.offlineAction);
+    expect(failure?.invalidFields, isEmpty);
   });
 
   test('logout without FCM token still clears after success', () async {

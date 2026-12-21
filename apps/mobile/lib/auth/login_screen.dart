@@ -67,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordInvalid = false;
     });
 
-    final error = await widget.authSession.login(
+    final failure = await widget.authSession.login(
       username: username,
       password: password,
     );
@@ -77,17 +77,20 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() {
       _submitting = false;
-      if (error != null) {
-        _errorMessage = error;
-        // Offline keeps what the user typed; server rejections mark both fields.
-        if (error != AuthCopy.offlineAction) {
-          _usernameInvalid = true;
-          _passwordInvalid = true;
-        }
+      if (failure != null) {
+        _errorMessage = failure.message;
+        _usernameInvalid =
+            failure.invalidFields.contains(LoginField.username);
+        _passwordInvalid =
+            failure.invalidFields.contains(LoginField.password);
       }
     });
-    if (error != null) {
-      _passwordFocus.requestFocus();
+    if (failure != null) {
+      if (_usernameInvalid && !_passwordInvalid) {
+        _usernameFocus.requestFocus();
+      } else {
+        _passwordFocus.requestFocus();
+      }
     }
   }
 

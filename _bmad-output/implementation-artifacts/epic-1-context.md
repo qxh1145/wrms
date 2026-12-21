@@ -4,7 +4,6 @@
 
 ## Goal
 
-Người dân đăng ký bằng tài khoản Zalo trên Mini App. Cán bộ đăng nhập đúng nền tảng của mình (web hoặc app mobile). Admin tạo và khóa tài khoản cán bộ, quản lý Lĩnh vực, Loại phản ánh, Đơn vị xử lý và setting. Sau epic này hệ thống có đủ người dùng và danh mục để nhận phản ánh.
 Cung cấp nền tảng danh tính, phiên đăng nhập và danh mục vận hành cho toàn hệ thống: Người dân đăng nhập bằng Zalo, cán bộ đăng nhập theo nền tảng và vai trò của mình, Admin quản trị tài khoản, Lĩnh vực, Loại phản ánh, Đơn vị xử lý và cấu hình. Epic này phải tạo dữ liệu khởi tạo an toàn, phân quyền rõ ràng và đủ tài khoản/danh mục để các epic nghiệp vụ tiếp nhận và xử lý phản ánh.
 
 ## Stories

@@ -19,6 +19,20 @@ enum AuthStatus {
   authenticated,
 }
 
+enum LoginField { username, password }
+
+/// Failed `POST /auth/login`: [message] for the error callout; [invalidFields]
+/// is non-empty only for wrong credentials (`UNAUTHENTICATED`).
+class LoginFailure {
+  const LoginFailure({
+    required this.message,
+    this.invalidFields = const {},
+  });
+
+  final String message;
+  final Set<LoginField> invalidFields;
+}
+
 /// Failed `POST /me/password`: per-field messages keyed by request field
 /// (`currentPassword`, `newPassword`) and/or a form-level [message].
 class ChangePasswordFailure {
@@ -133,8 +147,8 @@ class AuthSession extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// Login Mobile-1. Returns an error message to show, or null on success.
-  Future<String?> login({
+  /// Login Mobile-1. Returns null on success.
+  Future<LoginFailure?> login({
     required String username,
     required String password,
   }) async {
@@ -149,33 +163,42 @@ class AuthSession extends ChangeNotifier {
       );
       final data = response.data;
       if (data == null) {
-        return 'Đăng nhập không thành công. Vui lòng thử lại.';
+        return const LoginFailure(message: AuthCopy.loginFailed);
       }
       final body = LoginResponse.fromJson(data);
       final token = body.token?.trim();
       if (token == null || token.isEmpty) {
-        return 'Đăng nhập không thành công. Vui lòng thử lại.';
+        return const LoginFailure(message: AuthCopy.loginFailed);
       }
       await _sessionStore.writeToken(token);
       await _enterAfterMe(body.user.mustChangePassword);
       return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
-        return AuthCopy.offlineAction;
+        return const LoginFailure(message: AuthCopy.offlineAction);
       }
       final body = shellApiErrorOf(error);
       if (body?.rawCode == 'WRONG_PLATFORM') {
-        return body!.message.isNotEmpty
-            ? body.message
-            : AuthCopy.wrongPlatformFallback;
+        return LoginFailure(
+          message: body!.message.isNotEmpty
+              ? body.message
+              : AuthCopy.wrongPlatformFallback,
+        );
       }
-      if (body != null && body.message.isNotEmpty) {
-        return body.message;
+      final message = body != null && body.message.isNotEmpty
+          ? body.message
+          : AuthCopy.loginFailed;
+      // Wrong username/password: the server does not say which one, so mark both.
+      if (body?.rawCode == 'UNAUTHENTICATED') {
+        return LoginFailure(
+          message: message,
+          invalidFields: const {LoginField.username, LoginField.password},
+        );
       }
-      return 'Đăng nhập không thành công. Vui lòng thử lại.';
+      return LoginFailure(message: message);
     } catch (error, stackTrace) {
       _logUnexpected('Login response could not be handled', error, stackTrace);
-      return 'Đăng nhập không thành công. Vui lòng thử lại.';
+      return const LoginFailure(message: AuthCopy.loginFailed);
     }
   }
 

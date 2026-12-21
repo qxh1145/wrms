@@ -13,6 +13,7 @@ abstract final class AuthCopy {
       'Mật khẩu mới cần ít nhất 8 ký tự và khác mật khẩu hiện tại.';
   static const passwordRequired = 'Đổi mật khẩu để tiếp tục.';
   static const changePasswordTitle = 'Đổi mật khẩu';
+  static const loginFailed = 'Đăng nhập không thành công. Vui lòng thử lại.';
   static const changePasswordFailed =
       'Đổi mật khẩu không thành công. Vui lòng thử lại.';
   static const usernameRequired = 'Vui lòng nhập tên đăng nhập.';
