@@ -120,6 +120,17 @@ void main() {
     );
     expect(await store.readToken(), isNull);
   });
+
+  test('ShellScope useRealFcm wires Firebase token source with HTTP registrar', () {
+    final scope = ShellScope.create(
+      baseUrl: 'http://example.test',
+      sessionStore: MemorySessionStore(),
+      useRealFcm: true,
+    );
+
+    expect(scope.deviceTokenRegistrar, isA<HttpDeviceTokenRegistrar>());
+    expect(scope.deviceTokenRegistrar.registersWithBackend, isTrue);
+  });
 }
 
 class _ConfigAnd401Adapter implements HttpClientAdapter {

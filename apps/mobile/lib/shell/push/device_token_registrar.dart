@@ -11,7 +11,7 @@ abstract class DeviceTokenRegistrar {
 
 /// Records calls for tests / local shell without a live API.
 ///
-/// Default registrar until Firebase is wired (M6): [FakePushTokenSource] only
+/// Default registrar when USE_REAL_FCM is off: [FakePushTokenSource] only
 /// yields a placeholder token, which must never reach the backend.
 class FakeDeviceTokenRegistrar implements DeviceTokenRegistrar {
   FakeDeviceTokenRegistrar({this.registersWithBackend = false});

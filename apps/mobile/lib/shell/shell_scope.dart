@@ -6,6 +6,7 @@ import 'config/app_config.dart';
 import 'http/force_update_controller.dart';
 import 'http/shell_api.dart';
 import 'push/device_token_registrar.dart';
+import 'push/firebase_push_token_source.dart';
 import 'push/notification_router.dart';
 import 'push/push_service.dart';
 import 'queue/command_queue.dart';
@@ -52,6 +53,7 @@ class ShellScope {
     OpenRelatedObject? onOpenRelated,
     void Function()? onUnauthenticated,
     Dio? dio,
+    bool useRealFcm = false,
   }) {
     final force = forceUpdate ?? ForceUpdateController();
     final router = NotificationRouter(onOpenRelated: onOpenRelated);
@@ -70,9 +72,12 @@ class ShellScope {
       onUnauthenticated: onUnauthenticated,
       dio: sharedDio,
     );
-    // Swap to HttpDeviceTokenRegistrar(api.dio) together with a real FCM
-    // token source in M6; FakePushTokenSource tokens must not reach the API.
-    final registrar = deviceTokenRegistrar ?? FakeDeviceTokenRegistrar();
+    // Real FCM and the HTTP registrar are switched together: FakePushTokenSource
+    // tokens must never reach the API.
+    final registrar = deviceTokenRegistrar ??
+        (useRealFcm ? HttpDeviceTokenRegistrar(api.dio) : FakeDeviceTokenRegistrar());
+    final tokenSource = pushTokenSource ??
+        (useRealFcm ? FirebasePushTokenSource() : FakePushTokenSource());
     return ShellScope(
       baseUrl: baseUrl,
       sessionStore: sessionStore,
@@ -81,7 +86,7 @@ class ShellScope {
       dio: api.dio,
       commandQueue: CommandQueue(dio: api.dio, sessionStore: sessionStore),
       pushService: PushService(
-        tokenSource: pushTokenSource ?? FakePushTokenSource(),
+        tokenSource: tokenSource,
         registrar: registrar,
         router: router,
       ),

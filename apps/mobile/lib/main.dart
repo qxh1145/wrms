@@ -15,6 +15,10 @@ const String kDefaultApiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8080',
 );
 
+/// `--dart-define=USE_REAL_FCM=true` registers the real FCM token with the API;
+/// off by default so builds without `google-services.json` use the fake token.
+const bool kUseRealFcm = bool.fromEnvironment('USE_REAL_FCM');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadAppVersion();
@@ -31,12 +35,12 @@ Future<void> main() async {
   late final AuthSession authSession;
   // Use ShellScope's default HttpAppConfigSource so GET /config keeps
   // skipUnauthenticated: true (401 must not wipe the stored session).
-  // FakePushTokenSource remains the default until Firebase (M6) is wired.
   final scope = ShellScope.create(
     baseUrl: kDefaultApiBaseUrl,
     sessionStore: sessionStore,
     dio: dio,
     onUnauthenticated: () => authSession.onUnauthenticated(),
+    useRealFcm: kUseRealFcm,
   );
   authSession = AuthSession(
     sessionStore: sessionStore,

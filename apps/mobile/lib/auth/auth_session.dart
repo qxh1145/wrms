@@ -240,6 +240,7 @@ class AuthSession extends ChangeNotifier {
   /// request never reached the server; any other failure still clears locally.
   Future<String?> logout() async {
     final deviceToken = _pushService.backendRegisteredToken;
+    var serverUnlinked = false;
     try {
       final payload = <String, dynamic>{};
       if (deviceToken != null && deviceToken.isNotEmpty) {
@@ -249,6 +250,7 @@ class AuthSession extends ChangeNotifier {
         '/api/v1/auth/logout',
         data: payload,
       );
+      serverUnlinked = true;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
         return AuthCopy.offlineAction;
@@ -257,7 +259,7 @@ class AuthSession extends ChangeNotifier {
     } catch (error, stackTrace) {
       _logUnexpected('Logout failed; clearing local session', error, stackTrace);
     }
-    await _clearToLogin();
+    await _clearToLogin(serverUnlinked: serverUnlinked);
     return null;
   }
 
@@ -296,11 +298,14 @@ class AuthSession extends ChangeNotifier {
     }
   }
 
-  Future<void> _clearToLogin() async {
+  /// [serverUnlinked] is true only after a successful logout call, which already
+  /// removed this device's token on the server.
+  Future<void> _clearToLogin({bool serverUnlinked = false}) async {
     await _sessionStore.clear();
     _status = AuthStatus.unauthenticated;
     _bootstrapError = null;
     _safeNotify();
+    await _pushService.endSession(serverUnlinked: serverUnlinked);
   }
 
   void _safeNotify() {

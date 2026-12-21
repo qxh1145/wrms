@@ -589,6 +589,83 @@ void main() {
     expect(session.status, AuthStatus.unauthenticated);
   });
 
+  test('successful logout keeps FCM token and stops refresh registration',
+      () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final source = FakePushTokenSource('fcm-1');
+    final registrar = FakeDeviceTokenRegistrar(registersWithBackend: true);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (options) {
+        expect((options.data as Map)['deviceToken'], 'fcm-1');
+        return ResponseBody.fromString('', 204);
+      },
+    ]);
+    final session = _buildSession(
+      store: store,
+      dio: dio,
+      registrar: registrar,
+      tokenSource: source,
+    );
+    await session.pushService.syncTokenAfterSession();
+    session.debugMarkAuthenticated();
+
+    expect(await session.logout(), isNull);
+    source.emitRefresh('fcm-2');
+    await Future<void>.delayed(Duration.zero);
+
+    expect(source.deleteCount, 0);
+    expect(registrar.registeredTokens, ['fcm-1']);
+    expect(session.pushService.backendRegisteredToken, isNull);
+  });
+
+  test('logout 5xx deletes FCM token since server may still link it', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final source = FakePushTokenSource('fcm-1');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({'code': 'INTERNAL_ERROR', 'message': 'boom'}, 500),
+    ]);
+    final session = _buildSession(
+      store: store,
+      dio: dio,
+      registrar: FakeDeviceTokenRegistrar(registersWithBackend: true),
+      tokenSource: source,
+    );
+    await session.pushService.syncTokenAfterSession();
+    session.debugMarkAuthenticated();
+
+    expect(await session.logout(), isNull);
+
+    expect(source.deleteCount, 1);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  test('onUnauthenticated deletes FCM token registered with backend', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final source = FakePushTokenSource('fcm-1');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([]);
+    final session = _buildSession(
+      store: store,
+      dio: dio,
+      registrar: FakeDeviceTokenRegistrar(registersWithBackend: true),
+      tokenSource: source,
+    );
+    await session.pushService.syncTokenAfterSession();
+    session.debugMarkAuthenticated();
+
+    session.onUnauthenticated();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(await store.readToken(), isNull);
+    expect(source.deleteCount, 1);
+    expect(session.pushService.backendRegisteredToken, isNull);
+  });
+
   test('onUnauthenticated clears local session to login', () async {
     final store = MemorySessionStore();
     await store.writeToken('tok');
