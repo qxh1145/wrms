@@ -20,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import tools.jackson.databind.json.JsonMapper;
-
 /**
  * Sole writer for {@code notification} and {@code device_token} (Story 0.11 / AD-10, AD-27 rule 1).
  * Every write method requires an active transaction ({@link Propagation#MANDATORY}).
@@ -36,20 +34,20 @@ public class NotificationService {
 	private final NotificationRepository notificationRepository;
 	private final DeviceTokenRepository deviceTokenRepository;
 	private final JdbcClient jdbcClient;
-	private final JsonMapper jsonMapper;
+	private final NotificationParamsCodec paramsCodec;
 	private final Clock clock;
 
 	NotificationService(
 		NotificationRepository notificationRepository,
 		DeviceTokenRepository deviceTokenRepository,
 		JdbcClient jdbcClient,
-		JsonMapper jsonMapper,
+		NotificationParamsCodec paramsCodec,
 		Clock clock
 	) {
 		this.notificationRepository = notificationRepository;
 		this.deviceTokenRepository = deviceTokenRepository;
 		this.jdbcClient = jdbcClient;
-		this.jsonMapper = jsonMapper;
+		this.paramsCodec = paramsCodec;
 		this.clock = clock;
 	}
 
@@ -64,8 +62,15 @@ public class NotificationService {
 		Objects.requireNonNull(recipientId, "recipientId");
 		Objects.requireNonNull(objectId, "objectId");
 		Objects.requireNonNull(params, "params");
+		params.targetObjectId().ifPresent(targetId -> {
+			if (!targetId.equals(objectId)) {
+				throw new IllegalArgumentException(
+					"objectId " + objectId + " does not match params targetObjectId " + targetId
+				);
+			}
+		});
 
-		String paramsJson = jsonMapper.writeValueAsString(params);
+		String paramsJson = paramsCodec.serialize(params);
 		DedupKey key = new DedupKey(recipientId, params.type());
 		Map<DedupKey, NotificationEntity> txMap = currentTransactionDedupMap();
 

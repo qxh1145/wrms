@@ -227,10 +227,11 @@ class NotificationPushJobIT {
 
 		UUID permanentPoisonId = tx.execute(status -> {
 			notificationService.registerDeviceToken(assignee, "token-poison-1");
+			UUID taskId = UUID.randomUUID();
 			return notificationService.enqueue(
 				assignee,
-				UUID.randomUUID(),
-				new NotificationParams.TaskAssignedParams(UUID.randomUUID())
+				taskId,
+				new NotificationParams.TaskAssignedParams(taskId)
 			);
 		});
 
@@ -245,10 +246,11 @@ class NotificationPushJobIT {
 		assertThat(abandonedPermanent.get("push_attempts")).isEqualTo(1);
 
 		// Default cfrms.jobs.push-max-attempts is 5.
+		UUID maxAttemptsTaskId = UUID.randomUUID();
 		UUID maxAttemptsId = tx.execute(status -> notificationService.enqueue(
 			assignee,
-			UUID.randomUUID(),
-			new NotificationParams.TaskAssignedParams(UUID.randomUUID())
+			maxAttemptsTaskId,
+			new NotificationParams.TaskAssignedParams(maxAttemptsTaskId)
 		));
 		when(pushClient.sendBatch(anyList())).thenReturn(List.of(PushSendResult.transientError("UNAVAILABLE")));
 		for (int i = 0; i < 5; i++) {
@@ -269,10 +271,11 @@ class NotificationPushJobIT {
 		jdbcClient.sql("UPDATE setting SET value = '1' WHERE key = :key")
 			.param("key", SettingKey.JOB_BATCH_LIMIT.key())
 			.update();
+		UUID freshTaskId = UUID.randomUUID();
 		UUID freshId = tx.execute(status -> notificationService.enqueue(
 			assignee,
-			UUID.randomUUID(),
-			new NotificationParams.TaskAssignedParams(UUID.randomUUID())
+			freshTaskId,
+			new NotificationParams.TaskAssignedParams(freshTaskId)
 		));
 		when(pushClient.sendBatch(anyList())).thenReturn(List.of(PushSendResult.sent("fcm-fresh-ok")));
 		assertThat(notificationPushUseCase.pushPendingNotifications()).isEqualTo(1);
@@ -295,10 +298,11 @@ class NotificationPushJobIT {
 		UUID staleId = tx.execute(status -> {
 			notificationService.registerDeviceToken(assignee, "token-stale-check");
 			notificationService.enqueue(noTokenUser, UUID.randomUUID(), new NotificationParams.SystemTestParams("NO_TOKEN"));
+			UUID staleTaskId = UUID.randomUUID();
 			return notificationService.enqueue(
 				assignee,
-				UUID.randomUUID(),
-				new NotificationParams.TaskAssignedParams(UUID.randomUUID())
+				staleTaskId,
+				new NotificationParams.TaskAssignedParams(staleTaskId)
 			);
 		});
 
