@@ -341,6 +341,82 @@ describe('AdminCatalogPage', () => {
     expect(await screen.findByText('Loại phản ánh hiện không bị ẩn.')).toBeInTheDocument();
   });
 
+  it('shows the backend code under the name for both domains and categories', async () => {
+    renderPage();
+    await screen.findByText('Rác và vệ sinh môi trường');
+
+    const expectations: Array<[string, string]> = [
+      ['Rác và vệ sinh môi trường', 'RAC_VE_SINH'],
+      ['Rác tồn đọng', 'RAC_TON_DONG'],
+      ['Xác động vật', 'XAC_DONG_VAT'],
+      ['Tiếng ồn', 'TIENG_ON'],
+      ['Karaoke', 'KARAOKE'],
+    ];
+    for (const [name, code] of expectations) {
+      const nameCell = screen.getByText(name).closest('td')!;
+      const codeLine = within(nameCell).getByText(code);
+      expect(codeLine).toHaveClass('admin-catalog-code-sub');
+      expect(screen.getByText(name).compareDocumentPosition(codeLine)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }
+  });
+
+  it.each([
+    ['succeeds', true],
+    ['fails', false],
+  ])(
+    'disables every unhide button while one unhide is pending and re-enables after it %s',
+    async (_label, succeeds) => {
+      let settle: () => void = () => {};
+      mockedUnhideDomain.mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve, reject) => {
+            settle = succeeds
+              ? () => resolve()
+              : () =>
+                  reject(
+                    new ApiRequestError(409, {
+                      code: 'INVALID_STATE',
+                      message: 'Lĩnh vực hiện không bị ẩn.',
+                    }),
+                  );
+          }),
+      );
+
+      renderPage();
+      await screen.findByText('Rác và vệ sinh môi trường');
+
+      const domainButton = screen.getByRole('button', { name: 'Hiện lại Tiếng ồn' });
+      const categoryButton = screen.getByRole('button', { name: 'Hiện lại Xác động vật' });
+      fireEvent.click(domainButton);
+
+      await waitFor(() => {
+        expect(domainButton).toBeDisabled();
+      });
+      expect(categoryButton).toBeDisabled();
+      expect(domainButton).toHaveAttribute('aria-busy', 'true');
+      expect(domainButton).toHaveTextContent('Đang hiện lại…');
+      expect(categoryButton).toHaveAttribute('aria-busy', 'false');
+      expect(categoryButton).toHaveTextContent('Hiện lại');
+
+      fireEvent.click(categoryButton);
+      expect(mockedUnhideCategory).not.toHaveBeenCalled();
+
+      settle();
+      expect(
+        await screen.findByText(succeeds ? 'Đã hiện lại Tiếng ồn.' : 'Lĩnh vực hiện không bị ẩn.'),
+      ).toBeInTheDocument();
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Hiện lại Xác động vật' })).toBeEnabled();
+      });
+      expect(screen.getByRole('button', { name: 'Hiện lại Tiếng ồn' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Hiện lại Tiếng ồn' })).toHaveTextContent(
+        'Hiện lại',
+      );
+    },
+  );
+
   it('blocks double submission while a create request is in flight', async () => {
     let resolveCreate: () => void = () => {};
     mockedCreateDomain.mockImplementationOnce(

@@ -236,7 +236,8 @@ export function AdminCatalogPage() {
                               : 'admin-catalog-cell-name admin-catalog-cell-category'
                           }
                         >
-                          {row.name}
+                          <div>{row.name}</div>
+                          <div className="admin-catalog-code-sub">{row.code}</div>
                         </td>
                         <td className="admin-catalog-cell-kind">
                           <div>{isDomain ? 'Lĩnh vực' : 'Loại phản ánh'}</div>
@@ -282,13 +283,14 @@ export function AdminCatalogPage() {
                               <button
                                 type="button"
                                 className="admin-catalog-row-btn"
-                                disabled={isPending}
+                                disabled={pendingRowKey !== null}
+                                aria-busy={isPending}
                                 aria-label={`Hiện lại ${row.name}`}
                                 onClick={() => {
                                   void runVisibilityCommand(row, false);
                                 }}
                               >
-                                Hiện lại
+                                {isPending ? 'Đang hiện lại…' : 'Hiện lại'}
                               </button>
                             ) : (
                               <button

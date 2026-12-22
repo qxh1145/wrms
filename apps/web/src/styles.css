@@ -616,6 +616,13 @@ button:focus-visible,
   color: #2b2520;
 }
 
+.admin-catalog-code-sub {
+  margin-top: 2px;
+  color: #787068;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .admin-catalog-cell-kind {
   color: #2b2520;
 }
