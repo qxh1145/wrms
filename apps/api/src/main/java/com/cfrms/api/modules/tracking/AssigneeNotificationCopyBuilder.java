@@ -74,7 +74,9 @@ public class AssigneeNotificationCopyBuilder {
 				NotificationObjectSnapshot.Visible snapshot
 			) {
 				String category = snapshot.attribute(ATTR_CATEGORY_NAME);
-				String area = stripTrailingSentencePunctuation(snapshot.attribute(ATTR_AREA_NAME));
+				String area = NotificationCopyFormatting.stripTrailingSentencePunctuation(
+					snapshot.attribute(ATTR_AREA_NAME)
+				);
 				String body;
 				if (category != null && area != null) {
 					body = "Bạn được giao một nhiệm vụ mới (" + category + ", khu vực " + area + ").";
@@ -133,7 +135,9 @@ public class AssigneeNotificationCopyBuilder {
 				NotificationParams.TaskOnHoldParams params,
 				NotificationObjectSnapshot.Visible snapshot
 			) {
-				String area = stripTrailingSentencePunctuation(snapshot.attribute(ATTR_AREA_NAME));
+				String area = NotificationCopyFormatting.stripTrailingSentencePunctuation(
+					snapshot.attribute(ATTR_AREA_NAME)
+				);
 				String body = area != null
 					? TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ tại khu vực " + area + " đang tạm dừng."
 					: TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ của bạn đang tạm dừng chờ xác minh.";
@@ -160,23 +164,5 @@ public class AssigneeNotificationCopyBuilder {
 				);
 			}
 		};
-	}
-
-	private static String stripTrailingSentencePunctuation(String text) {
-		if (text == null) {
-			return null;
-		}
-		int end = text.length();
-		while (end > 0) {
-			char ch = text.charAt(end - 1);
-			if (ch == '.' || ch == '!' || ch == '?') {
-				end -= 1;
-			}
-			else {
-				break;
-			}
-		}
-		String trimmed = text.substring(0, end).strip();
-		return trimmed.isEmpty() ? null : trimmed;
 	}
 }

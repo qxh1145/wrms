@@ -6,15 +6,24 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.cfrms.api.core.auth.AuthenticatedActor;
 
 /**
  * Shared read-time notification copy rendering engine across {@code /resident}, {@code /assignee},
- * and {@code /officer} (Story 9.1 / AD-2, AD-10 rule 2 &amp; rule 7).
+ * and {@code /officer} (Story 9.1 / AD-2, AD-10 rule 2 &amp; rule 7, AD-15 rule 2).
+ *
+ * <p>Per-row decoding, resolver, and renderer failures are isolated and logged with notification ID
+ * / type only (never parameter payloads), returning a fail-closed inaccessible generic fallback so
+ * one corrupted row cannot break an entire notification page.
  */
 public class NotificationCopyEngine {
 
+	private static final Logger LOG = LoggerFactory.getLogger(NotificationCopyEngine.class);
 	private static final String DEFAULT_GENERIC_TITLE = "Thông báo";
 	private static final String DEFAULT_GENERIC_BODY = "Bạn có một thông báo mới.";
 
@@ -49,9 +58,9 @@ public class NotificationCopyEngine {
 
 	/**
 	 * Renders a notification row for the authenticated caller under {@code prefix}.
-	 * Enforces caller role match, recipient match, type prefix match, and guarantees generic
-	 * text-only copy (no hidden fields, no image URLs, no exceptions) when the target object is
-	 * hidden, out of scope, unregistered, or does not belong to the caller.
+	 * Caller authentication/role failures (401/403) propagate; per-row decode, consistency,
+	 * resolver, and renderer errors are isolated to {@link #genericFallback()} with warning logs
+	 * that exclude raw parameter content.
 	 */
 	public NotificationCopy render(
 		NotificationPrefix prefix,
@@ -73,13 +82,26 @@ public class NotificationCopyEngine {
 			return genericFallback();
 		}
 
-		NotificationParams params = paramsCodec.deserialize(row.type(), row.paramsJson());
-		if (params.targetObjectId().filter(targetId -> !targetId.equals(row.objectId())).isPresent()) {
+		try {
+			NotificationParams params = paramsCodec.deserialize(row.type(), row.paramsJson());
+			if (params.targetObjectId().filter(targetId -> !targetId.equals(row.objectId())).isPresent()) {
+				LOG.warn(
+					"Notification targetObjectId mismatch; falling back to generic text notificationId={} type={} prefix={}",
+					row.id(), row.type(), prefix
+				);
+				return genericFallback();
+			}
+
+			NotificationObjectSnapshot snapshot = resolver.resolve(prefix, actor, row.type(), row.objectId(), params);
+			return renderEntry(entry, params, snapshot, row.id());
+		}
+		catch (RuntimeException ex) {
+			LOG.warn(
+				"Failed to render notification copy; falling back to generic text notificationId={} type={} prefix={}",
+				row.id(), row.type(), prefix, ex
+			);
 			return genericFallback();
 		}
-
-		NotificationObjectSnapshot snapshot = resolver.resolve(prefix, actor, row.type(), row.objectId(), params);
-		return renderEntry(entry, params, snapshot);
 	}
 
 	/**
@@ -101,7 +123,7 @@ public class NotificationCopyEngine {
 		if (entry == null) {
 			return genericFallback();
 		}
-		return renderEntry(entry, params, snapshot);
+		return renderEntry(entry, params, snapshot, null);
 	}
 
 	public Collection<NotificationCopyEntry<?>> registeredEntries() {
@@ -118,54 +140,121 @@ public class NotificationCopyEngine {
 	private static NotificationCopy renderEntry(
 		NotificationCopyEntry<?> entry,
 		NotificationParams params,
-		NotificationObjectSnapshot snapshot
+		NotificationObjectSnapshot snapshot,
+		UUID notificationId
 	) {
 		if (snapshot instanceof NotificationObjectSnapshot.Visible visible) {
-			return invokeVisible(entry, params, visible);
+			return invokeVisibleSafely(entry, params, visible, notificationId);
 		}
-		return invokeFallbackSafely(entry, params);
+		if (snapshot instanceof NotificationObjectSnapshot.Hidden hidden) {
+			return invokeHiddenSafely(entry, params, hidden, notificationId);
+		}
+		return invokeFallbackSafely(entry, params, notificationId);
 	}
 
 	private static NotificationCopy genericFallback() {
-		return NotificationCopy.textOnly(DEFAULT_GENERIC_TITLE, DEFAULT_GENERIC_BODY);
+		return NotificationCopy.inaccessible(DEFAULT_GENERIC_TITLE, DEFAULT_GENERIC_BODY);
 	}
 
 	@SuppressWarnings("unchecked")
-	private static <P extends NotificationParams> NotificationCopy invokeVisible(
+	private static <P extends NotificationParams> NotificationCopy invokeVisibleSafely(
 		NotificationCopyEntry<P> entry,
 		NotificationParams params,
-		NotificationObjectSnapshot.Visible visible
+		NotificationObjectSnapshot.Visible visible,
+		UUID notificationId
 	) {
 		if (!entry.type().paramsClass().isInstance(params)) {
-			throw new IllegalArgumentException(
-				"Expected " + entry.type().paramsClass().getName() + " for " + entry.type()
-					+ ", got " + params.getClass().getName()
+			LOG.warn(
+				"Notification params class mismatch in renderVisible notificationId={} type={}",
+				notificationId, entry.type()
 			);
+			return genericFallback();
 		}
-		NotificationCopy copy = entry.renderVisible((P) params, visible);
-		if (copy == null) {
-			throw new IllegalStateException("renderVisible returned null for " + entry.type());
+		try {
+			NotificationCopy copy = entry.renderVisible((P) params, visible);
+			if (copy == null) {
+				LOG.warn(
+					"Notification renderVisible returned null; falling back to generic text notificationId={} type={}",
+					notificationId, entry.type()
+				);
+				return genericFallback();
+			}
+			return copy.withTargetAccessible(true);
 		}
-		return copy;
+		catch (RuntimeException ex) {
+			LOG.warn(
+				"Notification renderVisible failed; falling back to generic text notificationId={} type={}",
+				notificationId, entry.type(), ex
+			);
+			return genericFallback();
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <P extends NotificationParams> NotificationCopy invokeHiddenSafely(
+		NotificationCopyEntry<P> entry,
+		NotificationParams params,
+		NotificationObjectSnapshot.Hidden hidden,
+		UUID notificationId
+	) {
+		if (!entry.type().paramsClass().isInstance(params)) {
+			LOG.warn(
+				"Notification params class mismatch in renderHidden notificationId={} type={}",
+				notificationId, entry.type()
+			);
+			return genericFallback();
+		}
+		try {
+			NotificationCopy copy = entry.renderHidden((P) params, hidden);
+			if (copy == null) {
+				LOG.warn(
+					"Notification renderHidden returned null; falling back to generic text notificationId={} type={}",
+					notificationId, entry.type()
+				);
+				return genericFallback();
+			}
+			// Hidden rows remain in scope under AD-15 rule 2 but never carry image URLs.
+			return copy.withoutImages().withTargetAccessible(true);
+		}
+		catch (RuntimeException ex) {
+			LOG.warn(
+				"Notification renderHidden failed; falling back to generic text notificationId={} type={}",
+				notificationId, entry.type(), ex
+			);
+			return genericFallback();
+		}
 	}
 
 	@SuppressWarnings("unchecked")
 	private static <P extends NotificationParams> NotificationCopy invokeFallbackSafely(
 		NotificationCopyEntry<P> entry,
-		NotificationParams params
+		NotificationParams params,
+		UUID notificationId
 	) {
 		if (!entry.type().paramsClass().isInstance(params)) {
+			LOG.warn(
+				"Notification params class mismatch in renderFallback notificationId={} type={}",
+				notificationId, entry.type()
+			);
 			return genericFallback();
 		}
 		try {
 			NotificationCopy copy = entry.renderFallback((P) params);
 			if (copy == null) {
+				LOG.warn(
+					"Notification renderFallback returned null; falling back to generic text notificationId={} type={}",
+					notificationId, entry.type()
+				);
 				return genericFallback();
 			}
-			// Never allow image URLs to leak on hidden/out-of-scope fallback copy (Story 9.1 / AD-15).
-			return copy.withoutImages();
+			// Out-of-scope / null-snapshot rows must never expose image URLs or navigation links (AD-10 rule 7).
+			return copy.withTargetAccessible(false);
 		}
 		catch (RuntimeException ex) {
+			LOG.warn(
+				"Notification renderFallback failed; falling back to generic text notificationId={} type={}",
+				notificationId, entry.type(), ex
+			);
 			return genericFallback();
 		}
 	}

@@ -91,15 +91,11 @@ public class ResidentNotificationCopyBuilder {
 						"Phản ánh của bạn đã được xử lý xong.",
 						snapshot.signedImageUrls()
 					);
-					case "REJECTED" -> {
-						String reason = stripTrailingSentencePunctuation(snapshot.attribute(ATTR_REJECTION_REASON));
-						String body = reason != null
-							? "Phản ánh của bạn đã bị từ chối. Lý do: " + reason + "."
-							: "Phản ánh của bạn đã bị từ chối.";
-						yield NotificationCopy.textOnly("Phản ánh bị từ chối", body);
-					}
+					case "REJECTED" -> renderRejected(snapshot.attribute(ATTR_REJECTION_REASON));
 					case "CLOSED" -> {
-						String note = stripTrailingSentencePunctuation(snapshot.attribute(ATTR_CLOSURE_NOTE));
+						String note = NotificationCopyFormatting.stripTrailingSentencePunctuation(
+							snapshot.attribute(ATTR_CLOSURE_NOTE)
+						);
 						String body = note != null
 							? "Ngoài thẩm quyền của phường. Ghi chú: " + note
 								+ ". Vui lòng liên hệ tổng đài 1022 của thành phố để được hỗ trợ."
@@ -108,6 +104,27 @@ public class ResidentNotificationCopyBuilder {
 					}
 					default -> renderFallback(params);
 				};
+			}
+
+			@Override
+			public NotificationCopy renderHidden(
+				NotificationParams.ReportStatusChangedParams params,
+				NotificationObjectSnapshot.Hidden snapshot
+			) {
+				// AD-15 rule 2 & Story 9.4: REJECTED reports have hiddenAt set on rejection,
+				// yet rejectionReason remains visible to the resident (no hidden fields or images).
+				if ("REJECTED".equals(params.statusCode())) {
+					return renderRejected(snapshot.attribute(ATTR_REJECTION_REASON));
+				}
+				return renderFallback(params);
+			}
+
+			private NotificationCopy renderRejected(String rawReason) {
+				String reason = NotificationCopyFormatting.stripTrailingSentencePunctuation(rawReason);
+				String body = reason != null
+					? "Phản ánh của bạn đã bị từ chối. Lý do: " + reason + "."
+					: "Phản ánh của bạn đã bị từ chối.";
+				return NotificationCopy.textOnly("Phản ánh bị từ chối", body);
 			}
 
 			@Override
@@ -163,24 +180,14 @@ public class ResidentNotificationCopyBuilder {
 					)
 				);
 			}
+			@Override
+			public List<NotificationObjectSnapshot.Hidden> sampleHiddenSnapshots() {
+				return List.of(
+					NotificationObjectSnapshot.hidden(
+						Map.of(ATTR_REJECTION_REASON, "Ảnh mờ không rõ hiện trường.")
+					)
+				);
+			}
 		};
-	}
-
-	private static String stripTrailingSentencePunctuation(String text) {
-		if (text == null) {
-			return null;
-		}
-		int end = text.length();
-		while (end > 0) {
-			char ch = text.charAt(end - 1);
-			if (ch == '.' || ch == '!' || ch == '?') {
-				end -= 1;
-			}
-			else {
-				break;
-			}
-		}
-		String trimmed = text.substring(0, end).strip();
-		return trimmed.isEmpty() ? null : trimmed;
 	}
 }

@@ -224,13 +224,29 @@ class NotificationCopyIT {
 		);
 		assertThat(visibleRejected.body()).contains("Thiếu thông tin vị trí.").doesNotContain("..");
 
+		// AD-15 rule 2 & Story 9.4: REJECTED reports have hiddenAt set on rejection,
+		// so Hidden snapshot carrying allowed rejectionReason still displays it without images.
 		NotificationCopy hiddenRejected = residentCopyBuilder.render(
 			actorA,
 			residentARows.get(0),
-			(prefix, caller, type, objectId, params) -> NotificationObjectSnapshot.hidden()
+			(prefix, caller, type, objectId, params) -> NotificationObjectSnapshot.hidden(
+				Map.of(ResidentNotificationCopyBuilder.ATTR_REJECTION_REASON, "Thiếu thông tin vị trí.")
+			)
 		);
-		assertThat(hiddenRejected.body()).doesNotContain("Thiếu thông tin vị trí");
+		assertThat(hiddenRejected.title()).isEqualTo("Phản ánh bị từ chối");
+		assertThat(hiddenRejected.body())
+			.isEqualTo("Phản ánh của bạn đã bị từ chối. Lý do: Thiếu thông tin vị trí.");
 		assertThat(hiddenRejected.imageUrls()).isEmpty();
+		assertThat(hiddenRejected.targetAccessible()).isTrue();
+
+		NotificationCopy outOfScopeRejected = residentCopyBuilder.render(
+			actorA,
+			residentARows.get(0),
+			(prefix, caller, type, objectId, params) -> NotificationObjectSnapshot.outOfScope()
+		);
+		assertThat(outOfScopeRejected.body()).doesNotContain("Thiếu thông tin vị trí");
+		assertThat(outOfScopeRejected.imageUrls()).isEmpty();
+		assertThat(outOfScopeRejected.targetAccessible()).isFalse();
 
 		// Resident B sees COMPLETED row with signed URL when visible and empty URLs when hidden/out-of-scope.
 		AuthenticatedActor actorB = new AuthenticatedActor(residentB, Role.RESIDENT, ClientType.MINI_APP, UUID.randomUUID());
@@ -303,7 +319,8 @@ class NotificationCopyIT {
 			))
 		).body()).contains("Thoát nước", "Hòa Phước");
 
-		// Inject a corrupted row with an unknown "reason" field directly in PostgreSQL -> render must fail closed.
+		// Inject a corrupted row with an unknown "reason" field directly in PostgreSQL:
+		// render must isolate the row and return inaccessible generic fallback so sibling rows still render.
 		UUID poisonedId = UUID.randomUUID();
 		jdbcClient.sql("""
 			INSERT INTO notification (id, recipient_id, type, object_id, params, created_at)
@@ -315,16 +332,43 @@ class NotificationCopyIT {
 			.param("params", "{\"reportGroupId\":\"" + groupRejected + "\",\"statusCode\":\"REJECTED\",\"reason\":\"leaked\"}")
 			.param("createdAt", OffsetDateTime.ofInstant(readTimestamp, ZoneOffset.UTC))
 			.update();
-		NotificationRowData poisonedRow = queryScopedRows(NotificationPrefix.RESIDENT.recipientScope(actorA, "n.recipient_id"))
-			.stream()
+		List<NotificationRowData> residentAWithPoisoned = queryScopedRows(
+			NotificationPrefix.RESIDENT.recipientScope(actorA, "n.recipient_id")
+		);
+		assertThat(residentAWithPoisoned).hasSize(2);
+		NotificationRowData poisonedRow = residentAWithPoisoned.stream()
 			.filter(r -> r.id().equals(poisonedId))
 			.findFirst()
 			.orElseThrow();
-		assertThatThrownBy(() -> residentCopyBuilder.render(
+		NotificationRowData healthyRow = residentAWithPoisoned.stream()
+			.filter(r -> !r.id().equals(poisonedId))
+			.findFirst()
+			.orElseThrow();
+
+		assertThatThrownBy(() -> notificationParamsCodec.deserialize(
+			poisonedRow.type(),
+			poisonedRow.paramsJson()
+		)).isInstanceOf(JacksonException.class);
+
+		NotificationCopy poisonedCopy = residentCopyBuilder.render(
 			actorA,
 			poisonedRow,
 			(prefix, caller, type, objectId, params) -> NotificationObjectSnapshot.visible(Map.of())
-		)).isInstanceOf(JacksonException.class);
+		);
+		assertThat(poisonedCopy.title()).isEqualTo("Thông báo");
+		assertThat(poisonedCopy.body()).isEqualTo("Bạn có một thông báo mới.");
+		assertThat(poisonedCopy.imageUrls()).isEmpty();
+		assertThat(poisonedCopy.targetAccessible()).isFalse();
+
+		NotificationCopy healthyCopy = residentCopyBuilder.render(
+			actorA,
+			healthyRow,
+			(prefix, caller, type, objectId, params) -> NotificationObjectSnapshot.hidden(
+				Map.of(ResidentNotificationCopyBuilder.ATTR_REJECTION_REASON, "Thiếu thông tin vị trí.")
+			)
+		);
+		assertThat(healthyCopy.body()).contains("Thiếu thông tin vị trí.");
+		assertThat(healthyCopy.targetAccessible()).isTrue();
 	}
 
 	private List<NotificationRowData> queryScopedRows(ScopePredicate scope) {

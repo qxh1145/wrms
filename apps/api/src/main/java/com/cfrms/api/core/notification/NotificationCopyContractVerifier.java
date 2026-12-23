@@ -125,6 +125,34 @@ public final class NotificationCopyContractVerifier {
 		}
 
 		try {
+			NotificationCopy hiddenEmpty = entry.renderHidden(typedSample, NotificationObjectSnapshot.hidden());
+			checkCopy(type, "hidden-empty(" + typedSample + ")", hiddenEmpty, true, violations);
+		}
+		catch (RuntimeException ex) {
+			violations.add(type + ": renderHidden threw exception for " + typedSample + ": " + ex.getMessage());
+		}
+
+		List<NotificationObjectSnapshot.Hidden> hiddenSnapshots = entry.sampleHiddenSnapshots();
+		if (hiddenSnapshots != null) {
+			for (NotificationObjectSnapshot.Hidden hidden : hiddenSnapshots) {
+				if (hidden == null) {
+					violations.add(type + ": sampleHiddenSnapshots must not contain null entries");
+					continue;
+				}
+				try {
+					NotificationCopy hiddenCopy = entry.renderHidden(typedSample, hidden);
+					checkCopy(type, "hidden-populated(" + typedSample + ")", hiddenCopy, true, violations);
+				}
+				catch (RuntimeException ex) {
+					violations.add(
+						type + ": renderHidden threw exception for populated snapshot of "
+							+ typedSample + ": " + ex.getMessage()
+					);
+				}
+			}
+		}
+
+		try {
 			NotificationCopy fallback = entry.renderFallback(typedSample);
 			checkCopy(type, "fallback(" + typedSample + ")", fallback, true, violations);
 		}

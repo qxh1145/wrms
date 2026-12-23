@@ -243,23 +243,52 @@ class NotificationParamsTest {
 
 		NotificationCopy emptyImgs = new NotificationCopy("Tiêu đề", "Nội dung", null);
 		assertThat(emptyImgs.imageUrls()).isEmpty();
+		assertThat(emptyImgs.targetAccessible()).isTrue();
 		assertThat(emptyImgs.withoutImages()).isSameAs(emptyImgs);
+
+		NotificationCopy inaccessibleCopy = NotificationCopy.inaccessible("Thông báo", "Nội dung");
+		assertThat(inaccessibleCopy.targetAccessible()).isFalse();
+		assertThat(inaccessibleCopy.imageUrls()).isEmpty();
+		assertThatThrownBy(() -> new NotificationCopy("Tiêu đề", "Nội dung", List.of("https://example.invalid/a"), false))
+			.isInstanceOf(IllegalArgumentException.class);
 
 		NotificationCopy withImgs = new NotificationCopy("Tiêu đề", "Nội dung", List.of("https://example.invalid/a"));
 		assertThatThrownBy(() -> withImgs.imageUrls().add("https://example.invalid/b"))
 			.isInstanceOf(UnsupportedOperationException.class);
 		assertThat(withImgs.withoutImages().imageUrls()).isEmpty();
 		assertThat(withImgs.withoutImages().title()).isEqualTo("Tiêu đề");
+		assertThat(withImgs.withoutImages().targetAccessible()).isTrue();
+		assertThat(withImgs.withTargetAccessible(false).targetAccessible()).isFalse();
+		assertThat(withImgs.withTargetAccessible(false).imageUrls()).isEmpty();
 
-		// NotificationObjectSnapshot.Visible invariants
+		// NotificationObjectSnapshot.Visible & Hidden invariants
 		assertThat(NotificationObjectSnapshot.visible(null).attributes()).isEmpty();
 		assertThat(NotificationObjectSnapshot.visible(null, null).signedImageUrls()).isEmpty();
+		assertThat(NotificationObjectSnapshot.hidden().allowedAttributes()).isEmpty();
+		assertThat(NotificationObjectSnapshot.hidden(null).allowedAttributes()).isEmpty();
 		assertThat(NotificationObjectSnapshot.visible(Map.of()).visibility())
 			.isEqualTo(NotificationTargetVisibility.VISIBLE);
 		assertThat(NotificationObjectSnapshot.hidden().visibility())
 			.isEqualTo(NotificationTargetVisibility.HIDDEN);
 		assertThat(NotificationObjectSnapshot.outOfScope().visibility())
 			.isEqualTo(NotificationTargetVisibility.OUT_OF_SCOPE);
+
+		Map<String, String> hiddenMutable = new HashMap<>();
+		hiddenMutable.put("  rejectionReason\u2003", "  Ảnh mờ\u2003");
+		hiddenMutable.put("blankVal", "   ");
+		hiddenMutable.put("nullVal", null);
+		NotificationObjectSnapshot.Hidden hiddenSnapshot = NotificationObjectSnapshot.hidden(hiddenMutable);
+		hiddenMutable.put("rejectionReason", "mutated");
+		assertThat(hiddenSnapshot.attribute("rejectionReason")).isEqualTo("Ảnh mờ");
+		assertThat(hiddenSnapshot.attribute("blankVal")).isNull();
+		assertThat(hiddenSnapshot.attribute("nullVal")).isNull();
+		assertThatThrownBy(() -> hiddenSnapshot.allowedAttributes().put("x", "y"))
+			.isInstanceOf(UnsupportedOperationException.class);
+		Map<String, String> hiddenDup = new HashMap<>();
+		hiddenDup.put("rejectionReason", "a");
+		hiddenDup.put(" rejectionReason ", "b");
+		assertThatThrownBy(() -> NotificationObjectSnapshot.hidden(hiddenDup))
+			.isInstanceOf(IllegalArgumentException.class);
 
 		Map<String, String> mutable = new HashMap<>();
 		mutable.put("  keyA\u2003", "  valA\u2003");
