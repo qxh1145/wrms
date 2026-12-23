@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 
 import com.cfrms.api.core.auth.AuthenticatedActor;
 import com.cfrms.api.core.auth.ClientType;
@@ -27,6 +28,10 @@ import com.cfrms.api.modules.tracking.AssigneeNotificationCopyBuilder;
 import com.cfrms.api.modules.tracking.OfficerNotificationCopyBuilder;
 import com.cfrms.api.modules.tracking.ResidentNotificationCopyBuilder;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -472,7 +477,7 @@ class NotificationCopyEngineTest {
 		assertThat(corruptOwnCopy.imageUrls()).isEmpty();
 		assertThat(corruptOwnCopy.targetAccessible()).isFalse();
 
-		// Resolver throwing RuntimeException is isolated per row and returns inaccessible generic fallback.
+		// Resolver throwing RuntimeException on valid params uses entry renderFallback with targetAccessible=false.
 		var validRowForResolverErr = new NotificationRowData(
 			UUID.randomUUID(),
 			ownerId,
@@ -490,10 +495,35 @@ class NotificationCopyEngineTest {
 				throw new IllegalStateException("resolver down");
 			}
 		);
-		assertThat(resolverErrCopy.title()).isEqualTo("Thông báo");
-		assertThat(resolverErrCopy.body()).isEqualTo("Bạn có một thông báo mới.");
+		assertThat(resolverErrCopy.title()).isEqualTo("Cập nhật trạng thái phản ánh");
+		assertThat(resolverErrCopy.body()).isEqualTo("Một phản ánh của bạn đã được tiếp nhận.");
 		assertThat(resolverErrCopy.imageUrls()).isEmpty();
 		assertThat(resolverErrCopy.targetAccessible()).isFalse();
+
+		// TASK_ON_HOLD preserves safety copy when resolver fails so assignees never lose the urgent warning.
+		var onHoldRow = new NotificationRowData(
+			UUID.randomUUID(),
+			ownerId,
+			NotificationType.TASK_ON_HOLD,
+			taskId,
+			codec.serialize(new NotificationParams.TaskOnHoldParams(taskId)),
+			Instant.parse("2026-12-23T04:03:00Z"),
+			null
+		);
+		NotificationCopy onHoldResolverErrCopy = engine.render(
+			NotificationPrefix.ASSIGNEE,
+			assignee,
+			onHoldRow,
+			(p, c, t, id, params) -> {
+				throw new IllegalStateException("resolver down");
+			}
+		);
+		assertThat(onHoldResolverErrCopy.title())
+			.isEqualTo(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE);
+		assertThat(onHoldResolverErrCopy.body())
+			.contains(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE);
+		assertThat(onHoldResolverErrCopy.imageUrls()).isEmpty();
+		assertThat(onHoldResolverErrCopy.targetAccessible()).isFalse();
 
 		// Mismatched row.objectId vs params.reportGroupId falls back without invoking resolver.
 		var mismatchedObjectRow = new NotificationRowData(
@@ -598,7 +628,7 @@ class NotificationCopyEngineTest {
 		assertThat(fromThrowingFallback.body()).isEqualTo("Bạn có một thông báo mới.");
 		assertThat(fromThrowingFallback.targetAccessible()).isFalse();
 
-		// renderVisible returning null or throwing -> isolated to inaccessible genericFallback.
+		// renderVisible returning null or throwing falls back to entry renderFallback with targetAccessible=false.
 		NotificationCopyEntry<NotificationParams.TaskAssignedParams> nullVisible =
 			entry(
 				NotificationType.TASK_ASSIGNED,
@@ -614,8 +644,8 @@ class NotificationCopyEngineTest {
 				taskRow,
 				(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
 			);
-		assertThat(fromNullVisible.title()).isEqualTo("Thông báo");
-		assertThat(fromNullVisible.body()).isEqualTo("Bạn có một thông báo mới.");
+		assertThat(fromNullVisible.title()).isEqualTo("Fallback");
+		assertThat(fromNullVisible.body()).isEqualTo("OK");
 		assertThat(fromNullVisible.targetAccessible()).isFalse();
 
 		NotificationCopyEntry<NotificationParams.TaskAssignedParams> throwingVisible =
@@ -635,11 +665,11 @@ class NotificationCopyEngineTest {
 				taskRow,
 				(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
 			);
-		assertThat(fromThrowingVisible.title()).isEqualTo("Thông báo");
-		assertThat(fromThrowingVisible.body()).isEqualTo("Bạn có một thông báo mới.");
+		assertThat(fromThrowingVisible.title()).isEqualTo("Fallback");
+		assertThat(fromThrowingVisible.body()).isEqualTo("OK");
 		assertThat(fromThrowingVisible.targetAccessible()).isFalse();
 
-		// renderHidden throwing or returning null -> isolated to inaccessible genericFallback.
+		// renderHidden throwing or returning null falls back to entry renderFallback with targetAccessible=false.
 		NotificationCopyEntry<NotificationParams.TaskAssignedParams> badHiddenEntry =
 			new NotificationCopyEntry<>() {
 				@Override
@@ -688,7 +718,8 @@ class NotificationCopyEngineTest {
 			taskRow,
 			(p, c, t, id, params) -> NotificationObjectSnapshot.hidden(Map.of("throw", "1"))
 		);
-		assertThat(hiddenThrowCopy.title()).isEqualTo("Thông báo");
+		assertThat(hiddenThrowCopy.title()).isEqualTo("Fallback");
+		assertThat(hiddenThrowCopy.body()).isEqualTo("OK");
 		assertThat(hiddenThrowCopy.targetAccessible()).isFalse();
 
 		NotificationCopy hiddenNullCopy = badHiddenEngine.render(
@@ -697,13 +728,249 @@ class NotificationCopyEngineTest {
 			taskRow,
 			(p, c, t, id, params) -> NotificationObjectSnapshot.hidden()
 		);
-		assertThat(hiddenNullCopy.title()).isEqualTo("Thông báo");
+		assertThat(hiddenNullCopy.title()).isEqualTo("Fallback");
+		assertThat(hiddenNullCopy.body()).isEqualTo("OK");
 		assertThat(hiddenNullCopy.targetAccessible()).isFalse();
+
+		// When renderVisible/renderHidden AND renderFallback both fail, degrades to genericFallback.
+		NotificationCopyEntry<NotificationParams.TaskAssignedParams> doubleFailVisible =
+			entry(
+				NotificationType.TASK_ASSIGNED,
+				NotificationPrefix.ASSIGNEE,
+				(p, s) -> {
+					throw new IllegalStateException("visible boom");
+				},
+				p -> {
+					throw new IllegalStateException("fallback boom");
+				},
+				List.of(new NotificationParams.TaskAssignedParams(taskId))
+			);
+		NotificationCopy doubleFailCopy = new NotificationCopyEngine(codec, List.of(doubleFailVisible))
+			.render(
+				NotificationPrefix.ASSIGNEE,
+				assignee,
+				taskRow,
+				(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
+			);
+		assertThat(doubleFailCopy.title()).isEqualTo("Thông báo");
+		assertThat(doubleFailCopy.body()).isEqualTo("Bạn có một thông báo mới.");
+		assertThat(doubleFailCopy.targetAccessible()).isFalse();
+
+		// TASK_ON_HOLD renderVisible/renderHidden failure still preserves safety copy.
+		NotificationCopyEntry<NotificationParams.TaskOnHoldParams> onHoldBadRenderers =
+			new NotificationCopyEntry<>() {
+				@Override
+				public NotificationType type() {
+					return NotificationType.TASK_ON_HOLD;
+				}
+
+				@Override
+				public NotificationPrefix prefix() {
+					return NotificationPrefix.ASSIGNEE;
+				}
+
+				@Override
+				public NotificationCopy renderVisible(
+					NotificationParams.TaskOnHoldParams params,
+					NotificationObjectSnapshot.Visible snapshot
+				) {
+					throw new IllegalStateException("visible boom");
+				}
+
+				@Override
+				public NotificationCopy renderHidden(
+					NotificationParams.TaskOnHoldParams params,
+					NotificationObjectSnapshot.Hidden snapshot
+				) {
+					return null;
+				}
+
+				@Override
+				public NotificationCopy renderFallback(NotificationParams.TaskOnHoldParams params) {
+					return NotificationCopy.textOnly(
+						AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE,
+						AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE + "."
+					);
+				}
+
+				@Override
+				public List<NotificationParams.TaskOnHoldParams> sampleParams() {
+					return List.of(new NotificationParams.TaskOnHoldParams(taskId));
+				}
+			};
+		NotificationCopyEngine onHoldBadEngine = new NotificationCopyEngine(codec, List.of(onHoldBadRenderers));
+		NotificationCopy onHoldVisibleFail = onHoldBadEngine.render(
+			NotificationPrefix.ASSIGNEE,
+			assignee,
+			onHoldRow,
+			(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
+		);
+		assertThat(onHoldVisibleFail.title())
+			.isEqualTo(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE);
+		assertThat(onHoldVisibleFail.targetAccessible()).isFalse();
+
+		NotificationCopy onHoldHiddenFail = onHoldBadEngine.render(
+			NotificationPrefix.ASSIGNEE,
+			assignee,
+			onHoldRow,
+			(p, c, t, id, params) -> NotificationObjectSnapshot.hidden()
+		);
+		assertThat(onHoldHiddenFail.title())
+			.isEqualTo(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE);
+		assertThat(onHoldHiddenFail.targetAccessible()).isFalse();
 
 		// Duplicate registration fails in engine constructor.
 		assertThatThrownBy(() -> new NotificationCopyEngine(codec, List.of(leakingFallback, leakingFallback)))
 			.isInstanceOf(IllegalArgumentException.class)
 			.hasMessageContaining("Duplicate NotificationCopyEntry");
+	}
+
+	@Test
+	void warningLogsNeverIncludeExceptionMessagesThrowableOrRawParams() {
+		Logger logger = (Logger) LoggerFactory.getLogger(NotificationCopyEngine.class);
+		ListAppender<ILoggingEvent> appender = new ListAppender<>();
+		appender.start();
+		logger.addAppender(appender);
+		try {
+			UUID ownerId = UUID.randomUUID();
+			UUID groupId = UUID.randomUUID();
+			UUID taskId = UUID.randomUUID();
+			AuthenticatedActor resident = actor(ownerId, Role.RESIDENT, ClientType.MINI_APP);
+			AuthenticatedActor assignee = actor(ownerId, Role.TASK_ASSIGNEE, ClientType.MOBILE);
+
+			NotificationCopyEngine engine = new NotificationCopyEngine(codec, allProductionEntries());
+
+			// 1. Decode failure: bad statusCode, bad UUID, unknown prose key.
+			List<String> poisonedPayloads = List.of(
+				"{\"reportGroupId\":\"" + groupId + "\",\"statusCode\":\"SECRET_STATUS_LEAK\"}",
+				"{\"reportGroupId\":\"SECRET_UUID_LEAK\",\"statusCode\":\"REJECTED\"}",
+				"{\"reportGroupId\":\"" + groupId + "\",\"statusCode\":\"REJECTED\",\"reason\":\"SECRET_PROSE_LEAK\"}"
+			);
+			for (String payload : poisonedPayloads) {
+				var row = new NotificationRowData(
+					UUID.randomUUID(),
+					ownerId,
+					NotificationType.REPORT_STATUS_CHANGED,
+					groupId,
+					payload,
+					Instant.parse("2026-12-23T05:00:00Z"),
+					null
+				);
+				assertThat(engine.render(
+					NotificationPrefix.RESIDENT,
+					resident,
+					row,
+					(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
+				).targetAccessible()).isFalse();
+			}
+
+			// 2. Resolver failure with sensitive exception message.
+			var validResidentRow = new NotificationRowData(
+				UUID.randomUUID(),
+				ownerId,
+				NotificationType.REPORT_STATUS_CHANGED,
+				groupId,
+				codec.serialize(new NotificationParams.ReportStatusChangedParams(groupId, "RECEIVED")),
+				Instant.parse("2026-12-23T05:01:00Z"),
+				null
+			);
+			engine.render(
+				NotificationPrefix.RESIDENT,
+				resident,
+				validResidentRow,
+				(p, c, t, id, params) -> {
+					throw new IllegalStateException("SECRET_RESOLVER_MSG");
+				}
+			);
+
+			// 3. renderVisible, renderHidden, and renderFallback failures with sensitive messages.
+			NotificationCopyEntry<NotificationParams.TaskAssignedParams> noisyEntry =
+				new NotificationCopyEntry<>() {
+					@Override
+					public NotificationType type() {
+						return NotificationType.TASK_ASSIGNED;
+					}
+
+					@Override
+					public NotificationPrefix prefix() {
+						return NotificationPrefix.ASSIGNEE;
+					}
+
+					@Override
+					public NotificationCopy renderVisible(
+						NotificationParams.TaskAssignedParams params,
+						NotificationObjectSnapshot.Visible snapshot
+					) {
+						throw new IllegalStateException("SECRET_VISIBLE_MSG");
+					}
+
+					@Override
+					public NotificationCopy renderHidden(
+						NotificationParams.TaskAssignedParams params,
+						NotificationObjectSnapshot.Hidden snapshot
+					) {
+						throw new IllegalStateException("SECRET_HIDDEN_MSG");
+					}
+
+					@Override
+					public NotificationCopy renderFallback(NotificationParams.TaskAssignedParams params) {
+						throw new IllegalStateException("SECRET_FALLBACK_MSG");
+					}
+
+					@Override
+					public List<NotificationParams.TaskAssignedParams> sampleParams() {
+						return List.of(new NotificationParams.TaskAssignedParams(taskId));
+					}
+				};
+			NotificationCopyEngine noisyEngine = new NotificationCopyEngine(codec, List.of(noisyEntry));
+			var taskRow = new NotificationRowData(
+				UUID.randomUUID(),
+				ownerId,
+				NotificationType.TASK_ASSIGNED,
+				taskId,
+				codec.serialize(new NotificationParams.TaskAssignedParams(taskId)),
+				Instant.parse("2026-12-23T05:02:00Z"),
+				null
+			);
+			noisyEngine.render(
+				NotificationPrefix.ASSIGNEE,
+				assignee,
+				taskRow,
+				(p, c, t, id, params) -> NotificationObjectSnapshot.visible(Map.of())
+			);
+			noisyEngine.render(
+				NotificationPrefix.ASSIGNEE,
+				assignee,
+				taskRow,
+				(p, c, t, id, params) -> NotificationObjectSnapshot.hidden()
+			);
+
+			List<ILoggingEvent> warnings = appender.list.stream()
+				.filter(event -> event.getLevel().equals(Level.WARN))
+				.toList();
+			assertThat(warnings).hasSizeGreaterThanOrEqualTo(7);
+
+			for (ILoggingEvent warning : warnings) {
+				assertThat(warning.getThrowableProxy())
+					.as("Warning log must not attach throwable stacktrace/message: %s", warning.getFormattedMessage())
+					.isNull();
+				assertThat(warning.getFormattedMessage())
+					.contains("exceptionType=")
+					.doesNotContain(
+						"SECRET_STATUS_LEAK",
+						"SECRET_UUID_LEAK",
+						"SECRET_PROSE_LEAK",
+						"SECRET_RESOLVER_MSG",
+						"SECRET_VISIBLE_MSG",
+						"SECRET_HIDDEN_MSG",
+						"SECRET_FALLBACK_MSG"
+					);
+			}
+		}
+		finally {
+			logger.detachAppender(appender);
+			appender.stop();
+		}
 	}
 
 	@Test

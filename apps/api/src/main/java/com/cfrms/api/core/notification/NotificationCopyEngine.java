@@ -17,9 +17,17 @@ import com.cfrms.api.core.auth.AuthenticatedActor;
  * Shared read-time notification copy rendering engine across {@code /resident}, {@code /assignee},
  * and {@code /officer} (Story 9.1 / AD-2, AD-10 rule 2 &amp; rule 7, AD-15 rule 2).
  *
- * <p>Per-row decoding, resolver, and renderer failures are isolated and logged with notification ID
- * / type only (never parameter payloads), returning a fail-closed inaccessible generic fallback so
- * one corrupted row cannot break an entire notification page.
+ * <p>Per-row failures are isolated so one corrupted row cannot break an entire notification page:
+ * <ul>
+ *   <li>When {@code params} are valid but the resolver, {@code renderVisible}, or
+ *       {@code renderHidden} fails, falls back to the entry's {@code renderFallback(params)} with
+ *       {@code targetAccessible = false} (preserving type-specific safety copy such as
+ *       {@code TASK_ON_HOLD}).</li>
+ *   <li>When {@code params} fail to decode, {@code targetObjectId} mismatches, or
+ *       {@code renderFallback} itself fails, returns {@link #genericFallback()}.</li>
+ * </ul>
+ * Warning logs record only IDs, types, prefixes, and exception class names — never raw parameter
+ * content or exception messages that could echo parameter values.
  */
 public class NotificationCopyEngine {
 
@@ -58,9 +66,8 @@ public class NotificationCopyEngine {
 
 	/**
 	 * Renders a notification row for the authenticated caller under {@code prefix}.
-	 * Caller authentication/role failures (401/403) propagate; per-row decode, consistency,
-	 * resolver, and renderer errors are isolated to {@link #genericFallback()} with warning logs
-	 * that exclude raw parameter content.
+	 * Caller authentication/role failures (401/403) propagate; per-row failures degrade safely
+	 * without logging raw parameter values or exception messages.
 	 */
 	public NotificationCopy render(
 		NotificationPrefix prefix,
@@ -82,26 +89,39 @@ public class NotificationCopyEngine {
 			return genericFallback();
 		}
 
+		NotificationParams params;
 		try {
-			NotificationParams params = paramsCodec.deserialize(row.type(), row.paramsJson());
-			if (params.targetObjectId().filter(targetId -> !targetId.equals(row.objectId())).isPresent()) {
-				LOG.warn(
-					"Notification targetObjectId mismatch; falling back to generic text notificationId={} type={} prefix={}",
-					row.id(), row.type(), prefix
-				);
-				return genericFallback();
-			}
-
-			NotificationObjectSnapshot snapshot = resolver.resolve(prefix, actor, row.type(), row.objectId(), params);
-			return renderEntry(entry, params, snapshot, row.id());
+			params = paramsCodec.deserialize(row.type(), row.paramsJson());
 		}
 		catch (RuntimeException ex) {
 			LOG.warn(
-				"Failed to render notification copy; falling back to generic text notificationId={} type={} prefix={}",
-				row.id(), row.type(), prefix, ex
+				"Failed to decode notification params; falling back to generic text notificationId={} type={} prefix={} exceptionType={}",
+				row.id(), row.type(), prefix, ex.getClass().getName()
 			);
 			return genericFallback();
 		}
+
+		if (params.targetObjectId().filter(targetId -> !targetId.equals(row.objectId())).isPresent()) {
+			LOG.warn(
+				"Notification targetObjectId mismatch; falling back to generic text notificationId={} type={} prefix={}",
+				row.id(), row.type(), prefix
+			);
+			return genericFallback();
+		}
+
+		NotificationObjectSnapshot snapshot;
+		try {
+			snapshot = resolver.resolve(prefix, actor, row.type(), row.objectId(), params);
+		}
+		catch (RuntimeException ex) {
+			LOG.warn(
+				"Failed to resolve notification target; falling back to type copy notificationId={} type={} prefix={} exceptionType={}",
+				row.id(), row.type(), prefix, ex.getClass().getName()
+			);
+			return invokeFallbackSafely(entry, params, row.id());
+		}
+
+		return renderEntry(entry, params, snapshot, row.id());
 	}
 
 	/**
@@ -174,19 +194,19 @@ public class NotificationCopyEngine {
 			NotificationCopy copy = entry.renderVisible((P) params, visible);
 			if (copy == null) {
 				LOG.warn(
-					"Notification renderVisible returned null; falling back to generic text notificationId={} type={}",
+					"Notification renderVisible returned null; falling back to type copy notificationId={} type={}",
 					notificationId, entry.type()
 				);
-				return genericFallback();
+				return invokeFallbackSafely(entry, params, notificationId);
 			}
 			return copy.withTargetAccessible(true);
 		}
 		catch (RuntimeException ex) {
 			LOG.warn(
-				"Notification renderVisible failed; falling back to generic text notificationId={} type={}",
-				notificationId, entry.type(), ex
+				"Notification renderVisible failed; falling back to type copy notificationId={} type={} exceptionType={}",
+				notificationId, entry.type(), ex.getClass().getName()
 			);
-			return genericFallback();
+			return invokeFallbackSafely(entry, params, notificationId);
 		}
 	}
 
@@ -208,20 +228,20 @@ public class NotificationCopyEngine {
 			NotificationCopy copy = entry.renderHidden((P) params, hidden);
 			if (copy == null) {
 				LOG.warn(
-					"Notification renderHidden returned null; falling back to generic text notificationId={} type={}",
+					"Notification renderHidden returned null; falling back to type copy notificationId={} type={}",
 					notificationId, entry.type()
 				);
-				return genericFallback();
+				return invokeFallbackSafely(entry, params, notificationId);
 			}
 			// Hidden rows remain in scope under AD-15 rule 2 but never carry image URLs.
 			return copy.withoutImages().withTargetAccessible(true);
 		}
 		catch (RuntimeException ex) {
 			LOG.warn(
-				"Notification renderHidden failed; falling back to generic text notificationId={} type={}",
-				notificationId, entry.type(), ex
+				"Notification renderHidden failed; falling back to type copy notificationId={} type={} exceptionType={}",
+				notificationId, entry.type(), ex.getClass().getName()
 			);
-			return genericFallback();
+			return invokeFallbackSafely(entry, params, notificationId);
 		}
 	}
 
@@ -247,13 +267,13 @@ public class NotificationCopyEngine {
 				);
 				return genericFallback();
 			}
-			// Out-of-scope / null-snapshot rows must never expose image URLs or navigation links (AD-10 rule 7).
+			// Out-of-scope / degraded-fallback rows must never expose image URLs or navigation links (AD-10 rule 7).
 			return copy.withTargetAccessible(false);
 		}
 		catch (RuntimeException ex) {
 			LOG.warn(
-				"Notification renderFallback failed; falling back to generic text notificationId={} type={}",
-				notificationId, entry.type(), ex
+				"Notification renderFallback failed; falling back to generic text notificationId={} type={} exceptionType={}",
+				notificationId, entry.type(), ex.getClass().getName()
 			);
 			return genericFallback();
 		}

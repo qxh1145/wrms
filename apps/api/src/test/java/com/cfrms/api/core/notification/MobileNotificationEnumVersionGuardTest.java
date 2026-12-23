@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,17 +19,27 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Guards Story 9.1 / AD-1 rule 6: any pull request that adds a {@link NotificationType}
- * delivered to the mobile app ({@link NotificationPrefix#ASSIGNEE}) must bump
- * {@code min_mobile_app_version} in {@code config/seed/settings-default.json} (and its mirrored
- * classpath copy) in the same pull request, then update the baseline below.
+ * Guards Story 9.1 / AD-1 rule 6: every {@link NotificationType} delivered to the mobile app
+ * ({@link NotificationPrefix#ASSIGNEE}) is mapped to the mobile app version that introduced it.
+ *
+ * <p>Any pull request that adds a new {@code ASSIGNEE} {@link NotificationType} must:
+ * <ol>
+ *   <li>Bump {@code min_mobile_app_version} above {@code 0.1.0} in both
+ *       {@code settings-default.json} files.</li>
+ *   <li>Add the new constant to {@link #ASSIGNEE_TYPE_INTRODUCED_IN_VERSION} mapped to that bumped
+ *       version in the same pull request.</li>
+ * </ol>
  */
 class MobileNotificationEnumVersionGuardTest {
 
-	private static final String BASELINE_MIN_MOBILE_APP_VERSION = "0.1.0";
-	private static final Set<String> BASELINE_ASSIGNEE_NOTIFICATION_TYPES = Set.of(
+	private static final String INITIAL_VERSION = "0.1.0";
+	private static final Set<String> INITIAL_0_1_0_ASSIGNEE_TYPES = Set.of(
 		"TASK_ASSIGNED",
 		"TASK_ON_HOLD"
+	);
+	private static final Map<String, String> ASSIGNEE_TYPE_INTRODUCED_IN_VERSION = Map.of(
+		"TASK_ASSIGNED", "0.1.0",
+		"TASK_ON_HOLD", "0.1.0"
 	);
 	private static final Pattern STRICT_SEMVER = Pattern.compile("^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$");
 
@@ -50,16 +61,15 @@ class MobileNotificationEnumVersionGuardTest {
 			.map(Enum::name)
 			.collect(Collectors.toSet());
 
-		assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
+		assertIntroducedVersionCatalogMatches(
+			ASSIGNEE_TYPE_INTRODUCED_IN_VERSION,
 			currentAssigneeTypes,
-			BASELINE_MIN_MOBILE_APP_VERSION,
 			rootSeedVersion
 		);
 	}
 
 	@Test
-	void versionGuardAndSemverHelperEnforceExactBaselineAndStrictSemver() {
+	void versionGuardAndSemverHelperEnforceIntroducedVersionMapAndStrictSemver() {
 		assertThat(compareSemver("0.1.0", "0.1.0")).isZero();
 		assertThat(compareSemver("0.10.0", "0.2.0")).isPositive();
 		assertThat(compareSemver("1.0.0", "0.99.99")).isPositive();
@@ -71,76 +81,101 @@ class MobileNotificationEnumVersionGuardTest {
 				.hasMessageContaining("MAJOR.MINOR.PATCH");
 		}
 
-		// Exact match passes.
-		assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			"0.1.0",
+		// Exact initial baseline passes.
+		assertIntroducedVersionCatalogMatches(
+			ASSIGNEE_TYPE_INTRODUCED_IN_VERSION,
+			INITIAL_0_1_0_ASSIGNEE_TYPES,
 			"0.1.0"
 		);
 
-		// Adding a new ASSIGNEE enum without updating baseline fails even if version was bumped.
-		Set<String> expanded = Set.of("TASK_ASSIGNED", "TASK_ON_HOLD", "TASK_RETURNED");
-		assertThatThrownBy(() -> assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			expanded,
-			"0.1.0",
-			"0.1.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("BASELINE_ASSIGNEE_NOTIFICATION_TYPES");
-		assertThatThrownBy(() -> assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			expanded,
-			"0.1.0",
+		// Adding a new enum without adding it to the introduced-version map fails.
+		Set<String> expandedTypes = Set.of("TASK_ASSIGNED", "TASK_ON_HOLD", "TASK_RETURNED");
+		assertThatThrownBy(() -> assertIntroducedVersionCatalogMatches(
+			ASSIGNEE_TYPE_INTRODUCED_IN_VERSION,
+			expandedTypes,
 			"0.2.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("BASELINE_ASSIGNEE_NOTIFICATION_TYPES");
+		)).isInstanceOf(AssertionError.class).hasMessageContaining("ASSIGNEE_TYPE_INTRODUCED_IN_VERSION");
 
-		// Bumping min_mobile_app_version without updating BASELINE_MIN_MOBILE_APP_VERSION also fails
-		// so a later PR cannot silently add an ASSIGNEE enum by reusing the earlier bump.
-		assertThatThrownBy(() -> assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			"0.1.0",
-			"0.2.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("BASELINE_MIN_MOBILE_APP_VERSION");
-
-		// Regressing below baseline fails even when types are unchanged.
-		assertThatThrownBy(() -> assertBaselineMatches(
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			BASELINE_ASSIGNEE_NOTIFICATION_TYPES,
-			"0.2.0",
+		// Adding a new enum mapped to 0.1.0 (without bumping version) fails even when seed stays 0.1.0.
+		Map<String, String> unbumpedMap = Map.of(
+			"TASK_ASSIGNED", "0.1.0",
+			"TASK_ON_HOLD", "0.1.0",
+			"TASK_RETURNED", "0.1.0"
+		);
+		assertThatThrownBy(() -> assertIntroducedVersionCatalogMatches(
+			unbumpedMap,
+			expandedTypes,
 			"0.1.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("BASELINE_MIN_MOBILE_APP_VERSION");
+		)).isInstanceOf(AssertionError.class).hasMessageContaining("must introduce it in a version > 0.1.0");
+
+		// Adding a new enum mapped to 0.2.0 without updating settings-default.json fails.
+		Map<String, String> bumpedMap = Map.of(
+			"TASK_ASSIGNED", "0.1.0",
+			"TASK_ON_HOLD", "0.1.0",
+			"TASK_RETURNED", "0.2.0"
+		);
+		assertThatThrownBy(() -> assertIntroducedVersionCatalogMatches(
+			bumpedMap,
+			expandedTypes,
+			"0.1.0"
+		)).isInstanceOf(AssertionError.class).hasMessageContaining("highest version recorded");
+
+		// Bumping settings-default.json without adding a matching map entry fails.
+		assertThatThrownBy(() -> assertIntroducedVersionCatalogMatches(
+			ASSIGNEE_TYPE_INTRODUCED_IN_VERSION,
+			INITIAL_0_1_0_ASSIGNEE_TYPES,
+			"0.2.0"
+		)).isInstanceOf(AssertionError.class).hasMessageContaining("highest version recorded");
+
+		// Adding a new enum mapped to 0.2.0 AND bumping settings-default.json to 0.2.0 passes.
+		assertIntroducedVersionCatalogMatches(bumpedMap, expandedTypes, "0.2.0");
 	}
 
-	static void assertBaselineMatches(
-		Set<String> baselineTypes,
+	static void assertIntroducedVersionCatalogMatches(
+		Map<String, String> introducedVersions,
 		Set<String> currentTypes,
-		String baselineVersion,
 		String currentSeedVersion
 	) {
-		parseStrictSemver(baselineVersion);
 		parseStrictSemver(currentSeedVersion);
 
 		assertThat(currentTypes)
 			.as(
-				"NotificationType values for ASSIGNEE changed from %s to %s. "
-					+ "Per Story 9.1 / AD-1 rule 6, bump min_mobile_app_version in both settings-default.json "
-					+ "files AND update BASELINE_ASSIGNEE_NOTIFICATION_TYPES and BASELINE_MIN_MOBILE_APP_VERSION "
-					+ "in the same PR so reviewers can see the change explicitly.",
-				baselineTypes,
-				currentTypes
+				"NotificationType values for ASSIGNEE (%s) must match ASSIGNEE_TYPE_INTRODUCED_IN_VERSION keys (%s). "
+					+ "Per Story 9.1 / AD-1 rule 6, add each new enum with its bumped introduced version.",
+				currentTypes,
+				introducedVersions.keySet()
 			)
-			.isEqualTo(baselineTypes);
+			.isEqualTo(introducedVersions.keySet());
+
+		String highestVersion = INITIAL_VERSION;
+		for (Map.Entry<String, String> entry : introducedVersions.entrySet()) {
+			String typeName = entry.getKey();
+			String introducedVersion = entry.getValue();
+			parseStrictSemver(introducedVersion);
+
+			if (!INITIAL_0_1_0_ASSIGNEE_TYPES.contains(typeName)) {
+				assertThat(compareSemver(introducedVersion, INITIAL_VERSION))
+					.as(
+						"New ASSIGNEE NotificationType %s must introduce it in a version > %s (got %s).",
+						typeName,
+						INITIAL_VERSION,
+						introducedVersion
+					)
+					.isGreaterThan(0);
+			}
+			if (compareSemver(introducedVersion, highestVersion) > 0) {
+				highestVersion = introducedVersion;
+			}
+		}
 
 		assertThat(currentSeedVersion)
 			.as(
-				"min_mobile_app_version (%s) does not match BASELINE_MIN_MOBILE_APP_VERSION (%s). "
-					+ "Update BASELINE_MIN_MOBILE_APP_VERSION whenever settings-default.json changes so "
-					+ "future ASSIGNEE enum additions cannot silently reuse an earlier bump.",
+				"min_mobile_app_version (%s) must match the highest version recorded in "
+					+ "ASSIGNEE_TYPE_INTRODUCED_IN_VERSION (%s).",
 				currentSeedVersion,
-				baselineVersion
+				highestVersion
 			)
-			.isEqualTo(baselineVersion);
+			.isEqualTo(highestVersion);
 	}
 
 	private String readMinMobileAppVersion(Path path) throws IOException {
