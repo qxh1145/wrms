@@ -5,7 +5,7 @@ created: 2026-10-23
 updated: 2026-12-24
 ---
 
-# PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân
+# PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân
 
 ## 0. Mục đích tài liệu
 
