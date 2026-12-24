@@ -83,8 +83,8 @@ public class ResidentNotificationCopyBuilder {
 						"UBND phường đã tiếp nhận phản ánh của bạn và đang sắp xếp kiểm tra."
 					);
 					case "IN_PROGRESS" -> NotificationCopy.textOnly(
-						"Phản ánh đang được xử lý",
-						"Phản ánh của bạn hiện đang được xử lý."
+						"Phản ánh đã được chuyển sang xử lý",
+						"Phản ánh của bạn đã được chuyển sang xử lý."
 					);
 					case "COMPLETED" -> new NotificationCopy(
 						"Phản ánh đã hoàn thành xử lý",
@@ -136,7 +136,7 @@ public class ResidentNotificationCopyBuilder {
 					);
 					case "IN_PROGRESS" -> NotificationCopy.textOnly(
 						"Cập nhật trạng thái phản ánh",
-						"Một phản ánh của bạn đang được xử lý."
+						"Một phản ánh của bạn đã được chuyển sang xử lý."
 					);
 					case "COMPLETED" -> NotificationCopy.textOnly(
 						"Cập nhật trạng thái phản ánh",

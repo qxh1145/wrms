@@ -118,14 +118,15 @@ class MobileNotificationEnumVersionGuardTest {
 			bumpedMap,
 			expandedTypes,
 			"0.1.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("highest version recorded");
+		)).isInstanceOf(AssertionError.class).hasMessageContaining("must be >=");
 
-		// Bumping settings-default.json without adding a matching map entry fails.
-		assertThatThrownBy(() -> assertIntroducedVersionCatalogMatches(
+		// Bumping settings-default.json for another mobile enum (e.g. task status) without changing
+		// ASSIGNEE_TYPE_INTRODUCED_IN_VERSION must pass as long as seed >= highest recorded version.
+		assertIntroducedVersionCatalogMatches(
 			ASSIGNEE_TYPE_INTRODUCED_IN_VERSION,
 			INITIAL_0_1_0_ASSIGNEE_TYPES,
 			"0.2.0"
-		)).isInstanceOf(AssertionError.class).hasMessageContaining("highest version recorded");
+		);
 
 		// Adding a new enum mapped to 0.2.0 AND bumping settings-default.json to 0.2.0 passes.
 		assertIntroducedVersionCatalogMatches(bumpedMap, expandedTypes, "0.2.0");
@@ -168,14 +169,14 @@ class MobileNotificationEnumVersionGuardTest {
 			}
 		}
 
-		assertThat(currentSeedVersion)
+		assertThat(compareSemver(currentSeedVersion, highestVersion))
 			.as(
-				"min_mobile_app_version (%s) must match the highest version recorded in "
+				"min_mobile_app_version (%s) must be >= the highest version recorded in "
 					+ "ASSIGNEE_TYPE_INTRODUCED_IN_VERSION (%s).",
 				currentSeedVersion,
 				highestVersion
 			)
-			.isEqualTo(highestVersion);
+			.isGreaterThanOrEqualTo(0);
 	}
 
 	private String readMinMobileAppVersion(Path path) throws IOException {

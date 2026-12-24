@@ -139,8 +139,8 @@ public class AssigneeNotificationCopyBuilder {
 					snapshot.attribute(ATTR_AREA_NAME)
 				);
 				String body = area != null
-					? TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ tại khu vực " + area + " đang tạm dừng."
-					: TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ của bạn đang tạm dừng chờ xác minh.";
+					? TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ tại khu vực " + area + " đã được tạm dừng."
+					: TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ của bạn đã được tạm dừng chờ xác minh.";
 				return NotificationCopy.textOnly(TASK_ON_HOLD_SAFETY_MESSAGE, body);
 			}
 

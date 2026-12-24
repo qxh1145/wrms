@@ -108,13 +108,14 @@ class NotificationCopyEngineTest {
 			new NotificationParams.ReportStatusChangedParams(groupId, "IN_PROGRESS"),
 			NotificationObjectSnapshot.visible(forbiddenStaffFields)
 		);
-		assertThat(inProgressVisible.title()).isEqualTo("Phản ánh đang được xử lý");
+		assertThat(inProgressVisible.title()).isEqualTo("Phản ánh đã được chuyển sang xử lý");
+		assertThat(inProgressVisible.body()).isEqualTo("Phản ánh của bạn đã được chuyển sang xử lý.");
 		assertThat(inProgressVisible.body()).doesNotContain("Nguyễn Văn Cán Bộ", "Phòng KTHTĐT");
 		var inProgressFallback = residentBuilder.renderForSnapshot(
 			new NotificationParams.ReportStatusChangedParams(groupId, "IN_PROGRESS"),
 			NotificationObjectSnapshot.outOfScope()
 		);
-		assertThat(inProgressFallback.body()).isEqualTo("Một phản ánh của bạn đang được xử lý.");
+		assertThat(inProgressFallback.body()).isEqualTo("Một phản ánh của bạn đã được chuyển sang xử lý.");
 
 		// COMPLETED with signed image URLs vs hidden/out-of-scope
 		var completedRow = new NotificationRowData(
@@ -302,14 +303,14 @@ class NotificationCopyEngineTest {
 		);
 		assertThat(onHoldWithArea.title()).isEqualTo(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE);
 		assertThat(onHoldWithArea.body()).isEqualTo(
-			AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ tại khu vực Hòa Châu đang tạm dừng."
+			AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE + ". Nhiệm vụ tại khu vực Hòa Châu đã được tạm dừng."
 		);
 		assertThat(onHoldWithArea.imageUrls()).isEmpty();
 
 		assertThat(assigneeBuilder.renderForSnapshot(onHoldParams, NotificationObjectSnapshot.visible(Map.of())).body())
 			.isEqualTo(
 				AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE
-					+ ". Nhiệm vụ của bạn đang tạm dừng chờ xác minh."
+					+ ". Nhiệm vụ của bạn đã được tạm dừng chờ xác minh."
 			);
 		assertThat(assigneeBuilder.renderForSnapshot(onHoldParams, NotificationObjectSnapshot.hidden()).body())
 			.isEqualTo(AssigneeNotificationCopyBuilder.TASK_ON_HOLD_SAFETY_MESSAGE + ".");
