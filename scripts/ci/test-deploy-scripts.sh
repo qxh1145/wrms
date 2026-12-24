@@ -112,6 +112,13 @@ fi
 if [[ "${MOCK_FAIL_PURGE:-0}" == "1" && "$*" == *"run-purge-and-exit=true"* ]]; then
   exit 1
 fi
+# Like PostgreSQL: one psql -c string is one transaction, and DROP/CREATE DATABASE cannot run inside it.
+for arg in "$@"; do
+  if [[ "$arg" == *DATABASE*";"*[![:space:]]* ]]; then
+    echo "ERROR:  DROP DATABASE cannot run inside a transaction block" >&2
+    exit 1
+  fi
+done
 if [[ "$*" == *"pg_dump"* ]]; then
   echo "PGDMP-MOCK-BINARY-PAYLOAD"
   exit 0
@@ -356,6 +363,7 @@ grep -q "restic forget --tag cfrms-demo --group-by host,tags --keep-within 14d -
 export CFRMS_COMMIT="$MAIN_SHA"
 MOCK_FAIL_PURGE=1 assert_fails "restore.sh stops before starting api/caddy when purge fails" \
   bash "$WORK_DIR/deploy/restore.sh" latest
+grep -q "run-purge-and-exit=true" "$MOCK_LOG" || fail "restore.sh stopped before it reached the purge step"
 ! grep -q "up -d ai api caddy" "$MOCK_LOG" || fail "api/caddy must not start when purge fails"
 
 # 12. Test restore.sh full sequence with unset CFRMS_COMMIT (resolved via git rev-parse HEAD)
@@ -370,6 +378,8 @@ grep -q "restic snapshots --tag cfrms-demo --host cfrms-demo --latest 1 --json" 
   || fail "restore.sh missing --tag/--host --latest 1 restic snapshots check"
 grep -q "restic restore latest --tag cfrms-demo --host cfrms-demo --target" "$MOCK_LOG" \
   || fail "restore.sh missing --tag/--host on restic restore"
+grep -q "exec -T postgres pg_isready -h 127.0.0.1 " "$MOCK_LOG" \
+  || fail "restore.sh must check PostgreSQL over TCP: on a new volume a temporary server answers on the socket first"
 grep -q "find /var/lib/cfrms/uploads -mindepth 1 -delete" "$MOCK_LOG" \
   || fail "restore.sh should use find -mindepth 1 -delete instead of rm -rf || true"
 

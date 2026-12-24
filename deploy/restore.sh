@@ -91,9 +91,10 @@ if ! "${compose_cmd[@]}" up -d postgres; then
   exit 1
 fi
 
+# Check over TCP: on a new volume the image first runs a temporary server that only answers on the socket.
 pg_ready=0
 for ((i = 1; i <= 20; i++)); do
-  if "${compose_cmd[@]}" exec -T postgres pg_isready -U "$CFRMS_DB_USER" -d postgres >/dev/null 2>&1; then
+  if "${compose_cmd[@]}" exec -T postgres pg_isready -h 127.0.0.1 -U "$CFRMS_DB_USER" -d postgres >/dev/null 2>&1; then
     pg_ready=1
     break
   fi
@@ -111,8 +112,10 @@ if ! "${compose_cmd[@]}" exec -T postgres psql -U "$CFRMS_DB_USER" -d postgres -
   exit 1
 fi
 
-if ! "${compose_cmd[@]}" exec -T postgres psql -U "$CFRMS_DB_USER" -d postgres -v ON_ERROR_STOP=1 -c \
-  "DROP DATABASE IF EXISTS \"${CFRMS_DB_NAME}\"; CREATE DATABASE \"${CFRMS_DB_NAME}\" OWNER \"${CFRMS_DB_USER}\";"; then
+# One -c per statement: psql sends each -c as one transaction, and DROP DATABASE cannot run inside a shared one.
+if ! "${compose_cmd[@]}" exec -T postgres psql -U "$CFRMS_DB_USER" -d postgres -v ON_ERROR_STOP=1 \
+  -c "DROP DATABASE IF EXISTS \"${CFRMS_DB_NAME}\";" \
+  -c "CREATE DATABASE \"${CFRMS_DB_NAME}\" OWNER \"${CFRMS_DB_USER}\";"; then
   echo "ERROR: Failed to recreate database '$CFRMS_DB_NAME'." >&2
   exit 1
 fi
