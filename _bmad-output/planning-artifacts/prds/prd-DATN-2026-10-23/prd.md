@@ -2,7 +2,7 @@
 title: "PRD: WRMS"
 status: final
 created: 2026-10-23
-updated: 2026-11-22
+updated: 2026-12-23
 ---
 
 # PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân
@@ -61,6 +61,10 @@ Cách đọc:
   - Người dân không có thông báo đẩy ở v1, chỉ có danh sách thông báo trong Mini App (§4 Notification Service, UJ-1, FR-32, SM-4).
   - Nội dung đồng ý nêu đúng việc tọa độ đi tới Map Service (FR-8, §8.1).
   - Bản trước khi sửa: cây làm việc ngày 13/11/2026 (chưa commit, nằm trên commit `a7c5693`). Chưa qua vòng kiểm lại độc lập. Không thêm hay đổi thẻ `[ASSUMPTION]` nào trong PRD nên §15 không đổi.
+- **Sửa ngày 23/12/2026** theo `chot-2026-10-29.md` mục 13 (quyết định 51 đến 53), trả lời hai câu "Cần chốt" của Story 4.1:
+  - Hàng chờ gồm Nhóm ở Submitted và Nhóm đã chuyển còn việc chỉ Admin làm (Ảnh bị gắn cờ chưa quyết định, Cán bộ phụ trách bị khóa); Nhóm đích của Đề xuất gom không có dòng riêng (§4).
+  - Nhóm ở Submitted chưa có Mức cuối; Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển (FR-13, FR-19). Số Nhóm Admin thấy trên web là số Nhóm ở Submitted (FR-34).
+  - Quyết định 54 (màn đầu của Admin) và cách chia khu của Hàng chờ thuộc UX, không sửa PRD. Không thêm hay đổi thẻ `[ASSUMPTION]` nào nên §15 không đổi. Bản trước khi sửa: commit `95be4e6` trong git.
 - `[ASSUMPTION: …]` đánh dấu chỗ PRD tự suy ra, chưa ai xác nhận. Tất cả có trong Chỉ mục giả định ở §15, chia theo người cần xác nhận. `[NOTE FOR PM: …]` đánh dấu điểm căng cần nhóm quyết định; mỗi điểm có một dòng ở §14. Thẻ giữ tiếng Anh để công cụ ở bước sau tìm được.
 - `[CXM-1]` đến `[CXM-4]` đánh dấu yêu cầu phụ thuộc vào câu trả lời của UBND phường cho bốn câu ở mục "Cần xác minh với phường" của brief. Xem §2.
 
@@ -200,7 +204,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Nhóm phản ánh** — Tập một hoặc nhiều Phản ánh về cùng một hiện trường. Mọi Phản ánh thuộc đúng một Nhóm; phản ánh chưa gộp là nhóm một phần tử. Trạng thái phản ánh, Mức cuối và Nhiệm vụ gắn với Nhóm; mọi Phản ánh trong Nhóm cùng trạng thái.
 - **Nhóm phản ánh đang mở** — Nhóm phản ánh ở Submitted, Received hoặc In Progress.
 - **Đề xuất gom** — Liên kết chờ duyệt do AI Module tạo, nối một Phản ánh mới (vẫn ở nhóm một phần tử của nó) với một Nhóm phản ánh đang mở. Phản ánh chỉ vào Nhóm đó khi Admin xác nhận.
-- **Hàng chờ** — Danh sách các Nhóm phản ánh có ít nhất một Phản ánh ở Submitted, hoặc có Đề xuất gom chờ duyệt (FR-13). Admin duyệt Hàng chờ; Cán bộ phường không thấy.
+- **Hàng chờ** — Danh sách các Nhóm phản ánh ở Submitted, và các Nhóm ở Received hoặc In Progress còn việc chỉ Admin làm: có Ảnh bị gắn cờ chưa quyết định (FR-15), hoặc Cán bộ phụ trách bị khóa (FR-18). Phản ánh có Đề xuất gom chờ duyệt vẫn ở nhóm một phần tử ở Submitted nên đã nằm trong Hàng chờ; Nhóm đích không có dòng riêng (FR-13). Admin duyệt Hàng chờ; Cán bộ phường không thấy. Sửa 23/12/2026 (quyết định 51).
 - **Phản ánh đại diện** — Phản ánh được hiển thị đầu tiên cho một Nhóm (brief gọi là "phản ánh rõ nhất").
 - **Sàng lọc** — Bước AI Module đánh giá từng ảnh và gắn cờ ảnh có thể không hợp lệ.
 - **Ảnh bị gắn cờ** — Ảnh mà Sàng lọc đánh dấu là có thể không hợp lệ, kèm lý do. Chỉ Admin quyết định ảnh đó có bị loại không.
@@ -497,6 +501,7 @@ Admin có thể xem Hàng chờ, mỗi Nhóm hiển thị Phản ánh đại di�
 
 **Consequences (testable):**
 - Hàng chờ sắp mặc định theo Mức cuối, nếu chưa có thì theo Mức gợi ý, rồi theo thời gian gửi cũ nhất. Nhóm chưa có mức nào xếp như mức Trung bình. `[ASSUMPTION: thứ tự sắp Hàng chờ]`
+- Nhóm ở Submitted chưa có Mức cuối (FR-19), nên với các Nhóm này thứ tự thực tế là Mức gợi ý rồi thời gian gửi. Dòng của Nhóm đã chuyển còn việc chỉ Admin làm (§4, Hàng chờ) hiện Mức cuối nếu có, nếu không thì Mức gợi ý, kèm nguồn của mức; Admin chỉ xem Mức cuối. Nhóm không có mức nào để trống ô mức. Chốt 23/12/2026 (quyết định 52).
 - Nhóm trong Hàng chờ có Cờ nguy hại Chờ xác nhận luôn đứng đầu với nhãn đỏ, bất kể thứ tự sắp và bộ lọc đang chọn. Nhóm đã Received có Cờ Chờ xác nhận được báo qua Cảnh báo đỏ (FR-51).
 - Lọc được theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Ngoài Hàng chờ, Admin có danh sách Nhóm nguy hại của toàn phường: mọi Nhóm có Cờ nguy hại ở Chờ xác nhận hoặc Đã xác nhận (FR-51), dù Nhóm ở trạng thái nào; Cờ Chờ xác nhận đứng trước, rồi theo thời điểm gắn Cờ cũ nhất. Cán bộ phường có danh sách này trong phạm vi các Nhóm mình phụ trách. `[ASSUMPTION: nội dung và thứ tự danh sách Nhóm nguy hại]`
 - Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất trong số các Phản ánh không có Ảnh bị gắn cờ; nếu mọi Phản ánh đều có, thì là Phản ánh gửi sớm nhất. Admin đổi được Phản ánh đại diện. `[ASSUMPTION: quy tắc chọn Phản ánh đại diện]`
@@ -563,7 +568,7 @@ Hệ thống có thể ghi một Cán bộ phụ trách cho mỗi Nhóm phản �
 
 #### FR-19: Đặt Mức cuối
 
-Cán bộ phường có thể đặt hoặc đổi Mức cuối của một Nhóm phản ánh, ở mọi Lĩnh vực, từ khi Nhóm được chuyển cho mình (Received hoặc In Progress). Admin không đặt Mức cuối; Hàng chờ của Admin dùng Mức gợi ý (FR-13). Realizes UJ-2. Quyết định 5, chờ phường xác nhận.
+Cán bộ phường có thể đặt hoặc đổi Mức cuối của một Nhóm phản ánh, ở mọi Lĩnh vực, từ khi Nhóm được chuyển cho mình (Received hoặc In Progress). Admin không đặt Mức cuối. Nhóm ở Submitted chưa có Mức cuối, nên Hàng chờ của Admin sắp các Nhóm này theo Mức gợi ý; Mức cuối chỉ hiện, để xem, ở dòng của Nhóm đã chuyển (FR-13; sửa 23/12/2026, quyết định 52). Realizes UJ-2. Quyết định 5, chờ phường xác nhận.
 
 **Consequences (testable):**
 - Mức gợi ý và Mức cuối lưu riêng; Mức cuối lưu kèm người đặt và thời điểm.
@@ -754,7 +759,7 @@ Hệ thống có thể thông báo cho Cán bộ phụ trách khi Admin chuyển
 **Consequences (testable):**
 - Thông báo cho Cán bộ phường hiển thị trong web, kèm số chưa đọc. `[ASSUMPTION: cán bộ phường chỉ nhận thông báo trong web, không email hay SMS trong v1]` Nếu Cán bộ phường ít mở web, có thể nâng lên email hoặc web push; hỏi ở buổi làm việc (CXM-4).
 - Thông báo về Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn hiển thị cho đến khi được xử lý. `[ASSUMPTION: thông báo cần xử lý không tự ẩn]`
-- Admin không có thông báo theo sự kiện: Admin thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ trên web. `[ASSUMPTION: Admin không nhận thông báo riêng ngoài Hàng chờ và Cảnh báo đỏ]`
+- Admin không có thông báo theo sự kiện: Admin thấy số Nhóm ở Submitted trong Hàng chờ (quyết định 53 ngày 23/12/2026) và Cảnh báo đỏ trên web. `[ASSUMPTION: Admin không nhận thông báo riêng ngoài Hàng chờ và Cảnh báo đỏ]`
 - Cảnh báo đỏ hiện cho mọi Admin đang hoạt động và cho Cán bộ phụ trách của Nhóm đó (FR-51). Cán bộ phụ trách nhận thêm thông báo khi Nhiệm vụ phối hợp ngoài hệ thống (FR-59) quá Hạn chót mà chưa ghi kết quả.
 
 #### FR-44: Danh sách thông báo trong app

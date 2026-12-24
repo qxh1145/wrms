@@ -3,7 +3,7 @@ name: WRMS — Mini App Người dân, Web cán bộ và app Cán bộ phòng ba
 description: Zalo Mini App cho Người dân phường Hòa Xuân gửi và theo dõi phản ánh hiện trường về môi trường sống (zmp-ui 1.11); Web cho Admin, Cán bộ phường, Lãnh đạo trên Ant Design 6, khung thiết kế 1366px, reflow tới 320px; và app Flutter cho Cán bộ phòng ban (Android, Material 3), khung 360dp, kiểm 320dp. Hướng hình ảnh B "Giấy kem", chỉ light mode. Token chữ tính bằng rem, gốc 16px; Web dùng giá trị px tương đương, Mobile dùng số tương đương bằng dp.
 status: final
 created: 2026-11-22
-updated: 2026-11-27
+updated: 2026-12-24
 colors:
   # Màu nhấn duy nhất và chữ trên nó; phạm vi dùng ở § Colors (duyệt 23/11)
   accent: '#B4481F'
@@ -508,6 +508,23 @@ components:
     aiTagForeground: '{colors.ink-secondary}'
     aiTagTypography: '{typography.meta}'
     aiTagRadius: '{rounded.full}'
+  web-queue-section: # tiêu đề khối ở Hàng chờ (quyết định 53, 55; mock W-Hàng chờ khung C; thêm 24/12)
+    minHeight: '{spacing.web-control-height}'
+    paddingX: '{spacing.4}'
+    background: '{colors.surface-base}'
+    borderBottom: '1px solid {colors.line}'
+    hoverBackground: '{colors.surface-selected}' # chỉ khu thu gọn được
+    title: '{typography.label}'
+    titleColor: '{colors.ink}'
+    count: '{typography.meta}'
+    countColor: '{colors.ink-secondary}'
+    toggleIcon: chevron-down
+    toggleIconCollapsed: chevron-right
+    toggleIconSize: 20px
+    toggleIconColor: '{colors.ink-secondary}'
+    pinnedTitleColor: '{colors.status-rejected}'
+    pinnedIcon: triangle-alert
+    pinnedIconSize: 16px
   web-table:
     headerBackground: '{colors.surface-base}'
     headerForeground: '{colors.ink-secondary}'
@@ -1374,6 +1391,7 @@ Ghi đè thêm ngoài bảng:
 
 - **Split view** (`web-split-view`) — hai khung cố định dựng bằng CSS grid, không dùng `Splitter` vì không kéo vạch chia (memlog 23/11 `(override)`); vạch chia 1px `{colors.line}` (HIG). Đầu khung danh sách: bộ lọc bốn ô `Select` cao `{spacing.web-control-height}` xếp lưới `{components.web-split-view.filterColumns}` cột (mỗi ô khoảng 176px), mỗi ô có nhãn nhìn thấy ở trên `{typography.label}` ("Lĩnh vực", "Loại phản ánh", "Mức ưu tiên", "Đơn vị chủ trì gợi ý"), nhãn dài xuống dòng `[ASSUMPTION]`; đệm `{spacing.3}` `{spacing.4}`, đường kẻ dưới `{colors.line}` (mock B). Dòng đang chọn: nền `{colors.surface-selected}` và vạch trái 3px `{colors.accent}` (khi nào giữ: `EXPERIENCE.md`, `web-split-view`). Khung chi tiết đệm `{spacing.5}`: đầu khung là tiêu đề Nhóm `{typography.web-heading}` và dòng phụ `{typography.meta}` `{colors.ink-secondary}`; dưới là Chi tiết Nhóm ở bố cục một cột (§ Layout & Spacing, Web), các mục ngăn bằng đường kẻ `{colors.line}` `[ASSUMPTION]`.
 - **Dòng danh sách Web** (`web-list-row`) — biến thể Web của `list-row`: không nền, không khung, đường kẻ dưới `{colors.line}`, đệm `{spacing.row-padding-y}` × `{spacing.4}`, cao tối thiểu `{spacing.web-row-min}`. Không khung icon Lĩnh vực, không mũi tên phải (mock B). Dòng Hàng chờ có ảnh nhỏ bên trái: vuông `{components.web-list-row.thumbSize}`, bo `{components.web-list-row.thumbRadius}`, ảnh phủ kín, cách chữ `{spacing.3}` (như ảnh nhỏ ở hàng ảnh lỗi của `photo-tile`) `[ASSUMPTION]`. Dòng đầu: tên Loại phản ánh và số Phản ánh `{typography.body-strong}` `{colors.ink}`, không accent kể cả khi tên là liên kết; liên kết gạch chân khi rê chuột hoặc có tiêu điểm. Dòng phụ `{typography.meta}` `{colors.ink-secondary}`: nơi chốn, thời điểm, Mức gợi ý, và nhãn khi có. Nhãn AI ("đang phân tích", "chưa phân tích", "đề xuất gom") là viên viền `{colors.line-strong}` bo `{rounded.full}`, chữ `{typography.meta}` `{colors.ink-secondary}` (mock B); `web-hazard-tag` cũng đứng ở dòng phụ. Rê chuột: nền `{colors.surface-selected}`. Biến thể thông báo: chấm chưa đọc như `list-row`.
+- **Tiêu đề khối Hàng chờ** (`web-queue-section`) — thêm 24/12/2026 (quyết định 53, 55; mock W-Hàng chờ khung C). Một hàng rộng hết khung danh sách, cao tối thiểu `{spacing.web-control-height}`, đệm ngang `{spacing.4}`, nền `{colors.surface-base}`, đường kẻ dưới `{colors.line}`. Tên khu `{typography.label}` `{colors.ink}`; số Nhóm trong ngoặc ngay sau tên, `{typography.meta}` `{colors.ink-secondary}` ("Đã tiếp nhận (2)"). Khu thu gọn được (Đã tiếp nhận, Đang xử lý): cả hàng là nút, chevron 20px `{colors.ink-secondary}` ở mép phải, hướng xuống khi mở, sang phải khi thu gọn; rê chuột nền `{colors.surface-selected}`. Khu Chờ tiếp nhận không có chevron. Khối Nhóm ghim đứng trên cùng: icon `triangle-alert` 16px và chữ `{colors.status-rejected}` (6.75:1 trên `{colors.surface-base}`), không chevron; dòng trong khối vẫn mang `web-hazard-tag`. Không tô màu riêng cho từng khu: trạng thái đọc ở tên khu, không ở màu `[ASSUMPTION]`. Hành vi: `EXPERIENCE.md`, `web-split-view`.
 - **Khối trong trang** — khối mời `web.band.invite` là `inline-message` biến thể thông tin kèm một nút phụ và một liên kết. Các khối của Cần xử lý: tiêu đề khối `{typography.h2}`, dưới là các dòng `web-list-row`; khối rỗng là một dòng `{typography.body}` `{colors.ink-secondary}`.
 - **Bảng** (`web-table`) — `Table`. Tiêu đề cột `{typography.label}` `{colors.ink-secondary}` trên nền `{colors.surface-base}`, là danh từ ngắn, không dấu câu cuối (HIG). Ô `{typography.body}` `{colors.ink}`; ô đầu dòng mở chi tiết là liên kết `{typography.body-strong}` `{colors.ink}` như tên ở `web-list-row` (để dưới 768px tên không đổi màu), gạch chân khi rê chuột hoặc có tiêu điểm; đệm `{spacing.row-padding-y}` × `{spacing.4}`, dòng cao tối thiểu `{spacing.web-row-min}`. Nền dòng xen kẽ: dòng lẻ `{colors.surface-card}`, dòng chẵn `{colors.surface-base}`; đường kẻ ngang `{colors.line}`, không kẻ dọc. Rê chuột và dòng được chọn: `{colors.surface-selected}`. Cột sắp được: cột chưa sắp mang icon hai chiều trung tính `{colors.ink-secondary}`; cột đang sắp mang icon một chiều (lên hoặc xuống) `{colors.accent}` và tiêu đề đậm `{typography.body-strong}` `{colors.ink}`, để không chỉ dựa vào màu (accent so với ink-secondary chỉ 1.19:1). Nút sắp phủ cả chiều cao ô tiêu đề (cách sắp ở `EXPERIENCE.md`, `web-table`). Ô đầu dòng của bảng Quản trị Web-15 → Web-19 không phải liên kết (Web-20 là liên kết mở chi tiết). Độ rộng cột cố định (memlog 23/11 `(override)`). Nút trong dòng cao `{spacing.web-control-height-sm}`. Bảng rộng hơn khung (bảng Quản trị dưới 1200px) cuộn ngang bên trong khung bảng, trang không cuộn ngang. Phân trang (`Pagination`) dưới bảng, căn phải.
 - **Chip lọc nhanh** (`web-filter-chips`) — `Tag.CheckableTag`; không dùng `Segmented` (chỉ chọn một, và mục đang chọn chỉ tách khỏi rãnh bằng bóng, 1.02:1 khi bỏ bóng). Viên cao `{spacing.web-control-height-sm}`, bo `{rounded.full}`, đệm ngang `{spacing.3}`, cách nhau `{spacing.2}`. Chưa chọn: nền `{colors.surface-card}`, viền `{colors.border-input}`, chữ `{typography.meta}` `{colors.ink}`. Đang chọn: nền `{colors.surface-selected}`, viền và chữ `{colors.accent}`, chữ `{typography.label}`, dấu tích (icon `check` 16px, `{colors.accent}`) đứng trước chữ (4.78:1). Số nằm trong nhãn ("Chưa đọc 2"), không thêm huy hiệu.

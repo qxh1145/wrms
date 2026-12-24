@@ -2,7 +2,7 @@
 name: WRMS Mini App Người dân, Web cán bộ và app Flutter Cán bộ phòng ban
 status: final
 created: 2026-11-22
-updated: 2026-11-27
+updated: 2026-12-24
 design: DESIGN.md
 sources:
   - _bmad-output/planning-artifacts/prds/prd-DATN-2026-10-23/prd.md
@@ -69,7 +69,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | MA-Trạng thái phụ | Mini App: 27 trạng thái của § State Patterns chưa có frame Figma (S01–S27): đăng nhập ngầm đang chạy và thất bại, Trang chủ lỗi, 2a từ chối chia sẻ số và token hết hạn, 2b nội dung đồng ý vừa đổi, B1 chưa chọn, B2 rỗng, từ chối quyền ảnh, đang tải ảnh, vừa bỏ ảnh, `UPLOAD_EXPIRED`, B3 đang lấy vị trí, chưa có vị trí, có ghim với nút điều khiển ghim, bản đồ lỗi (hai biến thể), B4 còn ảnh đang tải (dòng xem lại có ảnh nhỏ, bản đồ nhỏ) và nội dung đồng ý đổi, Chi tiết một ảnh lỗi, Trả lời rỗng và yêu cầu đã đóng, Thông báo rỗng, tải thêm lỗi, Hồ sơ chưa đăng ký, sửa họ tên lỗi, Cỡ chữ Lớn; khung 375 × 812, HTML thay Figma, dựng 28/11, chưa duyệt | [`mockups/mini-app-trang-thai-phu.html`](mockups/mini-app-trang-thai-phu.html) | State Patterns, Key Flows 1a, 1b, 1d, 1e; Copy Deck (Chuỗi lấy từ mock 28/11, Mini App) |
 | Mock | Bốn hướng hình ảnh | [`mockups/directions-mini-app.html`](mockups/directions-mini-app.html) | `DESIGN.md` |
 | W-Mật độ | Web: hai mật độ cho Hàng chờ của Admin (1366 × 768) và hai sắc đỏ của dải Cảnh báo đỏ | [`mockups/web-density-options.html`](mockups/web-density-options.html) | Web: Responsive & Platform, Key Flows UJ-2; `DESIGN.md` |
-| W-Hàng chờ | Web: Web-4 Hàng chờ của Admin, lúc không có Cờ Chờ xác nhận (A) và lúc có Cờ, dải Cảnh báo đỏ hiện (B); khung 1366, vạch đứt ở 768px | [`mockups/web-hang-cho.html`](mockups/web-hang-cho.html) | Web: Information Architecture, Component Patterns (`web-split-view`, `web-action-panel`, `web-alert-band`), State Patterns, Key Flows UJ-2, UJ-9 |
+| W-Hàng chờ | Web: Web-4 Hàng chờ của Admin, lúc không có Cờ Chờ xác nhận (A) và lúc có Cờ, dải Cảnh báo đỏ hiện (B); chia ba khu theo trạng thái, có Nhóm ghim và Nhóm đã chuyển (C, thêm 23/12, chưa duyệt); khung 1366, vạch đứt ở 768px | [`mockups/web-hang-cho.html`](mockups/web-hang-cho.html) | Web: Information Architecture, Component Patterns (`web-split-view`, `web-action-panel`, `web-alert-band`), State Patterns, Key Flows UJ-2, UJ-9 |
 | W-Chi tiết Nhóm | Web: Web-6 của Cán bộ phụ trách, Nhóm Đang xử lý với Nhiệm vụ Chờ nghiệm thu và Nhiệm vụ quá hạn (A); Nhóm Đã tiếp nhận, bước Phân luồng và giao đang mở (B) | [`mockups/web-chi-tiet-nhom.html`](mockups/web-chi-tiet-nhom.html) | Web: Component Patterns (`web-page-header`, `web-action-panel`, `web-routing-table`), State Patterns (Chi tiết Nhóm theo trạng thái), Key Flows UJ-2 #8–10, UJ-5 #1, UJ-7 |
 | W-Nghiệm thu | Web: Web-7 `web-compare` ở lần nộp 2 (A); hộp `web.modal.return` mở trên lần nộp 1 (B) | [`mockups/web-nghiem-thu.html`](mockups/web-nghiem-thu.html) | Web: Component Patterns (`web-compare`, `web-modal`), Interaction Primitives (Nghiệm thu), Key Flows UJ-5, nhánh UJ-3 |
 | W-Đăng nhập | Web: Web-1 Đăng nhập lúc thường (A) và lúc sai 5 lần (B); Web-2 Đổi mật khẩu lần đầu, lỗi nhập lại (C); Web-3 Hồ sơ của Cán bộ phường (D) | [`mockups/web-dang-nhap-ho-so.html`](mockups/web-dang-nhap-ho-so.html) | Web: Information Architecture (Web-1, Web-2, Web-3), Component Patterns (`web-login`), Copy Deck |
@@ -79,7 +79,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | W-Nhiệm vụ | Web: Web-10 của Cán bộ phường, bốn chip lọc (A); của Lãnh đạo, màn đầu, chỉ xem (B) | [`mockups/web-nhiem-vu.html`](mockups/web-nhiem-vu.html) | Web: Information Architecture (Web-10), Component Patterns (`web-table`, `web-filter-chips`), Key Flows UJ-7, UJ-10 |
 | W-Nhóm nguy hại | Web: Web-11 của Admin, dải Cảnh báo đỏ hai Cờ, chip Chờ xác nhận và Đã xác nhận | [`mockups/web-nhom-nguy-hai.html`](mockups/web-nhom-nguy-hai.html) | Web: Information Architecture (Web-11), Component Patterns (`web-alert-band`, `web-filter-chips`, `web-hazard-tag`), Key Flows UJ-9 |
 | W-Thông báo | Web: `web-notification-popover` mở trên Cần xử lý (A); Web-12 trang Thông báo (B) | [`mockups/web-thong-bao.html`](mockups/web-thong-bao.html) | Web: Information Architecture (Web-12), Component Patterns (`web-notification-popover`) |
-| W-Tổng quan | Web: Web-13 của Lãnh đạo, năm `web-stat-card`, một biểu đồ cột, một biểu đồ ở dạng bảng | [`mockups/web-tong-quan.html`](mockups/web-tong-quan.html) | Web: Information Architecture (Web-13), Component Patterns (`web-stat-card`, `web-chart`), Key Flows UJ-10 |
+| W-Tổng quan | Web: Web-13 của Lãnh đạo, năm `web-stat-card`, một biểu đồ cột, một biểu đồ ở dạng bảng (A); của Admin, màn đầu sau đăng nhập, có hàng "Việc đang chờ Admin" (B, thêm 24/12, chưa duyệt) | [`mockups/web-tong-quan.html`](mockups/web-tong-quan.html) | Web: Information Architecture (Web-13), Component Patterns (`web-stat-card`, `web-chart`), Key Flows UJ-10 |
 | W-Bản đồ | Web: Web-14, bộ lọc, bản đồ giữ chỗ, danh sách điểm bên dưới (A, Cán bộ phường); Phản ánh bị từ chối theo Khu vực (B, Lãnh đạo) | [`mockups/web-ban-do.html`](mockups/web-ban-do.html) | Web: Information Architecture (Web-14), Component Patterns (`web-map`) |
 | W-Quản trị | Web: Web-15 → Web-21 của Admin, menu Quản trị mở cấp hai; thêm chi tiết Phản ánh đang ẩn (6b) và sau khi mở lại (6c) | [`mockups/web-quan-tri.html`](mockups/web-quan-tri.html) | Web: Information Architecture (Web-15 → Web-21), Component Patterns (`web-table`), Copy Deck |
 | W-Hộp thoại | Web: mười ba khung `web-modal`: Tiếp nhận và chuyển, Từ chối Phản ánh, Đóng Ngoài thẩm quyền, Giao lại, Xét lý do từ chối, Gửi Yêu cầu bổ sung (kèm khung 6b sắp hết phiên khi hộp đang mở), Đăng nhập lại (kèm khung 7b Đăng xuất khi còn chữ chưa gửi), Tạo tài khoản, `message` thành công, Sửa cài đặt (kèm khung 10b nội dung đồng ý), Khóa tài khoản, Đặt lại mật khẩu, Xóa quy tắc phối hợp | [`mockups/web-hop-thoai.html`](mockups/web-hop-thoai.html) | Web: Information Architecture (Hộp và biểu mẫu trong màn), Component Patterns (`web-modal`), Copy Deck |
@@ -171,7 +171,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 
   | Vai trò | Thông báo trong web | Cảnh báo đỏ | Thông báo trình duyệt, âm báo |
   | --- | --- | --- | --- |
-  | Admin | Không có danh sách; chỉ huy hiệu số Nhóm ở mục Hàng chờ | Mọi Cờ Chờ xác nhận của toàn phường | Có, sau khi bấm bật trong trang |
+  | Admin | Không có danh sách; chỉ huy hiệu số Nhóm ở Submitted ở mục Hàng chờ (quyết định 53) | Mọi Cờ Chờ xác nhận của toàn phường | Có, sau khi bấm bật trong trang |
   | Cán bộ phường | Chuông, `web-notification-popover`, trang Thông báo. Không email, không SMS | Cờ Chờ xác nhận của Nhóm mình phụ trách | Có, sau khi bấm bật trong trang |
   | Lãnh đạo | Không | Không (W14) | Không |
 
@@ -277,7 +277,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 
 | Vai trò | Màn đầu sau đăng nhập | Mục menu, theo thứ tự | Trên `web-header` |
 | --- | --- | --- | --- |
-| Admin | Hàng chờ `[ASSUMPTION]` (chưa hỏi riêng) | Hàng chờ (huy hiệu số Nhóm, Story 4.1) · Tất cả Nhóm · Nhóm nguy hại · Tổng quan · Bản đồ · Quản trị (cấp hai: Tài khoản, Danh mục, Đơn vị xử lý, Quy tắc phân luồng, Cài đặt, Dữ liệu ẩn, Xuất số liệu) | Tiêu đề trang, menu tài khoản |
+| Admin | Tổng quan (Web-13); khi Tổng quan chưa có (trước Story 10.4) hoặc FR-37 bị cắt thì Hàng chờ (quyết định 54 ngày 23/12/2026) | Hàng chờ (huy hiệu số Nhóm ở Submitted, Story 4.1; quyết định 53) · Tất cả Nhóm · Nhóm nguy hại · Tổng quan · Bản đồ · Quản trị (cấp hai: Tài khoản, Danh mục, Đơn vị xử lý, Quy tắc phân luồng, Cài đặt, Dữ liệu ẩn, Xuất số liệu) | Tiêu đề trang, menu tài khoản |
 | Cán bộ phường | Cần xử lý | Cần xử lý · Nhóm của tôi · Nhiệm vụ · Nhóm nguy hại · Tổng quan · Bản đồ | Tiêu đề trang, chuông, menu tài khoản |
 | Lãnh đạo (chỉ xem) | Nhiệm vụ | Nhiệm vụ · Tất cả Nhóm · Hàng chờ · Nhóm nguy hại · Tổng quan · Bản đồ | Tiêu đề trang, menu tài khoản |
 
@@ -288,7 +288,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | Web-1 | Đăng nhập | Cả ba | Mở web khi chưa có phiên; Đăng xuất | `web-login`: `web.login.title`, ô tên đăng nhập, ô mật khẩu, nút Đăng nhập (Story 1.3) | UJ-2 #1; UJ-10 #1; nhánh UJ-6 |
 | Web-2 | Đổi mật khẩu lần đầu | Cả ba | Đăng nhập khi tài khoản có cờ phải đổi mật khẩu | Mật khẩu hiện tại, mật khẩu mới, nhập lại; không có menu (Story 1.3) | Nhánh UJ-6 |
 | Web-3 | Hồ sơ | Cả ba | Menu tài khoản | Họ tên (sửa được), tên đăng nhập, vai trò; Đổi mật khẩu (Story 1.7); Admin và Cán bộ phường: bật thông báo trình duyệt và công tắc âm báo riêng (`web.profile.sound`) `[ASSUMPTION]`; Đăng xuất | Nhánh UJ-6 |
-| Web-4 | Hàng chờ | Admin; Lãnh đạo chỉ xem (W8) | Màn đầu của Admin; menu | `web-split-view`. Trái: Nhóm ở Submitted (Story 4.1); **thứ tự:** Nhóm có Cờ Chờ xác nhận luôn đứng đầu với `web-hazard-tag`, rồi theo Mức gợi ý, rồi thời điểm gửi cũ nhất (FR-13; M-11); mỗi dòng có ảnh đầu tiên, Loại phản ánh, địa chỉ, thời điểm gửi của Phản ánh đại diện, số Phản ánh, Mức gợi ý, số Ảnh bị gắn cờ, nhãn `web.label.ai`; lọc theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Phải: Chi tiết Nhóm đang chọn (nội dung Web-6) | UJ-2; UJ-9; UJ-8 (anh Khoa); nhánh gộp, tách |
+| Web-4 | Hàng chờ | Admin; Lãnh đạo chỉ xem (W8) | Menu; màn đầu của Admin khi chưa có Tổng quan | `web-split-view`. Trái: các Nhóm của Hàng chờ (quyết định 51, 53 ngày 23/12/2026). Trên cùng, ngoài mọi khu, là Nhóm có Cờ Chờ xác nhận với `web-hazard-tag`, bất kể sắp và lọc (Story 12.13). Rồi ba khu theo trạng thái, tiêu đề khu có số Nhóm (`web.queue.section`): **Chờ tiếp nhận** (Nhóm ở Submitted, Story 4.1; không thu gọn); **Đã tiếp nhận** và **Đang xử lý** (Nhóm đã chuyển còn việc chỉ Admin làm: Ảnh bị gắn cờ chưa quyết định, Story 4.10; Cán bộ phụ trách bị khóa, Story 4.11; thu gọn được). Trước Story 4.10 danh sách chỉ có Nhóm ở Submitted, chưa chia khu. **Thứ tự trong khu:** theo mức đang hiện ở ô mức, rồi thời điểm gửi cũ nhất; Nhóm không có mức nào xếp như Trung bình (FR-13; M-11). Mỗi dòng có ảnh đầu tiên, Loại phản ánh, địa chỉ, thời điểm gửi của Phản ánh đại diện, số Phản ánh, ô mức, số Ảnh bị gắn cờ, nhãn `web.label.ai`. **Ô mức** (quyết định 52): Nhóm ở Submitted hiện Mức gợi ý (`web.label.suggested-priority`); Nhóm đã chuyển hiện Mức cuối nếu có (`web.label.final-priority`, chỉ xem), không thì Mức gợi ý; không có mức nào thì ô trống. Dòng của Nhóm đã chuyển ghi thêm Cán bộ phụ trách, kèm `web.label.owner-locked` khi cán bộ bị khóa. Lọc theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý, áp cho mọi khu. Phải: Chi tiết Nhóm đang chọn (nội dung Web-6) | UJ-2; UJ-9; UJ-8 (anh Khoa); nhánh gộp, tách |
 | Web-5 | Tất cả Nhóm | Admin; Lãnh đạo | Menu; `web-stat-card` ở Tổng quan | `web-table` toàn phường: Loại phản ánh, Khu vực, trạng thái, Cán bộ phụ trách, số Phản ánh, Mức, Cờ, thời điểm gửi; lọc theo trạng thái, Cán bộ phụ trách, "có Ảnh bị gắn cờ chờ quyết định" (Story 4.3) | Nhánh gộp, tách; nhánh Dashboard (chị Phương) |
 | Web-6 | Chi tiết Nhóm | Cả ba (Cán bộ phường chỉ Nhóm mình) | Dòng ở mọi danh sách; thông báo; dải Cảnh báo đỏ (một Nhóm); điểm trên Bản đồ | `web-page-header`. Cột trái (hiện trường): ảnh, Phản ánh đại diện và các Phản ánh khác, bản đồ nhỏ, lịch sử (`timeline`, có người thao tác và vai trò; FR-35; Story 9.9), điểm đánh giá của Người gửi (FR-45). Cột phải: `web-action-panel` theo vai trò và trạng thái, danh sách Nhiệm vụ kèm ba mốc (State Patterns, Chi tiết Nhóm theo trạng thái) | UJ-2, UJ-5, UJ-7, UJ-9, UJ-10; mọi nhánh |
 | Web-7 | Nghiệm thu | Cán bộ phụ trách | Nghiệm thu… trên dòng Nhiệm vụ ở Chờ nghiệm thu; khối Minh chứng chờ nghiệm thu ở Cần xử lý | `web-compare` (FR-30; Story 8.3–8.5, 8.7) | UJ-5; nhánh UJ-3 |
@@ -297,7 +297,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | Web-10 | Nhiệm vụ | Cán bộ phường (Nhiệm vụ của Nhóm mình); Lãnh đạo (toàn phường, màn đầu) | Menu | `web-table`, mỗi dòng một Nhiệm vụ: Nhóm (Loại phản ánh, Khu vực), Đơn vị xử lý, vai trò chủ trì hoặc phối hợp, Người nhận, trạng thái, Mốc đã đọc, Mốc đã xử lý, Hạn chót. `web-filter-chips` theo vai trò. Lọc theo trạng thái, Đơn vị xử lý, Người nhận (FR-22, FR-62; Story 5.3, 9.10) | UJ-7; UJ-10 |
 | Web-11 | Nhóm nguy hại | Cả ba (Cán bộ phường trong phạm vi; Lãnh đạo W8) | Menu; dải Cảnh báo đỏ (từ hai Nhóm) | `web-table`: Nhóm có Cờ Chờ xác nhận hoặc Đã xác nhận ở mọi trạng thái; Chờ xác nhận trước, rồi theo thời điểm gắn Cờ cũ nhất; cột nguồn Cờ, trạng thái Cờ, trạng thái Nhóm, Cán bộ phụ trách (FR-13; Story 9.12, 12.13) | UJ-9 |
 | Web-12 | Thông báo | Cán bộ phường | "Xem tất cả" ở `web-notification-popover` | Mọi thông báo, mới nhất trước, phân trang; dòng chưa đọc như ở Popover; bấm dòng mở Nhóm hoặc Nhiệm vụ (Story 9.8) | Nhánh Yêu cầu bổ sung |
-| Web-13 | Tổng quan | Cả ba (Cán bộ phường trong phạm vi) | Menu | `web-stat-card`, `web-chart` theo FR-37, trong khoảng thời gian chọn được; danh sách chỉ số chưa chốt (W11) | Nhánh Dashboard |
+| Web-13 | Tổng quan | Cả ba (Cán bộ phường trong phạm vi) | Menu; màn đầu của Admin (quyết định 54) | `web-stat-card`, `web-chart` theo FR-37, trong khoảng thời gian chọn được; danh sách chỉ số chưa chốt (W11). Admin: trên cùng thêm hàng "Việc đang chờ Admin" (`web.overview.todo`), ba `web-stat-card` đếm số hiện tại, không theo khoảng thời gian: Nhóm chờ tiếp nhận (bằng huy hiệu Hàng chờ) mở Hàng chờ; Nhóm đã chuyển còn việc của Admin mở Hàng chờ ở khu Đã tiếp nhận, Đang xử lý; Nhóm có Cờ chờ xác nhận mở Nhóm nguy hại `[ASSUMPTION]` (mock W-Tổng quan B, 24/12, chưa duyệt) | Nhánh Dashboard; UJ-2 #1 |
 | Web-14 | Bản đồ | Cả ba (Cán bộ phường trong phạm vi) | Menu | `web-map` và danh sách điểm bên dưới; lọc theo Lĩnh vực, Loại phản ánh, trạng thái, khoảng thời gian; Phản ánh bị từ chối đã xóa chi tiết hiện theo Khu vực (FR-36; Story 10.8, 10.9) | Nhánh Dashboard |
 | Web-15 | Quản trị · Tài khoản | Admin | Menu Quản trị | `web-table` tài khoản cán bộ; tạo, sửa, khóa, mở khóa, đặt lại mật khẩu; khóa Cán bộ phường còn phụ trách Nhóm thì hiện số Nhóm đang mở (FR-3; Story 1.4, 1.5, 4.11) | Nhánh UJ-6 |
 | Web-16 | Quản trị · Danh mục | Admin | Menu Quản trị | Lĩnh vực và Loại phản ánh: thêm, đổi tên hiển thị, ẩn; Lĩnh vực thí điểm không ẩn được (FR-4; Story 1.11) | Nhánh UJ-6 |
@@ -307,14 +307,14 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | Web-20 | Quản trị · Dữ liệu ẩn | Admin | Menu Quản trị | Phản ánh bị từ chối và ảnh bị loại đang ẩn, số ngày còn lại tới khi xóa (90 ngày); ô đầu dòng mở chi tiết Phản ánh đang ẩn (màn con của Web-20, mở trong vùng chính, mục menu Dữ liệu ẩn vẫn chọn; dòng "Ảnh bị loại" mở cùng màn, chỉ ảnh bị loại được mở lại); màn con có nút phụ "Mở lại dữ liệu đang ẩn" kèm `web.hidden.reveal-note` ngay trên nút: chỉ để xem trong lần mở đó, link ảnh sống ngắn, mỗi lần mở ghi một sự kiện lịch sử, tải lại trang thì dữ liệu ẩn lại, lịch xóa không đổi (FR-41; Story 11.8) | Nhánh UJ-6 |
 | Web-21 | Quản trị · Xuất số liệu | Admin | Menu Quản trị | Chọn bộ số liệu (SM-1 đến SM-4, lịch sử, SM-R6, SM-R5, SM-C5) và khoảng thời gian; Xuất CSV (FR-38; Story 10.1–10.3) | Nhánh Dashboard (chị Hà) |
 
-**Hàng chờ chỉ gồm Nhóm ở Submitted** (Story 4.1). Vế "hoặc có Đề xuất gom chờ duyệt" trong định nghĩa Hàng chờ ở PRD §4 còn nằm ở "Cần chốt" của Story 4.1; spine hiện Đề xuất gom trên Nhóm ở Submitted có trong đề xuất `[ASSUMPTION]`.
+**Hàng chờ gồm Nhóm ở Submitted và Nhóm đã chuyển còn việc chỉ Admin làm** (PRD §4, sửa 23/12/2026; quyết định 51). Nhóm đích đã Received hoặc In Progress của một Đề xuất gom không có dòng riêng: Phản ánh có Đề xuất gom vẫn ở nhóm một phần tử ở Submitted, Admin mở Nhóm đích từ dòng đó (Story 4.9). Nhóm đã chuyển rời Hàng chờ khi hết việc chỉ Admin làm. Tất cả Nhóm (Web-5) vẫn là trang riêng để xem mọi Nhóm (quyết định 54).
 
 **Hộp và biểu mẫu trong màn** (không tính là màn; id ở Copy Deck). `web-modal`: Tiếp nhận và chuyển, Xác nhận Cờ của Admin, Gắn Cờ nguy hại, Từ chối Phản ánh, Đóng Ngoài thẩm quyền, Gộp vào Nhóm khác, Tách khỏi Nhóm, Chuyển lại quyền phụ trách, Sửa Loại phản ánh, Gửi Yêu cầu bổ sung, Thu hồi, Giao lại, Đổi Hạn chót, Xét lý do từ chối, Ghi đã báo, Ghi kết quả, Trả lại, tạo và sửa tài khoản, Khóa tài khoản, Đặt lại mật khẩu, Thêm và đổi tên Lĩnh vực hay Loại phản ánh, Thêm và sửa Đơn vị, Ẩn (Lĩnh vực, Loại phản ánh, Đơn vị), Thêm, sửa và xóa quy tắc phối hợp, Sửa cài đặt, đăng nhập lại khi hết phiên. "Mở khóa" và "Hiện lại" chạy ngay, không mở hộp (nhãn không có "…"). Biểu mẫu trong bước của `web-action-panel`: Cờ nguy hại (gồm gỡ Cờ), Đề xuất gom, Ảnh bị gắn cờ, Loại phản ánh, Xác minh hiện trường, Mức cuối, Phân luồng và giao (`web-routing-table`), Kết thúc xử lý nguy hại.
 
 **Đường đi.**
 
 - Mở web → (chưa có phiên) Web-1 → (có cờ phải đổi mật khẩu) Web-2 → màn đầu theo vai trò.
-- Admin: Hàng chờ → chọn Nhóm → các bước của `web-action-panel` → Tiếp nhận và chuyển… → Nhóm kế (`web-split-view`). Nhóm đã chuyển: Tất cả Nhóm → Chi tiết Nhóm.
+- Admin: Hàng chờ → chọn Nhóm → các bước của `web-action-panel` → Tiếp nhận và chuyển… → Nhóm kế (`web-split-view`). Nhóm đã chuyển còn việc chỉ Admin làm: Hàng chờ (khu Đã tiếp nhận, Đang xử lý) → chọn Nhóm → bước Ảnh bị gắn cờ hoặc Chuyển lại quyền phụ trách…. Nhóm đã chuyển khác: Tất cả Nhóm → Chi tiết Nhóm.
 - Cán bộ phường: Cần xử lý → một dòng → Chi tiết Nhóm → Nghiệm thu… → Web-7 → Chi tiết Nhóm. Chuông → Popover → một dòng → Chi tiết Nhóm hoặc Nhiệm vụ; Xem tất cả → Thông báo.
 - Lãnh đạo: Nhiệm vụ → một dòng → Chi tiết Nhóm (chỉ xem) → Nhiệm vụ.
 - Dải Cảnh báo đỏ, Bản đồ: theo cột Tới từ. Tổng quan → `web-stat-card` → danh sách đã lọc đúng con số (Tất cả Nhóm, Nhóm của tôi hoặc Nhiệm vụ).
@@ -650,7 +650,7 @@ Component Web dựng trên Ant Design 6; tên dùng chung với `DESIGN.md` § C
 | --- | --- | --- |
 | Khung trang (`web-layout`) | Mọi màn sau đăng nhập | Thứ tự từ trên: dải Cảnh báo đỏ, rồi Sider bên trái và vùng chính có thanh đầu trang. Sider thu gọn bằng nút có nhãn đọc `web.sr.menu-collapse`; không ẩn mặc định (HIG); kích thước ở `DESIGN.md`. Sider thu gọn chỉ còn icon; tên mục ở tooltip khi rê chuột hoặc có tiêu điểm, Esc tắt tooltip. Landmark: Accessibility Floor. |
 | Dải Cảnh báo đỏ (`web-alert-band`) | Mọi trang của Admin và Cán bộ phường khi có Cờ Chờ xác nhận trong phạm vi | Không tắt được, mất khi Cờ rời Chờ xác nhận; chi tiết bên dưới. |
-| Menu dọc (`web-menu`) | Sider | Tối đa hai cấp; chỉ Quản trị có cấp hai, gập mở. Mục cha giữ trạng thái chọn khi mở màn chi tiết thuộc nó. Huy hiệu số chỉ có ở Hàng chờ của Admin (`web.sr.badge`). Menu là danh sách liên kết thường trong `nav`, mục đang chọn có `aria-current="page"`; mục cha có cấp con (Quản trị) là `button` có `aria-expanded` (gập mở, không điều hướng), mục con là liên kết; không dùng `role="menu"` (vai trò này đòi ↑/↓ bên trong và một lần Tab để rời menu). `Menu` của Ant Design không bỏ được `role="menu"` thì tự dựng bằng liên kết; kiểm bằng NVDA khi dựng. |
+| Menu dọc (`web-menu`) | Sider | Tối đa hai cấp; chỉ Quản trị có cấp hai, gập mở. Mục cha giữ trạng thái chọn khi mở màn chi tiết thuộc nó. Huy hiệu số chỉ có ở Hàng chờ của Admin (`web.sr.badge`), bằng số Nhóm ở Submitted, không đếm khu Đã tiếp nhận, Đang xử lý (quyết định 53); Nhóm ở Submitted đang ghim vẫn được đếm (quyết định 55 ngày 24/12/2026). Menu là danh sách liên kết thường trong `nav`, mục đang chọn có `aria-current="page"`; mục cha có cấp con (Quản trị) là `button` có `aria-expanded` (gập mở, không điều hướng), mục con là liên kết; không dùng `role="menu"` (vai trò này đòi ↑/↓ bên trong và một lần Tab để rời menu). `Menu` của Ant Design không bỏ được `role="menu"` thì tự dựng bằng liên kết; kiểm bằng NVDA khi dựng. |
 | Thanh đầu trang (`web-header`) | Mọi màn | Tiêu đề trang ngắn (`web.page.titles`; HIG dưới 15 ký tự khi được); bậc tiêu đề: Accessibility Floor. Chuông chỉ với Cán bộ phường; menu tài khoản (`web.account`; Lãnh đạo có chữ "Chỉ xem"): nút mở menu là `button` có `aria-haspopup="menu"`, `aria-expanded`, tên đọc gồm họ tên và vai trò; Enter, Space hay bấm chuột mở (Ant Design `Dropdown`, `trigger: click`), Esc đóng và trả tiêu điểm về nút. Không đặt nút thao tác nghiệp vụ trên thanh này. |
 | Popover thông báo (`web-notification-popover`) | Chuông của Cán bộ phường | Hộp không chặn với các thông báo gần nhất; chi tiết bên dưới. |
 | Chia đôi (`web-split-view`) | Hàng chờ, từ 1200px | Chọn bên trái, làm bên phải; chi tiết bên dưới. |
@@ -687,12 +687,13 @@ Component Web dựng trên Ant Design 6; tên dùng chung với `DESIGN.md` § C
 
 - Hành vi:
   - Trái là `web-list-row` các Nhóm (thứ tự: Information Architecture, Web-4); phải là Chi tiết Nhóm đang chọn (nội dung Web-6), một cột vì khung hẹp hơn ngưỡng hai cột (`DESIGN.md` § Layout & Spacing, Web). Mở Hàng chờ thì dòng đầu được chọn.
+  - Chia khối (từ Story 4.10; quyết định 53 ngày 23/12/2026): khối Nhóm ghim trên cùng, không thu gọn; rồi khu Chờ tiếp nhận, Đã tiếp nhận, Đang xử lý. Tiêu đề khu ghi tên và số Nhóm của khu (`web.queue.section`), số lấy từ backend, không đếm trên phần đã tải. Khu Chờ tiếp nhận không thu gọn; hai khu kia có nút thu gọn, mặc định mở, trạng thái thu gọn không giữ khi tải lại trang; khu Đã tiếp nhận, Đang xử lý rỗng thì ẩn `[ASSUMPTION]`. Nhóm ghim vẫn hiện khi các khu thu gọn.
   - ↑/↓ chỉ di chuyển tiêu điểm giữa các dòng; bấm một dòng, hoặc Enter hay Space trên dòng có tiêu điểm, mới chọn Nhóm và tải khung phải (kích hoạt thủ công). Nhờ vậy lướt bằng phím không tải ảnh gốc, không ngắt trình đọc màn hình và không ghi lượt xem SM-1. Tab đi từ danh sách sang khung phải.
   - Dòng đang chọn giữ dấu chọn (`{colors.surface-selected}` và vạch trái) cả khi tiêu điểm ở khung phải (HIG split view).
-  - Thao tác làm Nhóm rời Hàng chờ (Tiếp nhận và chuyển, xác nhận Cờ, Đóng Ngoài thẩm quyền, từ chối Phản ánh cuối cùng của Nhóm, gộp đi) thì dòng rời danh sách và Nhóm ngay dưới được chọn, hết dòng dưới thì lấy dòng trên.
+  - Thao tác làm Nhóm rời Hàng chờ (Tiếp nhận và chuyển, xác nhận Cờ, Đóng Ngoài thẩm quyền, từ chối Phản ánh cuối cùng của Nhóm, gộp đi; với Nhóm đã chuyển: quyết định Ảnh bị gắn cờ cuối cùng hoặc Chuyển lại quyền phụ trách cho cán bộ không bị khóa, khi Nhóm hết việc chỉ Admin làm) thì dòng rời danh sách và Nhóm ngay dưới được chọn, hết dòng dưới thì lấy dòng trên.
   - Danh sách rộng cố định (Accessibility Floor, Bàn phím đủ). Id Nhóm đang chọn nằm trong URL (Information Architecture, Trạng thái trong URL). Danh sách tải lại khi mở trang, sau mỗi lệnh và khi tab được chọn lại; không tự chèn dòng mới khi đang xem `[ASSUMPTION]`.
 - Trạng thái: rỗng và lọc rỗng ở State Patterns, Hàng chờ; khung phải trống khi rỗng. Nhóm đang chọn vừa đổi ở tab khác: `inline-message` `web.err.invalid-state` ở khung phải, danh sách tải lại.
-- Đọc: danh sách là `listbox` có nhãn `web.sr.split-list`, mỗi dòng là `option` có `aria-selected`; tiêu điểm đi theo dòng (`tabindex` lưu động), dòng đang chọn và dòng có tiêu điểm có thể khác nhau. Khung phải là `region` có nhãn bằng tiêu đề Nhóm. Nhóm rời danh sách thì vùng `role="status"` gốc đọc một câu `web.sr.queue-left` (đã gồm câu thành công của lệnh), tiêu điểm về dòng mới được chọn.
+- Đọc: danh sách là `listbox` có nhãn `web.sr.split-list`, mỗi dòng là `option` có `aria-selected`; khi chia khối, mỗi khối là một `listbox` riêng có nhãn theo khối, tiêu đề khu thu gọn được là `button` có `aria-expanded` đặt ngoài `listbox`, ↑/↓ đi trong một khối, Tab sang tiêu đề khu kế `[ASSUMPTION]`; tiêu điểm đi theo dòng (`tabindex` lưu động), dòng đang chọn và dòng có tiêu điểm có thể khác nhau. Khung phải là `region` có nhãn bằng tiêu đề Nhóm. Nhóm rời danh sách thì vùng `role="status"` gốc đọc một câu `web.sr.queue-left` (đã gồm câu thành công của lệnh), tiêu điểm về dòng mới được chọn.
 - Ràng buộc: hai khung cố định bằng CSS grid, không dùng `Splitter` của Ant Design. Dưới 1200px (mọi vai trò xem Hàng chờ): không chia đôi; Hàng chờ là danh sách `web-list-row`, bấm dòng mở Chi tiết Nhóm (Web-6) như Cần xử lý → Chi tiết; liên kết quay lại về Hàng chờ và giữ dòng đang chọn. Thao tác làm Nhóm rời Hàng chờ thì web về Hàng chờ, Nhóm kế được chọn `[ASSUMPTION]`.
 
 #### `web-table`
@@ -1108,10 +1109,13 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | Hồ sơ | Lưu họ tên lỗi | Lỗi theo trường dưới ô (câu của backend) hoặc `inline-message` + Thử lại; ô giữ chữ đã gõ |
 | Hồ sơ | Trình duyệt đã chặn thông báo của WRMS | `inline-message` thông tin `web.notify.blocked` thay nút Bật thông báo; công tắc âm báo vẫn dùng được |
 | Hàng chờ | Rỗng | `web.empty.queue`; khung phải trống |
-| Hàng chờ | Nhóm có Cờ Chờ xác nhận | Đứng đầu danh sách bất kể sắp và lọc, với `web-hazard-tag` (FR-13) |
-| Hàng chờ | AI chưa xong hoặc lỗi | Nhãn "đang phân tích" hoặc "chưa phân tích" (`web.label.ai`); Mức gợi ý trống, Nhóm xếp như Trung bình (FR-13); mọi thao tác vẫn làm được (FR-12) |
+| Hàng chờ | Nhóm có Cờ Chờ xác nhận | Đứng đầu danh sách bất kể sắp và lọc, với `web-hazard-tag` (FR-13); khi đã chia khu thì đứng trên mọi khu, không thuộc khu nào (quyết định 53) |
+| Hàng chờ | AI chưa xong hoặc lỗi | Nhãn "đang phân tích" hoặc "chưa phân tích" (`web.label.ai`); Mức gợi ý trống, ô mức để trống, Nhóm xếp như Trung bình (FR-13; quyết định 52); mọi thao tác vẫn làm được (FR-12) |
 | Hàng chờ | Có Đề xuất gom chờ duyệt | Nhãn "đề xuất gom"; Tiếp nhận và chuyển… khóa tới khi Admin xác nhận hoặc bác, lý do `web.lock.merge-pending-receive` (Story 4.9 đang hiểu; W9) |
 | Hàng chờ | Có Ảnh bị gắn cờ | Dòng ghi `web.label.flagged`. Mọi ảnh của Nhóm bị loại: Tiếp nhận và chuyển… khóa, lý do `web.lock.all-photos-removed` (FR-15) |
+| Hàng chờ | Nhóm đã chuyển còn Ảnh bị gắn cờ chưa quyết định | Dòng ở khu Đã tiếp nhận hoặc Đang xử lý, ghi `web.label.flagged`, Cán bộ phụ trách và ô mức theo Web-4; quyết định xong ảnh cuối cùng thì dòng rời Hàng chờ (Story 4.10; quyết định 51) |
+| Hàng chờ | Nhóm đã chuyển có Cán bộ phụ trách bị khóa | Dòng ở khu theo trạng thái, ghi `web.label.owner-locked`; chuyển cho cán bộ không bị khóa thì dòng rời Hàng chờ (Story 4.11; quyết định 51) |
+| Hàng chờ | Khu Đã tiếp nhận hoặc Đang xử lý đang thu gọn | Chỉ còn tiêu đề khu và số Nhóm; Nhóm ghim vẫn hiện (quyết định 53) |
 | Tất cả Nhóm, Nhóm của tôi, Nhóm nguy hại | Rỗng | `web.empty.groups`, `web.empty.hazard` |
 | Chi tiết Nhóm | Một ảnh không tải được | Ô ảnh đó `err.detail-photo` + Thử lại; Thử lại xin URL ảnh mới, vì URL ký có hạn ngắn (NFR-5; AD-14) `[ASSUMPTION]` |
 | Chi tiết Nhóm | Nhóm đã bị gộp đi (`GROUP_MERGED`) | `inline-message` `web.err.merged` + liên kết tới Nhóm đích `[ASSUMPTION]` |
@@ -1725,7 +1729,7 @@ Hình: W-Mật độ, khung B.
 
 Chị Hà là cán bộ UBND phường làm đầu mối tiếp nhận, giữ tài khoản Admin.
 
-1. Đầu giờ sáng chị mở WRMS trên máy tính, đăng nhập ở Web-1 (`web-login`). Màn đầu là Hàng chờ (Web-4, `web-split-view`); mục Hàng chờ ở `web-menu` có huy hiệu 6.
+1. Đầu giờ sáng chị mở WRMS trên máy tính, đăng nhập ở Web-1 (`web-login`). Màn đầu là Tổng quan (Web-13; trước Story 10.4 là Hàng chờ). Chị bấm mục Hàng chờ ở `web-menu`, mục có huy hiệu 6; Hàng chờ mở (Web-4, `web-split-view`).
 2. Danh sách sắp theo Mức gợi ý. Dòng đầu được chọn sẵn: "Đổ rác, xà bần trái phép", 3 Phản ánh, trong đó có Phản ánh của chị Lan. Khung phải mở sẵn Phản ánh đại diện, dòng `web.label.suggested-priority` "Mức gợi ý: Cao · phát hiện rác xây dựng, rác cồng kềnh". Chị lướt hai Phản ánh còn lại; mỗi lần mở, backend ghi lượt xem (SM-1).
 3. Chị bấm ↓ tới một Nhóm mang nhãn "đề xuất gom" rồi bấm Enter để chọn: AI đề xuất gom hai Phản ánh cống nghẹt cách nhau hai con hẻm. Bước Đề xuất gom của `web-action-panel` đặt hai Phản ánh cạnh nhau, có bản đồ nhỏ; chị bấm Bác đề xuất. Nhãn "đề xuất gom" mất.
 4. Ở một Nhóm "Rác tồn đọng" có ảnh chụp miệng cống ngập nước, bước Loại phản ánh hiện gợi ý theo Nhãn ảnh: đổi sang "Cống, mương tắc". Chị bấm Đổi Loại; Gợi ý phân luồng của Nhóm được tính lại.
@@ -2277,6 +2281,9 @@ Cùng quy ước Loại nguồn với phần Mini App. Id Web có tiền tố `w
 | `web.label.ai` | Dòng Hàng chờ, Chi tiết Nhóm | "đang phân tích" / "chưa phân tích" / "đề xuất gom" | nguyên văn PRD | FR-13 |
 | `web.label.flagged` | Dòng Hàng chờ | Dạng "N ảnh bị gắn cờ": "1 ảnh bị gắn cờ" | chờ duyệt `[ASSUMPTION]` | W-Mật độ; FR-13 |
 | `web.label.flag-reasons` | Bước Ảnh bị gắn cờ, một lý do mỗi ảnh | "không phải cảnh thật" / "không đọc được" / "lặp lại" | diễn đạt lại | FR-9; Story 4.10 |
+| `web.label.final-priority` | Dòng Hàng chờ của Nhóm đã chuyển (Admin chỉ xem) | Dạng "Mức cuối: {mức}": "Mức cuối: Cao" | tên mức nguyên văn PRD; câu chờ duyệt `[ASSUMPTION]` | FR-13, FR-19; quyết định 52 |
+| `web.label.owner-locked` | Dòng Hàng chờ, Nhóm có Cán bộ phụ trách bị khóa | Dạng "Cán bộ phụ trách bị khóa: {họ tên}" | chờ duyệt `[ASSUMPTION]` | FR-18; Story 4.11 |
+| `web.queue.section` | Tiêu đề khối ở Hàng chờ | Dạng "{tên khu} ({N})": "Chờ tiếp nhận (6)" / "Đã tiếp nhận (2)" / "Đang xử lý (1)"; khối ghim: "Cờ chờ xác nhận ({N})" | tên khu theo nhãn trạng thái Web; câu chờ duyệt `[ASSUMPTION]` | quyết định 53 |
 | `web.label.suggested-priority` | Dòng Hàng chờ; bước Mức cuối | Dạng "Mức gợi ý: {mức}", kèm loại rác AI phát hiện: "Mức gợi ý: Cao · phát hiện rác xây dựng, rác cồng kềnh" | tên mức nguyên văn PRD; câu chờ duyệt `[ASSUMPTION]` | FR-19; UJ-2 |
 | `web.label.task` | Ô của `web-table` Nhiệm vụ; chip lọc | "quá hạn" / "quá hạn đọc" / "chưa đọc" / "chưa xử lý" / "sắp quá hạn" | nguyên văn PRD | FR-22, FR-40, FR-62, FR-63 |
 | `web.label.milestones` | Tiêu đề cột; dòng Nhiệm vụ; Chi tiết Nhóm | "Mốc đã đọc" / "Mốc đã xử lý" / "Mốc đã trả lời công dân" | nguyên văn PRD | PRD §4; FR-62 |
@@ -2462,9 +2469,9 @@ Cùng quy ước Loại nguồn với phần Mini App. Id Web có tiền tố `w
 | `web.sr.nav` | Sider (`nav`) | "Menu chính" |
 | `web.sr.menu-collapse` | Nút thu gọn Sider | "Thu gọn menu" / "Mở rộng menu" |
 | `web.sr.menu-open` | Nút menu dưới 768px | "Mở menu" |
-| `web.sr.badge` | Huy hiệu Hàng chờ | "Hàng chờ, 6 Nhóm" |
+| `web.sr.badge` | Huy hiệu Hàng chờ | "Hàng chờ, 6 Nhóm chờ tiếp nhận" |
 | `web.sr.bell` | Chuông | "Thông báo, 3 chưa đọc" |
-| `web.sr.split-list` | Danh sách Hàng chờ (`listbox`) | "Nhóm trong Hàng chờ, 6 Nhóm" |
+| `web.sr.split-list` | Danh sách Hàng chờ (`listbox`) | "Nhóm trong Hàng chờ, 6 Nhóm"; khi chia khối, theo khối: "Chờ tiếp nhận, 6 Nhóm", "Cờ chờ xác nhận, 1 Nhóm" |
 | `web.sr.queue-left` | Sau khi một Nhóm rời Hàng chờ (`role="status"`), một câu duy nhất | Dạng "{câu thành công của lệnh} Còn N Nhóm. Đang chọn: {Loại phản ánh}.": "Đã tiếp nhận và chuyển cho {họ tên}. Còn 5 Nhóm. Đang chọn: Cống, mương tắc." |
 | `web.sr.sort` | Nút sắp ở tiêu đề cột | "Sắp theo Hạn chót"; chiều sắp đọc qua `aria-sort` |
 | `web.sr.table-result` | Sau lọc, sắp, đổi trang (`role="status"`) | "12 Nhiệm vụ, trang 1 trên 1" |
@@ -2511,6 +2518,7 @@ Cùng quy ước Loại nguồn với phần Mini App. Id Web có tiền tố `w
 | `web.hidden.revealed-note` | Dưới `web.hidden.revealed-title` | "Đang xem dữ liệu ẩn. Tải lại trang hoặc rời trang thì dữ liệu ẩn lại." | chờ duyệt `[ASSUMPTION]` |
 | `web.hidden.photo-expired` | Ô ảnh khi liên kết mở lại đã hết hạn | "Liên kết ảnh đã hết hạn. Mở lại lần nữa để xem; lần mở mới cũng được ghi vào lịch sử." | chờ duyệt `[ASSUMPTION]` |
 | `web.export.sets` | Web-21, mô tả từng bộ số liệu | SM-1 "Thời gian Admin xem Phản ánh trước khi tiếp nhận hoặc từ chối"; SM-2 "Đề xuất gom của AI và Nhóm cuối cùng sau quyết định của Admin"; SM-3 "Thời điểm Minh chứng được duyệt so với Hạn chót"; SM-4 "Lần đầu Người gửi mở phản ánh sau khi xong hoặc đóng"; Lịch sử "Lịch sử thao tác trên Nhóm và Nhiệm vụ"; SM-R6 "Gợi ý phân luồng và danh sách Đơn vị đã giao"; SM-R5 "Nhãn nguy hại, y tế của AI đối chiếu kết quả thí điểm"; SM-C5 "Nhãn nguy hại, y tế của AI và quyết định xác nhận hoặc gỡ Cờ" | chờ duyệt `[ASSUMPTION]`; định nghĩa chỉ số theo PRD |
+| `web.overview.todo` | Web-13, Admin, hàng trên cùng (mock 24/12) | Tiêu đề "Việc đang chờ Admin"; câu phụ "Số hiện tại, không theo khoảng thời gian."; nhãn ô "Nhóm chờ tiếp nhận" / "Nhóm đã chuyển còn việc của Admin" / "Nhóm có Cờ chờ xác nhận"; nhãn đọc dạng "{N} Nhóm chờ tiếp nhận. Mở Hàng chờ" | chờ duyệt `[ASSUMPTION]` |
 
 **Chuỗi lấy từ mock 28/11** (Loại nguồn: chờ duyệt `[ASSUMPTION]`; hình ở W-Hộp thoại bổ sung).
 
@@ -2720,6 +2728,8 @@ Câu hỏi của phần Web, dùng chung số W với `DESIGN.md` (memlog 23/11)
 | W13 | Gợi ý sửa Loại theo Nhãn ảnh có phải ẩn nếu sai nhiều không (PRD §14 câu 30)? | PRD | State Patterns (Chi tiết Nhóm, bước Loại phản ánh); Key Flows UJ-2 #4 |
 | W14 | Lãnh đạo có thấy dải Cảnh báo đỏ và nhận thông báo không? Spine giả định không (FR-61; PRD §14 câu 33) | PRD | Foundation (thông báo theo vai trò); Component Patterns (`web-alert-band`) |
 | W15 | Nhóm nguy hại: spine cho giao dòng phối hợp ngoài hệ thống trong `web-routing-table` (đọc FR-53 "không giao Nhiệm vụ nội bộ"), chỉ khóa Đơn vị trong hệ thống. Story 12.14 "Cần chốt" 1 chưa chốt điểm này. Giữ cách này, hay khóa cả dòng ngoài hệ thống? | Epics (12.14), PRD (FR-53) | Component Patterns (`web-routing-table`, Trạng thái); Key Flows UJ-9 #5 |
+| W16 | **Đã chốt 24/12:** có đếm (quyết định 55); số trên tiêu đề khu Chờ tiếp nhận chỉ đếm dòng trong khu. Câu cũ: Nhóm ở Submitted đang ghim (Cờ Chờ xác nhận) có tính vào huy hiệu Hàng chờ không? Quyết định 53 ghi huy hiệu "chỉ đếm khu Chờ tiếp nhận" và Nhóm ghim "ngoài mọi khu", còn FR-34 ghi "số Nhóm ở Submitted". Spine giả định có đếm | Chủ dự án; Epics (4.10, 12.13) | Information Architecture (Web-4); Component Patterns (`web-menu`, `web-split-view`) |
+| W17 | **Đã vẽ 24/12:** khung B của `mockups/web-tong-quan.html`, chưa duyệt. Câu cũ: Màn Tổng quan bản Admin chưa có mock; `mockups/web-tong-quan.html` chỉ vẽ cho Lãnh đạo (quyết định 54) | Chủ dự án | Information Architecture (Web-13) |
 
 **Nguồn.**
 
@@ -2738,6 +2748,8 @@ Câu hỏi của phần Web, dùng chung số W với `DESIGN.md` (memlog 23/11)
 - W13: PRD §14 câu 30; FR-60.
 - W14: FR-61; PRD §14 câu 33; Story 12.11, 12.22.
 - W15: FR-53; Story 12.14 "Cần chốt" 1; `review-web-rubric.md` §7.
+- W16: `chot-2026-10-29.md` quyết định 53, 55; FR-34; Story 4.1, 4.10, 12.13.
+- W17: `chot-2026-10-29.md` quyết định 54; Story 10.4.
 
 ### Mobile
 
