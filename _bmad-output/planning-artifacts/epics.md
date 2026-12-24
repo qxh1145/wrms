@@ -77,7 +77,7 @@ FR-60: Nhãn ảnh cho hai Lĩnh vực có AI ảnh. AI Module gắn Nhãn ảnh
 
 Màn hình của Admin trên web; Cán bộ phường không thấy Hàng chờ.
 
-FR-13: Hàng chờ theo Nhóm phản ánh. Admin (web) xem Hàng chờ; mỗi Nhóm hiển thị Phản ánh đại diện, số Phản ánh, Mức cuối hoặc Mức gợi ý (nếu có), số Ảnh bị gắn cờ, và các nhãn "đang phân tích", "chưa phân tích", "đề xuất gom". Sắp mặc định theo Mức cuối, nếu chưa có thì Mức gợi ý, rồi thời gian gửi cũ nhất; Nhóm chưa có mức nào xếp như Trung bình; Nhóm có Cờ nguy hại Chờ xác nhận luôn đứng đầu với nhãn đỏ bất kể thứ tự sắp và bộ lọc. Lọc được theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Admin có danh sách Nhóm nguy hại toàn phường (mọi Nhóm có Cờ ở Chờ xác nhận hoặc Đã xác nhận, dù ở trạng thái nào; Chờ xác nhận đứng trước, rồi theo thời điểm gắn Cờ cũ nhất); Cán bộ phường có danh sách này trong phạm vi Nhóm mình phụ trách. Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất không có Ảnh bị gắn cờ (nếu tất cả đều có thì là Phản ánh gửi sớm nhất), Admin đổi được; từ một Nhóm, Admin mở được mọi Phản ánh trong Nhóm và các Nhóm đang mở khác trong bán kính cấu hình (mặc định 100 m); Admin sửa được Loại phản ánh của một Phản ánh trong Hàng chờ, kể cả theo gợi ý từ Nhãn ảnh (FR-58, FR-60).
+FR-13: Hàng chờ theo Nhóm phản ánh. Admin (web) xem Hàng chờ; mỗi Nhóm hiển thị Phản ánh đại diện, số Phản ánh, Mức cuối hoặc Mức gợi ý (nếu có), số Ảnh bị gắn cờ, và các nhãn "đang phân tích", "chưa phân tích", "đề xuất gom". Sắp mặc định theo Mức cuối, nếu chưa có thì Mức gợi ý, rồi thời gian gửi cũ nhất; Nhóm chưa có mức nào xếp như Trung bình; Nhóm có Cờ nguy hại Chờ xác nhận luôn đứng đầu với nhãn đỏ bất kể thứ tự sắp và bộ lọc. Lọc được theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Admin có danh sách Nhóm nguy hại toàn phường (mọi Nhóm có Cờ ở Chờ xác nhận hoặc Đã xác nhận, dù ở trạng thái nào; Chờ xác nhận đứng trước, rồi theo thời điểm gắn Cờ cũ nhất); Cán bộ phường có danh sách này trong phạm vi Nhóm mình phụ trách. Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất không có Ảnh bị gắn cờ (nếu tất cả đều có thì là Phản ánh gửi sớm nhất), Admin đổi được; từ một Nhóm, Admin mở được mọi Phản ánh trong Nhóm và các Nhóm đang mở khác trong bán kính cấu hình (mặc định 100 m); Admin sửa được Loại phản ánh của một Phản ánh trong Hàng chờ, kể cả theo gợi ý từ Nhãn ảnh (FR-58, FR-60). Hàng chờ gồm Nhóm ở Submitted và Nhóm ở Received hoặc In Progress còn việc chỉ Admin làm (Ảnh bị gắn cờ chưa quyết định, Cán bộ phụ trách bị khóa); Nhóm ở Submitted chưa có Mức cuối, nên Mức cuối chỉ hiện, để xem, ở dòng của Nhóm đã chuyển, kèm nguồn của mức; Nhóm không có mức nào để trống ô mức (quyết định 51, 52 ngày 23/12/2026).
   Nhãn: CXM-1; Tầng cắt giảm: Lõi (phần Ảnh bị gắn cờ bị bỏ nếu cắt bước 2); Giả định/chờ xác nhận: thứ tự sắp Hàng chờ, quy tắc chọn Phản ánh đại diện, bán kính 100 m, nội dung và thứ tự danh sách Nhóm nguy hại (nhóm tự chốt).
 
 FR-14: Xác nhận gom, tách và gộp nhóm thủ công. Admin (web) xác nhận hoặc bác Đề xuất gom, tách một hoặc nhiều Phản ánh khỏi Nhóm, và gộp hai Nhóm thành một; chỉ Admin làm được, kể cả với Nhóm đã chuyển cho Cán bộ phường (Cán bộ phường thấy gom sai thì báo Admin). Phản ánh bị tách thành Nhóm mới một phần tử ở Submitted; chỉ tách khỏi Nhóm phản ánh đang mở, không tách khỏi Nhóm Completed hoặc Closed. Gộp chỉ làm được khi cả hai Nhóm cùng ở Submitted, hoặc khi một Nhóm ở Submitted được gộp vào Nhóm đã Received hoặc In Progress; Phản ánh được gộp nhận trạng thái của Nhóm đích. Mỗi lần xác nhận, bác, tách, gộp ghi người thao tác và thời điểm (FR-35).
@@ -158,7 +158,7 @@ FR-32: Thông báo cho Người gửi. Hệ thống gửi thông báo cho Ngư�
 FR-33: Thông báo cho Cán bộ phòng ban. Hệ thống gửi thông báo cho Người nhận và thành viên Nhóm xử lý theo sự kiện của Nhiệm vụ: có Nhiệm vụ mới; có kết quả xét lý do từ chối; bị trả lại (kèm lý do); sắp quá hạn (FR-39); Hạn chót đổi (FR-22); Nhiệm vụ bị thu hồi (FR-43). Nhắc chưa đọc quá Hạn đọc (FR-63) chỉ gửi cho Người nhận. Có thông báo ưu tiên cao khi Nhiệm vụ chuyển On Hold (nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường) và khi Nhiệm vụ trở lại trạng thái trước sau khi Cờ bị gỡ (FR-53). Thông báo mở thẳng tới Nhiệm vụ liên quan trong app mobile.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thêm hai sự kiện (đổi Hạn chót, thu hồi) ngoài quyết định 11 (nhóm).
 
-FR-34: Thông báo cho Cán bộ phường. Hệ thống thông báo cho Cán bộ phụ trách khi Admin chuyển một Nhóm cho mình, khi Minh chứng được nộp, khi Nhiệm vụ bị từ chối, khi Nhiệm vụ quá hạn, khi Người gửi trả lời Yêu cầu bổ sung, và khi Nhiệm vụ phối hợp ngoài hệ thống (FR-59) quá Hạn chót mà chưa ghi kết quả. Thông báo hiển thị trong web kèm số chưa đọc; không email, không SMS trong v1. Thông báo về Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn hiển thị cho đến khi được xử lý. Admin không có thông báo theo sự kiện: Admin thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ; Cảnh báo đỏ hiện cho mọi Admin đang hoạt động và Cán bộ phụ trách của Nhóm đó (FR-51).
+FR-34: Thông báo cho Cán bộ phường. Hệ thống thông báo cho Cán bộ phụ trách khi Admin chuyển một Nhóm cho mình, khi Minh chứng được nộp, khi Nhiệm vụ bị từ chối, khi Nhiệm vụ quá hạn, khi Người gửi trả lời Yêu cầu bổ sung, và khi Nhiệm vụ phối hợp ngoài hệ thống (FR-59) quá Hạn chót mà chưa ghi kết quả. Thông báo hiển thị trong web kèm số chưa đọc; không email, không SMS trong v1. Thông báo về Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn hiển thị cho đến khi được xử lý. Admin không có thông báo theo sự kiện: Admin thấy số Nhóm ở Submitted trong Hàng chờ (quyết định 53 ngày 23/12/2026) và Cảnh báo đỏ; Cảnh báo đỏ hiện cho mọi Admin đang hoạt động và Cán bộ phụ trách của Nhóm đó (FR-51).
   Nhãn: CXM-4; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: cán bộ phường chỉ nhận thông báo trong web; Admin không nhận thông báo riêng (phường); thông báo cần xử lý không tự ẩn (nhóm); câu mở 26.
 
 FR-44: Danh sách thông báo trong app. Người dân (Mini App) và Cán bộ phòng ban (app mobile) xem lại mọi thông báo đã nhận, đánh dấu đã đọc, và mở phản ánh hoặc nhiệm vụ liên quan. Mọi thông báo ở FR-32 và FR-33 có trong danh sách, kể cả khi thông báo đẩy không đến được (NFR-6). Danh sách hiển thị số chưa đọc.
@@ -321,7 +321,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 - FR-14 cho tách Phản ánh khỏi Nhóm đã Received hoặc In Progress về Submitted, nhưng bảng trạng thái §4.1 không có chuyển này, và FR-32 không nêu Người gửi được báo gì.
 - Bước cắt 6 ở §10.3 cắt FR-18, trong khi FR-16 và NFR-4 dựa vào Cán bộ phụ trách. Cần hiểu là chỉ cắt phần Admin chuyển lại quyền phụ trách.
 - Không FR nào mô tả thao tác Cán bộ phụ trách sửa Loại phản ánh; FR-58 và FR-60 chỉ nhắc gián tiếp.
-- FR-13 sắp Hàng chờ theo Mức cuối, trong khi FR-19 chỉ cho đặt Mức cuối sau khi Nhóm Received.
+- Đã chốt 23/12/2026 (`chot-2026-10-29.md` quyết định 51, 52): FR-13 sắp Hàng chờ theo Mức cuối, trong khi FR-19 chỉ cho đặt Mức cuối sau khi Nhóm Received. Nhóm ở Submitted không có Mức cuối; Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển còn việc chỉ Admin làm (Story 4.1, 4.10, 4.11).
 - Kiến trúc chưa gán từng lệnh của `core/lifecycle` cho nhóm nghiệp vụ; phần gán trong tài liệu này là đề xuất. Phân công thành viên theo addendum của PRD; Epic 0 chưa có người sở hữu (M2).
 - Các lần sửa ngày 13/11 và 16/11 ở PRD và kiến trúc chưa qua vòng kiểm lại độc lập.
 
@@ -2853,7 +2853,7 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 **When** Admin mở màn hình Hàng chờ trên web và web gọi `GET /api/v1/admin/queue`
 **Then** response là `PageResult` gồm mọi Nhóm ở Submitted, do truy vấn của `modules/intake` trả qua DTO riêng của `/admin`
 **And** mỗi dòng có Phản ánh đại diện (ảnh đầu tiên, Loại phản ánh, địa chỉ, thời điểm gửi), số Phản ánh trong Nhóm, và số Ảnh bị gắn cờ (bằng 0)
-**And** dòng chưa hiển thị Mức cuối, Mức gợi ý và nhãn phân tích nào (Story 4.8 thêm; Mức cuối chỉ hiện ở màn hình của Cán bộ phường, Story 5.2)
+**And** dòng chưa hiển thị Mức gợi ý và nhãn phân tích nào (Story 4.8 thêm); Nhóm ở Submitted không có Mức cuối nên dòng không có Mức cuối (Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển, từ Story 4.10)
 **And** Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất của Nhóm (Story 4.10 sửa quy tắc này khi có Ảnh bị gắn cờ)
 
 **Given** Hàng chờ có nhiều Nhóm
@@ -2868,7 +2868,7 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 
 **Given** các Nhóm ở Received, In Progress, Completed, Closed, `REJECTED` hoặc `MERGED`
 **When** Admin mở Hàng chờ
-**Then** không Nhóm nào trong số đó xuất hiện
+**Then** không Nhóm nào trong số đó xuất hiện (Story 4.10 và 4.11 thêm Nhóm ở Received, In Progress còn việc chỉ Admin làm)
 **And** không ảnh, mô tả hay địa chỉ nào của Phản ánh đang ẩn có trong response
 
 **Given** một tài khoản `WARD_OFFICER`, `WARD_LEADER`, `TASK_ASSIGNEE` hoặc `RESIDENT`
@@ -2877,10 +2877,14 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 
 **Given** Admin đang ở bất kỳ trang nào của web
 **When** nhìn menu
-**Then** mục Hàng chờ hiển thị số Nhóm đang chờ, lấy từ `total` của truy vấn Hàng chờ
+**Then** mục Hàng chờ hiển thị số Nhóm ở Submitted, lấy từ `total` của truy vấn Hàng chờ (từ Story 4.10 vẫn là mọi Nhóm ở Submitted: khu Chờ tiếp nhận cộng Nhóm ở Submitted đang ghim; quyết định 55)
 
-**Yêu cầu:** FR-13 (danh sách, thứ tự sắp theo thời gian gửi, lọc theo Lĩnh vực và Loại phản ánh); NFR-4; AD-2, AD-4, AD-12. Cần: Epic 2. Mức gợi ý, thứ tự sắp theo mức, lọc theo Mức ưu tiên và nhãn "đang phân tích", "chưa phân tích" (do Story 3.1 cấp) ở Story 4.8; Mức cuối ở Story 5.2; nhãn "đề xuất gom" ở Story 4.9; số Ảnh bị gắn cờ ở Story 4.10. Không làm ở đây: lọc theo Đơn vị chủ trì gợi ý, ghim Nhóm có Cờ nguy hại, danh sách Nhóm nguy hại (Epic 12); `GET /officer/queue` cho Lãnh đạo (Epic 9, dùng lại truy vấn này).
-**Cần chốt:** FR-13 sắp Hàng chờ theo Mức cuối, nhưng FR-19 chỉ cho đặt Mức cuối sau khi Nhóm đã Received. Trường hợp nào một Nhóm trong Hàng chờ đã có Mức cuối? Định nghĩa Hàng chờ ở §4 có vế "hoặc có Đề xuất gom chờ duyệt": Nhóm đích đã Received hoặc In Progress của một Đề xuất gom có hiện thành dòng riêng trong Hàng chờ không? Phần "sắp theo Mức cuối" của FR-13 giữ ở đây: story đang hiểu Hàng chờ chỉ gồm Nhóm ở Submitted, nên Mức cuối luôn trống và thứ tự thực tế là Mức gợi ý (Story 4.8) rồi thời điểm gửi; Admin mở Nhóm đích từ dòng của Phản ánh có Đề xuất gom (Story 4.9).
+**Given** một tài khoản `ADMIN` đăng nhập web khi chưa có màn hình Tổng quan (Story 10.4)
+**When** web mở trang đầu theo vai trò (Story 1.3)
+**Then** trang đầu của Admin là Hàng chờ, thay cho trang chủ tạm
+
+**Yêu cầu:** FR-13 (danh sách, thứ tự sắp theo thời gian gửi, lọc theo Lĩnh vực và Loại phản ánh); NFR-4; AD-2, AD-4, AD-12; `chot-2026-10-29.md` quyết định 51 đến 55. Cần: Epic 2. Mức gợi ý, thứ tự sắp theo mức, lọc theo Mức ưu tiên và nhãn "đang phân tích", "chưa phân tích" (do Story 3.1 cấp) ở Story 4.8; Mức cuối trên dòng của Nhóm đã chuyển ở Story 4.10; nhãn "đề xuất gom" ở Story 4.9; số Ảnh bị gắn cờ ở Story 4.10. Không làm ở đây: chia khu theo trạng thái và dòng của Nhóm đã chuyển (Story 4.10, 4.11); lọc theo Đơn vị chủ trì gợi ý, ghim Nhóm có Cờ nguy hại, danh sách Nhóm nguy hại (Epic 12); `GET /officer/queue` cho Lãnh đạo (Epic 9, dùng lại truy vấn này); đổi trang đầu của Admin sang Tổng quan (Story 10.4).
+**Đã chốt 23/12/2026** (`chot-2026-10-29.md` quyết định 51, 52): Nhóm ở Submitted không bao giờ có Mức cuối, nên thứ tự thực tế của các Nhóm này là Mức gợi ý (Story 4.8) rồi thời điểm gửi. Mức cuối chỉ hiện, để xem, ở dòng của Nhóm đã chuyển còn việc chỉ Admin làm (Story 4.10, 4.11). Nhóm đích đã Received hoặc In Progress của một Đề xuất gom không có dòng riêng; Phản ánh có Đề xuất gom vẫn ở nhóm một phần tử ở Submitted, và Admin mở Nhóm đích từ dòng đó (Story 4.9).
 
 ### Story 4.2: Xem chi tiết Nhóm, từng Phản ánh và ghi lượt xem
 
@@ -3185,6 +3189,7 @@ tôi muốn thấy Phản ánh nào đang được phân tích và Mức gợi �
 **When** Admin xem Hàng chờ theo thứ tự mặc định
 **Then** Nhóm có Mức gợi ý Cao đứng trước, rồi Trung bình, rồi Thấp; Nhóm chưa có mức nào xếp như Trung bình; cùng mức thì thời điểm gửi cũ nhất đứng trước
 **And** mỗi dòng hiển thị Mức gợi ý của Nhóm, là mức cao nhất trong các Phản ánh của Nhóm
+**And** Nhóm chưa có mức nào để trống ô mức, không ghi "Trung bình" (quyết định 52 ngày 23/12/2026)
 
 **Given** Hàng chờ có Nhóm ở nhiều mức
 **When** Admin lọc theo một Mức ưu tiên
@@ -3282,8 +3287,26 @@ tôi muốn giữ hoặc loại từng Ảnh bị gắn cờ,
 **Then** backend trả 409 với mã `INVALID_STATE`
 
 **Given** một Ảnh bị gắn cờ chưa có quyết định, thuộc Nhóm ở Received hoặc In Progress
-**When** Admin mở chi tiết Nhóm từ danh sách toàn phường và quyết định
+**When** Admin mở chi tiết Nhóm từ Hàng chờ hoặc danh sách toàn phường và quyết định
 **Then** lệnh chạy như với Nhóm ở Submitted; Cán bộ phụ trách không có route này (PRD §4.1, FR-15; chốt 22/11/2026)
+
+**Given** một Nhóm ở Received hoặc In Progress còn Ảnh bị gắn cờ chưa quyết định
+**When** Admin mở Hàng chờ và web gọi `GET /api/v1/admin/queue`
+**Then** Nhóm đó có trong Hàng chờ, ở khu theo trạng thái của Nhóm (quyết định 51 ngày 23/12/2026)
+**And** khi mọi Ảnh bị gắn cờ của Nhóm đã có quyết định, Nhóm rời Hàng chờ, trừ khi Cán bộ phụ trách bị khóa (Story 4.11)
+**And** Nhóm ở Received hoặc In Progress không còn việc nào chỉ Admin làm thì không có trong Hàng chờ
+
+**Given** Hàng chờ có Nhóm ở Submitted, Received và In Progress
+**When** Admin xem Hàng chờ
+**Then** danh sách chia ba khu theo trạng thái: Chờ tiếp nhận, Đã tiếp nhận, Đang xử lý; tiêu đề mỗi khu có số Nhóm của khu, lấy từ backend chứ không đếm trên trang đang tải (quyết định 53 ngày 23/12/2026)
+**And** khu Đã tiếp nhận và khu Đang xử lý thu gọn được; khu Chờ tiếp nhận không thu gọn
+**And** trong mỗi khu, thứ tự sắp và bộ lọc giữ như Story 4.1 và 4.8
+**And** mục Hàng chờ ở menu đếm mọi Nhóm ở Submitted, kể cả Nhóm ở Submitted đang ghim vì có Cờ Chờ xác nhận (Story 12.13); không đếm khu Đã tiếp nhận, Đang xử lý (quyết định 55 ngày 24/12/2026)
+
+**Given** dòng của một Nhóm ở Received hoặc In Progress trong Hàng chờ
+**When** Admin xem ô mức
+**Then** ô hiện Mức cuối nếu Nhóm đã có, nếu không thì Mức gợi ý, kèm nguồn của mức (Mức cuối hay Mức gợi ý); Admin chỉ xem, không đặt Mức cuối (quyết định 52 ngày 23/12/2026)
+**And** thứ tự sắp dùng mức đang hiện; Nhóm không có mức nào để trống ô mức và xếp như Trung bình
 
 **Given** một Nhóm một phần tử mà mọi ảnh của Phản ánh đã bị loại
 **When** Admin gọi lệnh tiếp nhận
@@ -3302,7 +3325,7 @@ tôi muốn giữ hoặc loại từng Ảnh bị gắn cờ,
 **When** gọi `POST /api/v1/admin/images/:id/decide-flag`
 **Then** backend trả 403
 
-**Yêu cầu:** FR-15, FR-13 (số Ảnh bị gắn cờ, quy tắc chọn Phản ánh đại diện theo Ảnh bị gắn cờ); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15. PRD không xếp tầng cho FR-15; story này bị bỏ theo khi cắt bước 2 (FR-9), nên đứng riêng. Cần: Story 4.9; Epic 3. Story thêm cột quyết định Admin (giữ hoặc loại, Admin quyết định, thời điểm quyết định) trên bảng `image` do Story 0.10 tạo; cột do `core/storage` ghi, qua hàm giống cách đặt `hiddenAt`. Chặn loại ảnh mang nhãn "nguy hại" hoặc "y tế" khi Cờ Chờ xác nhận thuộc Epic 12. Xóa ảnh bị loại sau 90 ngày và mở lại ảnh đang ẩn thuộc Epic 11.
+**Yêu cầu:** FR-15, FR-13 (số Ảnh bị gắn cờ, quy tắc chọn Phản ánh đại diện theo Ảnh bị gắn cờ, Nhóm đã chuyển còn việc chỉ Admin làm trong Hàng chờ, Mức cuối trên dòng của Nhóm đó); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15; `chot-2026-10-29.md` quyết định 51 đến 53 và 55. PRD không xếp tầng cho FR-15; story này bị bỏ theo khi cắt bước 2 (FR-9), nên đứng riêng. Nếu cắt story này, phần chia khu theo trạng thái chuyển sang Story 4.11. Ghim Nhóm có Cờ nguy hại trên mọi khu thuộc Story 12.13. Cần: Story 4.9; Epic 3. Story thêm cột quyết định Admin (giữ hoặc loại, Admin quyết định, thời điểm quyết định) trên bảng `image` do Story 0.10 tạo; cột do `core/storage` ghi, qua hàm giống cách đặt `hiddenAt`. Chặn loại ảnh mang nhãn "nguy hại" hoặc "y tế" khi Cờ Chờ xác nhận thuộc Epic 12. Xóa ảnh bị loại sau 90 ngày và mở lại ảnh đang ẩn thuộc Epic 11.
 
 ### Story 4.11: Chuyển lại quyền phụ trách cho Cán bộ phường khác
 
@@ -3336,6 +3359,13 @@ tôi muốn chuyển một Nhóm đang mở sang Cán bộ phường khác,
 **Then** web hiển thị tên cán bộ đó kèm số Nhóm đang mở còn phụ trách, và lọc được danh sách theo cán bộ đó để chuyển lại từng Nhóm
 **And** `GET /api/v1/admin/owner-officers` có tham số để trả thêm các Cán bộ phường bị khóa còn phụ trách Nhóm đang mở, kèm số Nhóm
 
+**Given** một Nhóm ở Received hoặc In Progress có Cán bộ phụ trách bị khóa
+**When** Admin mở Hàng chờ
+**Then** Nhóm đó có trong Hàng chờ, ở khu theo trạng thái của Nhóm, và dòng ghi tên Cán bộ phụ trách bị khóa (quyết định 51 ngày 23/12/2026)
+**And** Admin mở được Nhóm từ dòng đó để chuyển lại
+**And** khi Nhóm đã chuyển cho một Cán bộ phường không bị khóa, Nhóm rời Hàng chờ, trừ khi còn Ảnh bị gắn cờ chưa quyết định (Story 4.10)
+**And** ô mức của dòng theo quy tắc của Story 4.10 (quyết định 52)
+
 **Given** Admin sắp khóa một tài khoản `WARD_OFFICER` ở màn hình khóa tài khoản (Epic 1, Story 1.5)
 **When** màn hình gọi `GET /api/v1/admin/owner-officers` kèm tham số `userId` của tài khoản đó
 **Then** response trả đúng cán bộ đó, kể cả khi chưa bị khóa, kèm số Nhóm đang mở (Received, In Progress) cán bộ đang phụ trách
@@ -3345,7 +3375,7 @@ tôi muốn chuyển một Nhóm đang mở sang Cán bộ phường khác,
 **When** tìm cách chuyển Nhóm
 **Then** dưới `/officer` không có route chuyển quyền phụ trách, và gọi route dưới `/admin` nhận 403
 
-**Yêu cầu:** FR-18 (Admin chuyển lại quyền phụ trách; số Nhóm của Cán bộ phường bị khóa); NFR-4; AD-4, AD-7, AD-9, AD-10. Tầng cắt giảm: Cắt-6. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 4.3; Story 1.4 (tạo Cán bộ phường), Story 1.5 (khóa). Màn hình khóa tài khoản thuộc Epic 1 và dùng truy vấn đếm ở trên.
+**Yêu cầu:** FR-18 (Admin chuyển lại quyền phụ trách; số Nhóm của Cán bộ phường bị khóa), FR-13 (Nhóm có Cán bộ phụ trách bị khóa trong Hàng chờ); NFR-4; AD-4, AD-7, AD-9, AD-10; `chot-2026-10-29.md` quyết định 51 đến 53. Tầng cắt giảm: Cắt-6. Nếu Story 4.10 bị cắt cùng bước 2, story này làm phần chia khu theo trạng thái, huy hiệu menu và ô mức của Story 4.10. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 4.3; Story 1.4 (tạo Cán bộ phường), Story 1.5 (khóa). Màn hình khóa tài khoản thuộc Epic 1 và dùng truy vấn đếm ở trên.
 **Cần chốt:** Bước cắt 6 ở §10.3 ghi cắt "chuyển quyền phụ trách (FR-18)", trong khi FR-16 và NFR-4 dựa vào Cán bộ phụ trách. Story đang hiểu: chỉ story này bị cắt; phần ghi Cán bộ phụ trách khi tiếp nhận và phạm vi dòng của Cán bộ phường (Story 4.3) là lõi, không cắt. Nếu cắt story này, Nhóm của Cán bộ phường bị khóa không có cách chuyển trong hệ thống.
 
 ## Epic 5: Xử lý của Cán bộ phường
@@ -4870,7 +4900,7 @@ tôi muốn thấy thông báo về các Nhóm mình phụ trách trên web, kè
 **Then** web không hiện biểu tượng thông báo
 **And** test liệt kê route xác nhận không có route thông báo nào dưới `/admin`
 
-**Yêu cầu:** FR-34 (câu chữ của `/officer`); NFR-6; AD-2 (quy tắc 2), AD-3 (quy tắc 4), AD-10 (quy tắc 7). Cần: Story 9.1, Epic 4 (chuyển Nhóm), Epic 6, Epic 7 (từ chối Nhiệm vụ); Epic 11 cho `TASK_OVERDUE`; Epic 12 cho `EXTERNAL_TASK_OVERDUE`; Story sửa setting của Epic 1 (chu kỳ làm mới). Số Nhóm trong Hàng chờ ở menu Admin thuộc Story 4.1. Cảnh báo đỏ thuộc Epic 12.
+**Yêu cầu:** FR-34 (câu chữ của `/officer`); NFR-6; AD-2 (quy tắc 2), AD-3 (quy tắc 4), AD-10 (quy tắc 7). Cần: Story 9.1, Epic 4 (chuyển Nhóm), Epic 6, Epic 7 (từ chối Nhiệm vụ); Epic 11 cho `TASK_OVERDUE`; Epic 12 cho `EXTERNAL_TASK_OVERDUE`; Story sửa setting của Epic 1 (chu kỳ làm mới). Số Nhóm ở Submitted trong Hàng chờ ở menu Admin thuộc Story 4.1 (quyết định 53). Cảnh báo đỏ thuộc Epic 12.
 **Cần chốt:** FR-34 ghi thông báo Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn "hiển thị cho đến khi được xử lý" nhưng không định nghĩa "được xử lý". Story đang hiểu theo AD-10: mục còn hiện chừng nào Nhiệm vụ còn ở Declined chưa xét, hoặc còn là Nhiệm vụ quá hạn.
 
 ### Story 9.9: Xem lịch sử của Nhóm phản ánh
@@ -5320,7 +5350,12 @@ tôi muốn xem số phản ánh theo loại, trạng thái, mức ưu tiên, Kh
 **When** xem dashboard
 **Then** có điểm đánh giá trung bình theo Loại phản ánh và theo Khu vực, kèm số lượt đánh giá
 
-**Yêu cầu:** FR-37 (nhóm số liệu theo phản ánh); NFR-4; AD-2 (quy tắc 8, 9), AD-3, AD-9, AD-15, AD-17. Tầng cắt giảm: Cắt-3. Cần: Epic 4, Epic 5 (Mức cuối), Epic 8 (Completed); Epic 12 cho Nhóm Closed; Story 9.14 cho điểm đánh giá (bỏ tiêu chí đó nếu cắt bước 5).
+**Given** một tài khoản `ADMIN` đăng nhập web sau khi story này xong
+**When** web mở trang đầu theo vai trò (Story 1.3)
+**Then** trang đầu của Admin là Tổng quan, thay cho Hàng chờ mà Story 4.1 đặt (quyết định 54 ngày 23/12/2026)
+**And** mục Hàng chờ vẫn ở menu, kèm số Nhóm ở Submitted (quyết định 55)
+
+**Yêu cầu:** FR-37 (nhóm số liệu theo phản ánh); NFR-4; AD-2 (quy tắc 8, 9), AD-3, AD-9, AD-15, AD-17; `chot-2026-10-29.md` quyết định 54. Tầng cắt giảm: Cắt-3; nếu cắt bước 3, trang đầu của Admin vẫn là Hàng chờ. Cần: Epic 4, Epic 5 (Mức cuối), Epic 8 (Completed); Epic 12 cho Nhóm Closed; Story 9.14 cho điểm đánh giá (bỏ tiêu chí đó nếu cắt bước 5).
 **Cần chốt:** PRD chưa nêu bốn điểm. (1) "Mức ưu tiên" trong thống kê là Mức cuối hay Mức gợi ý; story dùng Mức cuối, Nhóm chưa có Mức cuối vào nhóm "chưa đặt". (2) Khoảng thời gian lọc theo mốc nào; story lọc theo thời điểm gửi của Phản ánh. (3) Thời gian xử lý hiện trung bình hay trung vị; story hiện trung vị. (4) Nhóm có nhiều Loại phản ánh thì đếm Nhóm Closed theo loại nào; story dùng loại của Phản ánh đại diện.
 
 ### Story 10.5: Xem số liệu theo Nhiệm vụ và Đơn vị xử lý
@@ -6336,6 +6371,7 @@ tôi muốn Nhóm có Cờ Chờ xác nhận luôn đứng đầu Hàng chờ v�
 **Then** các Nhóm đó đứng đầu danh sách với nhãn đỏ, kể cả khi bộ lọc không khớp chúng
 **And** giữa các Nhóm được ghim, Nhóm có thời điểm gắn Cờ cũ nhất đứng trước
 **And** khi Cờ sang Đã xác nhận hoặc Đã gỡ, Nhóm không còn được ghim
+**And** khi Hàng chờ đã chia khu theo trạng thái (Story 4.10), các Nhóm được ghim nằm trên mọi khu, không thuộc khu nào, và vẫn hiện khi các khu đang thu gọn (quyết định 53 ngày 23/12/2026)
 
 **Given** Admin mở danh sách Nhóm nguy hại (`GET /api/v1/admin/hazard-groups`)
 **When** backend trả danh sách
@@ -6358,7 +6394,7 @@ tôi muốn Nhóm có Cờ Chờ xác nhận luôn đứng đầu Hàng chờ v�
 **Then** nhận danh sách toàn phường, cùng thứ tự và cùng cột như trên
 **And** story này làm truy vấn và hai route cho cả Admin, Cán bộ phường và Lãnh đạo; màn hình của Lãnh đạo (chỉ xem, Story 9.12) dùng lại route này
 
-**Yêu cầu:** FR-13, FR-51, FR-61; AD-2. Truy vấn đặt ở `modules/intake` theo AD-2 quy tắc 8. Cần: Story 12.9; Epic 4 (Hàng chờ).
+**Yêu cầu:** FR-13, FR-51, FR-61; AD-2; `chot-2026-10-29.md` quyết định 53. Truy vấn đặt ở `modules/intake` theo AD-2 quy tắc 8. Cần: Story 12.9; Epic 4 (Hàng chờ; chia khu ở Story 4.10 hoặc 4.11).
 **Đã chốt 22/11/2026:** AD-2 quy tắc 8 đã sửa theo FR-13: `GET /officer/hazard-groups` mở cho `WARD_OFFICER` (chỉ Nhóm mình phụ trách) và `WARD_LEADER` (toàn phường), khớp các tiêu chí ở trên; `GET /officer/queue` vẫn chỉ cho `WARD_LEADER` (file chốt, quyết định 35). Story 9.12 không có tiêu chí 403 nào cho Cán bộ phường ở route này, nên không phải sửa.
 
 ### Story 12.14: Khóa thao tác khi Nhóm có Cờ nguy hại

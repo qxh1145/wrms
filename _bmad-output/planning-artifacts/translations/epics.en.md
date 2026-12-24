@@ -75,7 +75,7 @@ FR-60: Image Labels for the two Image-AI Domains. The AI Module assigns the Imag
 
 Admin screens on the web; the Ward Officer does not see the Queue.
 
-FR-13: Queue by Report Group. The Admin (web) views the Queue; each Group shows the Representative Report, the number of Reports, the Final Priority or the Suggested Priority (if any), the number of Flagged Images, and the labels "đang phân tích" (analysing), "chưa phân tích" (not analysed), "đề xuất gom" (merge proposal). The default sort is by Final Priority, or by Suggested Priority if there is none, then by oldest submission time; a Group with no priority at all is ranked as Medium; a Group with a Pending Hazard Flag always comes first with a red label, regardless of sort order and filters. The Queue can be filtered by Domain, Category, Priority and suggested Lead Unit. The Admin has a ward-wide list of Hazard Groups (every Group whose Flag is Pending or Confirmed, whatever its state; Pending first, then by oldest time the Flag was set); the Ward Officer has this list within the Groups they own. The default Representative Report is the earliest submitted Report with no Flagged Image (if all have one, it is the earliest submitted Report), and the Admin can change it; from a Group, the Admin can open every Report in the Group and the other open Groups within the configured radius (default 100 m); the Admin can correct the Category of a Report in the Queue, including following a suggestion from the Image Label (FR-58, FR-60).
+FR-13: Queue by Report Group. The Admin (web) views the Queue; each Group shows the Representative Report, the number of Reports, the Final Priority or the Suggested Priority (if any), the number of Flagged Images, and the labels "đang phân tích" (analysing), "chưa phân tích" (not analysed), "đề xuất gom" (merge proposal). The default sort is by Final Priority, or by Suggested Priority if there is none, then by oldest submission time; a Group with no priority at all is ranked as Medium; a Group with a Pending Hazard Flag always comes first with a red label, regardless of sort order and filters. The Queue can be filtered by Domain, Category, Priority and suggested Lead Unit. The Admin has a ward-wide list of Hazard Groups (every Group whose Flag is Pending or Confirmed, whatever its state; Pending first, then by oldest time the Flag was set); the Ward Officer has this list within the Groups they own. The default Representative Report is the earliest submitted Report with no Flagged Image (if all have one, it is the earliest submitted Report), and the Admin can change it; from a Group, the Admin can open every Report in the Group and the other open Groups within the configured radius (default 100 m); the Admin can correct the Category of a Report in the Queue, including following a suggestion from the Image Label (FR-58, FR-60). The Queue holds Groups at Submitted and Groups at Received or In Progress that still have Admin-only work (an undecided Flagged Image, or a locked Owner Officer); a Group at Submitted has no Final Priority yet, so the Final Priority is shown, read-only, only on rows of transferred Groups, with the source of the level; a Group with no level leaves the level cell empty (decisions 51, 52 of 23/12/2026).
   Label: CXM-1; Cut tier: Core (the Flagged Image part is dropped if step 2 is cut); Assumption/pending confirmation: the Queue sort order, the rule for choosing the Representative Report, the 100 m radius, the content and order of the Hazard Group list (decided by the team).
 
 FR-14: Confirm merges, split and merge groups manually. The Admin (web) confirms or dismisses a Merge Proposal, splits one or more Reports out of a Group, and merges two Groups into one; only the Admin can do this, including for a Group already transferred to a Ward Officer (a Ward Officer who sees a wrong grouping informs the Admin). A split Report becomes a new single-member Group at Submitted; splitting is possible only from an open Report Group, not from a Completed or Closed Group. Merging is possible only when both Groups are at Submitted, or when a Group at Submitted is merged into a Group that is Received or In Progress; a merged Report takes the state of the target Group. Each confirmation, dismissal, split and merge records the actor and the time (FR-35).
@@ -156,7 +156,7 @@ FR-32: Notifications to the Submitter. The system sends a notification to the Su
 FR-33: Notifications to the Task Assignee. The system sends notifications to the Assignee and the Task Team members on Task events: a new Task; a result of the decline-reason review; returned (with the reason); nearly overdue (FR-39); Deadline changed (FR-22); Task withdrawn (FR-43). The reminder for a Task unread past the Read Deadline (FR-63) is sent only to the Assignee. There is a high-priority notification when a Task moves to On Hold (content: stop handling, do not touch the waste, leave the site) and when a Task returns to its previous state after the Flag is removed (FR-53). A notification opens directly to the related Task in the mobile app.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: two events (Deadline change, withdrawal) added beyond decision 11 (team).
 
-FR-34: Notifications to the Ward Officer. The system notifies the Owner Officer when the Admin transfers a Group to them, when Evidence is submitted, when a Task is declined, when a Task is overdue, when the Submitter replies to a Supplement Request, and when an off-system coordination Task (FR-59) passes its Deadline without a recorded result. Notifications are shown in the web with an unread count; no email and no SMS in v1. Notifications about a declined Task and an overdue Task stay visible until they are handled. The Admin has no event notifications: the Admin sees the number of Groups in the Queue and the Red Alert; the Red Alert appears for every active Admin and the Owner Officer of that Group (FR-51).
+FR-34: Notifications to the Ward Officer. The system notifies the Owner Officer when the Admin transfers a Group to them, when Evidence is submitted, when a Task is declined, when a Task is overdue, when the Submitter replies to a Supplement Request, and when an off-system coordination Task (FR-59) passes its Deadline without a recorded result. Notifications are shown in the web with an unread count; no email and no SMS in v1. Notifications about a declined Task and an overdue Task stay visible until they are handled. The Admin has no event notifications: the Admin sees the number of Groups at Submitted in the Queue (decision 53 of 23/12/2026) and the Red Alert; the Red Alert appears for every active Admin and the Owner Officer of that Group (FR-51).
   Label: CXM-4; Cut tier: Core; Assumption/pending confirmation: Ward Officers receive notifications only in the web; the Admin receives no separate notifications (ward); notifications that need handling do not hide by themselves (team); open question 26.
 
 FR-44: In-app notification list. The Resident (Mini App) and the Task Assignee (mobile app) review every notification received, mark it as read, and open the related Report or Task. Every notification in FR-32 and FR-33 is in the list, even when the push notification could not be delivered (NFR-6). The list shows the unread count.
@@ -319,7 +319,7 @@ The requirements below come from the architecture document and the decision file
 - FR-14 allows splitting a Report out of a Received or In Progress Group back to Submitted, but the state table in §4.1 has no such transition, and FR-32 does not say what the Submitter is told.
 - Cut step 6 in §10.3 cuts FR-18, while FR-16 and NFR-4 rely on the Owner Officer. It must be read as cutting only the part where the Admin transfers ownership again.
 - No FR describes the action of the Owner Officer correcting the Category; FR-58 and FR-60 mention it only indirectly.
-- FR-13 sorts the Queue by Final Priority, while FR-19 allows setting the Final Priority only after the Group is Received.
+- Decided 23/12/2026 (`chot-2026-10-29.md` decisions 51, 52): FR-13 sorts the Queue by Final Priority, while FR-19 allows setting the Final Priority only after the Group is Received. A Group at Submitted has no Final Priority; the Final Priority shows only on rows of transferred Groups that still have Admin-only work (Stories 4.1, 4.10, 4.11).
 - The architecture does not yet assign each `core/lifecycle` command to a business group; the assignment in this document is a proposal. Member assignment follows the PRD addendum; Epic 0 has no owner yet (M2).
 - The edits of 13/11 and 16/11 to the PRD and the architecture have not gone through an independent re-check.
 
@@ -2851,7 +2851,7 @@ So that I know which Group to look at first.
 **When** the Admin opens the Queue screen on the web and the web calls `GET /api/v1/admin/queue`
 **Then** the response is a `PageResult` containing every Group at Submitted, returned by the `modules/intake` query through a separate `/admin` DTO
 **And** each row has the Representative Report (first image, Category, address, submission time), the number of Reports in the Group, and the number of Flagged Images (0)
-**And** the row shows no Final Priority, Suggested Priority or analysis label yet (Story 4.8 adds them; the Final Priority appears only on the Ward Officer's screen, Story 5.2)
+**And** the row shows no Suggested Priority or analysis label yet (Story 4.8 adds them); a Group at Submitted has no Final Priority, so the row has none (the Final Priority appears only on rows of transferred Groups, from Story 4.10)
 **And** the Representative Report defaults to the earliest submitted Report of the Group (Story 4.10 changes this rule when there are Flagged Images)
 
 **Given** the Queue has many Groups
@@ -2866,7 +2866,7 @@ So that I know which Group to look at first.
 
 **Given** Groups at Received, In Progress, Completed, Closed, `REJECTED` or `MERGED`
 **When** the Admin opens the Queue
-**Then** none of those Groups appears
+**Then** none of those Groups appears (Stories 4.10 and 4.11 add Groups at Received or In Progress that still have Admin-only work)
 **And** no image, description or address of a hidden Report is in the response
 
 **Given** an account with role `WARD_OFFICER`, `WARD_LEADER`, `TASK_ASSIGNEE` or `RESIDENT`
@@ -2875,10 +2875,14 @@ So that I know which Group to look at first.
 
 **Given** the Admin is on any page of the web
 **When** they look at the menu
-**Then** the Queue item shows the number of waiting Groups, taken from `total` of the Queue query
+**Then** the Queue item shows the number of Groups at Submitted, taken from `total` of the Queue query (from Story 4.10 still every Group at Submitted: the Chờ tiếp nhận (Awaiting intake) section plus pinned Groups at Submitted; decision 55)
 
-**Requirements:** FR-13 (list, sort order by submission time, filter by Domain and Category); NFR-4; AD-2, AD-4, AD-12. Needs: Epic 2. The Suggested Priority, the sort order by Priority, filtering by Priority and the labels "đang phân tích" (analysing) and "chưa phân tích" (not analysed) (provided by Story 3.1) are in Story 4.8; the Final Priority is in Story 5.2; the "đề xuất gom" (Merge Proposal) label is in Story 4.9; the number of Flagged Images is in Story 4.10. Not done here: filtering by suggested Lead Unit, pinning Groups with a Hazard Flag, the list of Hazard Groups (Epic 12); `GET /officer/queue` for the Ward Leader (Epic 9, reuses this query).
-**To decide:** FR-13 sorts the Queue by Final Priority, but FR-19 only allows setting the Final Priority after the Group is Received. In which case does a Group in the Queue already have a Final Priority? The Queue definition in §4 has the clause "or has a pending Merge Proposal": does the target Group, already Received or In Progress, of a Merge Proposal appear as its own row in the Queue? The part of FR-13 that sorts by Final Priority stays here: the story currently reads the Queue as containing only Groups at Submitted, so the Final Priority is always empty and the real order is Suggested Priority (Story 4.8) then submission time; the Admin opens the target Group from the row of the Report that has the Merge Proposal (Story 4.9).
+**Given** an `ADMIN` account signs in to the web while the Overview screen (Story 10.4) does not exist yet
+**When** the web opens the role's landing page (Story 1.3)
+**Then** the Admin's landing page is the Queue, replacing the placeholder home page
+
+**Requirements:** FR-13 (list, sort order by submission time, filter by Domain and Category); NFR-4; AD-2, AD-4, AD-12; `chot-2026-10-29.md` decisions 51 to 55. Needs: Epic 2. The Suggested Priority, the sort order by Priority, filtering by Priority and the labels "đang phân tích" (analysing) and "chưa phân tích" (not analysed) (provided by Story 3.1) are in Story 4.8; the Final Priority on rows of transferred Groups is in Story 4.10; the "đề xuất gom" (Merge Proposal) label is in Story 4.9; the number of Flagged Images is in Story 4.10. Not done here: status sections and rows of transferred Groups (Stories 4.10, 4.11); filtering by suggested Lead Unit, pinning Groups with a Hazard Flag, the list of Hazard Groups (Epic 12); `GET /officer/queue` for the Ward Leader (Epic 9, reuses this query); switching the Admin's landing page to the Overview (Story 10.4).
+**Decided 23/12/2026** (`chot-2026-10-29.md` decisions 51, 52): a Group at Submitted never has a Final Priority, so the real order of these Groups is Suggested Priority (Story 4.8) then submission time. The Final Priority is shown, read-only, only on rows of transferred Groups that still have Admin-only work (Stories 4.10, 4.11). The target Group, already Received or In Progress, of a Merge Proposal has no row of its own; the Report with the Merge Proposal stays in a one-member Group at Submitted, and the Admin opens the target Group from that row (Story 4.9).
 
 ### Story 4.2: View Group detail, each Report, and log views
 
@@ -3183,6 +3187,7 @@ So that I review the important Groups first without waiting for the AI.
 **When** the Admin views the Queue in the default order
 **Then** a Group with Suggested Priority High comes first, then Medium, then Low; a Group with none is ranked as Medium; at the same level the oldest submission time comes first
 **And** each row shows the Group's Suggested Priority, which is the highest level among the Group's Reports
+**And** a Group with no level leaves the level cell empty, not "Trung bình" (Medium) (decision 52 of 23/12/2026)
 
 **Given** the Queue has Groups at several levels
 **When** the Admin filters by one Priority
@@ -3280,8 +3285,26 @@ So that invalid images do not reach the handling officers.
 **Then** the backend returns 409 with code `INVALID_STATE`
 
 **Given** a Flagged Image with no decision yet, in a Group at Received or In Progress
-**When** the Admin opens the Group detail from the ward-wide list and decides
+**When** the Admin opens the Group detail from the Queue or the ward-wide list and decides
 **Then** the command runs as for a Group at Submitted; the Owner Officer has no route for this (PRD §4.1, FR-15; settled 22/11/2026)
+
+**Given** a Group at Received or In Progress that still has an undecided Flagged Image
+**When** the Admin opens the Queue and the web calls `GET /api/v1/admin/queue`
+**Then** that Group is in the Queue, in the section for the Group's status (decision 51 of 23/12/2026)
+**And** once every Flagged Image of the Group has a decision, the Group leaves the Queue, unless its Owner Officer is locked (Story 4.11)
+**And** a Group at Received or In Progress with no Admin-only work left is not in the Queue
+
+**Given** the Queue has Groups at Submitted, Received and In Progress
+**When** the Admin views the Queue
+**Then** the list is split into three status sections: Chờ tiếp nhận (Awaiting intake), Đã tiếp nhận (Received), Đang xử lý (In progress); each section header shows the section's number of Groups, taken from the backend, not counted on the loaded page (decision 53 of 23/12/2026)
+**And** the Đã tiếp nhận and Đang xử lý sections can be collapsed; the Chờ tiếp nhận section cannot
+**And** within each section, the sort order and filters stay as in Stories 4.1 and 4.8
+**And** the Queue item on the menu counts every Group at Submitted, including Groups at Submitted pinned for a Pending Flag (Story 12.13); it does not count the Đã tiếp nhận and Đang xử lý sections (decision 55 of 24/12/2026)
+
+**Given** the row of a Group at Received or In Progress in the Queue
+**When** the Admin looks at the level cell
+**Then** the cell shows the Final Priority if the Group has one, otherwise the Suggested Priority, with the source of the level (Final or Suggested); the Admin only views the Final Priority and does not set it (decision 52 of 23/12/2026)
+**And** the sort order uses the level shown; a Group with no level leaves the level cell empty and sorts as Medium
 
 **Given** a single-member Group in which every image of the Report has been discarded
 **When** the Admin calls the receive command
@@ -3300,7 +3323,7 @@ So that invalid images do not reach the handling officers.
 **When** it calls `POST /api/v1/admin/images/:id/decide-flag`
 **Then** the backend returns 403
 
-**Requirements:** FR-15, FR-13 (number of Flagged Images, the Representative Report selection rule by Flagged Images); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15. The PRD assigns no tier to FR-15; this story is dropped along with cut step 2 (FR-9), so it stands alone. Needs: Story 4.9; Epic 3. The story adds the Admin decision columns (keep or discard, deciding Admin, decision time) on the `image` table created by Story 0.10; the columns are written by `core/storage`, through a function like the one that sets `hiddenAt`. Blocking the discard of an image carrying the label "nguy hại" or "y tế" while the Flag is Pending belongs to Epic 12. Purging discarded images after 90 days and revealing hidden images belong to Epic 11.
+**Requirements:** FR-15, FR-13 (number of Flagged Images, the Representative Report selection rule by Flagged Images, transferred Groups with Admin-only work in the Queue, the Final Priority on those rows); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15; `chot-2026-10-29.md` decisions 51 to 53 and 55. The PRD assigns no tier to FR-15; this story is dropped along with cut step 2 (FR-9), so it stands alone. If this story is cut, the status sections move to Story 4.11. Pinning Groups with a Hazard Flag above all sections belongs to Story 12.13. Needs: Story 4.9; Epic 3. The story adds the Admin decision columns (keep or discard, deciding Admin, decision time) on the `image` table created by Story 0.10; the columns are written by `core/storage`, through a function like the one that sets `hiddenAt`. Blocking the discard of an image carrying the label "nguy hại" or "y tế" while the Flag is Pending belongs to Epic 12. Purging discarded images after 90 days and revealing hidden images belong to Epic 11.
 
 ### Story 4.11: Reassign ownership to another Ward Officer
 
@@ -3334,6 +3357,13 @@ So that the Group is not left unfinished when the Owner Officer is absent or loc
 **Then** the web shows that officer's name with the number of open Groups they still own, and the list can be filtered by that officer to transfer each Group
 **And** `GET /api/v1/admin/owner-officers` has a parameter to also return locked Ward Officers who still own open Groups, with the number of Groups
 
+**Given** a Group at Received or In Progress whose Owner Officer is locked
+**When** the Admin opens the Queue
+**Then** that Group is in the Queue, in the section for the Group's status, and the row shows the name of the locked Owner Officer (decision 51 of 23/12/2026)
+**And** the Admin can open the Group from that row to reassign it
+**And** once the Group is transferred to a Ward Officer who is not locked, the Group leaves the Queue, unless it still has an undecided Flagged Image (Story 4.10)
+**And** the row's level cell follows the rule of Story 4.10 (decision 52)
+
 **Given** the Admin is about to lock a `WARD_OFFICER` account on the account lock screen (Epic 1, Story 1.5)
 **When** the screen calls `GET /api/v1/admin/owner-officers` with the `userId` parameter of that account
 **Then** the response returns exactly that officer, even when not yet locked, with the number of open Groups (Received, In Progress) the officer owns
@@ -3343,7 +3373,7 @@ So that the Group is not left unfinished when the Owner Officer is absent or loc
 **When** it tries to transfer the Group
 **Then** there is no route to transfer ownership under `/officer`, and calling the route under `/admin` receives 403
 
-**Requirements:** FR-18 (the Admin reassigns ownership; the number of Groups of a locked Ward Officer); NFR-4; AD-4, AD-7, AD-9, AD-10. Cut tier: Cut-6. The notification type is added to the enum of `core/notification`; the wording belongs to Epic 9. Needs: Story 4.3; Story 1.4 (create Ward Officer), Story 1.5 (lock). The account lock screen belongs to Epic 1 and uses the counting query above.
+**Requirements:** FR-18 (the Admin reassigns ownership; the number of Groups of a locked Ward Officer), FR-13 (Groups with a locked Owner Officer in the Queue); NFR-4; AD-4, AD-7, AD-9, AD-10; `chot-2026-10-29.md` decisions 51 to 53. Cut tier: Cut-6. If Story 4.10 is cut along with step 2, this story builds the status sections, the menu badge and the level cell of Story 4.10. The notification type is added to the enum of `core/notification`; the wording belongs to Epic 9. Needs: Story 4.3; Story 1.4 (create Ward Officer), Story 1.5 (lock). The account lock screen belongs to Epic 1 and uses the counting query above.
 **To decide:** Cut step 6 in §10.3 says to cut "transferring ownership (FR-18)", while FR-16 and NFR-4 rely on the Owner Officer. The story currently reads it as: only this story is cut; recording the Owner Officer at receipt and the row scope of the Ward Officer (Story 4.3) are the core and are not cut. If this story is cut, the Groups of a locked Ward Officer have no way to be transferred in the system.
 
 ## Epic 5: Handling by the Ward Officer
@@ -4868,7 +4898,7 @@ So that I know which work needs doing now without checking each Group.
 **Then** the web does not show the notification icon
 **And** a route-listing test confirms there is no notification route under `/admin`
 
-**Requirements:** FR-34 (the `/officer` wording); NFR-6; AD-2 (rule 2), AD-3 (rule 4), AD-10 (rule 7). Needs: Story 9.1, Epic 4 (transfer a Group), Epic 6, Epic 7 (decline a Task); Epic 11 for `TASK_OVERDUE`; Epic 12 for `EXTERNAL_TASK_OVERDUE`; the settings-edit story of Epic 1 (refresh period). The number of Groups in the Queue on the Admin menu belongs to Story 4.1. Red Alert belongs to Epic 12.
+**Requirements:** FR-34 (the `/officer` wording); NFR-6; AD-2 (rule 2), AD-3 (rule 4), AD-10 (rule 7). Needs: Story 9.1, Epic 4 (transfer a Group), Epic 6, Epic 7 (decline a Task); Epic 11 for `TASK_OVERDUE`; Epic 12 for `EXTERNAL_TASK_OVERDUE`; the settings-edit story of Epic 1 (refresh period). The number of Groups at Submitted in the Queue on the Admin menu belongs to Story 4.1 (decision 53). Red Alert belongs to Epic 12.
 **To decide:** FR-34 says the notifications for a declined Task and an overdue Task are "shown until handled" but does not define "handled". The story reads it per AD-10: the item stays shown as long as the Task is still at Declined and not reviewed, or is still an overdue Task.
 
 ### Story 9.9: View the history of a Report Group
@@ -5318,7 +5348,12 @@ So that I understand the Report situation within my scope.
 **When** the dashboard is viewed
 **Then** there is an average rating by Category and by Area, with the number of ratings
 
-**Requirements:** FR-37 (per-Report figure group); NFR-4; AD-2 (rules 8, 9), AD-3, AD-9, AD-15, AD-17. Cut tier: Cut-3. Needs: Epic 4, Epic 5 (Final Priority), Epic 8 (Completed); Epic 12 for Closed Groups; Story 9.14 for the rating (drop that criterion if cut step 5 is applied).
+**Given** an `ADMIN` account signs in to the web after this story is done
+**When** the web opens the role's landing page (Story 1.3)
+**Then** the Admin's landing page is the Overview, replacing the Queue set by Story 4.1 (decision 54 of 23/12/2026)
+**And** the Queue item stays on the menu, with the number of Groups at Submitted (decision 55)
+
+**Requirements:** FR-37 (per-Report figure group); NFR-4; AD-2 (rules 8, 9), AD-3, AD-9, AD-15, AD-17; `chot-2026-10-29.md` decision 54. Cut tier: Cut-3; if cut step 3 is applied, the Admin's landing page stays the Queue. Needs: Epic 4, Epic 5 (Final Priority), Epic 8 (Completed); Epic 12 for Closed Groups; Story 9.14 for the rating (drop that criterion if cut step 5 is applied).
 **To decide:** the PRD does not settle four points. (1) Whether "Priority" in the statistics is the Final Priority or the Suggested Priority; the story uses the Final Priority, and a Group with no Final Priority goes into an "chưa đặt" ("unset") bucket. (2) Which milestone the time range filters on; the story filters on the Report's submission time. (3) Whether the handling time shows the mean or the median; the story shows the median. (4) For a Group with several Categories, which Category a Closed Group is counted under; the story uses the category of the Representative Report.
 
 ### Story 10.5: View per-Task and per-Handling Unit figures
@@ -6334,6 +6369,7 @@ So that no Hazard Group is lost in the regular list.
 **Then** those Groups stand at the top of the list with a red label, even when the filter does not match them
 **And** among the pinned Groups, the Group with the oldest Flag attach time comes first
 **And** when the Flag moves to Confirmed or Removed, the Group is no longer pinned
+**And** once the Queue is split into status sections (Story 4.10), the pinned Groups sit above all sections, belong to none, and stay visible while the sections are collapsed (decision 53 of 23/12/2026)
 
 **Given** the Admin opens the Hazard Group list (`GET /api/v1/admin/hazard-groups`)
 **When** the backend returns the list
@@ -6356,7 +6392,7 @@ So that no Hazard Group is lost in the regular list.
 **Then** it receives the ward-wide list, in the same order and the same columns as above
 **And** this story builds the query and two routes for the Admin, the Ward Officer and the Ward Leader; the Ward Leader's screen (view-only, Story 9.12) reuses this route
 
-**Requirements:** FR-13, FR-51, FR-61; AD-2. The query is placed in `modules/intake` per AD-2 rule 8. Needs: Story 12.9; Epic 4 (Queue).
+**Requirements:** FR-13, FR-51, FR-61; AD-2; `chot-2026-10-29.md` decision 53. The query is placed in `modules/intake` per AD-2 rule 8. Needs: Story 12.9; Epic 4 (Queue; sections in Story 4.10 or 4.11).
 **Settled 22/11/2026:** AD-2 rule 8 was corrected to follow FR-13: `GET /officer/hazard-groups` is open to `WARD_OFFICER` (only the Groups they own) and `WARD_LEADER` (ward-wide), matching the criteria above; `GET /officer/queue` remains only for `WARD_LEADER` (decision file, decision 35). Story 9.12 has no 403 criterion for the Ward Officer on this route, so it needs no change.
 
 ### Story 12.14: Lock actions when a Group has a Hazard Flag
