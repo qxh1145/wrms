@@ -260,7 +260,7 @@ Nhóm phản ánh, Nhóm phản ánh đang mở, Phản ánh, Người gửi, Ph
 - Kết luận Kết thúc xử lý nguy hại: "hiện trường sạch" | "còn chất thải thông thường" (`prd#FR-55`).
 - Lý do thu hồi hệ thống: "Phát hiện chất thải nguy hại" (`prd#FR-43`).
 - Kênh ghi "đã báo": gọi điện, trực tiếp, văn bản (`prd#FR-59`).
-- Tên thương hiệu sản phẩm: **WRMS** (Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân).
+- Tên thương hiệu sản phẩm: **WRMS** (Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân).
 
 ---
 
@@ -360,7 +360,7 @@ Gợi ý, không quyết định: nhãn trạng thái phân tích ở Hàng ch�
 - **M-8.** Điều kiện Completed viết khác nhau ở bốn chỗ PRD (dòng 218, 255, 643, 70x) (`epics#8.6 Cần chốt`).
 - **M-9.** FR-14 cho tách Phản ánh khỏi Nhóm đã Received/In Progress về Submitted, nhưng bảng trạng thái §4.1 không có chuyển này và FR-32 không nêu báo gì Người gửi (`epics#4.5 và 9.1 Cần chốt`).
 - **M-10.** NFR-7 yêu cầu web "dùng được từ 1366 px" cho Cán bộ phường nhưng cũng yêu cầu màn hình chụp ảnh của họ dùng được trên trình duyệt điện thoại; không có yêu cầu responsive nào khác cho web (`prd#NFR-7`; `chot#1 quyết định 8` đã bị thay).
-- **M-11.** FR-13 viết Hàng chờ sắp theo Mức cuối nhưng Mức cuối chỉ đặt được sau khi Nhóm đã Received (FR-19), nên Hàng chờ thực tế sắp theo Mức gợi ý (`epics#4.1 Cần chốt`).
+- **M-11.** FR-13 viết Hàng chờ sắp theo Mức cuối nhưng Mức cuối chỉ đặt được sau khi Nhóm đã Received (FR-19), nên Hàng chờ thực tế sắp theo Mức gợi ý (`epics#4.1 Cần chốt`). Đã chốt 23/12/2026 (`chot-2026-10-29.md` quyết định 51, 52): Nhóm ở Submitted không có Mức cuối; Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển còn việc chỉ Admin làm.
 - **M-12.** `epics` ghi nguồn là PRD/kiến trúc "bản 16/11/2026" ở phần Overview; spine và PRD đã cập nhật tới 22/11. `scp` (22/11) đã áp dụng các sửa; những chỗ trước đó epics tự lệch nhau (409 vs 403, Story 4.10) đã được sửa (`scp#1`). Không còn mâu thuẫn kiểu đó sau áp dụng.
 - **M-13.** Sprint change nói Stack còn "trôi" (Spring Boot 4.2, springdoc 3.2.1, PostgreSQL 18.7) (`scp#5`); không ảnh hưởng UX.
 - **M-14.** Danh mục Đơn vị không có Trung tâm Phục vụ hành chính công dù Hòa Xuân có đơn vị này; lý do: không xử lý phản ánh hiện trường (`research#3`) — không phải mâu thuẫn, ghi để UX không thêm.

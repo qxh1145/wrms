@@ -17,7 +17,7 @@ Kết quả là một file Markdown. Không sửa file trên Google Drive, khôn
 
 ## Bối cảnh dự án (bạn chưa biết gì, đọc kỹ)
 
-- Hệ thống tên **WRMS**. Đây là hệ thống giúp UBND phường Hòa Xuân (Đà Nẵng) tiếp nhận, gom nhóm, phân luồng, giao việc và nghiệm thu các phản ánh của người dân về môi trường sống. Có 5 lĩnh vực: rác, nước, không khí, tiếng ồn, thoát nước.
+- Hệ thống tên **WRMS**. Đây là hệ thống giúp UBND phường Hòa Xuân (Đà Nẵng) tiếp nhận, gom nhóm, phân luồng, giao việc và nghiệm thu các phản ánh rác thải của người dân. Trong báo cáo chỉ nêu rác thải, không liệt kê lĩnh vực khác và không viết điều gì phủ nhận chúng (quyết định 62).
 - Nhóm có 5 sinh viên. Kỳ đồ án chạy từ 01/01/2027 đến 30/04/2027. Nhóm đã bắt đầu sớm, Sprint 1 chạy 23/11–06/12/2026. Sprint dài 2 tuần và được theo dõi trên Jira.
 - Hệ thống có ba giao diện:
   - Zalo Mini App cho Người dân
@@ -25,7 +25,7 @@ Kết quả là một file Markdown. Không sửa file trên Google Drive, khôn
   - App Flutter Android cho Cán bộ phòng ban
 - Backend là Java 25 / Spring Boot 4.1, viết theo kiểu modular monolith, dùng PostgreSQL 18. AI Module viết bằng Python FastAPI (CLIP + YOLOv8n), chạy nội bộ.
 - Repo gốc: `D:\02_Study\FPT_University\DATN`. Mọi tài liệu planning nằm ở `_bmad-output/planning-artifacts/`.
-- **Tên hệ thống trong báo cáo:** mục 2 đã có của Report 2 dùng tên "Citizen Field Report Management System (CFRMS)", còn repo và Report 1 dùng "WRMS". Người dùng chưa chốt dùng tên nào. Hãy viết **CFRMS** cho khớp các phần đã có trong Report 2, và ghi điểm này vào mục "Cần nhóm chốt".
+- **Tên hệ thống trong báo cáo:** đã chốt 24/12/2026 (quyết định 61): tên đầy đủ "Citizen Waste Report Intake and Task Assignment System for Hoa Xuan Ward", viết tắt **WRMS** cho cả báo cáo lẫn repo. Không dùng CFRMS nữa.
 
 ## Khung báo cáo (đã đọc từ Google Doc, không cần mở lại)
 
@@ -106,7 +106,7 @@ Ghi vào `_bmad-output/planning-artifacts/report2-sec1.3-sec3.md`, theo cấu tr
 4. `## 3. Project Deliverables` và bảng (tiếng Anh).
 5. `---`
 6. `## Truy vết (cho nhóm, không dán vào doc)`: mỗi rủi ro ứng với mã nguồn (PRD §13 dòng nào, R#, S#, M#); mỗi deliverable phần mềm ứng với epic và story.
-7. `## Cần nhóm chốt`: tên CFRMS hay WRMS; hạn nộp các Report; ngày bảo vệ; lịch sprint đề xuất; những mức Impact/Possibility bạn không chắc.
+7. `## Cần nhóm chốt`: hạn nộp các Report; ngày bảo vệ; lịch sprint đề xuất; những mức Impact/Possibility bạn không chắc.
 8. Một dòng gợi ý cho Record of Changes, ví dụ: `dd/MM/yyyy | A | <người phụ trách> | Added sections 1.3 and 3`.
 
 ## Ràng buộc
@@ -120,6 +120,6 @@ Ghi vào `_bmad-output/planning-artifacts/report2-sec1.3-sec3.md`, theo cấu tr
 
 - [ ] Mục 1.3 có 10–12 dòng, đủ các nhóm rủi ro ở Việc 1, mọi ô đều có giá trị, mỗi dòng truy vết được về nguồn.
 - [ ] Mục 3 có đủ Report 1–7, bảo vệ, 7 mốc phần mềm và báo cáo AI; ngày theo `dd/MM/yyyy` hoặc `TBD`; các sprint liền nhau, mỗi sprint 14 ngày.
-- [ ] Không có chữ "WRMS" trong phần tiếng Anh (trừ khi nhóm đã chốt khác).
+- [ ] Phần tiếng Anh dùng WRMS, không còn chữ "CFRMS".
 - [ ] Có mục "Cần nhóm chốt".
 - [ ] Báo lại cho người dùng bằng tiếng Việt, 3–5 dòng: đường dẫn file, số rủi ro, số deliverable, những điểm cần chốt.

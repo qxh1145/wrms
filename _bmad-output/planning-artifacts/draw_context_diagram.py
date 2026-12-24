@@ -49,24 +49,24 @@ ENTITIES = {
     "Coordinating Unit": ((260, 1830), "role"),
 }
 
-# (from, to, label); "CFRMS" is the system circle
+# (from, to, label); "WRMS" is the system circle
 FLOWS = [
-    ("Citizen", "CFRMS", "report: photos,\nlocation, description;\ninfo reply; rating"),
-    ("CFRMS", "Citizen", "report status,\nnotifications,\nafter-photos"),
-    ("Admin", "CFRMS", "queue decision,\naccounts, catalog,\nrouting rules"),
-    ("CFRMS", "Admin", "review queue,\nred alert,\nward-wide statistics"),
-    ("Ward Officer", "CFRMS", "task assignment,\nacceptance decision,\noff-system result"),
-    ("CFRMS", "Ward Officer", "assigned report group,\nevidence,\noverdue alert"),
-    ("Ward Leader", "CFRMS", "view request"),
-    ("CFRMS", "Ward Leader", "report groups,\ntask progress"),
-    ("Unit Officer", "CFRMS", "task response,\nevidence photos,\nhazard report"),
-    ("CFRMS", "Unit Officer", "task,\nreturn reason"),
-    ("CFRMS", "Zalo Platform", "access token"),
-    ("Zalo Platform", "CFRMS", "Zalo user ID,\nphone number,\nlocation"),
-    ("CFRMS", "Google Maps\nPlatform", "coordinates"),
-    ("Google Maps\nPlatform", "CFRMS", "street address,\nmap tiles"),
-    ("CFRMS", "Firebase Cloud\nMessaging", "push notification"),
-    ("Firebase Cloud\nMessaging", "CFRMS", "delivery result"),
+    ("Citizen", "WRMS", "report: photos,\nlocation, description;\ninfo reply; rating"),
+    ("WRMS", "Citizen", "report status,\nnotifications,\nafter-photos"),
+    ("Admin", "WRMS", "queue decision,\naccounts, catalog,\nrouting rules"),
+    ("WRMS", "Admin", "review queue,\nred alert,\nward-wide statistics"),
+    ("Ward Officer", "WRMS", "task assignment,\nacceptance decision,\noff-system result"),
+    ("WRMS", "Ward Officer", "assigned report group,\nevidence,\noverdue alert"),
+    ("Ward Leader", "WRMS", "view request"),
+    ("WRMS", "Ward Leader", "report groups,\ntask progress"),
+    ("Unit Officer", "WRMS", "task response,\nevidence photos,\nhazard report"),
+    ("WRMS", "Unit Officer", "task,\nreturn reason"),
+    ("WRMS", "Zalo Platform", "access token"),
+    ("Zalo Platform", "WRMS", "Zalo user ID,\nphone number,\nlocation"),
+    ("WRMS", "Google Maps\nPlatform", "coordinates"),
+    ("Google Maps\nPlatform", "WRMS", "street address,\nmap tiles"),
+    ("WRMS", "Firebase Cloud\nMessaging", "push notification"),
+    ("Firebase Cloud\nMessaging", "WRMS", "delivery result"),
     ("Ward Officer", "Coordinating Unit", "coordination\nrequest"),
     ("Coordinating Unit", "Ward Officer", "handling\nresult"),
 ]
@@ -82,7 +82,7 @@ def box_of(name):
 
 def edge_point(name, toward):
     """Point where the ray from the shape's centre toward `toward` leaves the shape."""
-    if name == "CFRMS":
+    if name == "WRMS":
         a = math.atan2(toward[1] - C[1], toward[0] - C[0])
         return (C[0] + R * math.cos(a), C[1] + R * math.sin(a))
     (x, y), _ = ENTITIES[name]
@@ -92,14 +92,14 @@ def edge_point(name, toward):
 
 
 def inside(name, p):
-    if name == "CFRMS":
+    if name == "WRMS":
         return math.hypot(p[0] - C[0], p[1] - C[1]) <= R
     x0, y0, x1, y1 = box_of(name)
     return x0 <= p[0] <= x1 and y0 <= p[1] <= y1
 
 
 def centre(name):
-    return C if name == "CFRMS" else ENTITIES[name][0]
+    return C if name == "WRMS" else ENTITIES[name][0]
 
 
 def bezier(p0, p1, p2, n=60):
@@ -136,7 +136,7 @@ def draw_flow(src, dst, text):
     d.polygon(head, fill=LINE)
     # label beside the curve's midpoint, on the bulge side
     # labels sit nearer the entity end, where neighbouring arrows are further apart
-    cm = pts[int(len(pts) * (0.62 if src == "CFRMS" else 0.38))]
+    cm = pts[int(len(pts) * (0.62 if src == "WRMS" else 0.38))]
     bb = d.multiline_textbbox((0, 0), text, font=F_LBL, spacing=4, align="center")
     tw, th = bb[2] - bb[0], bb[3] - bb[1]
     ext = abs(nx) * tw / 2 + abs(ny) * th / 2 + 14
@@ -150,7 +150,7 @@ for f in FLOWS:
 
 # shapes on top of the arrows
 d.ellipse((C[0] - R, C[1] - R, C[0] + R, C[1] + R), fill=SYS_FILL, outline=SYS_LINE, width=4)
-for txt, f, dy in [("CFRMS", F_SYS, -50), ("Citizen Field Report", F_LEG, 10), ("Management System", F_LEG, 40)]:
+for txt, f, dy in [("WRMS", F_SYS, -50), ("Citizen Waste Report", F_LEG, 10), ("Intake and Task Assignment System", F_LEG, 40)]:
     d.text((C[0] - d.textlength(txt, font=f) / 2, C[1] + dy), txt, font=f, fill=TEXT)
 for name, (_, kind) in ENTITIES.items():
     fill, line = (ROLE_FILL, ROLE_LINE) if kind == "role" else (EXT_FILL, EXT_LINE)

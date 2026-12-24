@@ -63,7 +63,7 @@ Quy ước: summary và addendum của brief ưu tiên hơn đơn. Mức độ: 
 
 ### G-11 (low) Các điểm nhỏ khác
 - FR-3: Admin được tạo tài khoản Admin; summary chỉ nói "tài khoản cán bộ do Admin tạo". Gắn ASSUMPTION hoặc bỏ.
-- FR-24: Nhóm xử lý "hai Cán bộ phòng ban trở lên" là ràng buộc PRD tự thêm, quyết định 16 không nêu. Gắn ASSUMPTION.
+- FR-24: Nhóm xử lý "hai Cán bộ phòng ban trở lên" là ràng buộc PRD tự thêm, quyết định 16 không nêu. Gắn ASSUMPTION. Hết hiệu lực 24/12/2026: đã bỏ Nhóm xử lý, xem §7.
 - FR-30: summary nhóm 8 và quyết định 1 nói cán bộ phường "kiểm tra hiện trường" rồi nghiệm thu. PRD chỉ cho "ghi" kết quả kiểm tra (ASSUMPTION), không nêu kiểm tra hiện trường có bắt buộc trước khi duyệt không. Nên hỏi lại nhóm hoặc ghi rõ "không bắt buộc".
 - FR-4 và §4 Lĩnh vực thí điểm: Admin được đổi tên, ẩn Lĩnh vực nhưng "Vệ sinh môi trường" cố định trong cấu hình; chưa nêu cơ chế khóa (ví dụ khóa theo mã Lĩnh vực, không cho Admin xóa hoặc đổi mã).
 - Summary phần "Còn mở: khi có nhiều cán bộ phường, ai chia phản ánh". FR-18 đã nêu là NOTE FOR PM, hợp lý; chỉ cần bảo đảm FR-18 không bị đọc như quyết định đã chốt.
@@ -82,16 +82,16 @@ Quy ước: summary và addendum của brief ưu tiên hơn đơn. Mức độ: 
 | Manage Domains, Manage Categories | FR-4 | Đủ |
 | Manage Departments | FR-5 | Đủ |
 | Analyze Report | FR-9, FR-10, FR-11, FR-12 | Đủ; kích hoạt khi gửi nêu ở §4 và §5.3 |
-| Review Reports, Reject Report, Assign Task | FR-13 đến FR-17, FR-23 đến FR-25 | Đủ |
+| Review Reports, Reject Report, Assign Task | FR-13 đến FR-17, FR-23, FR-25 | Đủ; Assign Task giao một người (FR-23), lệch dòng 82 của đơn, xem §7 |
 | Set or Adjust Report Priority | FR-19 | Đủ |
-| Accept Task, Reject Task, Complete Assigned Task | FR-26, FR-27, FR-29 | Đủ; quy tắc trưởng nhóm ở FR-24 |
+| Accept Task, Reject Task, Complete Assigned Task | FR-24, FR-26, FR-27, FR-29 | Đủ; khi nộp Minh chứng, Người nhận ghi Người đi cùng (FR-24, sửa 24/12/2026) |
 | View Dashboard and Statistics | FR-36, FR-37 | Đủ |
 | Task Assignee: View Notifications | FR-33, NFR-6 | Thiếu FR xem nhiệm vụ và hộp thông báo, xem G-5 |
 | Enable/Disable AI, Manage SLA, Volunteer…, Policy Q&A… | không có (đúng) | Đã bỏ đúng; liệt kê ở §9 |
 
 ## 4. Phủ 11 nhóm nghiệp vụ
 
-Đủ FR cho cả 11 nhóm, ánh xạ đúng với addendum (người sở hữu khớp summary). Các ý "Nội dung chính" đều có FR tương ứng: tự đăng ký và Admin tạo tài khoản cán bộ (FR-1, FR-3); ảnh nhiều, GPS, EXIF, ghim (FR-6, FR-7); AI lỗi vẫn tiếp nhận (FR-12); phản ánh rõ nhất, tách nhóm, ảnh gắn cờ, từ chối (FR-13 đến FR-17); giao cá nhân hoặc nhóm, quá hạn báo cán bộ (FR-23, FR-24, FR-40); nghiệm thu bắt buộc ảnh (FR-29, FR-30); thông báo kể cả nhóm gộp (FR-32); thống kê đủ 7 chiều (FR-37); cảnh báo quá hạn và xóa dữ liệu (FR-39 đến FR-41). Gap duy nhất của nhóm: xem G-5 (nhóm 7 và 9, phía Cán bộ phòng ban) và G-8 (nhóm 11).
+Đủ FR cho cả 11 nhóm, ánh xạ đúng với addendum (người sở hữu khớp summary). Các ý "Nội dung chính" đều có FR tương ứng: tự đăng ký và Admin tạo tài khoản cán bộ (FR-1, FR-3); ảnh nhiều, GPS, EXIF, ghim (FR-6, FR-7); AI lỗi vẫn tiếp nhận (FR-12); phản ánh rõ nhất, tách nhóm, ảnh gắn cờ, từ chối (FR-13 đến FR-17); giao cá nhân (FR-23); ghi Người đi cùng khi nộp (FR-24), thay cho giao nhóm từ 24/12/2026, xem §7; quá hạn báo cán bộ (FR-40); nghiệm thu bắt buộc ảnh (FR-29, FR-30); thông báo kể cả nhóm gộp (FR-32); thống kê đủ 7 chiều (FR-37); cảnh báo quá hạn và xóa dữ liệu (FR-39 đến FR-41). Gap duy nhất của nhóm: xem G-5 (nhóm 7 và 9, phía Cán bộ phòng ban) và G-8 (nhóm 11).
 
 ## 5. Phủ nội dung đơn đăng ký còn hiệu lực
 
@@ -112,3 +112,14 @@ Quy ước: summary và addendum của brief ưu tiên hơn đơn. Mức độ: 
 ## 6. Quy tắc cũ của đơn bị thay thế: PRD có giữ lại không?
 
 Không. PRD không còn tình nguyện viên, Admin điều phối hay nghiệm thu, Admin xem hotspot, 4 trạng thái, "đề xuất người xử lý" của cán bộ phường, phản ánh bị từ chối giữ ẩn danh, hay Admin là người kiểm chứng AI. Quy tắc 48 giờ cho ảnh bị gắn cờ được giữ từ đơn nhưng đã tag ASSUMPTION ở FR-15 và nằm trong §15; xem G-8.
+
+## 7. Lệch mới so với đơn đăng ký (24/12/2026)
+
+Nguồn: `chot-2026-10-29.md` mục 14 (quyết định 56 đến 58); `sprint-change-proposal-2026-12-24.md`. Người dùng chốt; nhóm và GVHD chưa duyệt.
+
+| Dòng của đơn | Đơn ghi | PRD bây giờ | Lý do |
+| --- | --- | --- | --- |
+| 82 (Task Assignment) | "Admin assigns tasks to individuals or to a team with a team leader, and can set a deadline" | Mỗi Nhiệm vụ giao cho đúng một người, là Người nhận (FR-23). Không còn Nhóm xử lý và trưởng nhóm. Người nhận ghi Người đi cùng (cùng Đơn vị) khi nộp Minh chứng. Người đi cùng chỉ nhận thông báo On Hold (FR-24). | Đội dọn rác thuộc Công ty môi trường, ở ngoài phường, không có tài khoản. Cán bộ phòng ban gọi họ, rồi ra hiện trường chụp Minh chứng sau khi dọn. Cán bộ chụp ảnh cố định theo địa bàn. |
+| 84 (Completion Evidence and Approval) | "One team member uploads mandatory after-handling photos; … returns the task to the team for rework" | Người nhận nộp Minh chứng, ảnh bắt buộc (FR-29). Trả lại thì Nhiệm vụ về Người nhận (FR-30). | Vẫn khớp ý "một người nộp ảnh". Chữ "team" nay là Người nhận. |
+
+Cần báo GVHD: đây là thay đổi số 7 ở PRD §11. Ý FR-24 cũ ở G-11 hết hiệu lực.
