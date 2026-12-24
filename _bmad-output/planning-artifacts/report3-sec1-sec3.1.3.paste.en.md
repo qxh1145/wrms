@@ -64,7 +64,7 @@ CFRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it d
 |     Set final priority | | | X | | |
 |     Record field verification | | | X | | |
 |     Send information request to the citizen | | | X | | |
-|     Assign task (unit officer, team, or off-system unit) | | | X | | |
+|     Assign task (unit officer or off-system unit) | | | X | | |
 |     Revoke or reassign task | | | X | | |
 |     Change task deadline | | | X | | |
 |     Review decline reason | | | X | | |
@@ -125,11 +125,13 @@ CFRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it d
 | Task Details (Mobile-6) | | | | | X |
 |     Query Managed Data | | | | | X |
 |     Accept task (task assignee only) | | | | | X |
+|     Call the environmental company, then record when it was notified (task assignee only) | | | | | X |
 | Decline Task (Mobile-7) | | | | | X |
 |     Decline task with a reason (task assignee only) | | | | | X |
 | Camera (Mobile-8) | | | | | X |
 | Submit Evidence (Mobile-9) | | | | | X |
 |     Submit evidence photos (task assignee only) | | | | | X |
+|     Record companions (task assignee only) | | | | | X |
 | Report Hazardous Waste (Mobile-10) | | | | | X |
 |     Report hazardous waste with photos and a note\* | | | | | X |
 | Notifications (Mobile-11) | | | | | X |
@@ -142,7 +144,7 @@ CFRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it d
 Notes:
 
 - X means the role can open the screen, or can perform the activity on that screen.
-- Query All Data covers the whole ward. For a ward officer, Query Managed Data covers only the report groups that the Admin forwarded to that officer. For a unit officer, it covers only the tasks where the officer is the assignee or a team member. Query Own Data covers the user's own reports, notifications and profile.
+- Query All Data covers the whole ward. For a ward officer, Query Managed Data covers only the report groups that the Admin forwarded to that officer. For a unit officer, it covers only the tasks where the officer is the assignee. Query Own Data covers the user's own reports, notifications and profile.
 - Each account has exactly one role, and each role signs in on one client only. The server checks the role and the data scope on every API call. Hiding a button in the user interface is not the access control mechanism.
 - A ward leader has read-only access. The server rejects every write request from a ward leader, except changes to the leader's own name and password. Ward leaders cannot see hidden data.
 - The Admin cannot set the final priority, assign tasks or accept evidence. Version 1.0 has no hard delete of business data; rejected reports and removed photos are hidden and deleted automatically after 90 days. The only delete action is on coordination rules.

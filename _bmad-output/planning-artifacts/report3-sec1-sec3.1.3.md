@@ -118,7 +118,7 @@ flowchart LR
 |     Set final priority | | | X | | |
 |     Record field verification | | | X | | |
 |     Send information request to the citizen | | | X | | |
-|     Assign task (unit officer, team, or off-system unit) | | | X | | |
+|     Assign task (unit officer or off-system unit) | | | X | | |
 |     Revoke or reassign task | | | X | | |
 |     Change task deadline | | | X | | |
 |     Review decline reason | | | X | | |
@@ -179,11 +179,13 @@ flowchart LR
 | Task Details (Mobile-6) | | | | | X |
 |     Query Managed Data | | | | | X |
 |     Accept task (task assignee only) | | | | | X |
+|     Call the environmental company, then record when it was notified (task assignee only) | | | | | X |
 | Decline Task (Mobile-7) | | | | | X |
 |     Decline task with a reason (task assignee only) | | | | | X |
 | Camera (Mobile-8) | | | | | X |
 | Submit Evidence (Mobile-9) | | | | | X |
 |     Submit evidence photos (task assignee only) | | | | | X |
+|     Record companions (task assignee only) | | | | | X |
 | Report Hazardous Waste (Mobile-10) | | | | | X |
 |     Report hazardous waste with photos and a note\* | | | | | X |
 | Notifications (Mobile-11) | | | | | X |
@@ -196,7 +198,7 @@ flowchart LR
 Notes:
 
 - X means the role can open the screen, or can perform the activity on that screen.
-- Query All Data covers the whole ward. For a ward officer, Query Managed Data covers only the report groups that the Admin forwarded to that officer. For a unit officer, it covers only the tasks where the officer is the assignee or a team member. Query Own Data covers the user's own reports, notifications and profile.
+- Query All Data covers the whole ward. For a ward officer, Query Managed Data covers only the report groups that the Admin forwarded to that officer. For a unit officer, it covers only the tasks where the officer is the assignee. Query Own Data covers the user's own reports, notifications and profile.
 - Each account has exactly one role, and each role signs in on one client only. The server checks the role and the data scope on every API call. Hiding a button in the user interface is not the access control mechanism.
 - A ward leader has read-only access. The server rejects every write request from a ward leader, except changes to the leader's own name and password. Ward leaders cannot see hidden data.
 - The Admin cannot set the final priority, assign tasks or accept evidence. Version 1.0 has no hard delete of business data; rejected reports and removed photos are hidden and deleted automatically after 90 days. The only delete action is on coordination rules.
@@ -237,7 +239,8 @@ Notes:
 | Lãnh đạo chỉ đọc, không thấy dữ liệu ẩn, không xuất CSV | AD-3 quy tắc 1, 4; NFR-4 |
 | Admin không có danh sách thông báo | AD-2 quy tắc 2; AD-10 quy tắc 7 |
 | Quản trị (Web-15 đến Web-21) | EXPERIENCE IA; FR-3, FR-4, FR-5, FR-38, FR-41, FR-57; AD-15; hộp "Xóa quy tắc phối hợp" |
-| Android (14 màn, chỉ Unit Officer) | EXPERIENCE IA, bảng Mobile; AD-2 quy tắc 7; UJ-3 (thành viên nhóm chỉ xem) |
+| Android (14 màn, chỉ Unit Officer) | EXPERIENCE IA, bảng Mobile; AD-2 quy tắc 7; UJ-3 |
+| Ghi Người đi cùng; gọi và ghi Mốc đã báo Công ty môi trường (Mobile-6, Mobile-9) | FR-24, FR-64; chot mục 14, quyết định 58 và 59 (24/12/2026; nhóm và GVHD chưa duyệt) |
 
 **Dòng có dấu \***
 
@@ -245,7 +248,7 @@ Notes:
 |---|---|---|
 | Web-3: bật thông báo trình duyệt và âm báo | EXPERIENCE Web-3 | Ghi `[ASSUMPTION]` |
 | Web-4: đổi Phản ánh đại diện | AD-4 bảng, `setRepresentative` | Ghi `[ASSUMPTION ... M16]` |
-| Mobile-10: báo chất thải nguy hại | AD-4 (lệnh `raiseHazard` của `TASK_ASSIGNEE`); FR-51 | Nguồn chưa nói rõ thành viên Nhóm xử lý có báo được không, hay chỉ Người nhận |
+| Mobile-10: báo chất thải nguy hại | AD-4 (lệnh `raiseHazard` của `TASK_ASSIGNEE`); FR-51 | Đã có câu trả lời ngày 24/12/2026 (chot mục 14, quyết định 58): đã bỏ Nhóm xử lý, chỉ Người nhận báo được. Còn chờ nhóm xác nhận |
 
 ## Cần nhóm chốt
 
