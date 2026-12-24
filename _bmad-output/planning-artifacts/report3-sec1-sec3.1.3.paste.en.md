@@ -1,14 +1,14 @@
 ## 1. Product Overview
 
-The Citizen Field Report Management System (CFRMS) is a new software system for the People's Committee of Hòa Xuân Ward, Đà Nẵng. It lets citizens report problems in their living environment and lets the ward receive, route, assign and verify the work on each report in one place. CFRMS covers five fields: waste and sanitation, water pollution, air pollution, noise, and drainage. The system groups reports about the same site, so officers do not check each report one by one. It assigns tasks with deadlines and sends reminders before a task is overdue. It verifies the result with before and after photos and then informs the citizen.
+The Citizen Waste Report Intake and Task Assignment System (WRMS) is a new software system for the People's Committee of Hòa Xuân Ward, Đà Nẵng. It lets citizens report waste problems, such as illegal dumping, and lets the ward receive, route, assign and verify the work on each report in one place. The report types, units and routing rules are kept in a configurable catalog, so the intake workflow can be extended in later releases. The system groups reports about the same site, so officers do not check each report one by one. It assigns tasks with deadlines and sends reminders before a task is overdue. It verifies the result with before and after photos and then informs the citizen.
 
-CFRMS has three clients for five user roles. Citizens use a Zalo Mini App. The Admin, ward officers and ward leaders use a web application; ward leaders can only view. Unit officers use an Android app in the field. An internal AI module screens photos, suggests report groups and suggests a priority. Officers always make the final decision, and the ward still receives reports when the AI module is down.
+WRMS has three clients for five user roles. Citizens use a Zalo Mini App. The Admin, ward officers and ward leaders use a web application; ward leaders can only view. Unit officers use an Android app in the field. An internal AI module screens photos, suggests report groups and suggests a priority. Officers always make the final decision, and the ward still receives reports when the AI module is down.
 
-CFRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it does not receive reports from other channels. Some cases need a coordinating unit, such as the ward police, that has no account in CFRMS. Ward officers contact that unit outside the system and only record the result in CFRMS. The context diagram below shows CFRMS as a single process, the external entities around it, and the data that flows between them in release 1.0. Later releases may send notifications to citizens through a verified Zalo Official Account and run a pilot deployment with real data once the ward approves.
+WRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it does not receive reports from other channels. Some cases need a coordinating unit, such as the ward police, that has no account in WRMS. Ward officers contact that unit outside the system and only record the result in WRMS. The context diagram below shows WRMS as a single process, the external entities around it, and the data that flows between them in release 1.0. Later releases may send notifications to citizens through a verified Zalo Official Account and run a pilot deployment with real data once the ward approves.
 
 ![Context diagram](report3-sec1-context-diagram.png)
 
-*Figure 1. CFRMS system context diagram (release 1.0)*
+*Figure 1. WRMS system context diagram (release 1.0)*
 
 #### 3.1.3 Screen Authorization
 

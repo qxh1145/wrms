@@ -19,21 +19,21 @@ Viết ngày 28/11/2026.
 
 ## 1. Product Overview
 
-The Citizen Field Report Management System (CFRMS) is a new software system for the People's Committee of Hòa Xuân Ward, Đà Nẵng. It lets citizens report problems in their living environment and lets the ward receive, route, assign and verify the work on each report in one place. CFRMS covers five fields: waste and sanitation, water pollution, air pollution, noise, and drainage. The system groups reports about the same site, so officers do not check each report one by one. It assigns tasks with deadlines and sends reminders before a task is overdue. It verifies the result with before and after photos and then informs the citizen.
+The Citizen Waste Report Intake and Task Assignment System (WRMS) is a new software system for the People's Committee of Hòa Xuân Ward, Đà Nẵng. It lets citizens report waste problems, such as illegal dumping, and lets the ward receive, route, assign and verify the work on each report in one place. The report types, units and routing rules are kept in a configurable catalog, so the intake workflow can be extended in later releases. The system groups reports about the same site, so officers do not check each report one by one. It assigns tasks with deadlines and sends reminders before a task is overdue. It verifies the result with before and after photos and then informs the citizen.
 
-CFRMS has three clients for five user roles. Citizens use a Zalo Mini App. The Admin, ward officers and ward leaders use a web application; ward leaders can only view. Unit officers use an Android app in the field. An internal AI module screens photos, suggests report groups and suggests a priority. Officers always make the final decision, and the ward still receives reports when the AI module is down.
+WRMS has three clients for five user roles. Citizens use a Zalo Mini App. The Admin, ward officers and ward leaders use a web application; ward leaders can only view. Unit officers use an Android app in the field. An internal AI module screens photos, suggests report groups and suggests a priority. Officers always make the final decision, and the ward still receives reports when the AI module is down.
 
-CFRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it does not receive reports from other channels. Some cases need a coordinating unit, such as the ward police, that has no account in CFRMS. Ward officers contact that unit outside the system and only record the result in CFRMS. The context diagram below shows CFRMS as a single process, the external entities around it, and the data that flows between them in release 1.0. Later releases may send notifications to citizens through a verified Zalo Official Account and run a pilot deployment with real data once the ward approves.
+WRMS does not replace the 1022 hotline or the Góp ý Đà Nẵng app, and it does not receive reports from other channels. Some cases need a coordinating unit, such as the ward police, that has no account in WRMS. Ward officers contact that unit outside the system and only record the result in WRMS. The context diagram below shows WRMS as a single process, the external entities around it, and the data that flows between them in release 1.0. Later releases may send notifications to citizens through a verified Zalo Official Account and run a pilot deployment with real data once the ward approves.
 
 ![Context diagram](report3-sec1-context-diagram.png)
 
-*Figure 1. CFRMS system context diagram (release 1.0)*
+*Figure 1. WRMS system context diagram (release 1.0)*
 
 Mermaid source (for quick edits):
 
 ```mermaid
 flowchart LR
-  SYS((CFRMS<br/>Citizen Field Report<br/>Management System))
+  SYS((WRMS<br/>Citizen Waste Report Intake<br/>and Task Assignment System))
   CIT[Citizen]
   ADM[Admin]
   WO[Ward Officer]
@@ -212,20 +212,20 @@ Notes:
 
 | Phần | Nguồn |
 |---|---|
-| Mục đích, 5 lĩnh vực, ba việc chính | PRD §1, §3.1; `gioi-thieu-he-thong.md`; chot quyết định 34 |
+| Mục đích, ba việc chính (chỉ nêu rác thải; viết lại 24/12/2026, quyết định 61 và 62, PRD vẫn giữ 5 Lĩnh vực) | PRD §1, §3.1; `gioi-thieu-he-thong.md`; chot quyết định 34 |
 | Ba client, năm vai trò, Lãnh đạo chỉ xem | PRD §3.1, FR-61; AD-5 quy tắc 3; chot quyết định 31, 33 |
 | AI nội bộ, cán bộ quyết định, tiếp nhận không phụ thuộc AI | PRD FR-12; spine (AI Module chạy nội bộ, không gọi API AI ngoài) |
 | Không thay 1022 / Góp ý Đà Nẵng; vượt thẩm quyền và Công an ngoài hệ thống | PRD §3.2, FR-56, FR-59; `gioi-thieu-he-thong.md` |
 | Hướng phát triển (Zalo OA, `pilot`) | Spine, Deferred (dòng Zalo OA/ZNS) và Structural Seed (dòng `pilot`) |
-| Citizen → CFRMS | FR-1, FR-6–8, FR-21, FR-31, FR-32, FR-45 |
-| Admin → CFRMS | PRD §5.4, FR-3–5, FR-13, FR-36–38, FR-51, FR-57; AD-4 |
-| Ward Officer → CFRMS | PRD §5.5–5.8, FR-34 |
-| Ward Leader → CFRMS | FR-61–63; AD-3 |
-| Unit Officer → CFRMS | FR-26, FR-27, FR-29, FR-33, FR-42, FR-51 |
+| Citizen → WRMS | FR-1, FR-6–8, FR-21, FR-31, FR-32, FR-45 |
+| Admin → WRMS | PRD §5.4, FR-3–5, FR-13, FR-36–38, FR-51, FR-57; AD-4 |
+| Ward Officer → WRMS | PRD §5.5–5.8, FR-34 |
+| Ward Leader → WRMS | FR-61–63; AD-3 |
+| Unit Officer → WRMS | FR-26, FR-27, FR-29, FR-33, FR-42, FR-51 |
 | Ward Officer ↔ Coordinating Unit (coordination request, handling result) | FR-59 (Nhiệm vụ phối hợp ngoài hệ thống, mặc định Công an phường); PRD §3.2 |
-| CFRMS → Zalo Platform | AD-6 (token, `/v2.0/me`, `/v2.0/me/info`); Mini App chạy trên nền Zalo |
-| CFRMS → Google Maps Platform | AD-21 (Geocoding qua backend; ba client tự tải bản đồ) |
-| CFRMS → FCM | AD-10 quy tắc 5–6; spine "Backend chỉ gọi ra ba nơi" |
+| WRMS → Zalo Platform | AD-6 (token, `/v2.0/me`, `/v2.0/me/info`); Mini App chạy trên nền Zalo |
+| WRMS → Google Maps Platform | AD-21 (Geocoding qua backend; ba client tự tải bản đồ) |
+| WRMS → FCM | AD-10 quy tắc 5–6; spine "Backend chỉ gọi ra ba nơi" |
 | Không vẽ: kho sao lưu ngoài máy chủ | Structural Seed. Là hạ tầng bên trong cách triển khai, không phải thực thể ngoài của nghiệp vụ, nên không vẽ; sẽ xuất hiện ở sơ đồ triển khai (Report 4) |
 
 **Mục 3.1.3**
@@ -254,7 +254,7 @@ Notes:
 
 1. **Mục lục và thân doc lệch nhau.** Mục lục ghi "1. Overall Description > 1.1 Product Overview, 1.2 Business Rules", còn thân doc chỉ có "1. Product Overview", và Business Rules nằm ở 5.1. Bản nháp viết theo thân doc. Nhóm chọn một cách rồi cập nhật lại mục lục.
 2. **Có tách "Zalo Platform" thành hai khối không** (nền chạy Mini App và Zalo Graph API). Bản nháp gộp làm một cho gọn.
-3. **Mũi tên giữa Ward Officer và Coordinating Unit.** DFD mức 0 thường chỉ vẽ luồng giữa hệ thống và thực thể ngoài; luồng giữa hai thực thể ngoài là ngoại lệ, vẽ ra chỉ để thể hiện Công an phường như yêu cầu. Nếu GVHD chấm chặt ký hiệu DFD, có thể bỏ khối này và chỉ giữ luồng "off-system result" từ Ward Officer vào CFRMS.
+3. **Mũi tên giữa Ward Officer và Coordinating Unit.** DFD mức 0 thường chỉ vẽ luồng giữa hệ thống và thực thể ngoài; luồng giữa hai thực thể ngoài là ngoại lệ, vẽ ra chỉ để thể hiện Công an phường như yêu cầu. Nếu GVHD chấm chặt ký hiệu DFD, có thể bỏ khối này và chỉ giữ luồng "off-system result" từ Ward Officer vào WRMS.
 4. **Ba dòng có dấu \*** ở bảng truy vết phía trên.
 5. **Tên màn tiếng Anh và mã màn** (MA-x, Web-x, Mobile-x). Mục 3.1.1 Screens Flow và 3.1.2 Screen Descriptions phải dùng đúng các tên này.
 
