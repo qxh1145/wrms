@@ -95,6 +95,7 @@ class NotificationCopyEngineTest {
 			NotificationObjectSnapshot.visible(forbiddenStaffFields)
 		);
 		assertThat(receivedVisible.title()).isEqualTo("Phản ánh đã được tiếp nhận");
+		assertThat(receivedVisible.body()).isEqualTo("UBND phường đã tiếp nhận phản ánh của bạn.");
 		assertThat(receivedVisible.body()).doesNotContain("Nguyễn Văn Cán Bộ", "Phòng KTHTĐT", "Chi tiết nhiệm vụ nội bộ");
 		assertThat(receivedVisible.imageUrls()).isEmpty();
 		var receivedFallback = residentBuilder.renderForSnapshot(

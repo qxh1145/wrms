@@ -80,7 +80,7 @@ public class ResidentNotificationCopyBuilder {
 				return switch (params.statusCode()) {
 					case "RECEIVED" -> NotificationCopy.textOnly(
 						"Phản ánh đã được tiếp nhận",
-						"UBND phường đã tiếp nhận phản ánh của bạn và đang sắp xếp kiểm tra."
+						"UBND phường đã tiếp nhận phản ánh của bạn."
 					);
 					case "IN_PROGRESS" -> NotificationCopy.textOnly(
 						"Phản ánh đã được chuyển sang xử lý",
