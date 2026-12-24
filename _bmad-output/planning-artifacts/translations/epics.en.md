@@ -13,7 +13,7 @@ sourceStepsCompleted: [1, 2, 3, 4]
 
 This document breaks the WRMS requirements into epics and stories for the team to implement. The sources are the PRD (version of 16/11/2026), the PRD addendum, the architecture document (version of 16/11/2026), the decision file `chot-2026-10-29.md` and the routing proposal. The project has no UX document yet.
 
-Terminology follows PRD §4. FR and NFR IDs are kept as in the PRD (FR-1 to FR-63; FR-46, 47, 48, 49, 54 are removed). The IDs of architecture decisions (AD-1 to AD-27), open points (M1 to M12), points to verify (S0 to S10) and risks (R1 to R11) follow the architecture document.
+Terminology follows PRD §4. FR and NFR IDs are kept as in the PRD (FR-1 to FR-64; FR-46, 47, 48, 49, 54 are removed). The IDs of architecture decisions (AD-1 to AD-27), open points (M1 to M12), points to verify (S0 to S10) and risks (R1 to R11) follow the architecture document.
 
 ## Requirements Inventory
 
@@ -29,7 +29,7 @@ FR-1: Resident registers an account via Zalo. A Resident registers a WRMS accoun
 FR-2: Login, password, personal profile. Ward Officers, Task Assignees, Ward Leaders and Admins log in with an account and password, log out, change their password and edit their own personal profile; Residents enter with their Zalo account (FR-1), have no password and no password recovery, and can edit their own profile. Task Assignees log in on the mobile app; Ward Officers, Ward Leaders and Admins log in on the web; logging in on the wrong platform returns an error message that names the correct platform. An account locked by an Admin cannot log in, even if an old session still exists. When an officer forgets the password, an Admin resets it (FR-3).
   Label: CXM-4; Cut tier: Core; Assumption/pending confirmation: none.
 
-FR-3: Admin manages officer accounts. The Admin (web) creates, edits, locks, unlocks and resets the password of Ward Officer, Task Assignee, Ward Leader and Admin accounts, including creating another Admin. When creating a Task Assignee, the Admin must select a Handling Unit in in-system mode. When the Admin locks a Task Assignee who is the Assignee or a Task Team member of open Tasks, the Admin sees the number of those Tasks and the Owner Officer receives a notification to withdraw and reassign them (FR-43, FR-25). An account that already has an action history cannot be deleted, only locked.
+FR-3: Admin manages officer accounts. The Admin (web) creates, edits, locks, unlocks and resets the password of Ward Officer, Task Assignee, Ward Leader and Admin accounts, including creating another Admin. When creating a Task Assignee, the Admin must select a Handling Unit in in-system mode. When the Admin locks a Task Assignee who is the Assignee of open Tasks, the Admin sees the number of those Tasks and the Owner Officer receives a notification to withdraw and reassign them (FR-43, FR-25). An account that already has an action history cannot be deleted, only locked.
   Label: CXM-4, CXM-2; Cut tier: Core; Assumption/pending confirmation: an Admin can create an Admin; notify the Owner Officer when locking an officer who has open Tasks; lock only, no deletion (all three decided by the team); open questions 4, 46.
 
 FR-4: Admin manages the 2-level catalogue. The Admin (web) adds, edits and hides Domains and Categories; each Category belongs to exactly one Domain. Default data at installation: the 5 living-environment Domains in §4 and the 16 Categories in §3 of `de-xuat-phan-luong-2026-10-29.md`; the pavement, road and street-lighting Domains are not preinstalled. A hidden Category does not appear when a Resident submits a new Report; old Reports still show the correct Category name. The Pilot Domain cannot be hidden and its code cannot be changed; only its display name can be changed; the Admin interface has no action to switch AI on or off.
@@ -111,21 +111,18 @@ FR-22: Track Task progress. The Ward Officer (web) views the state, Deadline and
 
 #### 5.6 Task assignment (business group 6)
 
-FR-23: Assign a Task to one Task Assignee. The Ward Officer (web) assigns a Task for a Report Group at Received or In Progress, selecting the Handling Unit, one Task Assignee of that unit as the Assignee, and the Deadline; the Task is at Assigned and the Assignee receives a notification (FR-33). The Deadline is prefilled with 10 working days from the time of assignment, or 1 working day if the Final Priority is High; it can be edited; the two values and the working-day calendar are in the configuration; a Task cannot be assigned when the Deadline is missing or in the past. A Task cannot be assigned when that Unit already has an open Task in the Group (different Units can be assigned in parallel), when the Group is a Hazard Group (FR-53) or is Closed: the assign button is disabled and shows the reason; this rule also applies to FR-24 and FR-25. Each Group has exactly one Lead Unit among its open Tasks: the first Task is the lead if nothing else is chosen, and the lead can be changed when the old lead Task closes. The Assignee selection list contains only officers of the selected Unit and shows the number of open Tasks of each person; a Unit in off-system coordination mode has no Assignee and follows FR-59.
+FR-23: Assign a Task to one Task Assignee. The Ward Officer (web) assigns a Task for a Report Group at Received or In Progress, selecting the Handling Unit, one Task Assignee of that unit as the Assignee, and the Deadline; the Task is at Assigned and the Assignee receives a notification (FR-33). The Deadline is prefilled with 10 working days from the time of assignment, or 1 working day if the Final Priority is High; it can be edited; the two values and the working-day calendar are in the configuration; a Task cannot be assigned when the Deadline is missing or in the past. A Task cannot be assigned when that Unit already has an open Task in the Group (different Units can be assigned in parallel), when the Group is a Hazard Group (FR-53) or is Closed: the assign button is disabled and shows the reason; this rule also applies to FR-25. Each Group has exactly one Lead Unit among its open Tasks: the first Task is the lead if nothing else is chosen, and the lead can be changed when the old lead Task closes. The Assignee selection list contains only officers of the selected Unit and shows the number of open Tasks of each person; a Unit in off-system coordination mode has no Assignee and follows FR-59.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: High uses the 1-working-day emergency value of Decision 132/2026/QĐ-CTUBND (ward; open question 29); showing the number of open Tasks (team); decision 8 (the Deadline replaces the SLA table) is pending the ward.
-
-FR-24: Assign a Task to a Task Team. The Ward Officer (web) assigns a Task to a Task Team, selecting the members and exactly one Team Lead as the Assignee. A Task Team has at least two Task Assignees from the same Handling Unit as the Task; when several Units are needed, several parallel Tasks are assigned. Only the Team Lead can accept, decline and submit Evidence; other members see the Task in view-only mode (FR-42). Every member receives the notifications of the Task (FR-33).
-  Label: CXM-2; Cut tier: Cut-4 (only assignment to one Task Assignee remains); Assumption/pending confirmation: a Task Team has at least two people, from the same Unit (team).
 
 FR-25: Reassign a Task. The Ward Officer (web) assigns a new Task to the same Unit or another Unit after the previous Task has closed at Declined (reason accepted) or Cancelled. The new Task has a new Assignee and Deadline; the old Task stays unchanged in the history. The Report keeps its current state (Received or In Progress). Reassignment is not possible when the Group is a Hazard Group (FR-23).
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: none.
 
-FR-43: Withdraw a Task. The Ward Officer (web) withdraws a Task at Assigned, Accepted, Returned or On Hold, with a mandatory reason; the Task goes to Cancelled and its state can no longer change. The Assignee and the Task Team members receive a notification with the reason (FR-33); the Report keeps its current state and the Submitter receives no notification; if, after the withdrawal, every remaining Task is Approved, the Group goes to Completed. A Task at Submitted cannot be withdrawn (Acceptance must come first, FR-30), unless the Submitted Task has been moved to On Hold because of a Hazard Flag (FR-53). When the Ward Officer confirms the Hazard Flag (FR-52), the system withdraws the On Hold Tasks of the Group with the reason "Phát hiện chất thải nguy hại" (Hazardous waste detected), recording the actor as the Ward Officer who confirmed.
+FR-43: Withdraw a Task. The Ward Officer (web) withdraws a Task at Assigned, Accepted, Returned or On Hold, with a mandatory reason; the Task goes to Cancelled and its state can no longer change. The Assignee receives a notification with the reason (FR-33); the Report keeps its current state and the Submitter receives no notification; if, after the withdrawal, every remaining Task is Approved, the Group goes to Completed. A Task at Submitted cannot be withdrawn (Acceptance must come first, FR-30), unless the Submitted Task has been moved to On Hold because of a Hazard Flag (FR-53). When the Ward Officer confirms the Hazard Flag (FR-52), the system withdraws the On Hold Tasks of the Group with the reason "Phát hiện chất thải nguy hại" (Hazardous waste detected), recording the actor as the Ward Officer who confirmed.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: add the Cancelled state (ward confirms; open question 20).
 
 #### 5.7 Accepting or declining a Task (business group 7)
 
-FR-42: Task Assignee views their own tasks. The Task Assignee (mobile app) views the list and detail of the Tasks for which they are the Assignee or a Task Team member; the list can be filtered by task state and overdue Tasks. The first time the Assignee opens the detail, the system records the Read milestone (FR-62); when a member who is not the Team Lead opens it, no milestone is recorded. The detail includes: before images (except discarded images), location on the map, description, Category, Final Priority, Deadline, lead or supporting role, the other Units handling the same Group, the Field Verification result (if any), the reasons of previous returns, the Task Team members. A member who is not the Team Lead has no action button, except the button "Báo chất thải nguy hại" (Report hazardous waste); this button is available to the Assignee and every member on a Task at Assigned, Accepted or Returned (FR-51). A Task at On Hold shows the red alert "Dừng xử lý, không tiếp xúc chất thải" (Stop handling, do not touch the waste) and has no accept, decline or submit Evidence button; an Evidence draft waiting to be resent for a Task that has gone to On Hold or Cancelled cannot be sent; the app states the reason and keeps the draft.
+FR-42: Task Assignee views their own tasks. The Task Assignee (mobile app) views the list and detail of the Tasks for which they are the Assignee; the list can be filtered by task state and overdue Tasks. The first time the Assignee opens the detail, the system records the Read milestone (FR-62). The detail includes: before images (except discarded images), location on the map, description, Category, Final Priority, Deadline, lead or supporting role, the other Units handling the same Group, the Field Verification result (if any), the reasons of previous returns, the Companions of the latest submission (if any). The Assignee has the button "Báo chất thải nguy hại" (Report hazardous waste) on a Task at Assigned, Accepted or Returned (FR-51). A Task at On Hold shows the red alert "Dừng xử lý, không tiếp xúc chất thải" (Stop handling, do not touch the waste); if the Task belongs to the Pilot Domain, the alert adds the sentence "Gọi ngay cho đơn vị đang dọn để dừng lại" (Call the unit that is cleaning now to stop it) and the button "Gọi Công ty môi trường" (Call the Environmental Company) when the configuration has a number (FR-64); when calling from there, the app asks nothing and records no milestone; there is no accept, decline or submit Evidence button; an Evidence draft waiting to be resent for a Task that has gone to On Hold or Cancelled cannot be sent; the app states the reason and keeps the draft.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: none.
 
 FR-26: Accept a Task. The Assignee (mobile app) accepts a Task at Assigned; the Task goes to Accepted. If the Report Group is at Received, every Report in the Group moves to In Progress and every Submitter receives a notification.
@@ -142,6 +139,9 @@ FR-28: Review the decline reason. The Ward Officer (web) accepts or does not acc
 FR-29: Submit Evidence. The Assignee (mobile app) submits Evidence for a Task at Accepted or Returned; submission is not possible without at least one after-handling image. Evidence images must be taken directly in the app, with the GPS location and the capture time. The Task goes to Submitted; the Owner Officer receives a notification (FR-34). When submission fails because of network loss, the Evidence is kept as a draft for resubmission (NFR-10).
   Label: CXM-2, CXM-3; Cut tier: Core; Assumption/pending confirmation: Evidence images must be taken directly (ward).
 
+FR-24: Record Companions. The Assignee (mobile app) can record Companions when submitting Evidence: only Task Assignees of the same Unit as the Task who are not locked, other than the Assignee themselves, can be selected; selecting no one is allowed. Each submission, including a resubmission after a return, stores its own list of Companions; the history keeps the earlier lists. Companions do not see the Task in the app and take no action on it; they receive only one kind of notification, when the Task moves to On Hold (FR-33). The Task details on the web and the Acceptance screen show the Companions of the latest submission. Replaces the Task Team from 24/12/2026 (decision 58); the PRD places FR-24 in §5.8.
+  Label: CXM-2; Cut tier: Cut-4 (when cut, no Companions are recorded); Assumption/pending confirmation: Companions are selected only within the same Unit (team).
+
 FR-30: Field Inspection and Acceptance. The Ward Officer (web, usable in a phone browser) views the before images (from the Reports in the Group) and the after images (from the Evidence) side by side, records the Field Inspection result, then approves or returns a Task at Submitted; the Admin does not take part. Approve: the Task goes to Approved; if every other Task of the Group is Approved or closed and the Group is not a Hazard Group, every Report in the Group goes to Completed and every Submitter receives a notification with at least one after-handling image (taken from the Evidence of the Lead Unit); if open Tasks remain, the Group stays In Progress. Return: a reason is mandatory; the Task goes to Returned; the Reports stay In Progress; the Assignee receives a notification with the reason. The Field Inspection result (notes, images) is stored with the Acceptance decision; recording it before approval is not mandatory.
   Label: CXM-2, CXM-3; Cut tier: Core; Assumption/pending confirmation: recording the Field Inspection result is not mandatory (ward); open question 32.
 
@@ -153,7 +153,7 @@ FR-31: Resident looks up progress. The Resident (Mini App) views the list of Rep
 FR-32: Notifications to the Submitter. The system sends a notification to the Submitter at each change of Report state, including the Submitters of Reports that were merged into a group: Received, In Progress, Completed (with the after-handling image), Rejected (with the reason), Closed (with the information in FR-31), and when there is a Supplement Request. Several parallel Tasks do not generate several notifications; each Submitter in a Group of n members receives exactly one notification for each state change of the Group. There is a notification when the Hazard Flag changes to Confirmed (with safety advice); a Submitter whose Report is merged into a Group that has a Confirmed Flag receives this advice at the time of the merge; when a Confirmed Flag is removed, the Submitters who were warned receive a correction notification; there is no notification while the Flag is Pending or when a Pending Flag is removed. In v1 a notification to the Submitter is an item in the notification list of the Mini App (FR-44), not pushed to the phone.
   Label: CXM-3; Cut tier: Core; Assumption/pending confirmation: open question 32 (whether a separate written reply is needed).
 
-FR-33: Notifications to the Task Assignee. The system sends notifications to the Assignee and the Task Team members on Task events: a new Task; a result of the decline-reason review; returned (with the reason); nearly overdue (FR-39); Deadline changed (FR-22); Task withdrawn (FR-43). The reminder for a Task unread past the Read Deadline (FR-63) is sent only to the Assignee. There is a high-priority notification when a Task moves to On Hold (content: stop handling, do not touch the waste, leave the site) and when a Task returns to its previous state after the Flag is removed (FR-53). A notification opens directly to the related Task in the mobile app.
+FR-33: Notifications to the Task Assignee. The system sends notifications to the Assignee on Task events, and to the Companions when the Task moves to On Hold: a new Task; a result of the decline-reason review; returned (with the reason); nearly overdue (FR-39); Deadline changed (FR-22); Task withdrawn (FR-43). The reminder for a Task unread past the Read Deadline (FR-63) is sent only to the Assignee. There is a high-priority notification when a Task moves to On Hold (content: stop handling, do not touch the waste, leave the site; if the Task belongs to the Pilot Domain, it adds "Gọi ngay cho đơn vị đang dọn để dừng lại" (Call the unit that is cleaning now to stop it) with the phone number from the configuration) and when a Task returns to its previous state after the Flag is removed (FR-53). A notification opens directly to the related Task in the mobile app. The On Hold notification sent to Companions is the exception: it carries the full content in the notification itself and does not open the Task details (FR-24).
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: two events (Deadline change, withdrawal) added beyond decision 11 (team).
 
 FR-34: Notifications to the Ward Officer. The system notifies the Owner Officer when the Admin transfers a Group to them, when Evidence is submitted, when a Task is declined, when a Task is overdue, when the Submitter replies to a Supplement Request, and when an off-system coordination Task (FR-59) passes its Deadline without a recorded result. Notifications are shown in the web with an unread count; no email and no SMS in v1. Notifications about a declined Task and an overdue Task stay visible until they are handled. The Admin has no event notifications: the Admin sees the number of Groups at Submitted in the Queue (decision 53 of 23/12/2026) and the Red Alert; the Red Alert appears for every active Admin and the Owner Officer of that Group (FR-51).
@@ -171,8 +171,11 @@ FR-35: Report and Task history. The system records, with the actor and the time,
 FR-61: Ward Leader views everything, view only. The Ward Leader (web) views every Report Group in every state, every Task of the ward, the history (FR-35), the Assignee tracking milestones (FR-62), the hotspot map, the dashboard and the statistics; they see the same content as the Admin on the viewing screens (Queue, Group and Report detail, Task list, Hazard Group list), with no limit by Domain or Handling Unit. The Ward Leader has no action that changes business data, catalogues or configuration (no receiving, rejecting, grouping, splitting, setting the Final Priority, assigning, withdrawing, Acceptance, closing a Group, confirming or removing a Flag); the rule is checked on the server (NFR-4), not only by hiding buttons; they can change only their own password and profile. The Ward Leader cannot reopen the hidden data of Rejected Reports and discarded images (FR-41); they receive no notifications and do not see the Red Alert bar in v1. Ward Leader accounts are created by the Admin (FR-3); the consent text in FR-8 names the Ward Leaders of the Ward People's Committee in the list of people who can view.
   Label: CXM-4; Cut tier: Core; Assumption/pending confirmation: every Ward Leader views every Domain; the Ward Leader receives no notifications in v1 (ward; open question 33).
 
-FR-62: Track the Assignee: read, handled, citizen replied. The system records the Read milestone and the Handled milestone for each Task of a Handling Unit in in-system mode, and records the Citizen-Replied milestone for each Report Group; the Admin and the Ward Leader view every Task, the Ward Officer views within the scope of FR-22, and a Task Assignee cannot view other people's milestones. Read milestone: the first time the Assignee opens the Task detail in the mobile app; if they accept, decline or report hazardous waste while there is no milestone yet, it is recorded at that time; a push notification reaching the device or marking as read in the notification list does not count; for a Task Team only the Team Lead counts. Handled milestone: the time of the most recent Evidence submission, shown only when the Task is at Submitted or Approved; any other state (including Returned, On Hold, Cancelled) shows "chưa xử lý" (not handled). Citizen-Replied milestone: recorded on the Group when the Group goes to Completed or Closed and the result notification has been sent to every Submitter; shown in the Group detail and on the Task line of the Lead Unit; there is no written reply composed by an officer and no separate deadline for replying to the citizen. The Task list can be filtered by "chưa đọc" (unread), "chưa xử lý" (not handled), Handling Unit and Assignee; an off-system coordination Task shows the times "đã báo" (notified) and "đã ghi kết quả" (result recorded) in the same position; the milestones are written to the history and cannot be edited through the interface.
-  Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: "người phụ trách" (the person in charge) is the Assignee, only the Team Lead counts; "đã xử lý" (handled) means Evidence has been submitted; "đã trả lời công dân" (citizen replied) means the result notification has been sent, with no separate deadline (all three pending the ward; open questions 32, 33).
+FR-62: Track the Assignee: read, handled, citizen replied. The system records the Read milestone and the Handled milestone for each Task of a Handling Unit in in-system mode, and records the Citizen-Replied milestone for each Report Group; the Admin and the Ward Leader view every Task, the Ward Officer views within the scope of FR-22, and a Task Assignee cannot view other people's milestones. Read milestone: the first time the Assignee opens the Task detail in the mobile app; if they accept, decline or report hazardous waste while there is no milestone yet, it is recorded at that time; a push notification reaching the device or marking as read in the notification list does not count. Handled milestone: the time of the most recent Evidence submission, shown only when the Task is at Submitted or Approved; any other state (including Returned, On Hold, Cancelled) shows "chưa xử lý" (not handled). Citizen-Replied milestone: recorded on the Group when the Group goes to Completed or Closed and the result notification has been sent to every Submitter; shown in the Group detail and on the Task line of the Lead Unit; there is no written reply composed by an officer and no separate deadline for replying to the citizen. The Task list can be filtered by "chưa đọc" (unread), "chưa xử lý" (not handled), Handling Unit and Assignee; the milestones are shown with their times, including the Environmental Company notified milestone (FR-64); an off-system coordination Task shows the times "đã báo" (notified) and "đã ghi kết quả" (result recorded) in the same position; the milestones are written to the history and cannot be edited through the interface.
+  Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: "người phụ trách" (the person in charge) is the Assignee; "đã xử lý" (handled) means Evidence has been submitted; "đã trả lời công dân" (citizen replied) means the result notification has been sent, with no separate deadline (all three pending the ward; open questions 32, 33).
+
+FR-64: Record the Environmental Company notified milestone. The Assignee (mobile app) calls the Environmental Company from the app and records the Environmental Company notified milestone; the Admin, the Ward Officer and the Ward Leader (web) view the milestone to track progress. It applies only to Tasks with an Assignee in a Group of the Pilot Domain. When the Task is at Accepted or Returned, the Task details have the button "Gọi Công ty môi trường" (Call the Environmental Company), which opens the phone's dialer with the number from the configuration prefilled; when the configuration has no number, the button is not shown. Pressing call does not record the milestone; when the Assignee returns to the app, the app asks "Đã báo được chưa?" (Have you notified them?): "Đã báo" (Notified) opens the milestone form with the channel "gọi điện" (phone call) prefilled; "Chưa" (Not yet) records nothing. The Assignee can also record the milestone without the call button, like "đã báo" (notified) in FR-59: channel (phone call, in person, written document), an optional note, and the time is the system time when saving. Notifying again records one more time; the milestone shows the latest one, and the earlier ones are in the history (FR-35); it cannot be edited or deleted through the interface. The milestone is optional: Evidence can still be submitted without it (FR-29); the system sends no reminder; the milestone does not go into the dashboard, the statistics or the SM figures (FR-37, FR-38). The milestone is shown next to the Read milestone and the Handled milestone, in the same place and with the same viewing scope as FR-62; when there is no milestone it shows "—". Decision 59, 24/12/2026.
+  Label: CXM-2; Cut tier: Cut-4 (when cut, there is no call button and no milestone; the On Hold alert still keeps the sentence "Gọi ngay cho đơn vị đang dọn để dừng lại" (Call the unit that is cleaning now to stop it)); Assumption/pending confirmation: only waste cleanup needs the Environmental Company to be notified (ward); the milestone is recorded only at Accepted or Returned (team).
 
 #### 5.10 Hotspot map, dashboard and statistics (business group 10)
 
@@ -189,7 +192,7 @@ FR-38: Figures for measuring the success criteria. The system records and export
 
 #### 5.11 Scheduled automatic jobs (business group 11)
 
-FR-39: Nearly-overdue reminder. The System Timer reminds the Assignee and the Task Team members when a Task at Assigned, Accepted or Returned has 24 hours left until the Deadline (default value 24 hours, set in the configuration). A Task whose Deadline is less than 24 hours from the time of assignment is reminded immediately on assignment. Each Task receives only one reminder per Deadline. Tasks at Submitted, Declined, Approved, Cancelled or On Hold are not reminded.
+FR-39: Nearly-overdue reminder. The System Timer reminds the Assignee when a Task at Assigned, Accepted or Returned has 24 hours left until the Deadline (default value 24 hours, set in the configuration). A Task whose Deadline is less than 24 hours from the time of assignment is reminded immediately on assignment. Each Task receives only one reminder per Deadline. Tasks at Submitted, Declined, Approved, Cancelled or On Hold are not reminded.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: the 24-hour reminder value (ward); a near Deadline is reminded immediately (team).
 
 FR-40: Overdue alert. The System Timer marks overdue Tasks and notifies the Owner Officer; the overdue notification is sent once per Deadline. The overdue label is shown in the Ward Officer's list (FR-22) and the Task Assignee's list (FR-42). A Task at Submitted awaiting Acceptance is not marked overdue; if it is Returned after the Deadline, it is overdue immediately. A Task at On Hold is not marked overdue; when it returns after the Flag is removed, the Task cannot have a Deadline in the past (FR-52).
@@ -208,7 +211,7 @@ FR-41: Hide and delete expired data. Rejected Reports and images discarded by th
 FR-57: Routing rule table. The Admin (web) manages the routing rule table: the default Lead Unit for each Domain (exactly one; the default at installation is the Economy, Infrastructure and Urban Affairs Division for all 5 Domains) and the rules that add Supporting Units. Each supporting rule consists of conditions and one Supporting Unit; the conditions are combined with "and" from Category, keywords in the description (compared after removing diacritics, in lower case), submission time window and Hazard Flag; a rule with no condition means "always" for that Domain; the Image Label is not a condition. The default data is the table in §3 of `de-xuat-phan-luong-2026-10-29.md`; the default night window is 22:00 to 06:00. Editing the table applies only to Groups received after the edit; Routing Suggestions already created do not change; each edit is recorded in the history. No machine-learning model is used for routing.
   Label: CXM-2; Cut tier: Routing/Jurisdiction/Safety; Assumption/pending confirmation: the rule table and the default night window are pending ward confirmation (open question 24).
 
-FR-58: Routing Suggestion and confirmation. The system creates a Routing Suggestion for each Report Group: one Lead Unit and zero or more Supporting Units, each unit with a readable reason (for example "từ khóa: karaoke" (keyword: karaoke), "gửi lúc 23:10" (submitted at 23:10), "Cờ nguy hại" (Hazard Flag)); a Group that matches no supporting rule has only the Lead Unit. The Suggestion is created when the Report enters the Queue, and is recomputed when the AI Module result arrives, when the Group merges in another Report, or when the Admin or the Owner Officer corrects the Category; it is computed on the union of the Reports of the Group. The Ward Officer (web) removes or adds units, changes the Lead Unit, then presses assign; the system opens the Task assignment step (FR-23, FR-24, FR-59) for each selected unit. The Image Label (FR-60) only suggests correcting the Category; it does not change it by itself. The Suggestion and the final list of units are stored separately to measure SM-R6; when the AI Module fails, there is still a Suggestion from Category, keywords and submission time.
+FR-58: Routing Suggestion and confirmation. The system creates a Routing Suggestion for each Report Group: one Lead Unit and zero or more Supporting Units, each unit with a readable reason (for example "từ khóa: karaoke" (keyword: karaoke), "gửi lúc 23:10" (submitted at 23:10), "Cờ nguy hại" (Hazard Flag)); a Group that matches no supporting rule has only the Lead Unit. The Suggestion is created when the Report enters the Queue, and is recomputed when the AI Module result arrives, when the Group merges in another Report, or when the Admin or the Owner Officer corrects the Category; it is computed on the union of the Reports of the Group. The Ward Officer (web) removes or adds units, changes the Lead Unit, then presses assign; the system opens the Task assignment step (FR-23, FR-59) for each selected unit. The Image Label (FR-60) only suggests correcting the Category; it does not change it by itself. The Suggestion and the final list of units are stored separately to measure SM-R6; when the AI Module fails, there is still a Suggestion from Category, keywords and submission time.
   Label: CXM-2; Cut tier: Routing/Jurisdiction/Safety (the part that suggests correcting the Category from the Image Label: Cut-8; the rule table is not affected); Assumption/pending confirmation: the image label only suggests correcting the category (team).
 
 FR-59: Off-system coordination Task. The Ward Officer (web) assigns a Task to a Handling Unit in off-system coordination mode (by default the Ward Police) and records by hand that the unit was notified and the result; the Task has no Assignee, sends no notification to anyone other than the Owner Officer, and its Deadline is prefilled as in FR-23. Recording "đã báo" (notified) with the time, the channel (phone call, in person, written document) and a note: the Task goes to Accepted, and a Group at Received goes to In Progress. Recording the result reported back by the unit with a note, and images if any: the Task goes to Approved; or it is withdrawn according to FR-43. There is no mandatory Evidence, no Acceptance and no On Hold; when the Deadline passes without a result, the Owner Officer is notified (FR-34). An off-system coordination Task cannot be the Lead Unit.
@@ -221,13 +224,13 @@ FR-56: Close a Group as Out of Jurisdiction. The Admin (web) closes a Report Gro
 
 **C. Hazardous waste**
 
-FR-51: Hazard Flag and Red Alert. The system sets a Hazard Flag on a Report Group from four sources: (1) the AI Module (FR-50); (2) the Assignee or a Task Team member presses "Báo chất thải nguy hại" (Report hazardous waste) in the mobile app, with at least one image taken directly in the app and a note; (3) the Admin sets it manually on a Group at Submitted, or the Owner Officer sets it manually on a Group at Received or In Progress, with a reason (the system creates a Pending Flag and confirms it immediately in the same action, so open Tasks pass through On Hold and then go to Cancelled); (4) merging a Group with a Pending Flag into another Group. Setting a Pending Flag moves every open Task of the Group at Assigned, Accepted, Submitted or Returned to On Hold (FR-53). The Red Alert is a fixed red bar on every web page of every Admin account that is not locked and of the Owner Officer of that Group, stating the source, Category, address, time since the Flag was set, the label and the labelled image (if the source is the AI), the Merge Proposal awaiting review and the open Tasks of the target Group (if any), and a button to open the Group; the bar is shown according to the Flag state (a person who logs in later still sees it), cannot be dismissed with "đã đọc" (read), and goes away only when the Flag is confirmed or removed. If the browser has granted permission, the web raises a browser notification and an alert sound when there is a new Red Alert; no SMS, email or Zalo in v1. Each Group has at most one Flag: a new source arriving while the Flag is Pending or Confirmed is only added to the existing Flag; a new source arriving while the Flag is Removed or Resolved brings the Flag back to Pending.
+FR-51: Hazard Flag and Red Alert. The system sets a Hazard Flag on a Report Group from four sources: (1) the AI Module (FR-50); (2) the Assignee presses "Báo chất thải nguy hại" (Report hazardous waste) in the mobile app, with at least one image taken directly in the app and a note; (3) the Admin sets it manually on a Group at Submitted, or the Owner Officer sets it manually on a Group at Received or In Progress, with a reason (the system creates a Pending Flag and confirms it immediately in the same action, so open Tasks pass through On Hold and then go to Cancelled); (4) merging a Group with a Pending Flag into another Group. Setting a Pending Flag moves every open Task of the Group at Assigned, Accepted, Submitted or Returned to On Hold (FR-53). The Red Alert is a fixed red bar on every web page of every Admin account that is not locked and of the Owner Officer of that Group, stating the source, Category, address, time since the Flag was set, the label and the labelled image (if the source is the AI), the Merge Proposal awaiting review and the open Tasks of the target Group (if any), and a button to open the Group; the bar is shown according to the Flag state (a person who logs in later still sees it), cannot be dismissed with "đã đọc" (read), and goes away only when the Flag is confirmed or removed. If the browser has granted permission, the web raises a browser notification and an alert sound when there is a new Red Alert; no SMS, email or Zalo in v1. Each Group has at most one Flag: a new source arriving while the Flag is Pending or Confirmed is only added to the existing Flag; a new source arriving while the Flag is Removed or Resolved brings the Flag back to Pending.
   Label: none; Cut tier: Routing/Jurisdiction/Safety (the browser notification and alert sound part: Cut-8); Assumption/pending confirmation: the Red Alert is web-only in v1 (ward; open questions 26, 33).
 
 FR-52: Confirm or remove a Hazard Flag. The Admin (for a Group at Submitted) or the Owner Officer (for a Group already transferred) confirms or removes a Pending Flag on the web; the Owner Officer can remove a Confirmed Flag. While the Group still has a Merge Proposal awaiting review, the confirm button and the remove button are disabled until the Admin confirms or dismisses the Merge Proposal (FR-14); when the Admin confirms on a Group at Submitted, the Admin must select the Owner Officer in the same action, and the Group is received first (FR-16). Confirm: the Flag goes to Confirmed; every On Hold Task of the Group moves to Cancelled (FR-43); a Group at Received goes to In Progress; every Submitter is notified (FR-32); off-system coordination Tasks stay unchanged. Remove a Pending Flag: a reason is mandatory; if the sources include a Task Assignee, at least one new image taken at the site, with time and location, is also mandatory; if the source is only the AI Module or a group merge, the Flag can be removed at the desk, choosing an existing image of the Report as proof; the Flag goes to Removed, On Hold Tasks return to their state before the pause, and if the Deadline has passed the Ward Officer must set a new Deadline in the same action (independent of FR-22); the Assignee is notified (FR-33). Remove a Confirmed Flag: a reason and a new image taken at the site are mandatory; the Group returns to the normal flow; the Submitters who were warned receive a correction notification. Every confirmation and removal is recorded in the history; the AI's label and the decision of the person who confirms or removes are stored separately (FR-38).
   Label: none; Cut tier: Routing/Jurisdiction/Safety; Assumption/pending confirmation: removing a Flag that comes only from the AI does not require a site visit; the Admin handles the Flag while the Group is at Submitted, the Owner Officer after the transfer (ward).
 
-FR-53: Lock internal assignment for Hazard Groups. The system blocks assigning and reassigning Tasks for a Group with a Pending or Confirmed Flag (FR-23, FR-24, FR-25); the lock is checked on the server, not only by hiding the button; the assign button shows the reason "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn" (Signs of hazardous waste: the ward coordinates with the competent Unit, officers do not clean up themselves). On Hold Task: the Assignee cannot accept, decline or submit Evidence; the Ward Officer cannot approve or return; the Deadline stops counting, with no reminder and no overdue (FR-39, FR-40). A Hazard Group with a Task at Declined not yet reviewed: the Ward Officer can only accept the reason (FR-28). The lock opens only when the Flag goes to Removed or Resolved; no role, including the Admin and the Ward Officer, can bypass the lock without changing the Flag state.
+FR-53: Lock internal assignment for Hazard Groups. The system blocks assigning and reassigning Tasks for a Group with a Pending or Confirmed Flag (FR-23, FR-25); the lock is checked on the server, not only by hiding the button; the assign button shows the reason "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn" (Signs of hazardous waste: the ward coordinates with the competent Unit, officers do not clean up themselves). On Hold Task: the Assignee cannot accept, decline or submit Evidence; the Ward Officer cannot approve or return; the Deadline stops counting, with no reminder and no overdue (FR-39, FR-40). A Hazard Group with a Task at Declined not yet reviewed: the Ward Officer can only accept the reason (FR-28). The lock opens only when the Flag goes to Removed or Resolved; no role, including the Admin and the Ward Officer, can bypass the lock without changing the Flag state.
   Label: none; Cut tier: Routing/Jurisdiction/Safety; Assumption/pending confirmation: add the On Hold state (decided by the team).
 
 FR-55: Hazard Closure. The Ward Officer (web, usable in a phone browser) records the Hazard Closure for a Group with a Confirmed Flag, after the hazardous waste has been collected under the ward's procedure (outside the system). At least one site image taken directly, with time and location, and one conclusion, "hiện trường sạch" (site clean) or "còn chất thải thông thường" (ordinary waste remains), are mandatory; the note is optional. "Hiện trường sạch" (site clean): the Flag goes to Resolved; if the Group has no open Task left, the Group goes to Completed and every Submitter receives a notification with the image (FR-32). "Còn chất thải thông thường" (ordinary waste remains): the Flag goes to Resolved; the Group stays In Progress; the assignment lock opens (FR-53); the Ward Officer assigns a Task to clean up the rest under the normal flow, and the closure image is used as the before image at the Acceptance of that Task (FR-30). WRMS does not record minutes, hazardous-waste documents or the name of the collecting unit in separate fields.
@@ -238,7 +241,7 @@ FR-55: Hazard Closure. The Ward Officer (web, usable in a phone browser) records
 - NFR-1 Response on submission. After the images finish uploading, the app confirms receipt of the Report within 5 seconds for 95% of submissions, without waiting for the AI Module. (Assumption decided by the team.)
 - NFR-2 Analysis time. The AI Module returns the result for 95% of Reports within 2 minutes while it is working; beyond 10 minutes the Report carries the label "chưa phân tích" (not analysed) (FR-12). (Assumption decided by the team.)
 - NFR-3 Scale. Designed for about 100 Reports per month; runs stably with a peak of 50 Reports per day and 20 officer accounts in concurrent use. Labels CXM-1, CXM-4. (Assumption decided by the team.)
-- NFR-4 Authorisation. Every API and screen checks the role. The Admin reads every Group, Task, hotspot map, dashboard and ward-wide statistics; apart from administration, the Admin can write only the review actions in §5.4 and the actions on Groups at Submitted (FR-51, FR-52, FR-56); the Admin does not set the Final Priority, does not assign Tasks and does not perform Acceptance. A Ward Officer reads and writes only on Groups for which they are the Owner Officer (including map, dashboard, statistics) and does not see the Queue. A Resident reads only their own Reports. A Task Assignee reads only the Report Group of a Task for which they are the Assignee or a Task Team member, with the list of other Units handling the same Group; they do not read the Task content of other units and do not view the shared Queue. The Ward Leader reads everything the Admin can read on the business screens, except data hidden under FR-41; the APIs that write business data, catalogues and configuration reject Ward Leader accounts; the Ward Leader changes only their own password and profile. Label CXM-4.
+- NFR-4 Authorisation. Every API and screen checks the role. The Admin reads every Group, Task, hotspot map, dashboard and ward-wide statistics; apart from administration, the Admin can write only the review actions in §5.4 and the actions on Groups at Submitted (FR-51, FR-52, FR-56); the Admin does not set the Final Priority, does not assign Tasks and does not perform Acceptance. A Ward Officer reads and writes only on Groups for which they are the Owner Officer (including map, dashboard, statistics) and does not see the Queue. A Resident reads only their own Reports. A Task Assignee reads only the Report Group of a Task for which they are the Assignee, with the list of other Units handling the same Group; they do not read the Task content of other units and do not view the shared Queue. The Ward Leader reads everything the Admin can read on the business screens, except data hidden under FR-41; the APIs that write business data, catalogues and configuration reject Ward Leader accounts; the Ward Leader changes only their own password and profile. Label CXM-4.
 - NFR-5 Security. Every connection uses HTTPS; passwords are stored hashed; images can be downloaded only through a permission-checked path, with no public path. A web session expires after 8 hours of inactivity; an account is locked out of login for 15 minutes after 5 consecutive wrong entries.
 - NFR-6 Fallback notification. A push notification that cannot be delivered is still in the in-app notification list (FR-44) or on the web (FR-34).
 - NFR-7 Language and platforms. Vietnamese interface; three interfaces: Zalo Mini App (Resident), mobile app for officers (Task Assignee), web (Ward Officer, Ward Leader, Admin). The Mini App and the mobile app follow the system font size; the web runs on recent Chrome and Edge, on screens from 1366 px wide. The mobile app targets Android first, installed by APK; iOS is done only if time remains. The screens where the Ward Officer takes photos at the site (FR-20, FR-30, FR-52, FR-55) are usable in a phone browser via `<input type="file" accept="image/*" capture>`; the Ward Officer does not log in to the mobile app; on the web, "chụp trực tiếp" (taken directly) means an image obtained via `capture`, the time is the upload time, and the location comes from the browser's Geolocation.
@@ -259,7 +262,7 @@ The requirements below come from the architecture document and the decision file
 
 **Foundation that every epic depends on**
 
-- `core/lifecycle` is the only place that writes `report`, `report_group`, `task`, `task_member`, `merge_proposal`, `hazard_flag`, `hazard_source` (AD-7). The skeleton consists of the state-transition table in one file, `lockGroups`, `settleGroup`, `assertGroupState`. Eight business groups (2, 4, 5, 6, 7, 8, 11, 12) write commands here; the skeleton and the list of command names must exist in the first sprint (R5). The owner of each epic writes the commands of their epic and sends a pull request for the owner of `core/lifecycle` to review.
+- `core/lifecycle` is the only place that writes `report`, `report_group`, `task`, `merge_proposal`, `hazard_flag`, `hazard_source` (AD-7). The skeleton consists of the state-transition table in one file, `lockGroups`, `settleGroup`, `assertGroupState`. Eight business groups (2, 4, 5, 6, 7, 8, 11, 12) write commands here; the skeleton and the list of command names must exist in the first sprint (R5). The owner of each epic writes the commands of their epic and sends a pull request for the owner of `core/lifecycle` to review.
 - The other `core` packages must have a skeleton before features are written: `core/db` (GETs run in a read-only transaction), `core/auth` (server-side sessions, opaque tokens, AD-5), global guards by prefix (AD-2, AD-3, AD-4), `core/scope` (row scope by role), `core/history` (append-only history, AD-9), `core/notification` (AD-10), `core/storage` (images and signed URLs, AD-14), `core/settings` (AD-16), `core/idempotency` (AD-19), `core/calendar` (working days), `core/error` (the `ApiError` error body), `core/routing` (pure routing function, AD-18; in Epic 0 it is only an empty package, the function is written in Story 12.1).
 - The `jobs/` skeleton (AD-13): jobs scan the DB state, use `pg_try_advisory_xact_lock` and write `job_run`. Eight jobs: unread Task reminder; nearly-overdue reminder; overdue alert; overdue alert for off-system coordination Tasks; send to AI; push notifications; clean up unattached uploaded images; delete expired data.
 - API contract (AD-1): DTOs, enums and error codes are declared once in the backend; `contracts/openapi.json` is generated by a test and committed; `packages/api-client` is generated by orval for the web and the Mini App; the Dart client of the mobile app is generated from the same file. No client declares its own types.
@@ -278,7 +281,7 @@ The requirements below come from the architecture document and the decision file
 - Commands that may be resent (submitting a Report, submitting Evidence, the commands on mobile) must be idempotent by a client-generated key (AD-19).
 - AI runs outside the request; a late result does not override a human decision (AD-12). The AI Module is stateless and does not know the DB (AD-11).
 - Images go through one upload path (`/uploads`) and one signed download path (`/files`); the backend re-encodes them and strips metadata (AD-14). Hiding is by field, deletion is by data owner (AD-15).
-- Values awaiting the ward's answer live in the `setting` table or `config/seed`, not hard-coded (AD-16): default Deadline, Read Deadline, reminder value, retention period, radius, AI thresholds.
+- Values awaiting the ward's answer live in the `setting` table or `config/seed`, not hard-coded (AD-16): default Deadline, Read Deadline, reminder value, retention period, radius, AI thresholds, the Environmental Company phone number.
 - Migrations are named `V<yyyyMMddHHmm>__...`; enum columns are text with CHECK; times are `Instant` in UTC; lists return `PageResult`.
 
 **Infrastructure and deployment**
@@ -358,7 +361,6 @@ Each FR belongs to exactly one epic. Some FRs have part of their work in another
 | FR-21 | Epic 5 | Request supplementary information | |
 | FR-22 | Epic 5 | Track Task progress | Needs Tasks from Epic 6; the milestones from Epic 9 (FR-62) |
 | FR-23 | Epic 6 | Assign a Task to one Task Assignee | Assignment lock when there is a Flag in Epic 12 (FR-53) |
-| FR-24 | Epic 6 | Assign a Task to a Task Team | |
 | FR-25 | Epic 6 | Reassign a Task | |
 | FR-43 | Epic 6 | Withdraw a Task | Automatic withdrawal on Flag confirmation in Epic 12 |
 | FR-26 | Epic 7 | Accept a Task | |
@@ -366,6 +368,7 @@ Each FR belongs to exactly one epic. Some FRs have part of their work in another
 | FR-28 | Epic 7 | Review the decline reason | Locking "không chấp nhận" (do not accept) when there is a Flag in Epic 12 |
 | FR-42 | Epic 7 | Task Assignee views their own tasks | The "Báo chất thải nguy hại" (Report hazardous waste) button and the On Hold screen in Epic 12 |
 | FR-29 | Epic 8 | Submit Evidence | |
+| FR-24 | Epic 8 | Record Companions when submitting Evidence | On Hold notification for Companions in Epic 12 (Story 12.9) |
 | FR-30 | Epic 8 | Field Inspection and Acceptance | |
 | FR-31 | Epic 9 | Resident looks up progress | Showing Closed and the hazard label in Epic 12 |
 | FR-32 | Epic 9 | Notifications to the Submitter | Each state-changing command writes its own notification row in the epic of that command |
@@ -376,6 +379,7 @@ Each FR belongs to exactly one epic. Some FRs have part of their work in another
 | FR-35 | Epic 9 | Report and Task history | Each command writes its own history event in the epic of that command |
 | FR-61 | Epic 9 | Ward Leader views everything, view only | Read-only guard from Epic 0; map and figures screens in Epic 10 |
 | FR-62 | Epic 9 | Track the Assignee through three milestones | Recording the Read milestone in Epic 7; the Handled milestone in Epic 8 |
+| FR-64 | Epic 9 | Record the Environmental Company notified milestone | Call button on the On Hold red band in Epic 12 |
 | FR-36 | Epic 10 | Hotspot map | |
 | FR-37 | Epic 10 | Dashboard and statistics | |
 | FR-38 | Epic 10 | Figures for measuring the success criteria | Recording views during review in Epic 4; when the Submitter opens the Report in Epic 9 |
@@ -459,8 +463,8 @@ The Ward Officer opens the Groups transferred to them, sets the Final Priority, 
 
 ### Epic 6: Task assignment
 
-The Ward Officer assigns a Task with a Deadline to one Task Assignee or one Task Team, reassigns when the previous Task has closed, and withdraws with a reason.
-**FRs covered:** FR-23, FR-24, FR-25, FR-43.
+The Ward Officer assigns a Task with a Deadline to one Task Assignee, reassigns when the previous Task has closed, and withdraws with a reason.
+**FRs covered:** FR-23, FR-25, FR-43.
 **Owner:** C.
 **Notes:** the commands `assignTask`, `setLeadTask`, `cancelTask`. The default Deadline is computed with `core/calendar`. Works without Epic 12: the Ward Officer selects the Unit manually.
 
@@ -473,16 +477,16 @@ The Task Assignee views their Tasks in the mobile app, accepts, or declines with
 
 ### Epic 8: Acceptance
 
-The Task Assignee submits Evidence with images taken directly at the site. The Ward Officer compares the before and after images, records the Field Inspection, then approves or returns. When every Task is done, the Group goes to Completed.
-**FRs covered:** FR-29, FR-30.
+The Task Assignee submits Evidence with images taken directly at the site, and records Companions if any. The Ward Officer compares the before and after images, records the Field Inspection, then approves or returns. When every Task is done, the Group goes to Completed.
+**FRs covered:** FR-24, FR-29, FR-30.
 **NFRs:** NFR-10.
 **Owner:** Leader.
 **Notes:** the commands `submitEvidence`, `approveTask`, `returnTask`; `settleGroup` decides Completed. The Completed condition (written differently in four places in the PRD) must be settled before writing stories.
 
 ### Epic 9: Tracking and notifications
 
-The Resident views the progress of their Reports, reads notifications in the Mini App and rates the result. The Task Assignee and the Ward Officer receive event notifications. The Ward Leader views every Group and Task of the ward, view only, and knows whether the Assignee has read, has handled and has replied to the citizen. Every change has history.
-**FRs covered:** FR-31, FR-32, FR-33, FR-34, FR-35, FR-44, FR-45, FR-61, FR-62.
+The Resident views the progress of their Reports, reads notifications in the Mini App and rates the result. The Task Assignee and the Ward Officer receive event notifications. The Ward Leader views every Group and Task of the ward, view only, and knows whether the Assignee has read, has handled and has replied to the citizen, and when the Environmental Company was notified. Every change has history.
+**FRs covered:** FR-31, FR-32, FR-33, FR-34, FR-35, FR-44, FR-45, FR-61, FR-62, FR-64.
 **NFRs:** NFR-6.
 **Owner:** A.
 **Notes:** this epic owns the catalogue of notification types, the wording, the notification list screens in the three clients, the FCM push job, the history screen and the Ward Leader screens. Writing notification rows and history events is in the story of each command in the other epics, through `core/notification` and `core/history`.
@@ -517,7 +521,7 @@ The system suggests the Lead Unit and the Supporting Units according to the rule
 | 3 | Epic 3, Epic 4; the Resident part of Epic 9 (Stories 9.1 to 9.3: FR-31, FR-32, FR-44) | Needs Reports from Epic 2 |
 | 4 | Epic 5, Epic 6; the routing part of Epic 12 (Stories 12.1 to 12.7: FR-57, FR-58, FR-59) | Needs Received Groups from Epic 4 |
 | 5 | Epic 7, Epic 8; Story 12.8 (FR-56) and the hazard part of Epic 12 (FR-51, FR-52, FR-53, FR-55); Epic 11; Story 9.4 | Needs Tasks from Epic 6. Story 12.8 and Story 9.4 are built after Story 8.6 |
-| 6 | The rest of Epic 9 (FR-33, FR-34, FR-35, FR-45, FR-61, FR-62); Epic 10 | Needs the data of every earlier epic |
+| 6 | The rest of Epic 9 (FR-33, FR-34, FR-35, FR-45, FR-61, FR-62, FR-64); Epic 10 | Needs the data of every earlier epic |
 
 **Known cross-dependencies.** Because epic numbers follow the business groups, not the order of work, there are four places where an epic needs an epic with a higher number:
 
@@ -1858,7 +1862,7 @@ So that the Tasks of the locked person are withdrawn and reassigned, not forgott
 
 **Acceptance Criteria:**
 
-**Given** a Task Assignee who is the Assignee or a Task Team member of n open Tasks
+**Given** a Task Assignee who is the Assignee of n open Tasks
 **When** the Admin opens that account's detail, or taps lock on the web
 **Then** the web shows the number n before the Admin confirms the lock
 **And** the number n counts Tasks in Assigned, Accepted, Submitted, Returned, On Hold, or Declined not yet reviewed
@@ -1879,9 +1883,9 @@ So that the Tasks of the locked person are withdrawn and reassigned, not forgott
 
 **Given** `modules/accounts` needs to count Tasks
 **When** the lock use case runs
-**Then** it reads `task`, `task_member` and `report_group` with SQL, and writes to no table of `core/lifecycle`
+**Then** it reads `task` and `report_group` with SQL, and writes to no table of `core/lifecycle`
 
-**Requirements:** FR-3 (locking a Task Assignee who still has open Tasks); AD-10, AD-27. Client: web. Extends the lock command of Story 1.5. The notification type is added to the `core/notification` enum; the wording and the notification list screen belong to Epic 9. Needs: Epic 6 (the `task` and `task_member` tables and the Assignee; the Task Team member part needs the story of FR-24), Epic 4 (the `ownerOfficer` column of `report_group`). Do after Epic 6, not in wave 2.
+**Requirements:** FR-3 (locking a Task Assignee who still has open Tasks); AD-10, AD-27. Client: web. Extends the lock command of Story 1.5. The notification type is added to the `core/notification` enum; the wording and the notification list screen belong to Epic 9. Needs: Epic 6 (the `task` table and the Assignee), Epic 4 (the `ownerOfficer` column of `report_group`). Do after Epic 6, not in wave 2.
 **To decide:** FR-34 does not list this notification among the events that notify the Owner Officer, although FR-3 requires it. The story adds the enum value of this new notification type; Epic 9 writes the wording.
 
 ## Epic 2: Submitting a Report
@@ -3494,7 +3498,7 @@ So that I know which work is late and needs intervention.
 **Given** a Group owned by A has several parallel Tasks
 **When** A opens the Group details (`GET /api/v1/officer/groups/:id`)
 **Then** each Task of the Group is one row: the Unit, the Lead Unit or Supporting Unit role, the Assignee, the status, the Deadline
-**And** from each row A can open `GET /api/v1/officer/tasks/:id`, which also includes the Task Team members if any
+**And** from each row A can open `GET /api/v1/officer/tasks/:id`
 
 **Given** a Task of a Group owned by Ward Officer B
 **When** A calls `GET /api/v1/officer/tasks/:id` with that id
@@ -3564,7 +3568,7 @@ So that the Deadline matches the real handling situation.
 **When** the Ward Officer chooses a new Deadline in the future and the web calls `POST /api/v1/officer/tasks/:id/change-deadline` with the new Deadline
 **Then** the `changeDeadline` command saves the new Deadline; the Task status does not change
 **And** there is a history event with scope `CASE` recording the actor, the time, the old Deadline and the new Deadline
-**And** the Assignee, and every Task Team member if any, each get exactly one notification row "Hạn chót đổi" (Deadline changed)
+**And** the Assignee gets exactly one notification row "Hạn chót đổi" (Deadline changed)
 
 **Given** a Task whose Deadline was just changed
 **When** the Ward Officer views the Task list of Story 5.3
@@ -3683,7 +3687,7 @@ So that my report has enough information and handling continues.
 
 ## Epic 6: Task assignment
 
-The Ward Officer assigns a Task with a Deadline to one Task Assignee or one Task Team, reassigns when the previous Task has closed, and withdraws with a reason.
+The Ward Officer assigns a Task with a Deadline to one Task Assignee, reassigns when the previous Task has closed, and withdraws with a reason.
 
 ### Story 6.1: Assign a Task to one Task Assignee
 
@@ -3776,7 +3780,6 @@ So that I assign quickly, within the prescribed time, and do not pile work on on
 **And** the response contains only the number, not the content of Tasks of Groups I do not own
 
 **Requirements:** FR-23; AD-2, AD-16; decision 15. Cut tier: Core. Needs: Story 6.1; `core/calendar` and `core/settings` from Epic 0 (Story 0.9); the setting-editing story of Epic 1 (for the criterion where a setting value changes).
-**To decide:** FR-23 says "the open Task count of each person" but does not say whether to count Tasks where the person is a member of a Task Team (Story 6.6). The story counts by Assignee; after Story 6.6 it also counts the Tasks where the person is a member, if that is decided.
 
 ### Story 6.3: Withdraw a Task
 
@@ -3914,45 +3917,6 @@ So that the work is not left unfinished when the previous person could not do it
 
 **Requirements:** FR-25; FR-33, FR-35; AD-7, AD-8. Cut tier: Core. Needs: Story 6.1, 6.2, 6.3, 6.4; the Declined branch can be verified after Story 7.7; the "Giao lại" button is on the Task row in the Group details (the screen of FR-22, Epic 5). Excludes: locking reassignment when the Group is a Hazard Group (Epic 12).
 
-### Story 6.6: Assign a Task to a Task Team
-
-As a Ward Officer,
-I want to assign a Task to several Task Assignees of the same Unit and choose a Team Lead,
-So that work needing several people still has exactly one Assignee who is responsible.
-
-**Acceptance Criteria:**
-
-**Given** the assignment form of Story 6.1 and a Unit with at least two Task Assignees who are not locked
-**When** I choose to assign to a Task Team, choose two or more members, choose exactly one Team Lead, then assign
-**Then** `assignTask` creates a Task at Assigned whose Assignee is the Team Lead
-**And** each member, including the Team Lead, has a row in the `task_member` table
-**And** the `task_member` table is created with Flyway in this story, its only write owner is `core/lifecycle`, and it has a unique constraint on the pair of Task and member
-
-**Given** the assignment to a Task Team has just finished
-**When** the DB is checked in the same transaction
-**Then** each Task Team member has exactly one notification row of type "có Nhiệm vụ mới" (there is a new Task) (FR-33)
-**And** the history event of the assignment records the ids of every member and the id of the Team Lead
-
-**Given** an assignment request to a Task Team with only one member, no Team Lead, more than one Team Lead, or a Team Lead who is not in the member list
-**When** the backend validates the request
-**Then** the backend returns 400 with `fields` and creates no Task
-
-**Given** an assignment request to a Task Team with a member who belongs to a Unit other than the Task's Unit, does not have the Task Assignee role, or is locked
-**When** the backend validates the request
-**Then** the backend returns 400 with `fields`
-**And** on the form, the member list contains only officers of the chosen Unit
-
-**Given** a Task assigned to a Task Team, at Assigned, Accepted or Returned
-**When** I withdraw the Task under Story 6.3
-**Then** each Task Team member gets a notification row of type "Nhiệm vụ bị thu hồi" (the Task was withdrawn)
-
-**Given** the Report Group needs two Units to handle it together
-**When** I assign
-**Then** I assign two parallel Tasks, one Unit per Task; a Task Team does not include people from two Units
-**And** the rules of Story 6.1 (Group status, Final Priority, Deadline, one open Task per Unit) apply in full
-
-**Requirements:** FR-24; FR-33, FR-35; AD-7, AD-8, AD-10. The notification type is added to the enum of `core/notification`; the wording belongs to Epic 9. Cut tier: Cut-4 (when cut, only assigning to one Task Assignee remains; dropped together with Story 7.8). Needs: Story 6.1, Story 6.3. The view-only right of a non-Team-Lead member on the mobile app is written in Story 7.8.
-
 ## Epic 7: Accepting or declining a Task
 
 The Task Assignee views their Tasks in the mobile app, accepts, or declines with a reason. The Ward Officer reviews the decline reason.
@@ -3991,7 +3955,7 @@ So that I know which work is waiting and which is overdue.
 **Then** the app shows an empty state or an error message with a retry button, not a blank screen
 **And** pulling down reloads the list
 
-**Requirements:** FR-42; AD-1, AD-2, AD-13; NFR-4, NFR-7. Cut tier: Core. Needs: Story 6.1 (the `task` table); Epic 1 (mobile app login); the mobile app shell from Story 0.14. Excludes: the overdue label and the labels from time-based jobs (Epic 11); Tasks of which I am only a Task Team member (Story 7.8).
+**Requirements:** FR-42; AD-1, AD-2, AD-13; NFR-4, NFR-7. Cut tier: Core. Needs: Story 6.1 (the `task` table); Epic 1 (mobile app login); the mobile app shell from Story 0.14. Excludes: the overdue label and the labels from time-based jobs (Epic 11).
 
 ### Story 7.2: View Task details
 
@@ -4027,7 +3991,7 @@ So that I decide whether to accept it and know where to go.
 **When** I call `GET /api/v1/assignee/tasks/:id`
 **Then** the backend returns 404
 
-**Requirements:** FR-42; AD-2, AD-14, AD-20; NFR-4. Cut tier: Core. Needs: Story 7.1; Story 6.4 (Lead Unit or Supporting Unit role); the story of FR-20 in Epic 5 for the Field Verification criterion (FR-20 is Cut-6; when cut, drop that criterion). The two remaining items of the details per FR-42 are written in the stories that have the data: the reasons for the returns (Story 8.5); the Task Team members (Story 7.8). The map is written in Story 7.3, the Read milestone in Story 7.4. Excludes: the "Báo chất thải nguy hại" (Report hazardous waste) button and the On Hold screen (Epic 12).
+**Requirements:** FR-42; AD-2, AD-14, AD-20; NFR-4. Cut tier: Core. Needs: Story 7.1; Story 6.4 (Lead Unit or Supporting Unit role); the story of FR-20 in Epic 5 for the Field Verification criterion (FR-20 is Cut-6; when cut, drop that criterion). The two remaining items of the details per FR-42 are written in the stories that have the data: the reasons for the returns (Story 8.5); the Companions of the latest submission (Story 8.8). The map is written in Story 7.3, the Read milestone in Story 7.4. Excludes: the "Báo chất thải nguy hại" (Report hazardous waste) button and the On Hold screen (Epic 12).
 **To decide:** (1) AD-2 says "Group content is only available while the Task is open" as an assumption of the architecture; FR-42 and NFR-4 do not state this limit. The story follows AD-2: a closed Task (including Approved) no longer returns images, description or location. (2) FR-42 lists "location, description, Category" in the singular, while a Group can have several Reports. The story shows them per Report of the Group, with the Representative Report first.
 
 ### Story 7.3: View the Task location on a map
@@ -4206,42 +4170,9 @@ So that I reassign to someone else or require the Assignee to continue.
 
 **Requirements:** FR-28; FR-32, FR-33, FR-35; AD-2, AD-4, AD-7, AD-9, AD-10; PRD §4.1 (Declined to Accepted; Declined closes). The `task` table gets a review result column and a review time column; the "đang mở" (open) column is updated by lifecycle accordingly. Cut tier: Core. The notification type is added to the enum of `core/notification`; the wording belongs to Epic 9. Needs: Story 7.6; Story 6.5 (the reassign step). Excludes: locking "không chấp nhận" (do not accept) when the Group is a Hazard Group (Epic 12). The case where accepting the reason moves the Group to Completed is written in Story 8.6.
 
-### Story 7.8: A Task Team member views the Task in view-only mode
-
-As a Task Team member who is not the Team Lead,
-I want to view my team's Task on the mobile app,
-So that I know the work without acting in place of the Team Lead.
-
-**Acceptance Criteria:**
-
-**Given** a Task assigned to a Task Team of which I am a member, not the Team Lead
-**When** I open the Task list and details on the mobile app
-**Then** the Task is in my `GET /api/v1/assignee/tasks`, and `GET /api/v1/assignee/tasks/:id` returns the same content as for the Assignee
-**And** the details show the list of Task Team members, with the Team Lead marked
-**And** the screen has no accept or decline button
-
-**Given** I am a member who is not the Team Lead and `task.readAt` is still empty
-**When** the app calls `POST /api/v1/assignee/tasks/:id/read` when I open the details
-**Then** the backend returns success but `task.readAt` stays empty and there is no history event
-**And** when the Team Lead opens the details, `task.readAt` is written as in Story 7.4
-
-**Given** I am a member who is not the Team Lead of a Task at Assigned
-**When** I call `POST /api/v1/assignee/tasks/:id/accept` or `POST /api/v1/assignee/tasks/:id/decline`
-**Then** the backend returns 403 and the Task stays at Assigned
-
-**Given** the Team Lead has declined the Task and the Ward Officer reviews the reason under Story 7.7
-**When** the `reviewDecline` command finishes
-**Then** each Task Team member gets exactly one notification row of type "kết quả xét lý do từ chối" (the result of the decline reason review) (FR-33)
-
-**Given** a Task of a Task Team of which I am not a member
-**When** I call `GET /api/v1/assignee/tasks/:id`
-**Then** the backend returns 404, even if I have the same Handling Unit as that team
-
-**Requirements:** FR-42 (the Task Team member part), FR-24, FR-33, FR-62; AD-2, AD-20. Cut tier: FR-42 is Core, but this story only makes sense when FR-24 exists (Cut-4); dropped together with Story 6.6 at cut step 4. Needs: Story 6.6, Story 7.2, 7.4, 7.5, 7.6, 7.7. Excludes: the "Báo chất thải nguy hại" (Report hazardous waste) button for every member (Epic 12).
-
 ## Epic 8: Acceptance
 
-The Task Assignee submits Evidence with images taken directly at the site. The Ward Officer compares the before and after images, records the Field Inspection, then approves or returns. When every Task is done, the Group goes to Completed.
+The Task Assignee submits Evidence with images taken directly at the site, and records Companions if any. The Ward Officer compares the before and after images, records the Field Inspection, then approves or returns. When every Task is done, the Group goes to Completed.
 
 ### Story 8.1: Submit Evidence with live-captured images
 
@@ -4292,9 +4223,8 @@ So that the Ward Officer has a basis for Acceptance of the work I did.
 **Given** the id of a Task of which I am not the Assignee
 **When** I call the submit Evidence command
 **Then** the backend returns 404
-**And** if I am a Task Team member but not the Team Lead (when Story 6.6 exists) the backend returns 403
 
-**Requirements:** FR-29; FR-34, FR-35, FR-62 (Handled milestone); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (2 MB compression); A4. Cut tier: Core. Needs: Story 7.5 (Task at Accepted) and the details screen of Story 7.2; `Idempotency-Key` from Story 0.8; the mobile app client shell and camera from Story 0.14; `/uploads`, `/files` and the `image` table (which already has the columns for source, capture time and coordinates) from Story 0.10; the Returned branch can be verified after the story that returns a Task in this epic. The notification type "Evidence submitted" (`EVIDENCE_SUBMITTED`) is added to the enum of `core/notification`; the wording belongs to Epic 9. Excludes: blocking submission when the Task is at On Hold (Epic 12).
+**Requirements:** FR-29; FR-34, FR-35, FR-62 (Handled milestone); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (2 MB compression); A4. Cut tier: Core. Needs: Story 7.5 (Task at Accepted) and the details screen of Story 7.2; `Idempotency-Key` from Story 0.8; the mobile app client shell and camera from Story 0.14; `/uploads`, `/files` and the `image` table (which already has the columns for source, capture time and coordinates) from Story 0.10; the Returned branch can be verified after the story that returns a Task in this epic. The notification type "Evidence submitted" (`EVIDENCE_SUBMITTED`) is added to the enum of `core/notification`; the wording belongs to Epic 9. Excludes: blocking submission when the Task is at On Hold (Epic 12); choosing Companions (Story 8.8).
 
 ### Story 8.2: Keep an Evidence draft and resubmit when the network is lost
 
@@ -4433,7 +4363,6 @@ So that the Assignee knows what more to do and then resubmits.
 **When** the DB is checked in the same transaction
 **Then** there is a history event with scope `CASE` recording the Task from Submitted to Returned, the actor is the Ward Officer; the payload does not contain the wording of the reason
 **And** the Assignee has exactly one notification row of type "Nhiệm vụ bị trả lại" (the Task was returned), pointing to the Task; the reason is read at display time (FR-33)
-**And** when the Task is assigned to a Task Team (Story 6.6), each member gets one notification row of the same type
 
 **Given** a return request with no reason or a reason of only whitespace
 **When** the backend validates the request
@@ -4553,9 +4482,48 @@ So that the Acceptance decision has a basis from the field.
 **Requirements:** FR-30; AD-2, AD-14, AD-25; NFR-7 (usable on a phone browser, `capture`), NFR-10 (2 MB compression); decision 19. Cut tier: Core. The `evidence` table gets a Field Inspection note column, and a junction table `evidence_check_image` (an `evidence` row, an image, an order) to attach Field Inspection images; the images use the `image` table from Story 0.10. Needs: Story 8.4, Story 8.5.
 **To decide:** (1) FR-30 does not say whether a Field Inspection image must carry a location (unlike FR-52 and FR-55, which state "with time and location"). The story saves the location when the browser provides it, and does not block when it is missing. (2) FR-42 does not list the Field Inspection result in the Task details of the Task Assignee, only the return reasons. The story does not return the Field Inspection result to the mobile app.
 
+### Story 8.8: Record Companions when submitting Evidence
+
+As an Assignee,
+I want to record the colleagues who went to the site with me when I submit Evidence,
+So that the Ward Officer knows who was there, and those people are notified if the Task moves to On Hold.
+
+**Acceptance Criteria:**
+
+**Given** the Evidence submission form of Story 8.1
+**When** I open the "Người đi cùng" (Companions) field
+**Then** the list contains only Task Assignees of the same Unit as the Task who are not locked, except myself
+**And** this field is optional; several people can be selected
+
+**Given** I select n people (n ≥ 0) and then submit
+**When** the app calls `POST /api/v1/assignee/tasks/:id/evidence` with `companionIds`
+**Then** in the same transaction as Story 8.1, `modules/acceptance` writes one `evidence_companion` row per person, linked to the new `evidence` row
+**And** the `evidence_companion` table is created with Flyway in this story; its only write owner is `modules/acceptance`; there is a unique key on the pair (Evidence, person)
+**And** the history event of the submission records the ids of the Companions; the Companions receive no notification
+
+**Given** `companionIds` contains a person of another Unit, a person who is not a Task Assignee, a locked account, a duplicate, or myself
+**When** the backend validates the request
+**Then** the backend returns 400 with `fields` and writes nothing
+
+**Given** the Task is returned, then resubmitted with a different list
+**Then** the new submission has its own list; the list of the previous submission is still kept in the history
+
+**Given** the Task already has Evidence
+**When** the Ward Officer opens the Task details on the web (Story 5.3) or the Acceptance screen (Story 8.3), or the Assignee opens the details on the app (Story 7.2)
+**Then** they see the Companions of the latest submission; when there is no one, this field is not shown
+
+**Given** I am only a Companion of a Task
+**When** I call `GET /api/v1/assignee/tasks` or `GET /api/v1/assignee/tasks/:id`
+**Then** the Task is not in the list; calling the details returns 404
+
+**Given** the app resends with the same `Idempotency-Key`
+**Then** there is no second `evidence_companion` row
+
+**Requirements:** FR-24; FR-29, FR-35, FR-42; NFR-4; AD-19, AD-25. Cut tier: Cut-4 (when cut, the submission form has no Companions field). Needs: Story 8.1, 8.3, 5.3, 7.2. Excludes: the On Hold notification for Companions (Story 12.9).
+
 ## Epic 9: Tracking and notifications
 
-The Resident views the progress of their Reports, reads notifications in the Mini App and rates the result. The Task Assignee and the Ward Officer receive event notifications. The Ward Leader views every Group and Task of the ward, view only, and knows whether the Assignee has read, has handled and has replied to the citizen. Every change has history.
+The Resident views the progress of their Reports, reads notifications in the Mini App and rates the result. The Task Assignee and the Ward Officer receive event notifications. The Ward Leader views every Group and Task of the ward, view only, and knows whether the Assignee has read, has handled and has replied to the citizen, and when the Environmental Company was notified. Every change has history.
 
 This epic is built in two halves. Stories 9.1 to 9.3 are the Resident part, need only Epic 0 and Epic 2, and are built in wave 3. Story 9.4 onward needs the business epics, listed in the "Requirements" line of each story; Story 9.4 is built in wave 5. Inserting notification rows and writing history events happens in the story of each command in the other epics. This epic holds the notification type catalog, the wording, the screens, the push job, the history screen and the Ward Leader screens.
 
@@ -4767,7 +4735,7 @@ So that I do not miss work when the push notification does not arrive.
 
 **Acceptance Criteria:**
 
-**Given** a Task Assignee who is the Assignee of one Task and a Task Team member of another Task
+**Given** a Task Assignee who is the Assignee of two Tasks
 **When** they open the "Thông báo" (Notifications) screen on the mobile app (`GET /assignee/notifications`)
 **Then** the list shows the notifications of both Tasks, the newest first, each item has the title, the content built per Story 9.1, the time and the read or unread mark
 **And** the list returns a `PageResult`
@@ -4775,7 +4743,7 @@ So that I do not miss work when the push notification does not arrive.
 **Given** the notifications `TASK_RETURNED`, `TASK_CANCELLED` and `TASK_DECLINE_REVIEWED`
 **When** viewing the list
 **Then** the returned item and the withdrawn item come with the reason read from the Task; the review result item states whether the decline reason was accepted or not
-**And** `TASK_ON_HOLD` states to stop handling, not to touch the waste, and to leave the site
+**And** `TASK_ON_HOLD` states to stop handling, not to touch the waste, and to leave the site; if the Task belongs to the Pilot Domain, it adds the sentence "Gọi ngay cho đơn vị đang dọn để dừng lại" (Call the unit that is cleaning now to stop it) (this sentence is Core and needs no phone number; Story 9.15 adds the number)
 **And** the remaining types for the Task Assignee (`TASK_ASSIGNED`, `TASK_DUE_SOON`, `TASK_DEADLINE_CHANGED`, `TASK_UNREAD_REMINDER`, `TASK_RESUMED`) have a title and content in the `/assignee` prefix
 
 **Given** there are unread notifications
@@ -5116,9 +5084,10 @@ So that no event is missed or sent to the wrong person when the epics are put to
 **Then** in turn: only the Submitter of that Report has `SUPPLEMENT_REQUESTED`; every Submitter has `HAZARD_ADVISORY`; the Submitter of the merged Report has `HAZARD_ADVISORY`; the Submitters who were warned have `HAZARD_ADVISORY_RETRACTED`
 **And** no Submitter has a new row when the Flag is at Pending or when a Pending Flag is removed
 
-**Given** a Task assigned to a Task Team consisting of a Team Lead and two members
+**Given** a Task with an Assignee, whose latest Evidence submission records two Companions (Story 8.8)
 **When** running `assignTask`, `reviewDecline` (both results), `returnTask`, `changeDeadline`, `cancelTask`, the due-soon reminder, moving to On Hold, returning after the Flag is removed
-**Then** the Assignee and each member have exactly one row of the corresponding type for each command: `TASK_ASSIGNED`, `TASK_DECLINE_REVIEWED`, `TASK_RETURNED`, `TASK_DEADLINE_CHANGED`, `TASK_CANCELLED`, `TASK_DUE_SOON`, `TASK_ON_HOLD`, `TASK_RESUMED`
+**Then** the Assignee has exactly one row of the corresponding type for each command: `TASK_ASSIGNED`, `TASK_DECLINE_REVIEWED`, `TASK_RETURNED`, `TASK_DEADLINE_CHANGED`, `TASK_CANCELLED`, `TASK_DUE_SOON`, `TASK_ON_HOLD`, `TASK_RESUMED`
+**And** each Companion has only `TASK_ON_HOLD_COMPANION`, one row when the Task moves to On Hold; no row of any other type
 **And** the unread reminder inserts `TASK_UNREAD_REMINDER` only for the Assignee
 **And** a Task withdrawn automatically when a Flag is confirmed also inserts `TASK_CANCELLED`
 
@@ -5182,6 +5151,74 @@ So that the ward knows how satisfied I am.
 **And** a Ward Officer who does not own that Group receives 404
 
 **Requirements:** FR-45; AD-2, AD-8, AD-25 (uses `assertGroupState`). Cut tier: Cut-5. Needs: Story 9.2, Epic 8 (Completed), Epic 5 (the Ward Officer's Group details). Creates the `rating` table (unique Report id, number of stars, time); the table is written by `modules/tracking`. The average score in the statistics belongs to Epic 10 (FR-37).
+
+### Story 9.15: Call the Environmental Company and record the notified milestone on the mobile app
+
+As the Assignee of a waste cleanup Task,
+I want to call the Environmental Company straight from the app and record when I notified them,
+So that the Admin can track progress without me noting the time myself.
+
+**Acceptance Criteria:**
+
+**Given** the enum of `core/settings`
+**Then** there is the key `ENV_COMPANY_PHONE`, of phone number type, empty by default; the Admin edits it on the screen of Story 1.13
+**And** the `/config` projection for `TASK_ASSIGNEE` has this number, or `null` when it is empty
+
+**Given** a Task of mine at Accepted or Returned, in a Group of the Pilot Domain, and the configuration has a number
+**When** I open the details on the app
+**Then** there is the button "Gọi Công ty môi trường" (Call the Environmental Company); pressing it makes the app open the dialer through `tel:`
+**And** the app does not request the phone call permission and does not call the backend
+
+**Given** I have just pressed call
+**When** the app returns to the foreground
+**Then** the app asks "Đã báo được chưa?" (Have you notified them?)
+**And** choosing "Đã báo" (Notified): the app opens the milestone form with the channel "gọi điện" (phone call) prefilled
+**And** choosing "Chưa" (Not yet): the app closes the dialog and records nothing
+
+**Given** a Task as above, even when the configuration has no number
+**When** I press "Ghi đã báo" (Record notified), choose the channel (phone call, in person, written document), optionally add a note, then save
+**Then** the app calls `POST /api/v1/assignee/tasks/:id/env-company-notices`
+**And** `modules/tracking` writes one `env_company_notice` row: the time taken from the server clock, the channel, the note, the person who recorded it
+**And** there is one history event; nobody receives a notification
+
+**Given** the Task already has one record
+**When** I record again
+**Then** there is one more new row; the details on the app show the latest one; there is no route to edit or delete
+
+**Given** the Task is not at Accepted or Returned
+**When** the command is called
+**Then** the backend returns 409 `INVALID_STATE`; the app does not show the two buttons
+**And** for a Task in another Domain, the backend returns 409 `NOT_APPLICABLE`
+**And** a caller who is not the Assignee (including a Companion) receives 404
+**And** a wrong channel or a note that is too long receives 400 with `fields`
+
+**Given** the configuration has a number and the Task belongs to the Pilot Domain
+**When** the system builds the `TASK_ON_HOLD` content (Story 9.6)
+**Then** the sentence "Gọi ngay cho đơn vị đang dọn để dừng lại" (Call the unit that is cleaning now to stop it) includes that number
+
+**Requirements:** FR-64; FR-33, FR-35, FR-62; NFR-4; AD-2, AD-16, AD-20, AD-25 (uses `assertTaskState`). Cut tier: Cut-4. Needs: Story 1.13, 7.2, 7.5, 8.5. Excludes: display on the web (Story 9.16); the call button on the On Hold red band (Story 12.10).
+
+### Story 9.16: View the Environmental Company notified milestone on the web
+
+As an Admin, a Ward Officer or a Ward Leader,
+I want to see when the Assignee notified the Environmental Company,
+So that I can track waste cleanup progress without calling to ask.
+
+**Acceptance Criteria:**
+
+**Given** a Task with an Assignee, in a Group of the Pilot Domain
+**When** viewing the Task list and the Group details on the web (Story 9.10)
+**Then** next to the Read milestone and the Handled milestone there is the item "Đã báo Công ty môi trường" (Environmental Company notified), with the time, channel and note of the latest record
+**And** when there is no record yet, the item shows "—"
+
+**Given** a Task in another Domain, or an off-system coordination Task
+**Then** this item is not shown
+
+**Given** the routes `/officer/tasks`, `/admin/tasks` and the Ward Leader's route
+**Then** this item uses the same viewing scope as Story 9.10 and 9.11
+**And** there is no filter by this item and no edit button; every record is in the history (Story 9.9)
+
+**Requirements:** FR-64, FR-62; NFR-4; AD-2, AD-20. Cut tier: Cut-4. Needs: Story 9.10, 9.11, 9.15.
 
 ## Epic 10: Hotspot map, dashboard and statistics
 
@@ -5432,7 +5469,7 @@ So that I know where the alerts come from and whether they are handled fast or s
 
 **Given** the Hazard Flags in the selected time range
 **When** the dashboard is viewed
-**Then** there is the number of Flags by each source: AI Module; Task Assignee (including the Assignee and Task Team members); Ward Officer; Grouping
+**Then** there is the number of Flags by each source: AI Module; Task Assignee (the Assignee); Ward Officer; Grouping
 **And** there is the number of Flags by outcome: confirmed, removed
 
 **Given** a Flag that is attached, removed, and then attached again due to a new source
@@ -5528,7 +5565,7 @@ Every job in this epic uses the `jobs/` skeleton of Story 0.11: scan the DB stat
 
 ### Story 11.1: Remind about nearly-overdue Tasks
 
-As an Assignee or a Task Team member,
+As an Assignee,
 I want to be reminded when a Task is 24 hours from its Deadline,
 So that I handle it before it becomes overdue.
 
@@ -5537,7 +5574,7 @@ So that I handle it before it becomes overdue.
 **Given** a Task at Accepted of an in-system Unit, 23 hours from the Deadline and not yet reminded for this Deadline
 **When** the "nhắc sắp quá hạn" ("nearly-overdue reminder") job runs
 **Then** the job calls the `markReminderSent` command (nearly-overdue kind) in a separate transaction for that Task
-**And** the command writes the reminded Deadline value onto the Task, inserts one `TASK_DUE_SOON` row for the Assignee and for each Task Team member, and records a history event with actor `SYSTEM`
+**And** the command writes the reminded Deadline value onto the Task, inserts one `TASK_DUE_SOON` row only for the Assignee, and records a history event with actor `SYSTEM`
 **And** the notification is sent by the push job through FCM and appears in the notification list of the mobile app
 
 **Given** a Task already reminded for the current Deadline
@@ -5627,7 +5664,7 @@ So that I do not miss new work.
 **When** the "nhắc Nhiệm vụ chưa đọc" ("unread Task reminder") job runs
 **Then** the job calls `markReminderSent` (unread kind) in a separate transaction
 **And** the command writes the unread-reminded time onto the Task, inserts one `TASK_UNREAD_REMINDER` row for the Assignee only, and records a history event with actor `SYSTEM`
-**And** the Task Team members and the Owner Officer receive no notification
+**And** the Owner Officer receives no notification
 **And** the notification is pushed through FCM and appears in the notification list of the mobile app
 
 **Given** a Read Deadline of 4 hours by default, set in a setting
@@ -5978,13 +6015,13 @@ So that the Ward Police's work is still in the Group's record even though they d
 
 **Given** a Group at Received or In Progress that I own, with a Final Priority, and an `EXTERNAL` Unit (default Ward Police) with no open Task in the Group
 **When** I assign a Task to that Unit on the web (`assignTask`)
-**Then** the Task is at Assigned, with no Assignee, no Task Team members, and is not the Lead Unit
+**Then** the Task is at Assigned, with no Assignee, and is not the Lead Unit
 **And** the Unit's `EXTERNAL` mode is copied onto the Task at creation
 **And** the Deadline is prefilled as in FR-23: 10 working days from the assign time, or 1 working day if the Final Priority is High; the two marks are set in a setting; computed with `core/calendar`; editable
 **And** no notification row is inserted; the command records a history event
 
 **Given** the assign command to an `EXTERNAL` Unit
-**When** the request has an Assignee, has Task Team members, or sets the Task as lead
+**When** the request has an Assignee, or sets the Task as lead
 **Then** the backend returns 400 and creates no Task
 **And** a missing Deadline or a Deadline in the past returns 400
 **And** a Unit that already has an open Task in the Group returns 409 with code `ALREADY_EXISTS`
@@ -6075,7 +6112,7 @@ So that I assign work in parallel to the right units without having to remember 
 
 **Given** I have finished selecting units
 **When** I click assign
-**Then** the web opens the Task assign step in turn for each selected unit, prefilled with the Unit and the lead or supporting role: the step of FR-23 or FR-24 for an `IN_SYSTEM` Unit, the step of Story 12.4 for an `EXTERNAL` Unit
+**Then** the web opens the Task assign step in turn for each selected unit, prefilled with the Unit and the lead or supporting role: the step of FR-23 for an `IN_SYSTEM` Unit, the step of Story 12.4 for an `EXTERNAL` Unit
 **And** each Task is created by a separate `assignTask` call; skipping or an error on one unit does not cancel the Tasks already created for other units
 
 **Given** Tasks have been created for the Group
@@ -6093,7 +6130,7 @@ So that I assign work in parallel to the right units without having to remember 
 **Then** they see the same content, with no button to drop, add, change the lead, or assign
 **And** a Ward Officer who does not own the Group calling the Group details GET gets 404
 
-**Requirements:** FR-58, FR-23, FR-24, FR-59, FR-35, FR-38 (SM-R6); AD-18. Needs: Story 12.3, Story 12.4; Epic 5 (Group details); Epic 6 (Task assign step, `assignTask`).
+**Requirements:** FR-58, FR-23, FR-59, FR-35, FR-38 (SM-R6); AD-18. Needs: Story 12.3, Story 12.4; Epic 5 (Group details); Epic 6 (Task assign step, `assignTask`).
 **To decide:** FR-58 says "the Suggestion and the final unit list are stored separately"; AD-18 says the final list is not stored separately but is the set of Units of the Tasks created. The story reads it as: stored separately means they do not overwrite each other, and no table is added for the click of assign. If the list must be stored at the moment of clicking assign (including dropped units), a write command is needed.
 
 ### Story 12.7: Owner Officer edits the Category
@@ -6183,7 +6220,7 @@ So that handling stops and no one has to clean it up themselves.
 
 **Acceptance Criteria:**
 
-**Given** a Task at Assigned, Accepted or Returned where I am the Assignee or a Task Team member, and the Group has no Flag
+**Given** a Task at Assigned, Accepted or Returned where I am the Assignee, and the Group has no Flag
 **When** I tap "Báo chất thải nguy hại" ("Report hazardous waste") on the mobile app, take at least one photo in the app, enter a note and send (`raiseHazard`, `POST /api/v1/assignee/tasks/:id/report-hazard`, with `Idempotency-Key`)
 **Then** the Group has one `hazard_flag` row at `PENDING` and one `hazard_source` row recording the source Task Assignee, the reporter, the Task, the note, the photos and the time; the two tables are written by `core/lifecycle`
 **And** every Task of an `IN_SYSTEM` Unit in the Group at Assigned, Accepted, Submitted or Returned moves to On Hold, and the status before the pause is stored on the Task
@@ -6192,7 +6229,9 @@ So that handling stops and no one has to clean it up themselves.
 
 **Given** the command above has finished
 **When** the notifications and the history are viewed
-**Then** the Assignee and every Task Team member of each Task that just moved to On Hold receive one notification row each of the kind "Nhiệm vụ chuyển On Hold" ("Task moved to On Hold"), pushed through FCM with high priority and a fixed safe title; content: stop handling, do not touch the waste, leave the site
+**Then** the Assignee of each Task that just moved to On Hold receives one notification row of the kind "Nhiệm vụ chuyển On Hold" ("Task moved to On Hold", `TASK_ON_HOLD`), pushed through FCM with high priority and a fixed safe title; content: stop handling, do not touch the waste, leave the site
+**And** each Companion of the latest submission (Story 8.8) of that Task receives one `TASK_ON_HOLD_COMPANION` row, with the same high priority, title and content
+**And** tapping a `TASK_ON_HOLD_COMPANION` notification (a push notification or an item in the list) opens the notification content, not the Task
 **And** the Submitters receive no notification
 **And** the history records the Flag moving to Pending with its source, and each Task moving to On Hold, with the reporter as actor
 **And** the Group's Routing Suggestion is recomputed
@@ -6200,7 +6239,6 @@ So that handling stops and no one has to clean it up themselves.
 **Given** the reporter is the Assignee and the Task has no Read milestone
 **When** the command runs
 **Then** the Read milestone is recorded at that time
-**And** if the reporter is a member who is not the Team Lead, the Read milestone is not recorded
 
 **Given** the hazardous waste report request
 **When** there is no photo, no note, or a photo whose source is not `CAMERA`
@@ -6220,14 +6258,14 @@ So that handling stops and no one has to clean it up themselves.
 **Given** the hazardous waste report route
 **When** the Task is at Submitted, Declined, Approved, Cancelled or On Hold
 **Then** the backend returns 409 with code `INVALID_STATE`
-**And** a caller who is not the Assignee or a Task Team member of the Task gets 404
+**And** a caller who is not the Assignee of the Task, including a Companion, gets 404
 
 **Given** the Task details on the mobile app
 **When** the Task is at Assigned, Accepted or Returned
-**Then** the "Báo chất thải nguy hại" button shows for the Assignee and every member; for a member who is not the Team Lead this is the only action button
+**Then** the "Báo chất thải nguy hại" button shows only for the Assignee
 **And** when sending fails because the network is lost, the app shows an error and lets the user resend with the same key
 
-**Requirements:** FR-51 (source 2), FR-53, FR-33, FR-42, FR-62, FR-35; AD-7, AD-8, AD-10, AD-14, AD-19, AD-20. This story creates by Flyway the tables `hazard_flag` (Group, status, time; a unique index of one Flag per Group) and `hazard_source` (source, reporter, Task, note, photo, time), adds to `task` the column of the status before pausing, and adds the On Hold status to the transition table of `task` (Epic 6 does not have it yet). The notification kind is added to the enum of `core/notification`; the wording belongs to Epic 9. Needs: Story 12.3; Story 0.11 (notification skeleton, FCM); Story 0.14 (mobile app receiving push); Epic 6; Epic 7 (the Task details screen on the mobile app).
+**Requirements:** FR-51 (source 2), FR-53, FR-33, FR-24 (notification for Companions), FR-42, FR-62, FR-35; AD-7, AD-8, AD-10, AD-14, AD-19, AD-20. This story creates by Flyway the tables `hazard_flag` (Group, status, time; a unique index of one Flag per Group) and `hazard_source` (source, reporter, Task, note, photo, time), adds to `task` the column of the status before pausing, and adds the On Hold status to the transition table of `task` (Epic 6 does not have it yet). The notification kind is added to the enum of `core/notification`; the wording belongs to Epic 9. Needs: Story 12.3; Story 0.11 (notification skeleton, FCM); Story 0.14 (mobile app receiving push); Epic 6; Epic 7 (the Task details screen on the mobile app); Story 8.8 for the Companion branch (dropped together when the team applies cut step 4).
 
 ### Story 12.10: An On Hold Task is locked from actions and shows a stop-handling warning
 
@@ -6251,15 +6289,20 @@ So that I leave the site and do not touch the waste.
 **When** the Ward Officer withdraws it with a reason (`cancelTask`)
 **Then** the Task moves to Cancelled (FR-43)
 **And** this story adds On Hold to the source status set of `cancelTask` (Story 6.3 only has Assigned, Accepted, Returned); a Submitted Task that is not On Hold still returns 409 "Phải Nghiệm thu trước" ("Must be accepted first")
-**And** the Assignee and the Task Team members receive the withdrawal notification with the reason
+**And** the Assignee receives the withdrawal notification with the reason
 **And** the `settleGroup` call is then the last open Task
 **And** this On Hold to Cancelled transition is also the one Story 12.15 uses when confirming the Flag (automatic withdrawal)
 
-**Given** an Assignee or a member opens a Task at On Hold on the mobile app
+**Given** the Assignee opens a Task at On Hold on the mobile app
 **When** they view the details
 **Then** the screen shows the red warning "Dừng xử lý, không tiếp xúc chất thải" ("Stop handling, do not touch the waste")
 **And** there is no accept, decline, submit Evidence or "Báo chất thải nguy hại" button
 **And** tapping the "Nhiệm vụ chuyển On Hold" notification opens this Task directly
+
+**Given** a Task at On Hold that belongs to the Pilot Domain
+**When** the Assignee views the details on the mobile app
+**Then** the red warning adds the sentence "Gọi ngay cho đơn vị đang dọn để dừng lại" ("Call the unit that is cleaning now to stop it")
+**And** once Story 9.15 exists and the configuration has a number, the red band adds the button "Gọi Công ty môi trường" ("Call the Environmental Company"); calling from there, the app does not ask "Đã báo được chưa?" ("Have you notified them?") and records no milestone
 
 **Given** the mobile app's resend queue still holds an Evidence draft of a Task that has moved to On Hold or Cancelled
 **When** the queue sends the draft and receives 409
@@ -6269,7 +6312,7 @@ So that I leave the site and do not touch the waste.
 **When** the Task list of the Ward Officer on the web and of the Task Assignee on the mobile app is viewed
 **Then** the Task does not carry the overdue label (FR-53: the Deadline stops counting, no reminder, not overdue)
 
-**Requirements:** FR-53, FR-42, FR-43, FR-33; AD-19. The On Hold status is added by Epic 12 to the transition table of `cancelTask`. Needs: Story 12.9; Story 6.3 (`cancelTask`); Epic 7 (`acceptTask`, `declineTask`); Epic 8 (`submitEvidence`, `approveTask`, `returnTask`).
+**Requirements:** FR-53, FR-42, FR-43, FR-33, FR-64 (call button on the red band); AD-19. The On Hold status is added by Epic 12 to the transition table of `cancelTask`. Needs: Story 12.9; Story 6.3 (`cancelTask`); Epic 7 (`acceptTask`, `declineTask`); Epic 8 (`submitEvidence`, `approveTask`, `returnTask`); Story 9.15 for the call button (Cut-4; when cut, the red band keeps only the sentence "Gọi ngay…").
 
 ### Story 12.11: Red Alert on the web for the Admin and the Owner Officer
 
@@ -6328,7 +6371,7 @@ So that I am warned before anyone is assigned to clean it up.
 
 **Given** an AI result that arrives after the Group has been Received or In Progress and the Group has open Tasks
 **When** `applyAnalysis` creates the Flag
-**Then** the Tasks move to On Hold and the Assignees and members are notified, as in Story 12.9
+**Then** the Tasks move to On Hold; the Assignees and Companions are notified as in Story 12.9
 
 **Given** the Report's current Group is at Completed, Closed or Rejected
 **When** `applyAnalysis` runs with the label "nguy hại" or "y tế"
@@ -6404,7 +6447,7 @@ So that no one can bypass the lock without confirming or removing the Flag.
 **Acceptance Criteria:**
 
 **Given** a Group with a Flag at Pending or Confirmed
-**When** the Owner Officer assigns or reassigns a Task to an `IN_SYSTEM` Unit (`assignTask`, for FR-23, FR-24 and FR-25 alike)
+**When** the Owner Officer assigns or reassigns a Task to an `IN_SYSTEM` Unit (`assignTask`, for FR-23 and FR-25 alike)
 **Then** the backend returns 409 with code `HAZARD_LOCKED` and creates no Task
 **And** on the web the assign button is locked and shows the reason "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn" ("Signs of hazardous waste: the ward coordinates with the competent Unit, staff do not clean up themselves")
 
@@ -6437,8 +6480,8 @@ So that no one can bypass the lock without confirming or removing the Flag.
 **Then** the commands run under the regular rules
 **And** while the Flag is at Pending or Confirmed, no parameter and no role can skip the check; an `ADMIN` calling assign Task still gets 403
 
-**Requirements:** FR-53, FR-23, FR-24, FR-25, FR-28, FR-17, FR-15, FR-56, FR-30; AD-7 (rule 3: one rejection test per condition). The criterion about Flagged Images is dropped if the team applies cut step 2. Needs: Story 12.8, Story 12.9; Epic 4 (`rejectReport`, `decideFlaggedImage`); Epic 6 (`assignTask`); Epic 7 (`reviewDecline`); Epic 3 for image labels.
-**To decide:** (1) Does the assignment lock apply to `EXTERNAL` Units? FR-53 calls it the "internal assignment lock" and only cites FR-23, FR-24, FR-25; the story does not lock the assignment of off-system coordination Tasks. (2) The default rule "Hazard Flag to Health Station" suggests an `IN_SYSTEM` Unit exactly when the assignment lock is closed. The story still shows the suggestion but it cannot be assigned; the ward or the team must settle the mode of the Health Station or drop this rule.
+**Requirements:** FR-53, FR-23, FR-25, FR-28, FR-17, FR-15, FR-56, FR-30; AD-7 (rule 3: one rejection test per condition). The criterion about Flagged Images is dropped if the team applies cut step 2. Needs: Story 12.8, Story 12.9; Epic 4 (`rejectReport`, `decideFlaggedImage`); Epic 6 (`assignTask`); Epic 7 (`reviewDecline`); Epic 3 for image labels.
+**To decide:** (1) Does the assignment lock apply to `EXTERNAL` Units? FR-53 calls it the "internal assignment lock" and only cites FR-23, FR-25; the story does not lock the assignment of off-system coordination Tasks. (2) The default rule "Hazard Flag to Health Station" suggests an `IN_SYSTEM` Unit exactly when the assignment lock is closed. The story still shows the suggestion but it cannot be assigned; the ward or the team must settle the mode of the Health Station or drop this rule.
 
 ### Story 12.15: Confirm a Hazard Flag
 
@@ -6460,7 +6503,7 @@ So that the paused Tasks are withdrawn and the Submitters are warned.
 **When** the notifications and the history are viewed
 **Then** each Submitter in the Group receives exactly one notification of the kind "Cờ nguy hại Đã xác nhận" ("Hazard Flag Confirmed"), with safety advice
 **And** if the Group has just moved from Received to In Progress, each Submitter receives exactly one more status-change In Progress notification (a different kind from the Flag kind, so it is the second row, not the third)
-**And** the Assignee and the Task Team members of each withdrawn Task receive one withdrawal notification each, with the reason
+**And** the Assignee of each withdrawn Task receives one withdrawal notification with the reason
 **And** the history records the Flag moving to Confirmed with the confirmer, and each Task moving to Cancelled; the `hazard_source` rows are not edited
 **And** the Flag's item disappears from the Red Alert at the next poll, and the Routing Suggestion is recomputed
 
@@ -6503,8 +6546,8 @@ So that I can handle the case where the AI did not detect it or the AI Module is
 **When** I attach a Flag on the web with a reason (`raiseHazard` with a manual source, `POST /api/v1/officer/groups/:id/raise-hazard`)
 **Then** the command creates a `PENDING` Flag with a manual `hazard_source` and confirms it at once in the same command; the Flag ends at `CONFIRMED`
 **And** the Tasks go through On Hold and then to Cancelled with the reason "Phát hiện chất thải nguy hại" ("Hazardous waste detected"); the history records both steps of the Flag and of each Task
-**And** every other consequence is the same as Story 12.15: a Group at Received moves to In Progress, the Submitters are notified, the Assignees and members receive the withdrawal notification
-**And** the Assignees and members also receive the high-priority notification "Nhiệm vụ chuyển On Hold" ("Task moved to On Hold")
+**And** every other consequence is the same as Story 12.15: a Group at Received moves to In Progress, the Submitters are notified, the Assignees receive the withdrawal notification
+**And** the Assignees and Companions are notified "Nhiệm vụ chuyển On Hold" ("Task moved to On Hold") as in Story 12.9, with high priority
 **And** the Red Alert is not raised, because the Flag does not stop at Pending
 **And** the Routing Suggestion of the Group is recomputed
 
@@ -6566,7 +6609,7 @@ So that the Group and the Tasks return to the regular flow.
 **Given** a Group with On Hold Tasks
 **When** the Flag is removed
 **Then** each Task returns to exactly the status it had before the pause (Assigned, Accepted, Submitted or Returned)
-**And** the Assignee and the Task Team members each receive a high-priority notification that the Task has returned
+**And** the Assignee receives a high-priority notification that the Task has returned
 **And** a Task returning to Assigned has `readClockStartedAt` reset
 **And** the history records each Task returning
 
@@ -6693,7 +6736,7 @@ So that merging does not lose the warning and no one keeps cleaning up in the ta
 **Given** a source Group at Submitted with a `PENDING` Flag, and a target Group at Received or In Progress with no Flag or a Flag at Removed or Resolved
 **When** the Admin merges the source Group into the target Group (`mergeGroups`, or confirming a Merge Proposal with `decideMergeProposal`)
 **Then** in the same transaction, the target Group has a `PENDING` Flag with one `hazard_source` recording source Grouping and the source Group id
-**And** every Task of an `IN_SYSTEM` Unit in the target Group at Assigned, Accepted, Submitted or Returned moves to On Hold, and the Assignees and members are notified as in Story 12.9
+**And** every Task of an `IN_SYSTEM` Unit in the target Group at Assigned, Accepted, Submitted or Returned moves to On Hold; the Assignees and Companions are notified as in Story 12.9
 **And** the Red Alert shows the target Group's Flag and no longer shows the source Group's Flag
 **And** the history records the target Group's Flag with the Grouping source; the target Group's Routing Suggestion is recomputed
 

@@ -260,7 +260,7 @@ Nhóm phản ánh, Nhóm phản ánh đang mở, Phản ánh, Người gửi, Ph
 - Kết luận Kết thúc xử lý nguy hại: "hiện trường sạch" | "còn chất thải thông thường" (`prd#FR-55`).
 - Lý do thu hồi hệ thống: "Phát hiện chất thải nguy hại" (`prd#FR-43`).
 - Kênh ghi "đã báo": gọi điện, trực tiếp, văn bản (`prd#FR-59`).
-- Tên thương hiệu sản phẩm: **WRMS** (Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân).
+- Tên thương hiệu sản phẩm: **WRMS** (Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân).
 
 ---
 

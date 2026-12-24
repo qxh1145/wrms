@@ -2,10 +2,10 @@
 title: "PRD: WRMS"
 status: final
 created: 2026-10-23
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
-# PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân
+# PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân
 
 ## 0. Mục đích tài liệu
 
@@ -19,7 +19,7 @@ PRD này dành cho nhóm 5 sinh viên SEP490, giảng viên hướng dẫn (GVHD
 Cách đọc:
 
 - Thuật ngữ ở §4 là bắt buộc. Mọi FR, UJ, SM dùng đúng các thuật ngữ đó.
-- Tính năng ở §5 xếp theo 12 nhóm nghiệp vụ, mỗi nhóm là một epic trên Jira. FR đánh số toàn cục, từ FR-1 đến FR-63. Các FR thêm sau bản nháp đầu (FR-42 trở đi) mang số nối tiếp và nằm trong nhóm nghiệp vụ của chúng, để giữ ID ổn định. ID đã bỏ không dùng lại.
+- Tính năng ở §5 xếp theo 12 nhóm nghiệp vụ, mỗi nhóm là một epic trên Jira. FR đánh số toàn cục, từ FR-1 đến FR-64. Các FR thêm sau bản nháp đầu (FR-42 trở đi) mang số nối tiếp và nằm trong nhóm nghiệp vụ của chúng, để giữ ID ổn định. ID đã bỏ không dùng lại.
 - **Sửa ngày 29/10/2026** theo `chot-2026-10-29.md` (quyết định 2, 3, 5, 12 đến 15) và `de-xuat-phan-luong-2026-10-29.md`:
   - WRMS chỉ tiếp nhận và điều phối trong phường. Bỏ FR-46 (Danh bạ cơ quan), FR-47 (phân loại chờ chuyển), FR-48 (Phiếu chuyển), FR-49 (Phản hồi của cơ quan), trạng thái Transferred và mẫu PC-01. Việc vượt thẩm quyền do phường tự chuyển lên cấp trên, ngoài hệ thống; trong WRMS chỉ còn đóng Nhóm với lý do "Ngoài thẩm quyền" (FR-56, trạng thái Closed).
   - Chất thải nguy hại: giữ Cờ, Cảnh báo đỏ, khóa giao việc (FR-50 đến FR-53). Bỏ Hồ sơ nguy hại 5 bước (FR-54), BB-01, BB-02. FR-55 rút gọn thành một bước kết thúc xử lý nguy hại.
@@ -65,6 +65,11 @@ Cách đọc:
   - Hàng chờ gồm Nhóm ở Submitted và Nhóm đã chuyển còn việc chỉ Admin làm (Ảnh bị gắn cờ chưa quyết định, Cán bộ phụ trách bị khóa); Nhóm đích của Đề xuất gom không có dòng riêng (§4).
   - Nhóm ở Submitted chưa có Mức cuối; Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển (FR-13, FR-19). Số Nhóm Admin thấy trên web là số Nhóm ở Submitted (FR-34).
   - Quyết định 54 (màn đầu của Admin) và cách chia khu của Hàng chờ thuộc UX, không sửa PRD. Không thêm hay đổi thẻ `[ASSUMPTION]` nào nên §15 không đổi. Bản trước khi sửa: commit `95be4e6` trong git.
+- **Sửa ngày 24/12/2026** theo `chot-2026-10-29.md` mục 14 (quyết định 56 đến 60) và `sprint-change-proposal-2026-12-24.md`:
+  - Việc dọn rác do Công ty môi trường của thành phố làm. Đơn vị này ở ngoài phường, không có tài khoản, không nhận Nhiệm vụ. Cán bộ phòng ban gọi họ, rồi ra hiện trường chụp Minh chứng (§2, §4, §5.6, §9).
+  - Bỏ Nhóm xử lý và Trưởng nhóm. FR-24 đổi thành "Ghi Người đi cùng": Người nhận ghi đồng nghiệp cùng Đơn vị lúc nộp Minh chứng; Người đi cùng chỉ nhận thông báo On Hold. FR-24 chuyển từ §5.6 sang §5.8, đặt sau FR-29, giữ số. Sửa theo: §4, FR-3, FR-23, FR-29, FR-33, FR-37, FR-39, FR-42, FR-43, FR-51, FR-62, NFR-4, §10.3.
+  - Thêm FR-64: Mốc đã báo Công ty môi trường, kèm nút gọi dùng một số điện thoại chung trong cấu hình. Cảnh báo On Hold thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" (FR-33, FR-42).
+  - UJ-2, UJ-3, UJ-9, UJ-10 sửa theo. §11 thêm thay đổi 7 so với đơn đăng ký. §14 sửa câu 2 và 14; §14.1 thêm câu 2 (một phần), 48, 49. §15 sửa mục FR-62, thay mục FR-24, thêm hai mục FR-64. Bản trước khi sửa: commit `806db77` trong git.
 - `[ASSUMPTION: …]` đánh dấu chỗ PRD tự suy ra, chưa ai xác nhận. Tất cả có trong Chỉ mục giả định ở §15, chia theo người cần xác nhận. `[NOTE FOR PM: …]` đánh dấu điểm căng cần nhóm quyết định; mỗi điểm có một dòng ở §14. Thẻ giữ tiếng Anh để công cụ ở bước sau tìm được.
 - `[CXM-1]` đến `[CXM-4]` đánh dấu yêu cầu phụ thuộc vào câu trả lời của UBND phường cho bốn câu ở mục "Cần xác minh với phường" của brief. Xem §2.
 
@@ -87,7 +92,7 @@ Trước 01/01/2027 nhóm cần một buổi làm việc với UBND phường H�
 | Nhãn | Câu hỏi | Giả định PRD đang dùng | Nếu câu trả lời khác | Yêu cầu mang nhãn |
 | --- | --- | --- | --- | --- |
 | CXM-1 | Lượng phản ánh mỗi tháng, qua kênh nào, bao nhiêu phản ánh trùng | Đủ phản ánh trùng để gom nhóm và xếp ưu tiên có ích cho phường. Ước lượng thô từ số liệu 1022 cho thấy chỉ khoảng 9 phản ánh mỗi tháng cho mỗi đơn vị cấp xã | Nếu lượng thấp như ước lượng: gom nhóm và chấm ưu tiên chỉ còn giá trị nghiên cứu; bản đồ điểm nóng và dashboard ít dữ liệu; mục tiêu SM phải hạ; nên xem lại thứ tự cắt giảm ở §10.3 | §3.1, FR-10, FR-11, FR-13, FR-14, FR-36, FR-37, NFR-3, SM-1, SM-2, SM-R4 |
-| CXM-2 | Ai xử lý ngoài hiện trường theo từng lĩnh vực | Các Đơn vị xử lý của phường (FR-5): Phòng Kinh tế, Hạ tầng và Đô thị chủ trì mọi phản ánh môi trường; Trung tâm Cung ứng dịch vụ sự nghiệp công cử người ra hiện trường; Trạm Y tế, Phòng Văn hóa - Xã hội phối hợp theo bảng quy tắc phân luồng (FR-57). Công an phường không thuộc UBND, chỉ phối hợp ngoài hệ thống (FR-59). Việc vượt thẩm quyền phường do phường tự chuyển lên cấp trên, ngoài hệ thống; WRMS chỉ đóng Nhóm "Ngoài thẩm quyền" (FR-56) | Nếu Trung tâm Cung ứng không ra hiện trường: bỏ các dòng "luôn luôn" trong bảng quy tắc. Nếu Trạm Y tế hoặc Công an không dùng hệ thống: đặt chế độ phối hợp ngoài hệ thống cho đơn vị đó. Nếu phường muốn giao việc và theo dõi đơn vị ngoài phường: vẫn ngoài phạm vi (§9) | §3.2, §5.6, §5.7, FR-3, FR-5, FR-23 đến FR-30, FR-33, FR-39, FR-40, FR-42, FR-43, FR-56 đến FR-59, FR-62, FR-63, SM-3, UJ-3, UJ-4, UJ-7, UJ-8, UJ-10, §9 |
+| CXM-2 | Ai xử lý ngoài hiện trường theo từng lĩnh vực | Các Đơn vị xử lý của phường (FR-5): Phòng Kinh tế, Hạ tầng và Đô thị chủ trì mọi phản ánh môi trường; Trung tâm Cung ứng dịch vụ sự nghiệp công cử người ra hiện trường; Trạm Y tế, Phòng Văn hóa - Xã hội phối hợp theo bảng quy tắc phân luồng (FR-57). Công an phường không thuộc UBND, chỉ phối hợp ngoài hệ thống (FR-59). Việc vượt thẩm quyền phường do phường tự chuyển lên cấp trên, ngoài hệ thống; WRMS chỉ đóng Nhóm "Ngoài thẩm quyền" (FR-56). Riêng việc dọn rác: Công ty môi trường của thành phố dọn; Cán bộ phòng ban gọi họ, rồi ra hiện trường chụp Minh chứng sau khi dọn xong (người dùng nêu ngày 23/12/2026, chờ phường xác nhận) | Nếu Trung tâm Cung ứng không ra hiện trường: bỏ các dòng "luôn luôn" trong bảng quy tắc. Nếu Trạm Y tế hoặc Công an không dùng hệ thống: đặt chế độ phối hợp ngoài hệ thống cho đơn vị đó. Nếu phường muốn giao việc và theo dõi đơn vị ngoài phường: vẫn ngoài phạm vi (§9) | §3.2, §5.6, §5.7, FR-3, FR-5, FR-23 đến FR-30, FR-33, FR-39, FR-40, FR-42, FR-43, FR-56 đến FR-59, FR-62, FR-63, FR-64, SM-3, UJ-3, UJ-4, UJ-7, UJ-8, UJ-10, §9 |
 | CXM-3 | Hiện nay ai báo lại kết quả, cho ai, bằng cách nào, người dân có biết không | Vòng xử lý chưa khép kín; người dân không biết kết quả | Nếu phường đã có cách báo lại ổn: giá trị của nghiệm thu bằng ảnh và tra cứu tiến độ giảm; SM-4, SM-5 không còn là kết quả chính | §1, §3.1, §5.8, FR-29, FR-30, FR-31, FR-32, SM-4, SM-5, UJ-1, UJ-5 |
 | CXM-4 | Ai trong UBND phường dùng WRMS hằng ngày, phòng ban nào, bao nhiêu người; ai làm đầu mối tiếp nhận và giữ vai trò Admin, người đó có kiêm quản trị hệ thống không | Có một cán bộ UBND phường làm đầu mối tiếp nhận, giữ vai trò Admin và kiêm quản trị hệ thống; có một hoặc vài Cán bộ phường nhận phản ánh từ Admin (chốt 13/11/2026, theo đơn đăng ký) | Nếu phường chỉ có một người vừa tiếp nhận vừa điều phối: người đó cần hai tài khoản hoặc một tài khoản nhiều vai trò (§4 đang giả định mỗi tài khoản một vai trò). Nếu phường muốn tách người quản trị kỹ thuật khỏi người duyệt phản ánh: cần thêm một vai trò (§14, câu 46). Sinh viên không được giữ Admin trên dữ liệu thật, vì Admin đọc được dữ liệu cá nhân của người dân (§8.1); rủi ro vận hành sau 04/2027 tăng | §3.1, FR-2, FR-3, FR-4, FR-18, FR-22, FR-34, FR-61, NFR-3, NFR-4, §8.1, UJ-2, UJ-6, UJ-10, §11 |
 
@@ -95,7 +100,7 @@ Trước 01/01/2027 nhóm cần một buổi làm việc với UBND phường H�
 
 UX và kiến trúc khởi động từ 01/01/2027 dù đã có buổi làm việc với phường hay chưa. Hướng mặc định dưới đây do PRD đề xuất; nhóm chấp nhận ngày 11/11/2026 (§14.1, câu 15), còn chờ GVHD. `[ASSUMPTION: GVHD chấp nhận hướng mặc định này]`
 
-- Nếu đến 01/01/2027 chưa có buổi làm việc: nhóm thiết kế theo cột "Giả định PRD đang dùng" ở bảng trên. Đơn vị xử lý, bảng quy tắc phân luồng, Hạn chót mặc định, Lĩnh vực, Loại phản ánh, Lĩnh vực thí điểm, mốc nhắc hạn và hạn đọc nằm trong danh mục hoặc cấu hình, không viết cứng, để đổi được khi có câu trả lời.
+- Nếu đến 01/01/2027 chưa có buổi làm việc: nhóm thiết kế theo cột "Giả định PRD đang dùng" ở bảng trên. Đơn vị xử lý, bảng quy tắc phân luồng, Hạn chót mặc định, Lĩnh vực, Loại phản ánh, Lĩnh vực thí điểm, mốc nhắc hạn, hạn đọc và số điện thoại Công ty môi trường nằm trong danh mục hoặc cấu hình, không viết cứng, để đổi được khi có câu trả lời.
 - Sau một mốc nhất định thì không đổi phạm vi theo câu trả lời của phường nữa. `[NOTE FOR PM: nhóm và GVHD đặt mốc cuối được đổi phạm vi]`
 - Nếu phường không duyệt thí điểm: nhóm vẫn xây phạm vi MVP ở §10.1, đánh giá phần nghiên cứu trên tập ảnh tự chụp (SM-R1 đến SM-R3), và demo trước hội đồng bằng dữ liệu mẫu và đóng vai. Các lựa chọn khác là thu hẹp về phần nghiên cứu, hoặc tìm phường khác.
 
@@ -133,12 +138,12 @@ Chị Lan bán hàng ở chợ. Chị đi ngang bãi đất trống gần nhà v
 Realizes FR-1, FR-6, FR-7, FR-8, FR-31, FR-32, FR-44.
 
 **UJ-2. Chị Hà duyệt hàng chờ buổi sáng và chuyển việc cho anh Minh.** `[CXM-4]`
-Chị Hà là cán bộ UBND phường làm đầu mối tiếp nhận phản ánh, giữ tài khoản Admin. Đầu giờ sáng chị mở WRMS trên web. Hàng chờ có sáu nhóm phản ánh mới, sắp theo mức ưu tiên. Nhóm đầu có ba phản ánh về cùng đống xà bần, gồm phản ánh của chị Lan; AI gợi ý mức Cao vì phát hiện rác xây dựng và rác cồng kềnh (Mức gợi ý là phần nghiên cứu). Chị xem phản ánh đại diện và lướt hai phản ánh còn lại. Ở một nhóm khác, AI đề xuất gom hai phản ánh cống nghẹt cách nhau hai con hẻm; chị bác đề xuất gom. Một phản ánh loại "Rác tồn đọng" có ảnh chụp miệng cống ngập nước; hệ thống gợi ý đổi sang loại "Cống, mương tắc" theo Nhãn ảnh, và chị đồng ý. Một phản ánh có ảnh bị gắn cờ vì là ảnh chụp màn hình; chị từ chối kèm lý do. Với nhóm xà bần, chị tiếp nhận và chuyển cho anh Minh, cán bộ phường theo dõi mảng vệ sinh môi trường. Anh Minh nhận thông báo, mở nhóm, giữ mức Cao, rồi giao nhiệm vụ cho một nhóm xử lý hai người của một phòng ban, chọn anh Tuấn làm trưởng nhóm, hạn chót sau hai ngày. **Edge case:** AI Module lỗi lúc đêm; các phản ánh mới vẫn có trong hàng chờ với nhãn "chưa phân tích". Chị Hà vẫn duyệt và chuyển được, và anh Minh tự đặt mức ưu tiên.
-Realizes FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-24, FR-58, FR-60.
+Chị Hà là cán bộ UBND phường làm đầu mối tiếp nhận phản ánh, giữ tài khoản Admin. Đầu giờ sáng chị mở WRMS trên web. Hàng chờ có sáu nhóm phản ánh mới, sắp theo mức ưu tiên. Nhóm đầu có ba phản ánh về cùng đống xà bần, gồm phản ánh của chị Lan; AI gợi ý mức Cao vì phát hiện rác xây dựng và rác cồng kềnh (Mức gợi ý là phần nghiên cứu). Chị xem phản ánh đại diện và lướt hai phản ánh còn lại. Ở một nhóm khác, AI đề xuất gom hai phản ánh cống nghẹt cách nhau hai con hẻm; chị bác đề xuất gom. Một phản ánh loại "Rác tồn đọng" có ảnh chụp miệng cống ngập nước; hệ thống gợi ý đổi sang loại "Cống, mương tắc" theo Nhãn ảnh, và chị đồng ý. Một phản ánh có ảnh bị gắn cờ vì là ảnh chụp màn hình; chị từ chối kèm lý do. Với nhóm xà bần, chị tiếp nhận và chuyển cho anh Minh, cán bộ phường theo dõi mảng vệ sinh môi trường. Anh Minh nhận thông báo, mở nhóm, giữ mức Cao, rồi giao nhiệm vụ cho anh Tuấn, cán bộ phòng ban phụ trách địa bàn đó, hạn chót sau hai ngày. **Edge case:** AI Module lỗi lúc đêm; các phản ánh mới vẫn có trong hàng chờ với nhãn "chưa phân tích". Chị Hà vẫn duyệt và chuyển được, và anh Minh tự đặt mức ưu tiên.
+Realizes FR-9, FR-10, FR-11, FR-12, FR-13, FR-14, FR-15, FR-16, FR-17, FR-18, FR-19, FR-23, FR-58, FR-60.
 
-**UJ-3. Anh Tuấn dọn xong và bị trả lại một lần.** `[CXM-2]`
-Anh Tuấn là cán bộ một phòng ban của phường, làm việc ngoài hiện trường bằng điện thoại. Anh nhận thông báo có nhiệm vụ mới, mở app, xem ảnh và vị trí, hạn chót, thành viên nhóm. Anh chấp nhận; phản ánh chuyển In Progress và chị Lan được báo. Chiều hôm sau, 24 giờ trước hạn chót, app nhắc anh nhiệm vụ sắp quá hạn. Anh cho người dọn, chụp ba ảnh sau xử lý và nộp minh chứng. Anh Minh xem và trả lại vì còn sót nệm cũ ở góc bãi. Anh Tuấn nhận thông báo kèm lý do, quay lại dọn nốt, nộp lại. Thành viên còn lại của nhóm chỉ xem và nhận thông báo.
-Realizes FR-26, FR-29, FR-30, FR-33, FR-39, FR-42, FR-44.
+**UJ-3. Anh Tuấn báo Công ty môi trường dọn, chụp minh chứng và bị trả lại một lần.** `[CXM-2]`
+Anh Tuấn là cán bộ một phòng ban của phường. Anh phụ trách cố định một địa bàn và làm việc ngoài hiện trường bằng điện thoại. Anh nhận thông báo có nhiệm vụ mới, mở app, xem ảnh, vị trí và hạn chót. Anh chấp nhận; phản ánh chuyển In Progress và chị Lan được báo. Anh bấm "Gọi Công ty môi trường" và báo họ đến dọn. Quay lại app, anh chọn "Đã báo"; mốc được ghi với kênh "gọi điện" và giờ hệ thống. Chiều hôm sau, 24 giờ trước hạn chót, app nhắc anh nhiệm vụ sắp quá hạn. Công ty môi trường dọn xong. Anh Tuấn cùng anh Nam, một đồng nghiệp cùng phòng, ra hiện trường. Anh Tuấn chụp ba ảnh sau xử lý, ghi anh Nam là Người đi cùng, rồi nộp minh chứng. Anh Minh xem và trả lại vì còn sót nệm cũ ở góc bãi. Anh Tuấn nhận thông báo kèm lý do. Anh gọi lại Công ty môi trường và ghi thêm một lần báo. Khi họ dọn nốt, anh ra chụp lại và nộp lại. Anh Nam không nhận thông báo nào, vì Nhiệm vụ không chuyển sang On Hold. **Edge case:** cấu hình chưa có số của Công ty môi trường, nên app không hiện nút gọi. Anh Tuấn gọi bằng danh bạ trong máy, rồi tự ghi mốc với kênh "gọi điện".
+Realizes FR-24, FR-26, FR-29, FR-30, FR-33, FR-39, FR-42, FR-44, FR-64.
 
 **UJ-4. Anh Tuấn từ chối một nhiệm vụ không đúng chuyên môn.** `[CXM-2]`
 Anh Tuấn được giao thông một đoạn cống tắc. Đơn vị của anh không có xe hút bùn và thiết bị thông cống. Anh từ chối nhiệm vụ và ghi lý do. Anh Minh nhận thông báo, xét lý do, chấp nhận và giao lại cho cán bộ phòng ban khác. Anh Tuấn được báo kết quả xét. **Edge case:** nếu anh Minh không chấp nhận lý do, nhiệm vụ trở về anh Tuấn và anh phải tiếp tục.
@@ -161,12 +166,12 @@ Chị Mai ở gần một quán karaoke. 23 giờ 20 chị gửi phản ánh lo�
 Realizes FR-23, FR-31, FR-32, FR-56, FR-57, FR-58, FR-59.
 
 **UJ-9. Cô Hoa báo bãi rác có kim tiêm và can hóa chất, và không cán bộ nào phải tự dọn.**
-Cô Hoa dạy mầm non. Trên bãi đất trống cạnh trường có một đống rác mới đổ, trong đó cô thấy vài bơm kim tiêm và hai can nhựa dán nhãn hóa chất. Cô gửi phản ánh loại "Rác tồn đọng" và chụp từ xa theo lưu ý an toàn trên màn hình gửi. Vài phút sau, AI Module nhận diện chất thải y tế và chất thải nguy hại trong ảnh. Hệ thống gắn Cờ nguy hại chờ xác nhận và bật Cảnh báo đỏ trên web của Admin; Nhóm được ghim đầu Hàng chờ, và nút giao Nhiệm vụ bị khóa. Chị Hà xem ảnh, xác nhận Cờ và chọn anh Minh làm Cán bộ phụ trách; Nhóm được tiếp nhận. Cô Hoa nhận thông báo: hiện trường có dấu hiệu chất thải nguy hại, phường đang phối hợp đơn vị có chức năng, không tự tiếp xúc hay thu dọn. Anh Minh phối hợp với công an phường, tổ dân phố và đơn vị thu gom theo quy trình của phường, ngoài hệ thống. Khi đơn vị thu gom xong, anh ra hiện trường, chụp ảnh và ghi kết thúc xử lý nguy hại với kết luận "hiện trường sạch". Nhóm sang Completed; cô Hoa nhận ảnh sau xử lý. **Edge case 1:** AI không phát hiện, vì AI Module đang lỗi. Anh Tuấn được giao dọn một đống xà bần, tới nơi thì thấy một túi kim tiêm. Anh bấm "Báo chất thải nguy hại" kèm ảnh. Nhiệm vụ chuyển On Hold, Hạn chót ngừng tính, Cảnh báo đỏ bật. Anh Minh xác nhận Cờ; Nhiệm vụ tự chuyển Cancelled với lý do "phát hiện chất thải nguy hại", và anh Tuấn được báo rời hiện trường. Sau khi phần nguy hại được thu gom, anh Minh ghi kết thúc xử lý nguy hại với kết luận "còn chất thải thông thường"; Cờ chuyển Đã xử lý, nút giao Nhiệm vụ mở lại, và anh giao anh Tuấn dọn phần xà bần còn lại. **Edge case 2:** AI nhận nhầm chai nước rỗng là can hóa chất. Chị Hà xem lại ảnh và gỡ Cờ kèm lý do; Nhóm quay về luồng thường.
-Realizes FR-6, FR-23, FR-31, FR-32, FR-33, FR-42, FR-43, FR-50, FR-51, FR-52, FR-53, FR-55.
+Cô Hoa dạy mầm non. Trên bãi đất trống cạnh trường có một đống rác mới đổ, trong đó cô thấy vài bơm kim tiêm và hai can nhựa dán nhãn hóa chất. Cô gửi phản ánh loại "Rác tồn đọng" và chụp từ xa theo lưu ý an toàn trên màn hình gửi. Vài phút sau, AI Module nhận diện chất thải y tế và chất thải nguy hại trong ảnh. Hệ thống gắn Cờ nguy hại chờ xác nhận và bật Cảnh báo đỏ trên web của Admin; Nhóm được ghim đầu Hàng chờ, và nút giao Nhiệm vụ bị khóa. Chị Hà xem ảnh, xác nhận Cờ và chọn anh Minh làm Cán bộ phụ trách; Nhóm được tiếp nhận. Cô Hoa nhận thông báo: hiện trường có dấu hiệu chất thải nguy hại, phường đang phối hợp đơn vị có chức năng, không tự tiếp xúc hay thu dọn. Anh Minh phối hợp với công an phường, tổ dân phố và đơn vị thu gom theo quy trình của phường, ngoài hệ thống. Khi đơn vị thu gom xong, anh ra hiện trường, chụp ảnh và ghi kết thúc xử lý nguy hại với kết luận "hiện trường sạch". Nhóm sang Completed; cô Hoa nhận ảnh sau xử lý. **Edge case 1:** AI không phát hiện, vì AI Module đang lỗi. Anh Tuấn được giao một đống xà bần. Anh ra xem hiện trường trước khi gọi Công ty môi trường, và thấy một túi kim tiêm. Anh bấm "Báo chất thải nguy hại" kèm ảnh. Nhiệm vụ chuyển On Hold, Hạn chót ngừng tính, Cảnh báo đỏ bật. Anh Minh xác nhận Cờ; Nhiệm vụ tự chuyển Cancelled với lý do "phát hiện chất thải nguy hại", và anh Tuấn được báo rời hiện trường. Sau khi phần nguy hại được thu gom, anh Minh ghi kết thúc xử lý nguy hại với kết luận "còn chất thải thông thường"; Cờ chuyển Đã xử lý, nút giao Nhiệm vụ mở lại, và anh giao cho anh Tuấn một Nhiệm vụ mới. Anh Tuấn báo Công ty môi trường đến dọn phần xà bần còn lại. **Edge case 2:** AI nhận nhầm chai nước rỗng là can hóa chất. Chị Hà xem lại ảnh và gỡ Cờ kèm lý do; Nhóm quay về luồng thường. **Edge case 3:** anh Tuấn đã báo Công ty môi trường đến dọn một bãi rác. Lúc đó anh đang ở trụ sở phường. Chị Hà gộp vào Nhóm một phản ánh mới. Phản ánh này có ảnh can hóa chất và đang có Cờ nguy hại chờ xác nhận. Nhiệm vụ của anh Tuấn chuyển sang On Hold. Anh nhận thông báo ưu tiên cao "Gọi ngay cho đơn vị đang dọn để dừng lại". Anh bấm nút gọi trên dải đỏ và báo họ dừng.
+Realizes FR-6, FR-23, FR-31, FR-32, FR-33, FR-42, FR-43, FR-50, FR-51, FR-52, FR-53, FR-55, FR-64.
 
 **UJ-10. Chị Phương xem việc chậm trước buổi giao ban.** `[CXM-4]` `[CXM-2]`
-Chị Phương là Phó Chủ tịch UBND phường. Sáng thứ Hai, trước buổi giao ban, chị đăng nhập WRMS trên web bằng tài khoản Lãnh đạo và mở danh sách Nhiệm vụ. Mỗi dòng cho thấy Đơn vị xử lý, Người nhận, đã đọc lúc nào, đã xử lý chưa, và Hạn chót. Chị lọc theo "chưa đọc": một Nhiệm vụ cống tắc giao từ chiều thứ Sáu, Người nhận chưa mở dù hệ thống đã nhắc. Chị mở Nhóm phản ánh, xem ảnh và lịch sử, rồi nhắc Trưởng phòng trong buổi giao ban. Chị không sửa được gì trên hệ thống: không có nút tiếp nhận, giao hay nghiệm thu. **Edge case:** chị mở một Nhóm đã Completed; chi tiết Nhóm ghi thời điểm hệ thống báo kết quả cho Người gửi.
-Realizes FR-61, FR-62, FR-63.
+Chị Phương là Phó Chủ tịch UBND phường. Sáng thứ Hai, trước buổi giao ban, chị đăng nhập WRMS trên web bằng tài khoản Lãnh đạo và mở danh sách Nhiệm vụ. Mỗi dòng cho thấy Đơn vị xử lý, Người nhận, đã đọc lúc nào, đã xử lý chưa, và Hạn chót. Với việc dọn rác, dòng còn cho thấy đã báo Công ty môi trường lúc nào. Chị lọc theo "chưa đọc": một Nhiệm vụ cống tắc giao từ chiều thứ Sáu, Người nhận chưa mở dù hệ thống đã nhắc. Chị mở Nhóm phản ánh, xem ảnh và lịch sử, rồi nhắc Trưởng phòng trong buổi giao ban. Một Nhiệm vụ dọn rác khác đã được chấp nhận từ thứ Năm, nhưng mục đã báo vẫn hiện "—". Mốc này không bắt buộc, nên chị chỉ ghi lại để hỏi trong buổi giao ban. Chị không sửa được gì trên hệ thống: không có nút tiếp nhận, giao hay nghiệm thu. **Edge case:** chị mở một Nhóm đã Completed; chi tiết Nhóm ghi thời điểm hệ thống báo kết quả cho Người gửi.
+Realizes FR-61, FR-62, FR-63, FR-64.
 
 ## 4. Thuật ngữ
 
@@ -177,7 +182,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Người dân (Resident)** — Cư dân đăng ký tài khoản bằng tài khoản Zalo của mình (FR-1), gửi phản ánh, theo dõi phản ánh của mình, bổ sung thông tin khi được yêu cầu. Dùng Zalo Mini App.
 - **Cán bộ phường (Ward Officer)** — Cán bộ UBND phường nhận Nhóm phản ánh do Admin chuyển và xử lý tới khi xong: đặt Mức cuối, xác minh hiện trường, yêu cầu bổ sung, xác nhận gợi ý phân luồng, giao và thu hồi nhiệm vụ, xét lý do từ chối, kiểm tra hiện trường, nghiệm thu, đóng Nhóm ngoài thẩm quyền, xác nhận hoặc gỡ Cờ nguy hại, ghi kết thúc xử lý nguy hại. Chỉ thấy và chỉ thao tác trên các Nhóm mình là Cán bộ phụ trách, kể cả bản đồ điểm nóng, dashboard, thống kê; không thấy Hàng chờ. Trong PRD, mọi thao tác ghi cho "Cán bộ phường" đều hiểu là trên Nhóm mình phụ trách. Dùng web. Chốt 13/11/2026 theo đơn đăng ký; trước đó Cán bộ phường điều phối toàn bộ nghiệp vụ.
 - **Cán bộ phụ trách** — Cán bộ phường mà Admin chuyển một Nhóm phản ánh tới (FR-16, FR-18). Nhận thông báo về các Nhiệm vụ của Nhóm đó và là đầu mối trả lời Người gửi.
-- **Cán bộ phòng ban (Task Assignee)** — Cán bộ (công chức hoặc viên chức) của một Đơn vị xử lý trong phường, nhận nhiệm vụ và xử lý ngoài hiện trường. Dùng app mobile riêng cho cán bộ (ngoài Zalo). Không có tình nguyện viên. Không thu gom, vận chuyển chất thải nguy hại; khi thấy dấu hiệu chất thải nguy hại tại hiện trường thì báo qua app (FR-51) và dừng việc.
+- **Cán bộ phòng ban (Task Assignee)** — Cán bộ (công chức hoặc viên chức) của một Đơn vị xử lý trong phường, nhận nhiệm vụ và lo cho việc được xử lý ngoài hiện trường. Với việc dọn rác, Cán bộ phòng ban không tự dọn: gọi Công ty môi trường, rồi ra hiện trường chụp Minh chứng sau khi dọn xong. Mỗi cán bộ phụ trách cố định một địa bàn. Dùng app mobile riêng cho cán bộ (ngoài Zalo). Không có tình nguyện viên. Không thu gom, vận chuyển chất thải nguy hại; khi thấy dấu hiệu chất thải nguy hại tại hiện trường thì báo qua app (FR-51) và dừng việc.
 - **Lãnh đạo (Ward Leader)** — Chủ tịch, Phó Chủ tịch UBND phường. Xem mọi Nhóm phản ánh, Nhiệm vụ, lịch sử, các mốc theo dõi Người nhận, bản đồ điểm nóng, dashboard, thống kê. Chỉ xem, không có thao tác nào làm đổi dữ liệu nghiệp vụ, danh mục hay cấu hình (FR-61). Dùng web. Thêm theo quyết định 6 ngày 29/10. Không liên quan tới "Leader" trong addendum, là trưởng nhóm sinh viên.
 - **Admin** — Cán bộ UBND phường làm đầu mối tiếp nhận, kiêm quản trị hệ thống. Duyệt Hàng chờ: quyết định Ảnh bị gắn cờ, xác nhận hoặc bác Đề xuất gom, tách và gộp nhóm, sửa Loại phản ánh, từ chối, tiếp nhận và chuyển Nhóm cho Cán bộ phường phù hợp. Xem mọi Nhóm phản ánh, Nhiệm vụ, bản đồ điểm nóng, dashboard, thống kê của toàn phường. Quản trị tài khoản, danh mục, Đơn vị xử lý, bảng quy tắc phân luồng, mốc thời gian. Không đặt Mức cuối, không giao Nhiệm vụ, không Nghiệm thu. Dùng web. Chốt 13/11/2026 theo đơn đăng ký; trước đó Admin là người làm IT, chỉ quản trị hệ thống và không truy cập phản ánh.
 - **Tài khoản** — Mỗi tài khoản có đúng một vai trò. `[ASSUMPTION: mỗi tài khoản một vai trò; xem lại nếu CXM-4 cho thấy một người giữ hai vai trò]`
@@ -193,6 +198,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Lĩnh vực thí điểm** — Lĩnh vực Rác và vệ sinh môi trường (PRD trước 11/11 gọi là Vệ sinh môi trường), là Lĩnh vực duy nhất có Mức gợi ý. Xác định bằng mã cố định trong cấu hình, không bật tắt qua giao diện.
 - **Lĩnh vực có AI ảnh** — Hai Lĩnh vực mà AI Module nhận ra được hiện trường trong ảnh, tức có Nhãn ảnh riêng: Rác và vệ sinh môi trường, Thoát nước và vệ sinh khu dân cư (quyết định 4 ngày 29/10). Ba Lĩnh vực còn lại không có Nhãn ảnh riêng và không có Mức gợi ý; phân luồng của chúng chỉ dùng Loại phản ánh, từ khóa trong mô tả và giờ gửi. Sàng lọc và so ảnh khi Gom nhóm chạy cho cả 5 Lĩnh vực (sửa 13/11/2026, theo đơn đăng ký). Bảng ở §5.3.
 - **Đơn vị xử lý** — Phòng chuyên môn, đơn vị sự nghiệp của UBND phường, hoặc Công an phường, nhận Nhiệm vụ (FR-5). Danh mục mặc định theo `de-xuat-phan-luong-2026-10-29.md`: Phòng Kinh tế, Hạ tầng và Đô thị; Phòng Văn hóa - Xã hội; Trung tâm Cung ứng dịch vụ sự nghiệp công; Trạm Y tế; Công an phường. Mỗi Đơn vị xử lý có chế độ "trong hệ thống" hoặc "phối hợp ngoài hệ thống". PRD trước 29/10 gọi là Phòng ban. `[ASSUMPTION: mỗi Cán bộ phòng ban thuộc đúng một Đơn vị xử lý]`
+- **Công ty môi trường** — Công ty môi trường đô thị của thành phố, thu gom và dọn rác trên địa bàn phường. Đây là đơn vị ngoài phường: không có tài khoản, không nhận Nhiệm vụ trong WRMS (§3, §9). Cán bộ phòng ban gọi điện báo họ dọn.
 - **Gợi ý phân luồng** — Kết quả của bảng quy tắc (FR-57): một Đơn vị chủ trì, không hoặc nhiều Đơn vị phối hợp, kèm lý do. Cán bộ phường xác nhận hoặc sửa (FR-58).
 - **Đơn vị chủ trì** — Đơn vị xử lý mà Nhiệm vụ của nó quyết định nội dung trả lời Người gửi. Mỗi Nhóm có đúng một Đơn vị chủ trì khi đã giao việc.
 - **Khu vực** — Đơn vị địa bàn dưới phường, gán cho Phản ánh lúc gửi, dùng cho thống kê và cho dữ liệu còn giữ của phản ánh bị từ chối. Có ba Khu vực, là ba địa bàn trước sáp nhập: Hòa Xuân, Hòa Châu, Hòa Phước (chốt 11/11/2026; §14.1, câu 6). Danh sách và ranh giới nằm trong cấu hình.
@@ -222,15 +228,15 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Nhiệm vụ** — Phần việc Cán bộ phường giao cho một Đơn vị xử lý để xử lý một Nhóm phản ánh, có đúng một Người nhận (hoặc chế độ phối hợp ngoài hệ thống, FR-59) và một Hạn chót. Một Nhóm có nhiều Nhiệm vụ song song, nhưng mỗi Đơn vị xử lý có tối đa một Nhiệm vụ đang mở trong một Nhóm. `[ASSUMPTION: tối đa một Nhiệm vụ đang mở mỗi Đơn vị trong một Nhóm]` Nhóm Completed khi mọi Nhiệm vụ đã giao đều Approved hoặc đóng (Declined đã xét, Cancelled).
 - **Nhiệm vụ đang mở** — Nhiệm vụ ở Assigned, Accepted, Submitted, Returned, On Hold, hoặc ở Declined mà Cán bộ phường chưa xét lý do.
 - **Nhiệm vụ quá hạn** — Nhiệm vụ ở Assigned, Accepted hoặc Returned đã qua Hạn chót. Nhiệm vụ ở Submitted không bị tính quá hạn khi đang chờ Nghiệm thu. Nhiệm vụ ở On Hold không bị tính quá hạn.
-- **Người nhận** — Người duy nhất thao tác trên Nhiệm vụ: chính Cán bộ phòng ban được giao, hoặc Trưởng nhóm nếu giao cho Nhóm xử lý.
-- **Nhóm xử lý** — Tập Cán bộ phòng ban do Cán bộ phường chọn lúc giao Nhiệm vụ, có đúng một Trưởng nhóm. Lập riêng cho từng Nhiệm vụ.
-- **Trưởng nhóm** — Thành viên Nhóm xử lý là Người nhận. Thành viên khác chỉ xem và nhận thông báo, trừ một ngoại lệ: mọi thành viên đều báo được chất thải nguy hại (FR-51). Không phải một vai trò riêng trong hệ thống.
+- **Người nhận** — Người duy nhất thao tác trên Nhiệm vụ: Cán bộ phòng ban được giao (FR-23).
+- **Người đi cùng** — Cán bộ phòng ban cùng Đơn vị, đã ra hiện trường cùng Người nhận. Người nhận ghi tên họ lúc nộp Minh chứng (FR-24). Người đi cùng không thao tác trên Nhiệm vụ, chỉ nhận thông báo khi Nhiệm vụ chuyển On Hold. Thay cho Nhóm xử lý và Trưởng nhóm (24/12/2026).
 - **Hạn chót** — Thời điểm Cán bộ phường đặt khi giao Nhiệm vụ. Mặc định 10 ngày làm việc, 1 ngày làm việc nếu Mức cuối là Cao, theo QĐ 132/2026/QĐ-CTUBND của Đà Nẵng; cấu hình được, Cán bộ phường sửa được khi giao (quyết định 15 ngày 29/10). Thay cho bảng SLA (quyết định 8).
 - **Minh chứng** — Ảnh sau xử lý (bắt buộc ít nhất một) và ghi chú do Người nhận nộp.
 - **Nghiệm thu** — Quyết định cuối của Cán bộ phường về Minh chứng: duyệt hoặc trả lại làm lại kèm lý do.
 - **Người phụ trách (cách gọi của phường)** — Trong yêu cầu của phường ngày 29/10, "người phụ trách" là người của phòng nhận việc. PRD hiểu đó là Người nhận của Nhiệm vụ, không phải Cán bộ phụ trách (Cán bộ phường phụ trách một Nhóm); đây là giả định ở FR-62, chờ phường xác nhận (§14, câu 32). PRD không dùng "người phụ trách" làm thuật ngữ riêng.
 - **Mốc đã đọc** — Thời điểm Người nhận mở chi tiết Nhiệm vụ lần đầu trong app mobile (FR-62). Không dựa vào việc thông báo đẩy đã tới máy hay sự kiện xem tin của Zalo.
 - **Mốc đã xử lý** — Thời điểm nộp Minh chứng gần nhất của một Nhiệm vụ đang ở Submitted hoặc Approved (FR-62).
+- **Mốc đã báo Công ty môi trường** — Lần gần nhất Người nhận ghi là đã báo Công ty môi trường đến dọn, kèm kênh và ghi chú (FR-64). Không bắt buộc. Mốc này ghi việc của cán bộ, không phải tiến độ dọn.
 - **Mốc đã trả lời công dân** — Thời điểm hệ thống gửi thông báo kết quả cho Người gửi khi Nhóm sang Completed hoặc Closed. Ghi trên Nhóm phản ánh, không trên Nhiệm vụ (FR-62).
 - **Hạn đọc** — Khoảng thời gian kể từ lúc giao; quá khoảng này mà Nhiệm vụ chưa có Mốc đã đọc thì Người nhận được nhắc (FR-63). Đặt trong cấu hình. Khác với Hạn chót.
 
@@ -238,7 +244,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 
 - **Lý do đóng "Ngoài thẩm quyền"** — Cách Admin (với Nhóm ở Submitted) hoặc Cán bộ phụ trách đóng một Nhóm không thuộc thẩm quyền phường (FR-56), kèm ghi chú tùy chọn. Phường tự chuyển lên cấp trên ngoài hệ thống.
 - **Chất thải nguy hại** — Chất thải chứa yếu tố độc hại, phóng xạ, lây nhiễm, dễ cháy, dễ nổ, gây ăn mòn, gây ngộ độc hoặc có đặc tính nguy hại khác (khoản 20 Điều 3 Luật Bảo vệ môi trường 2020). Trong WRMS gồm cả chất thải y tế lây nhiễm (kim tiêm, bơm tiêm, bông băng dính máu), pin, ắc quy, bóng đèn huỳnh quang, hóa chất và bao bì hóa chất.
-- **Cờ nguy hại** — Đánh dấu trên Nhóm phản ánh rằng hiện trường có thể có Chất thải nguy hại. Có bốn trạng thái: Chờ xác nhận, Đã xác nhận, Đã gỡ, Đã xử lý (§4.1). Nguồn: AI Module (FR-50), Cán bộ phòng ban (Người nhận hoặc thành viên Nhóm xử lý) báo từ hiện trường, Admin hoặc Cán bộ phụ trách gắn tay, hoặc gộp nhóm (FR-51).
+- **Cờ nguy hại** — Đánh dấu trên Nhóm phản ánh rằng hiện trường có thể có Chất thải nguy hại. Có bốn trạng thái: Chờ xác nhận, Đã xác nhận, Đã gỡ, Đã xử lý (§4.1). Nguồn: AI Module (FR-50), Người nhận báo từ hiện trường, Admin hoặc Cán bộ phụ trách gắn tay, hoặc gộp nhóm (FR-51).
 - **Nhóm nguy hại** — Nhóm phản ánh có Cờ nguy hại ở Chờ xác nhận hoặc Đã xác nhận. Không giao được Nhiệm vụ nội bộ cho Nhóm nguy hại (FR-53).
 - **Cảnh báo đỏ** — Cảnh báo mức cao nhất trên web của mọi tài khoản Admin không bị khóa và của Cán bộ phụ trách Nhóm đó, hiện theo trạng thái Cờ chứ không theo sự kiện: còn Nhóm có Cờ nguy hại Chờ xác nhận thì còn hiện, kể cả với người đăng nhập sau. Chỉ tắt khi Cờ được xác nhận hoặc gỡ, không tắt bằng "đã đọc" (FR-51).
 - **Kết thúc xử lý nguy hại** — Bước Cán bộ phường ghi sau khi phần chất thải nguy hại đã được thu gom: ảnh hiện trường và kết luận "hiện trường sạch" hoặc "còn chất thải thông thường" (FR-55). Việc phối hợp thu gom do phường làm ngoài hệ thống.
@@ -272,7 +278,7 @@ Bảng dưới áp dụng cho Nhiệm vụ của Đơn vị xử lý ở chế �
 
 | Từ | Sang | Khi nào | Ai | FR |
 | --- | --- | --- | --- | --- |
-| – | Assigned | Cán bộ phường giao Nhiệm vụ, thường từ Gợi ý phân luồng | Cán bộ phường | FR-23, FR-24, FR-25, FR-58 |
+| – | Assigned | Cán bộ phường giao Nhiệm vụ, thường từ Gợi ý phân luồng | Cán bộ phường | FR-23, FR-25, FR-58 |
 | Assigned | Accepted | Người nhận chấp nhận | Người nhận | FR-26 |
 | Assigned | Declined | Người nhận từ chối kèm lý do. Nhiệm vụ vẫn đang mở cho đến khi được xét | Người nhận | FR-27 |
 | Declined | Accepted | Cán bộ phường không chấp nhận lý do; Người nhận phải tiếp tục | Cán bộ phường | FR-28 |
@@ -293,7 +299,7 @@ Nhiệm vụ ở Declined chưa xét không chuyển sang On Hold; khi Nhóm là
 
 | Từ | Sang | Khi nào | Ai | FR |
 | --- | --- | --- | --- | --- |
-| –, Đã gỡ hoặc Đã xử lý | Chờ xác nhận | AI Module phát hiện dấu hiệu, hoặc Người nhận hay thành viên Nhóm xử lý báo từ hiện trường. Bật Cảnh báo đỏ | AI Module, Cán bộ phòng ban | FR-50, FR-51 |
+| –, Đã gỡ hoặc Đã xử lý | Chờ xác nhận | AI Module phát hiện dấu hiệu, hoặc Người nhận báo từ hiện trường. Bật Cảnh báo đỏ | AI Module, Cán bộ phòng ban | FR-50, FR-51 |
 | –, Đã gỡ hoặc Đã xử lý | Chờ xác nhận | Một Nhóm có Cờ Chờ xác nhận được gộp vào Nhóm này. Cờ Đã gỡ hoặc Đã xử lý của nhóm nguồn không chuyển | Admin | FR-10, FR-14, FR-50 |
 | –, Đã gỡ hoặc Đã xử lý | Đã xác nhận | Admin (Nhóm ở Submitted) hoặc Cán bộ phụ trách gắn Cờ tay: hệ thống tạo Cờ Chờ xác nhận rồi xác nhận ngay trong cùng thao tác, nên Nhiệm vụ đang mở đi qua On Hold rồi sang Cancelled | Admin, Cán bộ phường | FR-51, FR-52 |
 | Chờ xác nhận | Đã xác nhận | Admin (Nhóm ở Submitted) hoặc Cán bộ phụ trách xác nhận. Nhiệm vụ On Hold chuyển Cancelled; Nhóm ở Received sang In Progress | Admin, Cán bộ phường | FR-52 |
@@ -339,7 +345,7 @@ Admin có thể tạo, sửa, khóa, mở khóa và đặt lại mật khẩu ch
 **Consequences (testable):**
 - Admin tạo được cả tài khoản Admin khác. `[ASSUMPTION: Admin tạo được tài khoản Admin; doc Tóm tắt nghiệp vụ chỉ nói tài khoản cán bộ do Admin tạo]`
 - Khi tạo tài khoản Cán bộ phòng ban, Admin phải chọn Đơn vị xử lý ở chế độ trong hệ thống.
-- Khi Admin khóa một Cán bộ phòng ban đang là Người nhận hoặc thành viên Nhóm xử lý của Nhiệm vụ đang mở, Admin thấy số Nhiệm vụ đó và Cán bộ phụ trách nhận thông báo để thu hồi và giao lại (FR-43, FR-25). `[ASSUMPTION: báo Cán bộ phụ trách khi khóa cán bộ có Nhiệm vụ đang mở]`
+- Khi Admin khóa một Cán bộ phòng ban đang là Người nhận của Nhiệm vụ đang mở, Admin thấy số Nhiệm vụ đó và Cán bộ phụ trách nhận thông báo để thu hồi và giao lại (FR-43, FR-25). `[ASSUMPTION: báo Cán bộ phụ trách khi khóa cán bộ có Nhiệm vụ đang mở]`
 - Admin không xóa hẳn tài khoản đã có lịch sử thao tác; chỉ khóa. `[ASSUMPTION: chỉ khóa, không xóa, để giữ lịch sử truy vết]`
 
 #### FR-4: Admin quản lý danh mục 2 cấp `[CXM-4]`
@@ -605,7 +611,7 @@ Cán bộ phường có thể xem trạng thái, Hạn chót và lịch sử c�
 
 ### 5.6 Phân công nhiệm vụ (nhóm nghiệp vụ 6)
 
-**Mô tả:** Hệ thống gợi ý Đơn vị chủ trì và Đơn vị phối hợp theo bảng quy tắc phân luồng (FR-57, FR-58). Cán bộ phường xác nhận, rồi giao một Nhiệm vụ cho mỗi Đơn vị, chọn Cán bộ phòng ban hoặc Nhóm xử lý, đặt Hạn chót, và thu hồi Nhiệm vụ khi cần. Các Nhiệm vụ của một Nhóm chạy song song. Không có bảng SLA; Hạn chót có giá trị mặc định. Toàn bộ nhóm nghiệp vụ này giả định cán bộ của các Đơn vị xử lý là người xử lý ngoài hiện trường. Realizes UJ-2, UJ-4, UJ-7. `[CXM-2]`
+**Mô tả:** Hệ thống gợi ý Đơn vị chủ trì và Đơn vị phối hợp theo bảng quy tắc phân luồng (FR-57, FR-58). Cán bộ phường xác nhận, rồi giao một Nhiệm vụ cho mỗi Đơn vị, chọn một Cán bộ phòng ban, đặt Hạn chót, và thu hồi Nhiệm vụ khi cần. Các Nhiệm vụ của một Nhóm chạy song song. Không có bảng SLA; Hạn chót có giá trị mặc định. Với Lĩnh vực Rác và vệ sinh môi trường, Cán bộ phòng ban không tự dọn: gọi Công ty môi trường, rồi ra hiện trường chụp Minh chứng sau khi dọn xong (§14.1, câu 2). Với các Lĩnh vực khác, nhóm nghiệp vụ này vẫn giả định cán bộ của Đơn vị xử lý là người xử lý ngoài hiện trường. Realizes UJ-2, UJ-4, UJ-7. `[CXM-2]`
 
 #### FR-23: Giao Nhiệm vụ cho một Cán bộ phòng ban `[CXM-2]`
 
@@ -616,19 +622,10 @@ Cán bộ phường có thể giao Nhiệm vụ cho một Nhóm phản ánh ở 
 - Không giao được khi thiếu Hạn chót, hoặc Hạn chót ở quá khứ.
 - Không giao được khi Đơn vị đó đã có một Nhiệm vụ đang mở trong Nhóm. Các Đơn vị khác nhau giao được song song.
 - Mỗi Nhóm có đúng một Đơn vị chủ trì trong số các Nhiệm vụ đang mở. Nhiệm vụ đầu tiên được giao là chủ trì nếu Cán bộ phường không chọn khác; đổi chủ trì được khi Nhiệm vụ chủ trì cũ đóng.
-- Không giao được khi Nhóm là Nhóm nguy hại (FR-53) hoặc đã Closed; nút giao bị khóa và hiển thị lý do. Quy tắc này áp dụng cho cả FR-24 và FR-25.
+- Không giao được khi Nhóm là Nhóm nguy hại (FR-53) hoặc đã Closed; nút giao bị khóa và hiển thị lý do. Quy tắc này áp dụng cho cả FR-25.
 - Nhiệm vụ ở Assigned; Người nhận nhận thông báo (FR-33).
 - Danh sách chọn Người nhận chỉ gồm cán bộ của Đơn vị đã chọn và hiển thị số Nhiệm vụ đang mở của mỗi người. `[ASSUMPTION: hiển thị số Nhiệm vụ đang mở khi chọn Người nhận]`
 - Đơn vị ở chế độ phối hợp ngoài hệ thống không có Người nhận; Nhiệm vụ đi theo FR-59.
-
-#### FR-24: Giao Nhiệm vụ cho Nhóm xử lý `[CXM-2]`
-
-Cán bộ phường có thể giao Nhiệm vụ cho một Nhóm xử lý, chọn các thành viên và đúng một Trưởng nhóm làm Người nhận. Realizes UJ-2. Quyết định 16.
-
-**Consequences (testable):**
-- Nhóm xử lý có ít nhất hai Cán bộ phòng ban của cùng Đơn vị xử lý với Nhiệm vụ. Cần nhiều Đơn vị thì giao nhiều Nhiệm vụ song song. `[ASSUMPTION: Nhóm xử lý tối thiểu hai người, cùng Đơn vị]`
-- Chỉ Trưởng nhóm chấp nhận, từ chối và nộp Minh chứng được; thành viên khác thấy Nhiệm vụ ở chế độ chỉ xem (FR-42).
-- Mọi thành viên Nhóm xử lý nhận thông báo của Nhiệm vụ (FR-33).
 
 #### FR-25: Giao lại Nhiệm vụ `[CXM-2]`
 
@@ -645,7 +642,7 @@ Cán bộ phường có thể thu hồi một Nhiệm vụ ở Assigned, Accepte
 
 **Consequences (testable):**
 - Nhiệm vụ chuyển sang Cancelled và không đổi trạng thái được nữa.
-- Người nhận và thành viên Nhóm xử lý nhận thông báo kèm lý do (FR-33).
+- Người nhận nhận thông báo kèm lý do (FR-33).
 - Phản ánh giữ trạng thái hiện tại; Người gửi không nhận thông báo. Nếu sau khi thu hồi, mọi Nhiệm vụ còn lại đã Approved, Nhóm sang Completed (§4.1).
 - Không thu hồi được Nhiệm vụ ở Submitted; Cán bộ phường phải Nghiệm thu trước (FR-30). Ngoại lệ: Nhiệm vụ ở Submitted bị chuyển On Hold khi Nhóm nhận Cờ nguy hại (FR-53), và từ On Hold thu hồi được.
 - Khi Cán bộ phường xác nhận Cờ nguy hại (FR-52), hệ thống thu hồi Nhiệm vụ On Hold của Nhóm với lý do "Phát hiện chất thải nguy hại", ghi người thao tác là Cán bộ phường đã xác nhận.
@@ -656,15 +653,14 @@ Cán bộ phường có thể thu hồi một Nhiệm vụ ở Assigned, Accepte
 
 #### FR-42: Cán bộ phòng ban xem nhiệm vụ của mình `[CXM-2]`
 
-Cán bộ phòng ban có thể xem danh sách và chi tiết các Nhiệm vụ mà mình là Người nhận hoặc thành viên Nhóm xử lý. Realizes UJ-3.
+Cán bộ phòng ban có thể xem danh sách và chi tiết các Nhiệm vụ mà mình là Người nhận. Realizes UJ-3.
 
 **Consequences (testable):**
 - Danh sách lọc được theo trạng thái nhiệm vụ và Nhiệm vụ quá hạn.
-- Lần đầu Người nhận mở chi tiết một Nhiệm vụ, hệ thống ghi Mốc đã đọc (FR-62). Thành viên Nhóm xử lý không phải Trưởng nhóm mở chi tiết thì không ghi mốc.
-- Chi tiết Nhiệm vụ gồm: ảnh trước (trừ ảnh bị loại), vị trí trên bản đồ, mô tả, Loại phản ánh, Mức cuối, Hạn chót, vai trò chủ trì hoặc phối hợp, các Đơn vị khác đang xử lý cùng Nhóm, kết quả Xác minh hiện trường (nếu có), lý do các lần bị trả lại, thành viên Nhóm xử lý.
-- Thành viên không phải Trưởng nhóm thấy chi tiết nhưng không có nút thao tác, trừ nút "Báo chất thải nguy hại".
-- Người nhận và mọi thành viên Nhóm xử lý có nút "Báo chất thải nguy hại" trên Nhiệm vụ ở Assigned, Accepted hoặc Returned (FR-51).
-- Nhiệm vụ ở On Hold hiển thị cảnh báo đỏ "Dừng xử lý, không tiếp xúc chất thải"; không có nút chấp nhận, từ chối hay nộp Minh chứng. Bản nháp Minh chứng chờ gửi lại (NFR-10) của Nhiệm vụ đã sang On Hold hoặc Cancelled không gửi được; app báo lý do và giữ bản nháp.
+- Lần đầu Người nhận mở chi tiết một Nhiệm vụ, hệ thống ghi Mốc đã đọc (FR-62).
+- Chi tiết Nhiệm vụ gồm: ảnh trước (trừ ảnh bị loại), vị trí trên bản đồ, mô tả, Loại phản ánh, Mức cuối, Hạn chót, vai trò chủ trì hoặc phối hợp, các Đơn vị khác đang xử lý cùng Nhóm, kết quả Xác minh hiện trường (nếu có), lý do các lần bị trả lại, Người đi cùng của lần nộp gần nhất (nếu có).
+- Người nhận có nút "Báo chất thải nguy hại" trên Nhiệm vụ ở Assigned, Accepted hoặc Returned (FR-51).
+- Nhiệm vụ ở On Hold hiển thị cảnh báo đỏ "Dừng xử lý, không tiếp xúc chất thải". Nếu Nhiệm vụ thuộc Lĩnh vực thí điểm, cảnh báo có thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" và nút "Gọi Công ty môi trường" khi cấu hình có số (FR-64). Gọi từ đây thì app không hỏi, không ghi mốc. Không có nút chấp nhận, từ chối hay nộp Minh chứng. Bản nháp Minh chứng chờ gửi lại (NFR-10) của Nhiệm vụ đã sang On Hold hoặc Cancelled không gửi được; app báo lý do và giữ bản nháp.
 
 #### FR-26: Chấp nhận Nhiệm vụ `[CXM-2]`
 
@@ -695,7 +691,7 @@ Cán bộ phường có thể chấp nhận hoặc không chấp nhận lý do t
 
 ### 5.8 Nghiệm thu (nhóm nghiệp vụ 8)
 
-**Mô tả:** Người nhận nộp Minh chứng có ảnh sau xử lý. Cán bộ phường kiểm tra hiện trường, so ảnh trước và sau, rồi duyệt hoặc trả lại. Nghiệm thu là quyết định cuối; Admin không tham gia (quyết định 1). Realizes UJ-3, UJ-5. `[CXM-3]`
+**Mô tả:** Người nhận nộp Minh chứng có ảnh sau xử lý, và ghi Người đi cùng nếu có (FR-24). Cán bộ phường kiểm tra hiện trường, so ảnh trước và sau, rồi duyệt hoặc trả lại. Nghiệm thu là quyết định cuối; Admin không tham gia (quyết định 1). Realizes UJ-3, UJ-5. `[CXM-3]`
 
 #### FR-29: Nộp Minh chứng `[CXM-2]` `[CXM-3]`
 
@@ -704,8 +700,19 @@ Người nhận có thể nộp Minh chứng cho một Nhiệm vụ ở Accepted
 **Consequences (testable):**
 - Không nộp được khi không có ít nhất một ảnh sau xử lý.
 - Ảnh Minh chứng phải chụp trực tiếp trong app, kèm vị trí GPS và thời điểm chụp. `[ASSUMPTION: ảnh Minh chứng phải chụp trực tiếp, để chống nộp ảnh cũ]`
+- Khi nộp, Người nhận ghi được Người đi cùng (FR-24).
 - Nhiệm vụ chuyển sang Submitted; Cán bộ phụ trách nhận thông báo (FR-34).
 - Nộp thất bại vì mất mạng thì Minh chứng được giữ làm bản nháp để nộp lại (NFR-10).
+
+#### FR-24: Ghi Người đi cùng `[CXM-2]`
+
+Người nhận có thể ghi Người đi cùng khi nộp Minh chứng. Realizes UJ-3. Quyết định 58, 24/12/2026.
+
+**Consequences (testable):**
+- Chỉ chọn được Cán bộ phòng ban cùng Đơn vị với Nhiệm vụ, đang không bị khóa, và không phải chính Người nhận. Có thể không chọn ai. `[ASSUMPTION: Người đi cùng chỉ chọn trong cùng Đơn vị]`
+- Mỗi lần nộp, kể cả nộp lại sau khi bị trả lại, lưu danh sách Người đi cùng của lần đó. Lịch sử giữ các lần trước.
+- Người đi cùng không thấy Nhiệm vụ trong app và không thao tác trên Nhiệm vụ. Họ chỉ nhận một loại thông báo: khi Nhiệm vụ chuyển On Hold (FR-33).
+- Chi tiết Nhiệm vụ trên web và màn Nghiệm thu hiển thị Người đi cùng của lần nộp gần nhất.
 
 #### FR-30: Kiểm tra hiện trường và Nghiệm thu `[CXM-2]` `[CXM-3]`
 
@@ -718,7 +725,7 @@ Cán bộ phường có thể xem ảnh trước (từ các Phản ánh trong Nh
 
 ### 5.9 Theo dõi và thông báo (nhóm nghiệp vụ 9)
 
-**Mô tả:** Người dân tự tra cứu tiến độ phản ánh của mình. Hệ thống thông báo cho từng vai trò theo sự kiện, và lưu mọi thông báo trong app. Mọi thay đổi trạng thái được ghi lịch sử. Lãnh đạo xem toàn bộ ở chế độ chỉ xem (FR-61). Hệ thống ghi Mốc đã đọc và Mốc đã xử lý cho từng Nhiệm vụ, Mốc đã trả lời công dân cho từng Nhóm, để Admin, Cán bộ phường và Lãnh đạo theo dõi Người nhận (FR-62). Realizes UJ-1, UJ-3, UJ-5, UJ-10.
+**Mô tả:** Người dân tự tra cứu tiến độ phản ánh của mình. Hệ thống thông báo cho từng vai trò theo sự kiện, và lưu mọi thông báo trong app. Mọi thay đổi trạng thái được ghi lịch sử. Lãnh đạo xem toàn bộ ở chế độ chỉ xem (FR-61). Hệ thống ghi Mốc đã đọc và Mốc đã xử lý cho từng Nhiệm vụ, Mốc đã trả lời công dân cho từng Nhóm, để Admin, Cán bộ phường và Lãnh đạo theo dõi Người nhận (FR-62). Với việc dọn rác, Người nhận ghi thêm Mốc đã báo Công ty môi trường (FR-64). Realizes UJ-1, UJ-3, UJ-5, UJ-10.
 
 #### FR-31: Người dân tra cứu tiến độ `[CXM-3]`
 
@@ -743,14 +750,14 @@ Hệ thống có thể gửi thông báo cho Người gửi ở mỗi lần tr�
 
 #### FR-33: Thông báo cho Cán bộ phòng ban `[CXM-2]`
 
-Hệ thống có thể gửi thông báo cho Người nhận và thành viên Nhóm xử lý theo sự kiện của Nhiệm vụ. Realizes UJ-3, UJ-4, UJ-9. Quyết định 11.
+Hệ thống có thể gửi thông báo cho Người nhận theo sự kiện của Nhiệm vụ, và cho Người đi cùng khi Nhiệm vụ chuyển On Hold. Realizes UJ-3, UJ-4, UJ-9. Quyết định 11.
 
 **Consequences (testable):**
 - Có thông báo cho bốn sự kiện của quyết định 11: có Nhiệm vụ mới; có kết quả xét lý do từ chối; bị trả lại (kèm lý do); sắp quá hạn (FR-39).
 - Có thêm thông báo khi Hạn chót đổi (FR-22) và khi Nhiệm vụ bị thu hồi (FR-43). `[ASSUMPTION: thêm hai sự kiện ngoài quyết định 11]`
 - Có thông báo nhắc khi Nhiệm vụ chưa được đọc quá Hạn đọc (FR-63); chỉ gửi cho Người nhận.
-- Có thông báo ưu tiên cao khi Nhiệm vụ chuyển On Hold (nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường) và khi Nhiệm vụ trở lại trạng thái trước sau khi Cờ bị gỡ (FR-53).
-- Thông báo mở thẳng tới Nhiệm vụ liên quan trong app.
+- Có thông báo ưu tiên cao khi Nhiệm vụ chuyển On Hold (nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường; nếu Nhiệm vụ thuộc Lĩnh vực thí điểm, thêm "Gọi ngay cho đơn vị đang dọn để dừng lại" kèm số điện thoại trong cấu hình) và khi Nhiệm vụ trở lại trạng thái trước sau khi Cờ bị gỡ (FR-53).
+- Thông báo mở thẳng tới Nhiệm vụ liên quan trong app. Riêng thông báo On Hold gửi Người đi cùng chứa đủ nội dung ngay trong thông báo, và không mở chi tiết Nhiệm vụ (FR-24).
 
 #### FR-34: Thông báo cho Cán bộ phường `[CXM-4]`
 
@@ -805,13 +812,28 @@ Lãnh đạo có thể xem mọi Nhóm phản ánh ở mọi trạng thái, mọ
 Hệ thống có thể ghi Mốc đã đọc và Mốc đã xử lý cho mỗi Nhiệm vụ của Đơn vị xử lý ở chế độ trong hệ thống, ghi Mốc đã trả lời công dân cho mỗi Nhóm phản ánh, và Admin, Cán bộ phường, Lãnh đạo có thể xem các mốc đó theo từng Người nhận. Realizes UJ-10. Quyết định 7 ngày 29/10.
 
 **Consequences (testable):**
-- Mốc đã đọc: ghi lần đầu Người nhận mở chi tiết Nhiệm vụ trong app mobile (FR-42). Nếu Người nhận chấp nhận, từ chối hoặc báo chất thải nguy hại khi Nhiệm vụ chưa có mốc, mốc được ghi tại thời điểm đó. Thông báo đẩy tới máy, hoặc đánh dấu đã đọc ở danh sách thông báo (FR-44), không tính là đã đọc. Với Nhóm xử lý, chỉ tính Trưởng nhóm. `[ASSUMPTION: "người phụ trách" trong yêu cầu của phường là Người nhận của Nhiệm vụ; với Nhóm xử lý chỉ tính Trưởng nhóm]`
+- Mốc đã đọc: ghi lần đầu Người nhận mở chi tiết Nhiệm vụ trong app mobile (FR-42). Nếu Người nhận chấp nhận, từ chối hoặc báo chất thải nguy hại khi Nhiệm vụ chưa có mốc, mốc được ghi tại thời điểm đó. Thông báo đẩy tới máy, hoặc đánh dấu đã đọc ở danh sách thông báo (FR-44), không tính là đã đọc. `[ASSUMPTION: "người phụ trách" trong yêu cầu của phường là Người nhận của Nhiệm vụ]`
 - Mốc đã xử lý: thời điểm nộp Minh chứng gần nhất (FR-29), chỉ hiển thị khi Nhiệm vụ đang ở Submitted hoặc Approved. Nhiệm vụ ở trạng thái khác, kể cả Returned, On Hold và Cancelled, hiển thị "chưa xử lý"; các lần nộp cũ vẫn có trong lịch sử. `[ASSUMPTION: "đã xử lý" là đã nộp Minh chứng, chưa cần Nghiệm thu]`
 - Mốc đã trả lời công dân: ghi trên Nhóm khi Nhóm sang Completed hoặc Closed và thông báo kết quả đã gửi cho mọi Người gửi (FR-30, FR-55, FR-56, FR-32). Mốc hiển thị ở chi tiết Nhóm, và trên dòng Nhiệm vụ của Đơn vị chủ trì nếu Nhóm có Nhiệm vụ đó. WRMS chưa có nội dung trả lời bằng chữ do cán bộ soạn, và không có hạn trả lời công dân riêng: không ai được nhắc khi Nhiệm vụ ở Submitted chờ Nghiệm thu lâu. `[ASSUMPTION: "đã trả lời công dân" là thông báo kết quả Completed hoặc Closed đã gửi, không có hạn trả lời riêng; ai soạn câu trả lời, có cần nội dung chữ và hạn riêng không chờ phường, §14 câu 32, 33]`
-- Chi tiết Nhóm và danh sách Nhiệm vụ (FR-22) hiển thị các mốc kèm thời điểm. Danh sách lọc được theo "chưa đọc", "chưa xử lý", Đơn vị xử lý và Người nhận.
+- Chi tiết Nhóm và danh sách Nhiệm vụ (FR-22) hiển thị các mốc kèm thời điểm, kể cả Mốc đã báo Công ty môi trường (FR-64). Danh sách lọc được theo "chưa đọc", "chưa xử lý", Đơn vị xử lý và Người nhận.
 - Cán bộ phường xem trong phạm vi của FR-22; Admin và Lãnh đạo xem mọi Nhiệm vụ (FR-61). Cán bộ phòng ban không xem được mốc của người khác.
 - Nhiệm vụ phối hợp ngoài hệ thống (FR-59) không có Người nhận nên không có Mốc đã đọc và Mốc đã xử lý; thời điểm "đã báo" và "đã ghi kết quả" hiển thị ở cùng vị trí.
 - Các mốc ghi vào lịch sử (FR-35) và không sửa được qua giao diện.
+
+#### FR-64: Ghi Mốc đã báo Công ty môi trường `[CXM-2]`
+
+Người nhận có thể gọi Công ty môi trường từ app và ghi Mốc đã báo Công ty môi trường. Admin, Cán bộ phường và Lãnh đạo xem mốc này để theo dõi tiến độ. Realizes UJ-3, UJ-10. Quyết định 59, 24/12/2026.
+
+**Consequences (testable):**
+- Chỉ áp dụng cho Nhiệm vụ có Người nhận, thuộc Nhóm của Lĩnh vực thí điểm. `[ASSUMPTION: chỉ việc dọn rác cần báo Công ty môi trường]`
+- Khi Nhiệm vụ ở Accepted hoặc Returned, chi tiết Nhiệm vụ có nút "Gọi Công ty môi trường". Nút mở màn hình quay số của máy, điền sẵn số trong cấu hình. Cấu hình chưa có số thì không hiện nút. `[ASSUMPTION: chỉ ghi mốc ở Accepted hoặc Returned]`
+- Bấm gọi chưa ghi mốc. Khi Người nhận quay lại app, app hỏi "Đã báo được chưa?":
+  - Chọn "Đã báo": app mở form ghi mốc, kênh điền sẵn "gọi điện".
+  - Chọn "Chưa": app không ghi gì.
+- Người nhận cũng ghi được mốc mà không qua nút gọi, giống "đã báo" ở FR-59. Form có kênh (gọi điện, trực tiếp, văn bản) và ghi chú không bắt buộc. Thời điểm là giờ hệ thống lúc lưu.
+- Báo lại thì ghi thêm một lần, ví dụ sau khi Nhiệm vụ bị trả lại. Mốc hiện lần gần nhất. Các lần trước có trong lịch sử (FR-35). Không sửa, không xóa mốc qua giao diện.
+- Mốc không bắt buộc: chưa có mốc vẫn nộp Minh chứng được (FR-29). Hệ thống không nhắc. Mốc không vào dashboard, thống kê hay số liệu đo SM (FR-37, FR-38).
+- Mốc hiện cạnh Mốc đã đọc và Mốc đã xử lý, cùng chỗ và cùng phạm vi xem như FR-62. Chưa có mốc thì hiện "—". Người nhận thấy lần báo gần nhất trên chi tiết Nhiệm vụ.
 
 ### 5.10 Bản đồ điểm nóng, dashboard và thống kê (nhóm nghiệp vụ 10)
 
@@ -839,7 +861,7 @@ Admin, Cán bộ phường và Lãnh đạo có thể xem số liệu theo Loạ
 - Có số Nhóm Closed theo Loại phản ánh. Nhóm Closed không tính vào thời gian xử lý.
 - Có số Nhiệm vụ, thời gian xử lý và tỷ lệ đúng hạn theo Đơn vị xử lý.
 - Có trung vị thời gian từ lúc giao đến Mốc đã đọc và đến Mốc đã xử lý, và số Nhiệm vụ đã bị nhắc quá hạn đọc, theo Đơn vị xử lý (FR-62, FR-63).
-- Có số Cờ nguy hại theo nguồn (AI Module, Cán bộ phòng ban gồm Người nhận và thành viên Nhóm xử lý, Cán bộ phường, gộp nhóm) và kết quả (xác nhận, gỡ), thời gian từ Cờ đến xác nhận và đến Kết thúc xử lý nguy hại.
+- Có số Cờ nguy hại theo nguồn (AI Module, Người nhận, Cán bộ phường, gộp nhóm) và kết quả (xác nhận, gỡ), thời gian từ Cờ đến xác nhận và đến Kết thúc xử lý nguy hại.
 
 #### FR-38: Số liệu đo tiêu chí thành công
 
@@ -860,7 +882,7 @@ Hệ thống có thể ghi và xuất số liệu cần cho SM-1 đến SM-4, v�
 
 #### FR-39: Nhắc sắp quá hạn `[CXM-2]`
 
-System Timer có thể nhắc Người nhận và thành viên Nhóm xử lý khi một Nhiệm vụ ở Assigned, Accepted hoặc Returned còn 24 giờ đến Hạn chót. Realizes UJ-3. Quyết định 11.
+System Timer có thể nhắc Người nhận khi một Nhiệm vụ ở Assigned, Accepted hoặc Returned còn 24 giờ đến Hạn chót. Realizes UJ-3. Quyết định 11.
 
 **Consequences (testable):**
 - Mốc nhắc mặc định 24 giờ, đặt trong cấu hình. `[ASSUMPTION: mốc 24 giờ là đề xuất trong quyết định 11, chưa chốt]`
@@ -929,7 +951,7 @@ Hệ thống có thể tạo Gợi ý phân luồng cho mỗi Nhóm phản ánh,
 - Gợi ý tạo lúc Phản ánh vào Hàng chờ, tính lại khi có kết quả AI Module, khi Nhóm gộp thêm Phản ánh, hoặc khi Admin hay Cán bộ phụ trách sửa Loại phản ánh. Gợi ý tính trên hợp các Phản ánh của Nhóm.
 - Nhóm không khớp quy tắc phối hợp nào chỉ có Đơn vị chủ trì.
 - Nhãn ảnh của AI Module (FR-60) dùng để gợi ý Admin hoặc Cán bộ phụ trách sửa Loại phản ánh khi Người dân chọn sai loại; Nhãn ảnh không tự đổi Loại phản ánh. `[ASSUMPTION: nhãn ảnh chỉ gợi ý sửa loại]`
-- Cán bộ phường bỏ hoặc thêm đơn vị, đổi Đơn vị chủ trì, rồi bấm giao; hệ thống mở bước giao Nhiệm vụ (FR-23, FR-24, FR-59) cho từng đơn vị đã chọn.
+- Cán bộ phường bỏ hoặc thêm đơn vị, đổi Đơn vị chủ trì, rồi bấm giao; hệ thống mở bước giao Nhiệm vụ (FR-23, FR-59) cho từng đơn vị đã chọn.
 - Gợi ý và danh sách đơn vị cuối cùng lưu riêng, để đo SM-R6 (FR-38).
 - AI Module lỗi thì vẫn có Gợi ý từ Loại phản ánh, từ khóa và giờ gửi (FR-12).
 
@@ -963,7 +985,7 @@ Admin có thể đóng một Nhóm phản ánh ở Submitted, và Cán bộ ph�
 Hệ thống có thể gắn Cờ nguy hại cho một Nhóm phản ánh từ bốn nguồn, và bật Cảnh báo đỏ cho Admin và Cán bộ phụ trách khi Cờ ở Chờ xác nhận. Realizes UJ-9.
 
 **Consequences (testable):**
-- Bốn nguồn. (1) AI Module (FR-50). (2) Người nhận hoặc thành viên Nhóm xử lý bấm "Báo chất thải nguy hại" (FR-42), kèm ít nhất một ảnh chụp trực tiếp trong app và ghi chú. (3) Admin gắn tay trên Nhóm ở Submitted, hoặc Cán bộ phụ trách gắn tay trên Nhóm ở Received hoặc In Progress, kèm lý do; hệ thống tạo Cờ Chờ xác nhận rồi xác nhận ngay trong cùng thao tác (FR-52), nên Nhiệm vụ đang mở đi qua On Hold rồi sang Cancelled. (4) Gộp một Nhóm có Cờ Chờ xác nhận vào Nhóm khác (FR-50).
+- Bốn nguồn. (1) AI Module (FR-50). (2) Người nhận bấm "Báo chất thải nguy hại" (FR-42), kèm ít nhất một ảnh chụp trực tiếp trong app và ghi chú. (3) Admin gắn tay trên Nhóm ở Submitted, hoặc Cán bộ phụ trách gắn tay trên Nhóm ở Received hoặc In Progress, kèm lý do; hệ thống tạo Cờ Chờ xác nhận rồi xác nhận ngay trong cùng thao tác (FR-52), nên Nhiệm vụ đang mở đi qua On Hold rồi sang Cancelled. (4) Gộp một Nhóm có Cờ Chờ xác nhận vào Nhóm khác (FR-50).
 - Cảnh báo đỏ là dải đỏ cố định trên mọi trang web của mọi tài khoản Admin không bị khóa và của Cán bộ phụ trách Nhóm đó, ghi nguồn, Loại phản ánh, địa chỉ, thời gian từ lúc gắn Cờ, nhãn và ảnh có nhãn (nếu nguồn là AI), Đề xuất gom chờ duyệt và Nhiệm vụ đang mở của Nhóm đích (nếu có), và nút mở Nhóm. Dải hiện theo trạng thái Cờ: người đăng nhập sau vẫn thấy. Cảnh báo không tắt bằng "đã đọc"; chỉ tắt khi Cờ được xác nhận hoặc gỡ.
 - Nếu trình duyệt đã được cho phép, web phát thông báo trình duyệt và âm báo khi có Cảnh báo đỏ mới. Không có SMS, email hay Zalo trong v1. `[ASSUMPTION: Cảnh báo đỏ chỉ trên web trong v1]` `[NOTE FOR PM: Cán bộ phường chỉ nhận thông báo trên web (FR-34). Nếu không ai mở web, Cảnh báo đỏ có thể trễ cả buổi. Cần hỏi phường độ trễ này có chấp nhận được không, hoặc thêm SMS hay Zalo cho riêng Cảnh báo đỏ (§14, câu 26).]`
 - Gắn Cờ Chờ xác nhận chuyển mọi Nhiệm vụ đang mở của Nhóm ở Assigned, Accepted, Submitted hoặc Returned sang On Hold (FR-53).
@@ -987,7 +1009,7 @@ Admin (với Nhóm ở Submitted) hoặc Cán bộ phụ trách (với Nhóm đ�
 Hệ thống có thể chặn việc giao Nhiệm vụ nội bộ cho Nhóm nguy hại và tạm dừng các Nhiệm vụ đang mở của Nhóm đó. Realizes UJ-9. Căn cứ: khoản 4 Điều 83 Luật Bảo vệ môi trường 2020 (§8.3).
 
 **Consequences (testable):**
-- Không giao, giao lại được Nhiệm vụ cho Nhóm có Cờ Chờ xác nhận hoặc Đã xác nhận (FR-23, FR-24, FR-25). Khóa được kiểm ở server, không chỉ ẩn nút. Nút giao hiển thị lý do "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn".
+- Không giao, giao lại được Nhiệm vụ cho Nhóm có Cờ Chờ xác nhận hoặc Đã xác nhận (FR-23, FR-25). Khóa được kiểm ở server, không chỉ ẩn nút. Nút giao hiển thị lý do "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn".
 - Nhiệm vụ On Hold: Người nhận không chấp nhận, từ chối hay nộp Minh chứng được; Cán bộ phường không duyệt hay trả lại được; Hạn chót ngừng tính, không nhắc, không quá hạn (FR-39, FR-40).
 - Nhóm nguy hại có Nhiệm vụ ở Declined chưa xét: Cán bộ phường chỉ chấp nhận được lý do (FR-28).
 - Khóa chỉ mở khi Cờ sang Đã gỡ hoặc Đã xử lý. Không vai trò nào, kể cả Admin và Cán bộ phường, vượt được khóa mà không đổi trạng thái Cờ.
@@ -1050,7 +1072,7 @@ Phần này mô tả phần nghiên cứu của đồ án, không phải yêu c�
 - **NFR-1 Phản hồi khi gửi.** Sau khi tải ảnh xong, app xác nhận đã nhận phản ánh trong 5 giây ở 95% lần gửi, không chờ AI Module. `[ASSUMPTION: 5 giây ở 95% lần gửi]`
 - **NFR-2 Thời gian phân tích.** AI Module trả kết quả cho 95% Phản ánh trong 2 phút khi đang hoạt động. Quá 10 phút thì Phản ánh mang nhãn "chưa phân tích" (FR-12). `[ASSUMPTION: 2 phút ở 95% phản ánh, hết hạn sau 10 phút]`
 - **NFR-3 Quy mô.** Hệ thống thiết kế cho khoảng 100 phản ánh mỗi tháng (quyết định 10 ngày 29/10) và chạy ổn với đỉnh 50 phản ánh mỗi ngày, 20 tài khoản cán bộ dùng đồng thời. `[ASSUMPTION: 50 phản ánh mỗi ngày, 20 cán bộ đồng thời]` `[CXM-1]` `[CXM-4]`
-- **NFR-4 Phân quyền.** `[CXM-4]` Mỗi API và màn hình kiểm tra vai trò. Admin đọc được mọi Nhóm phản ánh, Nhiệm vụ, bản đồ điểm nóng, dashboard, thống kê của toàn phường; ngoài quản trị, Admin chỉ ghi được các thao tác duyệt ở §5.4 và các thao tác trên Nhóm ở Submitted (FR-51, FR-52, FR-56), không đặt Mức cuối, không giao Nhiệm vụ, không Nghiệm thu. Cán bộ phường chỉ đọc và ghi được trên Nhóm mình là Cán bộ phụ trách, kể cả bản đồ điểm nóng, dashboard, thống kê, và không thấy Hàng chờ (chốt 13/11/2026; §14.1, câu 43, 45). Người dân chỉ đọc được phản ánh của mình. Cán bộ phòng ban chỉ đọc được Nhóm phản ánh của Nhiệm vụ mình là Người nhận hoặc thành viên Nhóm xử lý, kèm danh sách Đơn vị khác đang xử lý cùng Nhóm, không đọc nội dung Nhiệm vụ của đơn vị khác. `[ASSUMPTION: Cán bộ phòng ban không xem Hàng chờ chung]` Lãnh đạo đọc được mọi thứ Admin đọc được ở các màn hình nghiệp vụ, trừ dữ liệu đang ẩn theo FR-41, và không ghi được dữ liệu nghiệp vụ, danh mục hay cấu hình; các API ghi đó từ chối tài khoản Lãnh đạo. Lãnh đạo chỉ đổi được mật khẩu và hồ sơ của chính mình (FR-2, FR-61).
+- **NFR-4 Phân quyền.** `[CXM-4]` Mỗi API và màn hình kiểm tra vai trò. Admin đọc được mọi Nhóm phản ánh, Nhiệm vụ, bản đồ điểm nóng, dashboard, thống kê của toàn phường; ngoài quản trị, Admin chỉ ghi được các thao tác duyệt ở §5.4 và các thao tác trên Nhóm ở Submitted (FR-51, FR-52, FR-56), không đặt Mức cuối, không giao Nhiệm vụ, không Nghiệm thu. Cán bộ phường chỉ đọc và ghi được trên Nhóm mình là Cán bộ phụ trách, kể cả bản đồ điểm nóng, dashboard, thống kê, và không thấy Hàng chờ (chốt 13/11/2026; §14.1, câu 43, 45). Người dân chỉ đọc được phản ánh của mình. Cán bộ phòng ban chỉ đọc được Nhóm phản ánh của Nhiệm vụ mình là Người nhận, kèm danh sách Đơn vị khác đang xử lý cùng Nhóm, không đọc nội dung Nhiệm vụ của đơn vị khác. `[ASSUMPTION: Cán bộ phòng ban không xem Hàng chờ chung]` Lãnh đạo đọc được mọi thứ Admin đọc được ở các màn hình nghiệp vụ, trừ dữ liệu đang ẩn theo FR-41, và không ghi được dữ liệu nghiệp vụ, danh mục hay cấu hình; các API ghi đó từ chối tài khoản Lãnh đạo. Lãnh đạo chỉ đổi được mật khẩu và hồ sơ của chính mình (FR-2, FR-61).
 - **NFR-5 Bảo mật.** Mọi kết nối dùng HTTPS. Mật khẩu lưu dạng băm. Ảnh chỉ tải được qua đường dẫn có kiểm tra quyền, không có đường dẫn công khai. Phiên web hết sau 8 giờ không hoạt động; tài khoản bị khóa đăng nhập 15 phút sau 5 lần nhập sai liên tiếp. `[ASSUMPTION: phiên web 8 giờ, khóa 15 phút sau 5 lần sai]`
 - **NFR-6 Thông báo dự phòng.** Thông báo đẩy không đến được thì vẫn có trong danh sách thông báo trong app (FR-44) hoặc trên web (FR-34).
 - **NFR-7 Ngôn ngữ và nền tảng.** Giao diện tiếng Việt. Ba giao diện: Zalo Mini App (Người dân), app mobile cho cán bộ (Cán bộ phòng ban), web (Cán bộ phường, Lãnh đạo, Admin). Mini App và app mobile theo cỡ chữ hệ thống của điện thoại. Web chạy trên Chrome và Edge bản mới, màn hình rộng từ 1366 px. `[ASSUMPTION: cỡ chữ hệ thống; Chrome và Edge; màn hình từ 1366 px]` App mobile cho cán bộ làm Android trước, cài bằng APK; iOS chỉ làm nếu còn thời gian (chốt 11/11/2026; §14.1, câu 8). Các màn hình Cán bộ phường chụp ảnh tại hiện trường (FR-20, FR-30, FR-52, FR-55) dùng được trên trình duyệt điện thoại, chụp qua `<input type="file" accept="image/*" capture>`; Cán bộ phường không đăng nhập app mobile (chốt 11/11/2026; §14.1, câu 28). Trên web, "chụp trực tiếp" nghĩa là ảnh lấy qua `capture`, thời điểm là lúc tải lên, vị trí lấy từ Geolocation của trình duyệt; mức chống ảnh cũ thấp hơn app mobile. `[ASSUMPTION: nghĩa của "chụp trực tiếp" trên web]`
@@ -1102,6 +1124,7 @@ WRMS không xử lý khiếu nại, tố cáo (có luật và quy trình riêng)
 - WRMS không nhận phản ánh ngoài 5 Lĩnh vực môi trường sống. Trật tự đô thị (vỉa hè), đường giao thông và chiếu sáng công cộng đã bỏ khỏi phạm vi (quyết định 1 ngày 29/10; nhắc lại ngày 13/11/2026).
 - WRMS không thay Góp ý Đà Nẵng, 1022 hay Zalo, và không nhận phản ánh từ các kênh đó. Cán bộ phường vẫn theo dõi các kênh thành phố song song.
 - WRMS không tích hợp, không gửi dữ liệu tới cơ quan ngoài phường, không cấp tài khoản cho họ, không giao Nhiệm vụ cho họ, không lưu phiếu chuyển và không theo dõi tiến độ xử lý của họ. Việc vượt thẩm quyền phường do phường tự chuyển lên cấp trên; WRMS chỉ đóng Nhóm "Ngoài thẩm quyền" (FR-56). `[CXM-2]`
+- Công ty môi trường (§4) cũng ở ngoài phường: WRMS không cấp tài khoản và không giao Nhiệm vụ cho họ. Cán bộ phòng ban gọi điện báo họ dọn. Cuộc gọi đi qua điện thoại, không qua WRMS. Mốc đã báo (FR-64) chỉ ghi việc cán bộ đã báo. WRMS không theo dõi tiến độ dọn của Công ty môi trường. Một số điện thoại chung trong cấu hình không phải là danh bạ cơ quan.
 - Không có danh bạ cơ quan, Hồ sơ nguy hại nhiều bước, biên bản xác minh hay bàn giao chất thải nguy hại (quyết định 2, 3 ngày 29/10).
 - Không dùng học máy cho phân luồng; chỉ bảng quy tắc (FR-57).
 - Không xử lý khiếu nại, tố cáo, hồ sơ thủ tục hành chính.
@@ -1120,7 +1143,7 @@ WRMS không xử lý khiếu nại, tố cáo (có luật và quy trình riêng)
 
 - Phản ánh hiện trường thuộc 5 Lĩnh vực môi trường sống (§4), gửi qua app WRMS tại phường Hòa Xuân. Quyết định 1, `chot-2026-10-29.md`.
 - Zalo Mini App cho Người dân (bản Development/Testing, chưa phát hành); app mobile riêng cho Cán bộ phòng ban (bản demo, không lên store); web cho Cán bộ phường, Lãnh đạo và Admin. Quyết định 8 và 16, `chot-2026-10-29.md`.
-- Cả 12 nhóm nghiệp vụ ở §5 (FR-1 đến FR-63, trừ FR-46 đến FR-49 và FR-54 đã bỏ).
+- Cả 12 nhóm nghiệp vụ ở §5 (FR-1 đến FR-64, trừ FR-46 đến FR-49 và FR-54 đã bỏ).
 - Sàng lọc và Gom nhóm cho mọi Lĩnh vực; so ảnh khi Gom nhóm cho cả 5 Lĩnh vực (sửa 13/11/2026); Nhãn ảnh có hai giá trị, kiểm trên ảnh của mọi Phản ánh (FR-60); Mức gợi ý chỉ cho Lĩnh vực thí điểm (bảng ở §5.3).
 - Đánh giá nghiên cứu và bốn sản phẩm đầu ra ở §6.
 
@@ -1141,7 +1164,7 @@ Các FR chia thành bốn tầng:
   1. Bản đồ điểm nóng (FR-36). Theo brief.
   2. AI Sàng lọc (FR-9). Theo brief. Cắt kéo theo: bỏ FR-15, phần Ảnh bị gắn cờ ở FR-13, phần xóa ảnh bị loại ở FR-41, RQ-4 và SM-R3; Admin tự xem mọi ảnh.
   3. Dashboard và thống kê (FR-37); giữ FR-38 để vẫn đo được SM. `[ASSUMPTION: giữ FR-37 khi cắt FR-36, và các bước từ 3 trở đi là đề xuất của PRD]`
-  4. Nhóm xử lý (FR-24): chỉ giao cho một Cán bộ phòng ban.
+  4. Người đi cùng (FR-24) và Mốc đã báo Công ty môi trường (FR-64): không ghi Người đi cùng, không có nút gọi và mốc. Cảnh báo On Hold vẫn giữ câu "Gọi ngay cho đơn vị đang dọn để dừng lại".
   5. Đánh giá sao của Người dân (FR-45).
   6. Ghi nhận Xác minh hiện trường (FR-20) và chuyển quyền phụ trách (FR-18).
   7. Yêu cầu bổ sung (FR-21) và đổi Hạn chót (phần đổi ở FR-22). Việc đặt Hạn chót mới khi gỡ Cờ thuộc FR-52, không bị cắt theo.
@@ -1154,10 +1177,10 @@ Các FR chia thành bốn tầng:
 | Bên | Phê duyệt gì | Khi nào |
 | --- | --- | --- |
 | UBND phường Hòa Xuân | Đồng ý thí điểm; trả lời bốn câu ở §2; xác nhận 16 quyết định nghiệp vụ | Trước 01/01/2027 |
-| GVHD | Các thay đổi còn lại so với đơn đăng ký (dưới đây, cập nhật 13/11/2026); tiêu chí ưu tiên; thước đo nghiên cứu; hướng mặc định ở §2.1 | Trước khi chốt PRD cho kiến trúc |
+| GVHD | Các thay đổi còn lại so với đơn đăng ký (dưới đây, cập nhật 24/12/2026); tiêu chí ưu tiên; thước đo nghiên cứu; hướng mặc định ở §2.1 | Trước khi chốt PRD cho kiến trúc |
 | Hội đồng bảo vệ | Đánh giá đồ án | Sau 30/04/2027 |
 
-Sáu thay đổi so với đơn đăng ký cần báo GVHD:
+Bảy thay đổi so với đơn đăng ký cần báo GVHD:
 
 1. Bỏ tình nguyện viên; Cán bộ phòng ban chỉ là cán bộ phòng ban của phường. (Không còn lệch: đơn bản 12/11/2026 đã bỏ tình nguyện viên.)
 2. ~~Admin chỉ quản trị hệ thống. Cán bộ phường điều phối toàn bộ, nghiệm thu cuối, và xem bản đồ điểm nóng, dashboard, thống kê (đơn ghi các việc này cho Admin).~~ Bỏ ngày 13/11/2026: phân quyền theo đơn (quyết định 31). Nghiệm thu vẫn do Cán bộ phường làm, như đơn ghi.
@@ -1165,10 +1188,11 @@ Sáu thay đổi so với đơn đăng ký cần báo GVHD:
 4. ~~Người kiểm chứng kết quả AI là Cán bộ phường (bảng khai báo AI trong đơn ghi Admin).~~ Bỏ ngày 13/11/2026: Admin kiểm chứng Sàng lọc và Gom nhóm, Cán bộ phường sửa mức ưu tiên, như bảng khai báo AI trong đơn.
 5. Phản ánh bị từ chối bị ẩn 90 ngày rồi xóa dữ liệu chi tiết, thay cho "giữ dạng ẩn danh".
 6. Kế hoạch dữ liệu, baseline và thử nghiệm mới (addendum của PRD).
+7. Giao nhiệm vụ. Đơn ghi "Admin assigns tasks to individuals or to a team with a team leader" (dòng 82). PRD chỉ giao cho một người, là Người nhận. Người nhận ghi Người đi cùng khi nộp Minh chứng (FR-24, sửa 24/12/2026). Lý do: đội dọn là Công ty môi trường ở ngoài phường, và cán bộ chụp ảnh cố định theo địa bàn. Dòng 84 ("One team member uploads…") vẫn khớp.
 
 Trạng thái nhiệm vụ Cancelled (FR-43), nếu nhóm giữ, là một thay đổi nữa, nhưng so với addendum của brief chứ không so với đơn đăng ký.
 
-Thay đổi so với brief và addendum của brief, không so với đơn đăng ký: nhóm nghiệp vụ 12 (§5.12) với phân luồng tới Đơn vị xử lý và nhiều Nhiệm vụ song song mỗi Nhóm (thay quyết định 10 của brief), trạng thái phản ánh Closed, trạng thái nhiệm vụ On Hold, luồng chất thải nguy hại rút gọn. Nên báo GVHD cùng sáu thay đổi trên.
+Thay đổi so với brief và addendum của brief, không so với đơn đăng ký: nhóm nghiệp vụ 12 (§5.12) với phân luồng tới Đơn vị xử lý và nhiều Nhiệm vụ song song mỗi Nhóm (thay quyết định 10 của brief), trạng thái phản ánh Closed, trạng thái nhiệm vụ On Hold, luồng chất thải nguy hại rút gọn. Nên báo GVHD cùng bảy thay đổi trên.
 
 Hai thay đổi nữa so với đơn đăng ký, chốt ngày 29/10 và đưa vào PRD ngày 11/11/2026; nên báo GVHD cùng lúc:
 
@@ -1243,14 +1267,14 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | # | Câu hỏi | Ai chốt | Trước khi nào | Chặn |
 | --- | --- | --- | --- | --- |
 | 1 | CXM-1: lượng phản ánh mỗi tháng, kênh, tỷ lệ trùng | UBND phường | 01/01/2027 | FR-10, FR-11, FR-36, FR-37, NFR-3, mục tiêu SM |
-| 2 | CXM-2: ai xử lý ngoài hiện trường cho từng Lĩnh vực | UBND phường | 01/01/2027 | §5.6 đến §5.8, danh mục Lĩnh vực |
+| 2 | CXM-2: ai xử lý ngoài hiện trường cho từng Lĩnh vực. Việc dọn rác đã chốt một phần (§14.1, câu 2) | UBND phường | 01/01/2027 | §5.6 đến §5.8, danh mục Lĩnh vực |
 | 3 | CXM-3: hiện nay ai báo lại kết quả, cho ai, bằng cách nào | UBND phường | 01/01/2027 | SM-4, SM-5 |
 | 4 | CXM-4: ai dùng WRMS hằng ngày, phòng ban nào, bao nhiêu người; ai làm đầu mối tiếp nhận giữ vai trò Admin (xem thêm câu 46) | UBND phường | 01/01/2027 | FR-3, FR-18, mô hình tài khoản ở §4 |
 | 9 | Ảnh không hợp lệ cho huấn luyện Sàng lọc lấy từ đâu, khi FR-41 không cho dùng ảnh bị loại và phản ánh bị từ chối | Nhóm, GVHD | Trước khi huấn luyện | FR-9, RQ-4, SM-R3 |
 | 10 | Thời hạn lưu phản ánh không bị từ chối; ảnh phản ánh được chấp nhận có dùng cho huấn luyện hay đánh giá không | UBND phường | Trước khi viết nội dung đồng ý | FR-8 |
 | 11 | Người dân rút lại đồng ý hoặc xóa tài khoản thì phản ánh đang xử lý và đã xong xử lý thế nào | UBND phường, nhóm | Trước thí điểm | FR-8, §8.1 |
 | 12 | Sau 04/2027: server đặt ở đâu, ai trả chi phí, ai bảo trì phần mềm và model | UBND phường, nhóm | Khi phường duyệt | §11 |
-| 14 | Báo GVHD các thay đổi còn lại so với đơn đăng ký bản 12/11/2026 (§11, cập nhật 13/11/2026): Rejected và Closed, Lãnh đạo chỉ xem và ba mốc theo dõi, FR-60, thay đổi 5 và 6; và xin xác nhận | GVHD | Trước khi chốt PRD cho kiến trúc | §11 |
+| 14 | Báo GVHD các thay đổi còn lại so với đơn đăng ký bản 12/11/2026 (§11, cập nhật 24/12/2026): Rejected và Closed, Lãnh đạo chỉ xem và ba mốc theo dõi, FR-60, thay đổi 5, 6 và 7; và xin xác nhận | GVHD | Trước khi chốt PRD cho kiến trúc | §11 |
 | 15 | GVHD xác nhận hướng mặc định ở §2.1 (nhóm đã chấp nhận ngày 11/11/2026); mốc cuối được đổi phạm vi | GVHD, nhóm | 01/01/2027 | §2.1 |
 | 16 | Cách đóng một Nhóm đã Received mà không cần xử lý | UBND phường | Trước kiến trúc | §4.1, FR-16 |
 | 17 | Ngưỡng tối thiểu cho Mức gợi ý | Nhóm, GVHD | Trước thí điểm | FR-11, §6 |
@@ -1276,6 +1300,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 
 | # | Quyết định | Ai chốt | Ngày | Còn chờ |
 | --- | --- | --- | --- | --- |
+| 2 | Một phần, cho Lĩnh vực Rác và vệ sinh môi trường: đội dọn thuộc Công ty môi trường ngoài phường, không có tài khoản; Cán bộ phòng ban gọi họ rồi ra hiện trường chụp Minh chứng sau khi dọn; cán bộ chụp ảnh cố định theo địa bàn, nên giữ giao một người (FR-23) (§4, §5.6, §9) | Người dùng | 24/12/2026 | Phường xác nhận; các Lĩnh vực khác vẫn mở (câu 2 ở bảng trên) |
 | 5 | Admin chia phản ánh: Admin tiếp nhận và chuyển mỗi Nhóm cho một Cán bộ phường (FR-16, FR-18) | Người dùng | 13/11/2026 | Tiêu chí chọn người (câu 47 ở bảng trên) |
 | 6 | Khu vực là ba địa bàn trước sáp nhập: Hòa Xuân, Hòa Châu, Hòa Phước (§4) | Người dùng | 11/11/2026 | Không |
 | 7 | Ranh giới phường là một file GeoJSON do nhóm dựng từ dữ liệu mở, kiểm với bản đồ hành chính; thay khi phường đưa dữ liệu (FR-7) | Người dùng | 11/11/2026 | Nhóm dựng file trước khi làm FR-7 |
@@ -1297,6 +1322,8 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 43 | Phân quyền theo đơn đăng ký: Admin duyệt Hàng chờ, tiếp nhận và chuyển, xem toàn phường, kiêm quản trị; Cán bộ phường xử lý Nhóm được chuyển (§4, §5.4, NFR-4) | Người dùng | 13/11/2026 | Câu 46 ở bảng trên; phường xác nhận |
 | 44 | Giữ vai trò Lãnh đạo chỉ xem (FR-61) và hai trạng thái Rejected, Closed (§4.1), dù đơn đăng ký không nêu; đơn sửa thành "bốn trạng thái chính, cộng Rejected" | Người dùng | 13/11/2026 | Sửa đơn; báo GVHD |
 | 45 | "Phạm vi phụ trách" của Cán bộ phường là các Nhóm Admin đã chuyển cho chính người đó (FR-18) | Người dùng | 13/11/2026 | Không |
+| 48 | Bỏ Nhóm xử lý. Mỗi Nhiệm vụ có một Người nhận; Người nhận ghi Người đi cùng (cùng Đơn vị) lúc nộp Minh chứng; Người đi cùng chỉ nhận thông báo On Hold (FR-24) | Người dùng | 24/12/2026 | Báo GVHD: lệch dòng 82 của đơn đăng ký ("assigns tasks ... to a team") |
+| 49 | Công ty môi trường có một số điện thoại chung, đặt trong cấu hình. Người nhận gọi từ app và ghi Mốc đã báo, không bắt buộc. Admin đọc mốc để theo dõi tiến độ; không nhắc, không số liệu (FR-64). Cảnh báo On Hold thêm câu gọi để dừng dọn (FR-33, FR-42) | Người dùng | 24/12/2026 | Phường cho số điện thoại; xác nhận chỉ việc dọn rác cần báo |
 
 ## 15. Chỉ mục giả định
 
@@ -1307,11 +1334,12 @@ Mọi thẻ `[ASSUMPTION]` trong PRD, chia theo người cần xác nhận. Nên
 - §3.3 — UJ-1 đến UJ-10 là hành trình giả định.
 - FR-61 — mọi Lãnh đạo xem mọi Lĩnh vực, không chia theo mảng Phó Chủ tịch phụ trách.
 - FR-61 — Lãnh đạo không nhận thông báo trong v1.
-- FR-62 — "người phụ trách" là Người nhận của Nhiệm vụ; với Nhóm xử lý chỉ tính Trưởng nhóm.
+- FR-62 — "người phụ trách" là Người nhận của Nhiệm vụ.
 - FR-62 — "đã xử lý" là đã nộp Minh chứng, chưa cần Nghiệm thu.
 - FR-62 — "đã trả lời công dân" là thông báo kết quả Completed hoặc Closed đã gửi; không có hạn trả lời riêng.
 - FR-63 — Hạn đọc 4 giờ theo đồng hồ.
 - FR-63 — quá hạn đọc chỉ hiện nhãn, không báo riêng Cán bộ phụ trách.
+- FR-64 — chỉ việc dọn rác cần báo Công ty môi trường.
 - §4.1 — thêm trạng thái nhiệm vụ Cancelled.
 - §4.1 — Closed không mở lại được.
 - FR-8 — không chia sẻ thông tin liên hệ của Người gửi khi phường chuyển việc ra ngoài.
@@ -1383,7 +1411,7 @@ Mọi thẻ `[ASSUMPTION]` trong PRD, chia theo người cần xác nhận. Nên
 - FR-13 — nội dung và thứ tự danh sách Nhóm nguy hại.
 - FR-14 — điều kiện gộp hai Nhóm.
 - FR-23 — hiển thị số Nhiệm vụ đang mở khi chọn Người nhận.
-- FR-24 — Nhóm xử lý tối thiểu hai người, cùng Đơn vị.
+- FR-24 — Người đi cùng chỉ chọn trong cùng Đơn vị với Nhiệm vụ.
 - FR-27 — chỉ từ chối được ở Assigned.
 - FR-31 — Người dân không thấy Phản ánh của người khác trong cùng Nhóm.
 - FR-33 — thêm hai sự kiện ngoài quyết định 11.
@@ -1395,6 +1423,7 @@ Mọi thẻ `[ASSUMPTION]` trong PRD, chia theo người cần xác nhận. Nên
 - FR-41 — ảnh gắn cờ chưa quyết định không bị ẩn hay xóa.
 - FR-45 — mỗi Người gửi đánh giá một lần, không sửa.
 - FR-45 — điểm hiển thị cho Cán bộ phường ở chi tiết Nhóm và ở FR-37.
+- FR-64 — chỉ ghi mốc ở Accepted hoặc Returned.
 - NFR-1 — 5 giây ở 95% lần gửi.
 - NFR-2 — 2 phút ở 95% phản ánh, hết hạn sau 10 phút.
 - NFR-3 — 50 phản ánh mỗi ngày, 20 cán bộ đồng thời.

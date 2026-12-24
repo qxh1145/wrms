@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 21:33
-last_updated: 12-21-2026 09:00
+last_updated: 12-24-2026 11:45
 project: DATN
 project_key: NOKEY
 tracking_system: file-system
@@ -130,7 +130,6 @@ development_status:
   6-3-thu-hồi-nhiệm-vụ: backlog
   6-4-chọn-và-đổi-đơn-vị-chủ-trì: backlog
   6-5-giao-lại-nhiệm-vụ: backlog
-  6-6-giao-nhiệm-vụ-cho-nhóm-xử-lý: backlog
   epic-6-retrospective: optional
 
   epic-7: backlog
@@ -141,7 +140,6 @@ development_status:
   7-5-chấp-nhận-nhiệm-vụ: backlog
   7-6-từ-chối-nhiệm-vụ-kèm-lý-do: backlog
   7-7-xét-lý-do-từ-chối: backlog
-  7-8-thành-viên-nhóm-xử-lý-xem-nhiệm-vụ-ở-chế-độ-chỉ-xem: backlog
   epic-7-retrospective: optional
 
   epic-8: backlog
@@ -152,6 +150,7 @@ development_status:
   8-5-trả-lại-nhiệm-vụ-kèm-lý-do: backlog
   8-6-hoàn-thành-nhóm-phản-ánh-khi-mọi-nhiệm-vụ-xong: backlog
   8-7-ghi-kiểm-tra-hiện-trường-cùng-quyết-định-nghiệm-thu: backlog
+  8-8-ghi-người-đi-cùng-khi-nộp-minh-chứng: backlog
   epic-8-retrospective: optional
 
   epic-9: backlog
@@ -169,6 +168,8 @@ development_status:
   9-12-lãnh-đạo-xem-danh-sách-nhóm-nguy-hại: backlog
   9-13-kiểm-đủ-danh-mục-thông-báo-theo-từng-sự-kiện: backlog
   9-14-đánh-giá-kết-quả-xử-lý: backlog
+  9-15-gọi-công-ty-môi-trường-và-ghi-mốc-đã-báo-trên-app-mobile: backlog
+  9-16-xem-mốc-đã-báo-công-ty-môi-trường-trên-web: backlog
   epic-9-retrospective: optional
 
   epic-10: backlog
