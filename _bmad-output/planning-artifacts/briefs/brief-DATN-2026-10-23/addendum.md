@@ -53,7 +53,7 @@ Các điểm có ghi "(đổi 23/10)" đã thay bản chốt ngày 22/10.
 13. Cán bộ phường theo dõi tiến độ nhiệm vụ của phản ánh mình phụ trách, được báo khi có minh chứng. (đổi 23/10: bỏ giới hạn "chỉ xem")
 14. AI Module là dịch vụ riêng, chạy khi có phản ánh mới.
 15. Phản ánh bị từ chối và ảnh bị loại: ẩn ngay, sau 90 ngày xóa ảnh, mô tả, tọa độ chính xác; giữ loại, lý do, thời gian, khu vực. Không giữ làm dataset. Mốc 90 ngày theo thời hiệu khiếu nại của Luật Khiếu nại 2011. (đổi 23/10: thay cho xóa sau 48 giờ)
-16. Nhiệm vụ giao cho nhóm: trưởng nhóm là người nhận việc duy nhất. Cán bộ phường chọn thành viên và trưởng nhóm. (đổi 23/10)
+16. Nhiệm vụ giao cho nhóm: trưởng nhóm là người nhận việc duy nhất. Cán bộ phường chọn thành viên và trưởng nhóm. (đổi 23/10) Đã thay ngày 24/12/2026: bỏ Nhóm xử lý, Người nhận ghi Người đi cùng khi nộp Minh chứng (`chot-2026-10-29.md` mục 14, quyết định 58).
 
 ## Nhóm nghiệp vụ
 
