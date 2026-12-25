@@ -105,12 +105,14 @@ if ! git merge-base --is-ancestor "$RESOLVED_SHA" "refs/remotes/origin/${DEPLOY_
   exit 1
 fi
 
+# Never read git show with grep -q: grep stops at the first match, git can then die of SIGPIPE while still writing,
+# and pipefail turns the match into "not found".
 uses_ultralytics() {
   local sha="$1"
   local file
   for file in services/ai/pyproject.toml services/ai/Dockerfile; do
     if git cat-file -e "${sha}:${file}" 2>/dev/null; then
-      if git show "${sha}:${file}" | grep -qi 'ultralytics'; then
+      if git show "${sha}:${file}" | grep -i 'ultralytics' >/dev/null; then
         return 0
       fi
     fi
@@ -155,7 +157,8 @@ verify_public_repo() {
     exit 1
   fi
 
-  if ! git show "${sha}:LICENSE" | grep -Fq "GNU AFFERO GENERAL PUBLIC LICENSE"; then
+  # No grep -q, same reason as in uses_ultralytics.
+  if ! git show "${sha}:LICENSE" | grep -F "GNU AFFERO GENERAL PUBLIC LICENSE" >/dev/null; then
     echo "ERROR: Root LICENSE at commit '$sha' is not AGPL-3.0." >&2
     exit 1
   fi
