@@ -116,8 +116,9 @@ class PurgeMaintenanceRunnerIT {
 			.param("purgeAfter", OffsetDateTime.ofInstant(future, ZoneOffset.UTC))
 			.param("id", futurePurgeImageId)
 			.update();
+		// Push oldUnattachedImageId beyond unattached_upload_ttl_hours (72h default).
 		jdbcClient.sql("UPDATE image SET received_at = :receivedAt WHERE id = :id")
-			.param("receivedAt", OffsetDateTime.ofInstant(Instant.now().minus(48, ChronoUnit.HOURS), ZoneOffset.UTC))
+			.param("receivedAt", OffsetDateTime.ofInstant(Instant.now().minus(73, ChronoUnit.HOURS), ZoneOffset.UTC))
 			.param("id", oldUnattachedImageId)
 			.update();
 
