@@ -153,8 +153,8 @@ development_status:
   8-8-ghi-người-đi-cùng-khi-nộp-minh-chứng: backlog
   epic-8-retrospective: optional
 
-  epic-9: backlog
-  9-1-cơ-chế-câu-chữ-thông-báo-theo-từng-tiền-tố: backlog
+  epic-9: in-progress
+  9-1-cơ-chế-câu-chữ-thông-báo-theo-từng-tiền-tố: review
   9-2-xem-danh-sách-và-chi-tiết-phản-ánh-của-mình: backlog
   9-3-xem-danh-sách-thông-báo-trong-mini-app: backlog
   9-4-xem-lý-do-từ-chối-và-ảnh-sau-xử-lý: backlog
