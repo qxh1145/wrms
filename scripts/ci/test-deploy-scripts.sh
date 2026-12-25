@@ -295,6 +295,34 @@ MOCK_REPO_PRIVATE=false CFRMS_DEPLOY_BRANCH="develop" assert_succeeds "deploy.sh
   bash "$WORK_DIR/deploy/deploy.sh" "$DEVELOP_SHA"
 git -C "$WORK_DIR" checkout --quiet "$MAIN_SHA"
 
+# 6c. Test deploy.sh AGPL check. The 1 MB of padding is more than a pipe can hold, so git show is always still
+# writing when grep finds its match near the top: "| grep -q" under pipefail fails every time, not at random.
+git -C "$WORK_DIR" checkout --quiet -b license-cases
+printf '%1048576s\n' "" >> "$WORK_DIR/LICENSE"
+git -C "$WORK_DIR" commit --quiet -am "big AGPL license"
+BIG_AGPL_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
+echo "GNU GENERAL PUBLIC LICENSE" > "$WORK_DIR/LICENSE"
+printf '%1048576s\n' "" >> "$WORK_DIR/services/ai/pyproject.toml"
+printf '%1048576s\n' "" >> "$WORK_DIR/services/ai/Dockerfile"
+git -C "$WORK_DIR" commit --quiet -am "license is not AGPL, big files name ultralytics"
+NOT_AGPL_SHA="$(git -C "$WORK_DIR" rev-parse HEAD)"
+git -C "$WORK_DIR" push --quiet origin license-cases
+
+: > "$MOCK_LOG"
+base_deploy_env
+CFRMS_DEPLOY_BRANCH="license-cases" assert_succeeds "deploy.sh accepts AGPL LICENSE while git show is still writing it" \
+  bash "$WORK_DIR/deploy/deploy.sh" "$BIG_AGPL_SHA"
+grep -q "/repos/qxh1145/wrms/commits/$BIG_AGPL_SHA" "$MOCK_LOG" || fail "deploy.sh skipped the AGPL and public repository check"
+
+: > "$MOCK_LOG"
+if output="$(CFRMS_DEPLOY_BRANCH="license-cases" bash "$WORK_DIR/deploy/deploy.sh" "$NOT_AGPL_SHA" 2>&1)"; then
+  fail "deploy.sh deployed a commit whose LICENSE is not AGPL-3.0"
+fi
+[[ "$output" == *"is not AGPL-3.0"* ]] || fail "deploy.sh rejected the non-AGPL commit for another reason: $output"
+! grep -q "docker " "$MOCK_LOG" || fail "docker should not run when LICENSE is not AGPL-3.0"
+echo "PASS: deploy.sh rejects published commit whose LICENSE is not AGPL-3.0"
+git -C "$WORK_DIR" checkout --quiet "$MAIN_SHA"
+
 # 7. Test backup.sh stops when demo-accounts.md has BACKUP_KEY_HOLDERS_STATUS: PENDING or missing DESIGNATED
 : > "$MOCK_LOG"
 export RESTIC_REPOSITORY="s3:https://backup.example.invalid/wrms-demo"
