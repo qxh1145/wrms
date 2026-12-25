@@ -48,13 +48,13 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:cfrms_api/cfrms_api.dart';
 
 
-final api = CfrmsApi().getAdminSettingsApi();
+final api = CfrmsApi().getAdminCatalogApi();
+final AdminCreateCategoryRequest adminCreateCategoryRequest = ; // AdminCreateCategoryRequest | 
 
 try {
-    final response = await api.listAdminSettings();
-    print(response);
+    api.createAdminCategory(adminCreateCategoryRequest);
 } on DioException catch (e) {
-    print("Exception when calling AdminSettingsApi->listAdminSettings: $e\n");
+    print("Exception when calling AdminCatalogApi->createAdminCategory: $e\n");
 }
 
 ```
@@ -65,6 +65,15 @@ All URIs are relative to *http://localhost*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**createAdminCategory**](doc/AdminCatalogApi.md#createadmincategory) | **POST** /api/v1/admin/categories | Create category with a server-generated code
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**createAdminDomain**](doc/AdminCatalogApi.md#createadmindomain) | **POST** /api/v1/admin/domains | Create domain
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**hideAdminCategory**](doc/AdminCatalogApi.md#hideadmincategory) | **POST** /api/v1/admin/categories/{id}/hide | Hide category
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**hideAdminDomain**](doc/AdminCatalogApi.md#hideadmindomain) | **POST** /api/v1/admin/domains/{id}/hide | Hide domain
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**listAdminDomains**](doc/AdminCatalogApi.md#listadmindomains) | **GET** /api/v1/admin/domains | List domains with categories
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**unhideAdminCategory**](doc/AdminCatalogApi.md#unhideadmincategory) | **POST** /api/v1/admin/categories/{id}/unhide | Unhide category
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**unhideAdminDomain**](doc/AdminCatalogApi.md#unhideadmindomain) | **POST** /api/v1/admin/domains/{id}/unhide | Unhide domain
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**updateAdminCategory**](doc/AdminCatalogApi.md#updateadmincategory) | **PATCH** /api/v1/admin/categories/{id} | Rename category
+[*AdminCatalogApi*](doc/AdminCatalogApi.md) | [**updateAdminDomain**](doc/AdminCatalogApi.md#updateadmindomain) | **PATCH** /api/v1/admin/domains/{id} | Rename domain
 [*AdminSettingsApi*](doc/AdminSettingsApi.md) | [**listAdminSettings**](doc/AdminSettingsApi.md#listadminsettings) | **GET** /api/v1/admin/settings | List system settings
 [*AdminSettingsApi*](doc/AdminSettingsApi.md) | [**updateAdminSetting**](doc/AdminSettingsApi.md#updateadminsetting) | **PATCH** /api/v1/admin/settings/{key} | Update system setting
 [*AdminUnitsApi*](doc/AdminUnitsApi.md) | [**createAdminUnit**](doc/AdminUnitsApi.md#createadminunit) | **POST** /api/v1/admin/units | Create processing unit
@@ -91,8 +100,13 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AdminCategoryItem](doc/AdminCategoryItem.md)
+ - [AdminCreateCategoryRequest](doc/AdminCreateCategoryRequest.md)
+ - [AdminCreateDomainRequest](doc/AdminCreateDomainRequest.md)
  - [AdminCreateUnitRequest](doc/AdminCreateUnitRequest.md)
  - [AdminCreateUserRequest](doc/AdminCreateUserRequest.md)
+ - [AdminDomainItem](doc/AdminDomainItem.md)
+ - [AdminDomainsResponse](doc/AdminDomainsResponse.md)
  - [AdminSettingItemResponse](doc/AdminSettingItemResponse.md)
  - [AdminSettingsResponse](doc/AdminSettingsResponse.md)
  - [AdminUnitDetailsResponse](doc/AdminUnitDetailsResponse.md)
@@ -101,6 +115,8 @@ Class | Method | HTTP request | Description
  - [AdminUnitOptionResponse](doc/AdminUnitOptionResponse.md)
  - [AdminUnitsManagementResponse](doc/AdminUnitsManagementResponse.md)
  - [AdminUnitsResponse](doc/AdminUnitsResponse.md)
+ - [AdminUpdateCategoryRequest](doc/AdminUpdateCategoryRequest.md)
+ - [AdminUpdateDomainRequest](doc/AdminUpdateDomainRequest.md)
  - [AdminUpdateSettingRequest](doc/AdminUpdateSettingRequest.md)
  - [AdminUpdateUnitRequest](doc/AdminUpdateUnitRequest.md)
  - [AdminUpdateUserRequest](doc/AdminUpdateUserRequest.md)

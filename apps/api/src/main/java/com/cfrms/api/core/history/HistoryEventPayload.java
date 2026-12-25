@@ -17,6 +17,8 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.AccountUpdatedPayload,
 	HistoryEventPayload.InitialAdminCreatedPayload,
 	HistoryEventPayload.UnitConfigChangedPayload,
+	HistoryEventPayload.DomainConfigChangedPayload,
+	HistoryEventPayload.CategoryConfigChangedPayload,
 	HistoryEventPayload.SettingConfigChangedPayload {
 
 	HistoryEventType eventType();
@@ -148,6 +150,33 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.UNIT_CONFIG_CHANGED;
+		}
+	}
+
+	record DomainConfigChangedPayload(UUID domainId, String action) implements HistoryEventPayload {
+
+		public DomainConfigChangedPayload {
+			Objects.requireNonNull(domainId, "domainId");
+			Objects.requireNonNull(action, "action");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.DOMAIN_CONFIG_CHANGED;
+		}
+	}
+
+	record CategoryConfigChangedPayload(UUID categoryId, UUID domainId, String action) implements HistoryEventPayload {
+
+		public CategoryConfigChangedPayload {
+			Objects.requireNonNull(categoryId, "categoryId");
+			Objects.requireNonNull(domainId, "domainId");
+			Objects.requireNonNull(action, "action");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.CATEGORY_CONFIG_CHANGED;
 		}
 	}
 
