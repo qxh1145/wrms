@@ -9,19 +9,29 @@ import com.cfrms.api.core.auth.CredentialSnapshot;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
- * Loads the current authenticated account's profile and forced password-change flag (Story 1.3).
+ * Loads the current authenticated account's profile and forced password-change flag (Story 1.3, Story 1.7).
  */
 @Service
 public class MeQueryUseCase {
 
 	private final UserRepository userRepository;
 	private final CredentialService credentialService;
+	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 
-	MeQueryUseCase(UserRepository userRepository, CredentialService credentialService) {
+	MeQueryUseCase(
+		UserRepository userRepository,
+		CredentialService credentialService,
+		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService
+	) {
 		this.userRepository = userRepository;
 		this.credentialService = credentialService;
+		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 	}
 
 	@Transactional(readOnly = true)
@@ -31,13 +41,6 @@ public class MeQueryUseCase {
 		boolean mustChangePassword = credentialService.findCredential(user.getId())
 			.map(CredentialSnapshot::mustChangePassword)
 			.orElse(false);
-		return new MeResponse(
-			user.getId(),
-			user.getUsername(),
-			user.getFullName(),
-			user.getRole(),
-			mustChangePassword,
-			user.getRegisteredAt()
-		);
+		return AdminUserSupport.toMeResponse(user, mustChangePassword, unitLookupReader, storageService);
 	}
 }

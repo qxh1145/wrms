@@ -742,3 +742,88 @@ button:focus-visible,
 .admin-lock-modal-description {
   margin-bottom: 12px;
 }
+
+.header-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  color: #271c14;
+  background: transparent;
+  border: 1px solid #ebe1ce;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.header-account-btn:hover {
+  background: #f5efe2;
+}
+
+.profile-page {
+  width: 100%;
+  max-width: 760px;
+}
+
+.profile-loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.profile-section-heading {
+  margin-top: 0 !important;
+  margin-bottom: 16px !important;
+  font-size: 18px !important;
+}
+
+.profile-avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar-input {
+  display: none;
+}
+
+.profile-avatar-hint {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.profile-readonly-note {
+  display: block;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.profile-form {
+  max-width: 480px;
+}
+
+.profile-password-form {
+  max-width: 420px;
+}
+
+.profile-alert {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-user-readonly-section {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: #fffcf5;
+  border: 1px solid #ebe1ce;
+  border-radius: 10px;
+}
+
+.admin-user-readonly-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}

@@ -59,7 +59,7 @@ class AdminCreateUserUseCaseTest {
 		// RESIDENT role rejected without hashing.
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("resident1", "Người dân", Role.RESIDENT, null, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("resident1", "Người dân", Role.RESIDENT, null, null, INITIAL_CREDENTIAL)
 		))
 			.isInstanceOf(BusinessException.class)
 			.extracting(ex -> ((BusinessException) ex).getCode())
@@ -68,14 +68,14 @@ class AdminCreateUserUseCaseTest {
 		// Multiple invalid fields return all field errors in one response (no bean-validation short circuit).
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("ab", "\u00A0\u200B", Role.RESIDENT, null, "123")
+			new AdminCreateUserRequest("ab", "\u00A0\u200B", Role.RESIDENT, null, "P".repeat(121), "123")
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {
 				BusinessException be = (BusinessException) ex;
 				assertThat(be.getCode()).isEqualTo(ApiErrorCode.VALIDATION_FAILED);
 				assertThat(be.getFields()).extracting("field")
-					.containsExactlyInAnyOrder("username", "fullName", "role", "initialPassword");
+					.containsExactlyInAnyOrder("username", "fullName", "position", "role", "initialPassword");
 			});
 
 		// NUL byte, format chars, boundary lengths, and pattern failures fail cleanly.
@@ -86,6 +86,7 @@ class AdminCreateUserUseCaseTest {
 				"Nguyễn\u0000Văn A",
 				Role.WARD_OFFICER,
 				null,
+				"Chuyên\u0000viên",
 				"        "
 			)
 		))
@@ -93,7 +94,7 @@ class AdminCreateUserUseCaseTest {
 			.satisfies(ex -> {
 				BusinessException be = (BusinessException) ex;
 				assertThat(be.getFields()).extracting("field")
-					.containsExactlyInAnyOrder("username", "fullName", "initialPassword");
+					.containsExactlyInAnyOrder("username", "fullName", "position", "initialPassword");
 			});
 
 		assertThatThrownBy(() -> useCase.createUser(
@@ -102,6 +103,7 @@ class AdminCreateUserUseCaseTest {
 				"a".repeat(51),
 				"H".repeat(121),
 				Role.WARD_OFFICER,
+				null,
 				null,
 				"p".repeat(257)
 			)
@@ -118,7 +120,7 @@ class AdminCreateUserUseCaseTest {
 		when(userRepository.existsByUsernameIgnoreCase("existing.staff")).thenReturn(true);
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("existing.staff", "Cán bộ cũ", Role.WARD_OFFICER, null, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("existing.staff", "Cán bộ cũ", Role.WARD_OFFICER, null, null, INITIAL_CREDENTIAL)
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {
@@ -138,6 +140,7 @@ class AdminCreateUserUseCaseTest {
 			"  " + "B".repeat(120) + "  ",
 			Role.WARD_OFFICER,
 			null,
+			"   ",
 			INITIAL_CREDENTIAL
 		);
 		assertThat(requestWithPadding.toString())
@@ -160,30 +163,30 @@ class AdminCreateUserUseCaseTest {
 			userRepository, credentialService, unitLookupReader, commitUseCase
 		);
 
-		// Padded strings whose trimmed length equals max are accepted and trimmed.
+		// Padded strings whose trimmed length equals max are accepted and trimmed; blank position becomes null.
 		useCase.createUser(ADMIN_ACTOR, requestWithPadding);
 		verify(commitUseCase).commitCreate(
-			ADMIN_ACTOR.userId(), "a".repeat(50), "B".repeat(120), Role.WARD_OFFICER, null, "$argon2id$encoded"
+			ADMIN_ACTOR.userId(), "a".repeat(50), "B".repeat(120), Role.WARD_OFFICER, null, null, "$argon2id$encoded"
 		);
 
 		AdminUserResponse expected = new AdminUserResponse(
 			UUID.randomUUID(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE,
-			unitId, "KTHTDT", "Phòng KTHTDT", false, null, true
+			unitId, "KTHTDT", "Phòng KTHTDT", "Chuyên viên", null, null, null, null, false, null, true
 		);
 		when(commitUseCase.commitCreate(
-			ADMIN_ACTOR.userId(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, "$argon2id$encoded"
+			ADMIN_ACTOR.userId(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, "Chuyên viên", "$argon2id$encoded"
 		)).thenReturn(expected);
 
 		AdminUserResponse actual = useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest(" assignee.1 ", " Cán bộ A ", Role.TASK_ASSIGNEE, unitId, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest(" assignee.1 ", " Cán bộ A ", Role.TASK_ASSIGNEE, unitId, " Chuyên viên ", INITIAL_CREDENTIAL)
 		);
 		assertThat(actual).isEqualTo(expected);
 
 		InOrder order = inOrder(credentialService, commitUseCase);
 		order.verify(credentialService).encodePassword(INITIAL_CREDENTIAL);
 		order.verify(commitUseCase).commitCreate(
-			ADMIN_ACTOR.userId(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, "$argon2id$encoded"
+			ADMIN_ACTOR.userId(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, "Chuyên viên", "$argon2id$encoded"
 		);
 
 		ConstraintViolationException uniqueViolation = new ConstraintViolationException(
@@ -193,11 +196,11 @@ class AdminCreateUserUseCaseTest {
 		);
 		doThrow(new DataIntegrityViolationException("unique violation", uniqueViolation))
 			.when(commitUseCase)
-			.commitCreate(any(), any(), any(), any(), any(), any());
+			.commitCreate(any(), any(), any(), any(), any(), any(), any());
 
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, null, INITIAL_CREDENTIAL)
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {
@@ -209,10 +212,10 @@ class AdminCreateUserUseCaseTest {
 		// Message-only fallback without ConstraintViolationException.
 		doThrow(new DataIntegrityViolationException("violates uq_user_username_lower constraint"))
 			.when(commitUseCase)
-			.commitCreate(any(), any(), any(), any(), any(), any());
+			.commitCreate(any(), any(), any(), any(), any(), any(), any());
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, null, INITIAL_CREDENTIAL)
 		))
 			.isInstanceOf(BusinessException.class)
 			.extracting(ex -> ((BusinessException) ex).getCode())
@@ -226,11 +229,11 @@ class AdminCreateUserUseCaseTest {
 		);
 		doThrow(new DataIntegrityViolationException("fk violation", fkViolation))
 			.when(commitUseCase)
-			.commitCreate(any(), any(), any(), any(), any(), any());
+			.commitCreate(any(), any(), any(), any(), any(), any(), any());
 
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, null, INITIAL_CREDENTIAL)
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {
@@ -242,10 +245,10 @@ class AdminCreateUserUseCaseTest {
 		// Unrelated DataIntegrityViolationException is rethrown.
 		doThrow(new DataIntegrityViolationException("other db constraint"))
 			.when(commitUseCase)
-			.commitCreate(any(), any(), any(), any(), any(), any());
+			.commitCreate(any(), any(), any(), any(), any(), any(), any());
 		assertThatThrownBy(() -> useCase.createUser(
 			ADMIN_ACTOR,
-			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, INITIAL_CREDENTIAL)
+			new AdminCreateUserRequest("assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, null, INITIAL_CREDENTIAL)
 		)).isInstanceOf(DataIntegrityViolationException.class);
 	}
 }

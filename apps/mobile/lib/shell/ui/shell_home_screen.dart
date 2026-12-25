@@ -3,25 +3,31 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../auth/auth_copy.dart';
 import '../../auth/auth_session.dart';
+import '../../profile/avatar_picker_port.dart';
+import '../../profile/profile_screen.dart';
 import '../config/app_config.dart';
 import '../session/session_store.dart';
 import 'about_screen.dart';
 
-/// Minimal shell home so feature stories only add task screens.
-///
-/// About is session-gated at the button only (no full-shell auth guard).
-/// Logout lives on this shell until Story 1.7 adds Profile (Mobile-12).
+/// Authenticated mobile shell with 4-tab NavigationBar (Story 1.7).
+/// First three tabs are placeholders for later feature stories; Logout lives in Profile (Mobile-12).
 class ShellHomeScreen extends StatefulWidget {
   const ShellHomeScreen({
     super.key,
     required this.configSource,
     required this.sessionStore,
     this.authSession,
+    this.baseUrl,
+    this.avatarPicker,
+    this.initialIndex = 0,
   });
 
   final AppConfigSource configSource;
   final SessionStore sessionStore;
   final AuthSession? authSession;
+  final String? baseUrl;
+  final AvatarPickerPort? avatarPicker;
+  final int initialIndex;
 
   @override
   State<ShellHomeScreen> createState() => _ShellHomeScreenState();
@@ -29,11 +35,12 @@ class ShellHomeScreen extends StatefulWidget {
 
 class _ShellHomeScreenState extends State<ShellHomeScreen> {
   bool _hasSession = false;
-  bool _loggingOut = false;
+  late int _selectedIndex;
 
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialIndex.clamp(0, 3);
     widget.sessionStore.addListener(_onSessionChanged);
     _refreshSession();
   }
@@ -107,29 +114,52 @@ class _ShellHomeScreenState extends State<ShellHomeScreen> {
     }
   }
 
-  Future<void> _logout(BuildContext context) async {
-    final auth = widget.authSession;
-    if (auth == null || _loggingOut) {
-      return;
-    }
-    setState(() => _loggingOut = true);
-    final error = await auth.logout();
-    if (!context.mounted) {
-      return;
-    }
-    if (error != null) {
-      setState(() => _loggingOut = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
+  String _tabTitle(int index) {
+    return switch (index) {
+      0 => AuthCopy.pendingTab,
+      1 => AuthCopy.tasksTab,
+      2 => AuthCopy.notificationsTab,
+      3 => AuthCopy.profileTitle,
+      _ => 'WRMS',
+    };
+  }
+
+  Widget _buildPlaceholderTab() {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(
+          AuthCopy.placeholderTabMessage,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileTab() {
+    if (widget.authSession != null) {
+      return ProfileScreen(
+        authSession: widget.authSession!,
+        baseUrl: widget.baseUrl,
+        avatarPicker: widget.avatarPicker,
       );
     }
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: Text(
+          'Chưa đăng nhập.',
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('WRMS'),
+        title: Text(_tabTitle(_selectedIndex)),
         actions: [
           if (_hasSession)
             IconButton(
@@ -137,20 +167,44 @@ class _ShellHomeScreenState extends State<ShellHomeScreen> {
               onPressed: () => _openAbout(context),
               icon: const Icon(Icons.info_outline),
             ),
-          if (_hasSession && widget.authSession != null)
-            TextButton(
-              onPressed: _loggingOut ? null : () => _logout(context),
-              child: Text(
-                _loggingOut ? AuthCopy.sending : AuthCopy.logoutButton,
-              ),
-            ),
         ],
       ),
-      body: const Center(
-        child: Text(
-          'Vỏ mobile sẵn sàng. Thêm màn hình Nhiệm vụ ở các story sau.',
-          textAlign: TextAlign.center,
-        ),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildPlaceholderTab(),
+          _buildPlaceholderTab(),
+          _buildPlaceholderTab(),
+          _buildProfileTab(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.inbox_outlined),
+            selectedIcon: Icon(Icons.inbox),
+            label: AuthCopy.pendingTab,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.task_alt_outlined),
+            selectedIcon: Icon(Icons.task_alt),
+            label: AuthCopy.tasksTab,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.notifications_outlined),
+            selectedIcon: Icon(Icons.notifications),
+            label: AuthCopy.notificationsTab,
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: AuthCopy.profileTab,
+          ),
+        ],
       ),
     );
   }

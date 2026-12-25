@@ -66,6 +66,7 @@ class UnattachedImageCleanupJobIT {
 	@AfterEach
 	void cleanAndRestoreSettings() {
 		jdbcClient.sql("DELETE FROM job_run").update();
+		jdbcClient.sql("UPDATE \"user\" SET avatar_image_id = NULL WHERE avatar_image_id IS NOT NULL").update();
 		jdbcClient.sql("DELETE FROM image").update();
 		jdbcClient.sql("UPDATE setting SET value = '50' WHERE key = :key")
 			.param("key", SettingKey.JOB_BATCH_LIMIT.key())
@@ -173,11 +174,47 @@ class UnattachedImageCleanupJobIT {
 		assertThat(List.of(upload1, upload2, upload3)).hasSize(3);
 	}
 
+	@Test
+	void protectsAttachedAvatarWhileCleaningReplacedOldAvatar() throws Exception {
+		UUID officerId = authProbeSupport.insertUser(Role.WARD_OFFICER);
+		AuthenticatedActor actor = new AuthenticatedActor(officerId, Role.WARD_OFFICER, ClientType.WEB, UUID.randomUUID());
+
+		UUID oldAvatarId = uploadSamplePng(actor, "old-avatar.png");
+		UUID currentAvatarId = uploadSamplePng(actor, "current-avatar.png");
+
+		jdbcClient.sql("UPDATE \"user\" SET avatar_image_id = :avatarId WHERE id = :userId")
+			.param("avatarId", currentAvatarId)
+			.param("userId", officerId)
+			.update();
+
+		Instant expiredTime = Instant.now().minus(80, ChronoUnit.HOURS);
+		jdbcClient.sql("UPDATE image SET received_at = :ts")
+			.param("ts", OffsetDateTime.ofInstant(expiredTime, ZoneOffset.UTC))
+			.update();
+
+		List<UUID> candidates = storageService.findExpiredUnattachedUploadIds(Instant.now().minus(72, ChronoUnit.HOURS), 50);
+		assertThat(candidates).containsExactly(oldAvatarId);
+
+		int cleaned = unattachedImageCleanupUseCase.cleanExpiredUploads();
+		assertThat(cleaned).isEqualTo(1);
+
+		Object oldCleanedAt = jdbcClient.sql("SELECT cleaned_at FROM image WHERE id = :id")
+			.param("id", oldAvatarId)
+			.query()
+			.singleRow()
+			.get("cleaned_at");
+		Object currentCleanedAt = jdbcClient.sql("SELECT cleaned_at FROM image WHERE id = :id")
+			.param("id", currentAvatarId)
+			.query()
+			.singleRow()
+			.get("cleaned_at");
+		assertThat(oldCleanedAt).isNotNull();
+		assertThat(currentCleanedAt).isNull();
+	}
+
 	/**
-	 * Schema guard against silent data loss: Story 0.11 treats all uncleaned rows in {@code image}
-	 * as unattached because no attachment foreign key exists yet. If any future story adds an
-	 * attachment column to {@code image} or creates a foreign key referencing {@code image(id)},
-	 * this test fails until {@link StorageService#findExpiredUnattachedUploadIds} excludes attached images.
+	 * Schema guard against silent data loss: any incoming foreign key referencing {@code image(id)}
+	 * must be listed here only after {@link StorageService#findExpiredUnattachedUploadIds} excludes it.
 	 */
 	@Test
 	void imageSchemaHasNoUncheckedAttachmentColumnsOrIncomingForeignKeys() {
@@ -220,7 +257,7 @@ class UnattachedImageCleanupJobIT {
 
 		assertThat(incomingFks)
 			.as("Any table referencing `image(id)` requires updating StorageService.findExpiredUnattachedUploadIds to filter out attached images")
-			.isEmpty();
+			.containsExactlyInAnyOrder("user.avatar_image_id");
 	}
 
 	private UUID uploadSamplePng(AuthenticatedActor actor, String filename) throws Exception {

@@ -23,6 +23,7 @@ import com.cfrms.api.core.auth.CredentialService;
 import com.cfrms.api.core.auth.CredentialSnapshot;
 import com.cfrms.api.core.auth.Role;
 import com.cfrms.api.core.auth.SessionService;
+import com.cfrms.api.core.storage.StorageService;
 
 class WebLoginUseCaseTest {
 
@@ -69,6 +70,8 @@ class WebLoginUseCaseTest {
 		UserRepository userRepository = mock(UserRepository.class);
 		CredentialService credentialService = mock(CredentialService.class);
 		SessionService sessionService = mock(SessionService.class);
+		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		StorageService storageService = mock(StorageService.class);
 
 		UUID userId = UUID.randomUUID();
 		CredentialSnapshot rotatedCredential = new CredentialSnapshot(
@@ -77,7 +80,7 @@ class WebLoginUseCaseTest {
 		when(credentialService.findCredentialForUpdate(userId)).thenReturn(Optional.of(rotatedCredential));
 
 		WebLoginCommitUseCase commitUseCase = new WebLoginCommitUseCase(
-			userRepository, credentialService, sessionService, FIXED_CLOCK
+			userRepository, credentialService, sessionService, unitLookupReader, storageService, FIXED_CLOCK
 		);
 
 		assertThat(commitUseCase.complete(userId, "$argon2id$old-hash", true, ClientType.WEB))

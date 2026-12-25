@@ -3,9 +3,13 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wrms/auth/auth_session.dart';
 import 'package:wrms/shell/config/app_config.dart';
 import 'package:wrms/shell/http/force_update_controller.dart';
 import 'package:wrms/shell/http/shell_api.dart';
+import 'package:wrms/shell/push/device_token_registrar.dart';
+import 'package:wrms/shell/push/notification_router.dart';
+import 'package:wrms/shell/push/push_service.dart';
 import 'package:wrms/shell/session/memory_session_store.dart';
 import 'package:wrms/shell/shell_scope.dart';
 import 'package:wrms/shell/ui/shell_home_screen.dart';
@@ -231,5 +235,87 @@ void main() {
     );
     await pumpEventQueue();
     expect(await store.readToken(), isNull);
+  });
+
+  testWidgets('switches cleanly across the 4 NavigationBar tabs', (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('session-token');
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ShellHomeScreen(
+          configSource: _OkConfigSource(),
+          sessionStore: store,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Cần xử lý'), findsWidgets);
+    expect(find.text('Nhiệm vụ'), findsOneWidget);
+    expect(find.text('Thông báo'), findsOneWidget);
+    expect(find.text('Hồ sơ'), findsOneWidget);
+
+    await tester.tap(find.text('Nhiệm vụ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nhiệm vụ'), findsWidgets);
+
+    await tester.tap(find.text('Thông báo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thông báo'), findsWidgets);
+
+    await tester.tap(find.text('Hồ sơ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa đăng nhập.'), findsOneWidget);
+  });
+
+  testWidgets('preserves unsaved ProfileScreen edits across tab switches and clamps initialIndex',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('session-token');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final auth = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Tên Ban Đầu',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+        }),
+      );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ShellHomeScreen(
+          configSource: _OkConfigSource(),
+          sessionStore: store,
+          authSession: auth,
+          initialIndex: 99,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('cb.ktht'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Chưa Lưu');
+    await tester.tap(find.text('Nhiệm vụ'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hồ sơ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa Lưu'), findsOneWidget);
   });
 }

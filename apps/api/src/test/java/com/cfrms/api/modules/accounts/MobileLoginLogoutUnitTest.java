@@ -35,6 +35,7 @@ import com.cfrms.api.core.auth.SessionService;
 import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.notification.NotificationService;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
  * Docker-free coverage for Story 1.6 mobile login/logout ownership rules.
@@ -65,7 +66,12 @@ class MobileLoginLogoutUnitTest {
 		when(sessionService.createSession(userId, Role.TASK_ASSIGNEE, ClientType.MOBILE)).thenReturn(created);
 
 		WebLoginCommitUseCase commit = new WebLoginCommitUseCase(
-			userRepository, credentialService, sessionService, FIXED_CLOCK
+			userRepository,
+			credentialService,
+			sessionService,
+			mock(StaffUnitLookupReader.class),
+			mock(StorageService.class),
+			FIXED_CLOCK
 		);
 
 		WebLoginUseCase.Outcome outcome = commit.complete(
@@ -97,7 +103,12 @@ class MobileLoginLogoutUnitTest {
 		when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
 		WebLoginCommitUseCase commit = new WebLoginCommitUseCase(
-			userRepository, credentialService, sessionService, FIXED_CLOCK
+			userRepository,
+			credentialService,
+			sessionService,
+			mock(StaffUnitLookupReader.class),
+			mock(StorageService.class),
+			FIXED_CLOCK
 		);
 
 		WebLoginUseCase.Outcome outcome = commit.complete(
@@ -120,7 +131,7 @@ class MobileLoginLogoutUnitTest {
 		CreatedSession session = new CreatedSession(
 			UUID.randomUUID(), "bearer-token", ClientType.MOBILE, FIXED_NOW.plusSeconds(60)
 		);
-		MeResponse me = new MeResponse(userId, "assignee", "A", Role.TASK_ASSIGNEE, false, null);
+		MeResponse me = new MeResponse(userId, "assignee", "A", Role.TASK_ASSIGNEE, false, null, null, null, null, null, null, null, null, null);
 		when(clientIpResolver.resolveRateLimitKey(any())).thenReturn("ip");
 		when(webLoginUseCase.authenticate(any(), eq(ClientType.MOBILE)))
 			.thenReturn(new WebLoginUseCase.Outcome.Authenticated(session, me));
@@ -216,7 +227,7 @@ class MobileLoginLogoutUnitTest {
 		CreatedSession session = new CreatedSession(
 			UUID.randomUUID(), "cookie-secret", ClientType.WEB, FIXED_NOW.plusSeconds(60)
 		);
-		MeResponse me = new MeResponse(userId, "officer", "O", Role.WARD_OFFICER, false, null);
+		MeResponse me = new MeResponse(userId, "officer", "O", Role.WARD_OFFICER, false, null, null, null, null, null, null, null, null, null);
 		when(clientIpResolver.resolveRateLimitKey(any())).thenReturn("ip");
 		when(webLoginUseCase.authenticate(any(), eq(ClientType.WEB)))
 			.thenReturn(new WebLoginUseCase.Outcome.Authenticated(session, me));

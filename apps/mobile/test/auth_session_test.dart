@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -682,4 +684,223 @@ void main() {
     expect(await store.readToken(), isNull);
     expect(session.status, AuthStatus.unauthenticated);
   });
+
+  test('bootstrap caches extended MeProfile fields and voluntary changePassword skips FCM sync',
+      () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final registrar = FakeDeviceTokenRegistrar();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({
+            'id': '11111111-1111-1111-1111-111111111111',
+            'username': 'cb.ktht',
+            'fullName': 'Nguyễn Văn Cũ',
+            'role': 'TASK_ASSIGNEE',
+            'mustChangePassword': false,
+            'unitId': '22222222-2222-2222-2222-222222222222',
+            'unitCode': 'KTHTDT',
+            'unitName': 'Phòng KTHTDT',
+            'position': 'Chuyên viên',
+            'yearOfBirth': 1990,
+            'phone': '0901234567',
+            'email': 'cb@hoaxuan.gov.vn',
+            'avatarUrl': '/api/v1/files/a1?sig=1',
+          }, 200),
+      (options) {
+        expect(options.path, '/api/v1/me/password');
+        return ResponseBody.fromString('', 204);
+      },
+      (options) {
+        expect(options.method, 'PATCH');
+        expect(options.path, '/api/v1/me');
+        expect(options.data, {
+          'fullName': 'Nguyễn Văn Mới',
+          'yearOfBirth': 1991,
+          'phone': null,
+          'email': 'moi@hoaxuan.gov.vn',
+        });
+        return _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1991,
+          'phone': null,
+          'email': 'moi@hoaxuan.gov.vn',
+          'avatarUrl': '/api/v1/files/a1?sig=1',
+        }, 200);
+      },
+      (options) {
+        expect(options.method, 'DELETE');
+        expect(options.path, '/api/v1/me/avatar');
+        return _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1991,
+          'phone': null,
+          'email': 'moi@hoaxuan.gov.vn',
+          'avatarUrl': null,
+        }, 200);
+      },
+    ]);
+    final session = _buildSession(
+      store: store,
+      dio: dio,
+      registrar: registrar,
+      tokenSource: FakePushTokenSource('fcm-1'),
+    );
+
+    await session.bootstrap();
+    expect(session.me?.unitName, 'Phòng KTHTDT');
+    expect(session.me?.position, 'Chuyên viên');
+    expect(registrar.registeredTokens, ['fcm-1']);
+
+    final pwFailure = await session.changePassword(
+      currentPassword: 'test-only-old',
+      newPassword: 'test-only-new1',
+      isVoluntary: true,
+    );
+    expect(pwFailure, isNull);
+    expect(session.status, AuthStatus.authenticated);
+    expect(registrar.registeredTokens, ['fcm-1']);
+
+    final updateFailure = await session.updateProfile(
+      fullName: 'Nguyễn Văn Mới',
+      yearOfBirth: 1991,
+      phone: null,
+      email: 'moi@hoaxuan.gov.vn',
+    );
+    expect(updateFailure, isNull);
+    expect(session.me?.fullName, 'Nguyễn Văn Mới');
+    expect(session.me?.phone, isNull);
+
+    final deleteFailure = await session.deleteAvatar();
+    expect(deleteFailure, isNull);
+    expect(session.me?.avatarUrl, isNull);
+  });
+
+  test('login caches MeProfile, refreshProfile updates, uploadAvatar sends multipart file, and logout invalidates in-flight responses',
+      () async {
+    final store = MemorySessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final loginPayload = _loginBody(mustChangePassword: false);
+    (loginPayload['user'] as Map<String, dynamic>)['position'] = 'Tổ trưởng';
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json(loginPayload, 200),
+      (_) => _json({
+            'id': '11111111-1111-1111-1111-111111111111',
+            'username': 'assignee',
+            'fullName': 'Refreshed Name',
+            'role': 'TASK_ASSIGNEE',
+            'mustChangePassword': false,
+            'position': 'Tổ trưởng',
+            'yearOfBirth': 'not-an-int',
+            'phone': 12345,
+          }, 200),
+      (options) {
+        expect(options.method, 'POST');
+        expect(options.path, '/api/v1/me/avatar');
+        expect(options.data, isA<FormData>());
+        return _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'assignee',
+          'fullName': 'Refreshed Name',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'avatarUrl': '/api/v1/files/new-avatar?sig=2',
+        }, 200);
+      },
+      (_) => ResponseBody.fromString('', 204),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+    expect(await session.login(username: 'assignee', password: 'pw'), isNull);
+    expect(session.me?.position, 'Tổ trưởng');
+
+    final refreshed = await session.refreshProfile();
+    expect(refreshed?.fullName, 'Refreshed Name');
+    expect(refreshed?.yearOfBirth, isNull);
+    expect(refreshed?.phone, isNull);
+
+    final tempFile = javaTempMockFile();
+    try {
+      expect(await session.uploadAvatar(filePath: tempFile.path, fileName: 'a.png'), isNull);
+      expect(session.me?.avatarUrl, '/api/v1/files/new-avatar?sig=2');
+    } finally {
+      if (tempFile.existsSync()) {
+        tempFile.deleteSync();
+      }
+    }
+
+    expect(await session.logout(), isNull);
+    expect(session.me, isNull);
+  });
+
+  test('in-flight refreshProfile completing after onUnauthenticated does not restore me',
+      () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final completer = Completer<ResponseBody>();
+    dio.httpClientAdapter = _CompleterAdapter(completer);
+    final session = _buildSession(store: store, dio: dio)
+      ..debugMarkAuthenticated(
+        me: MeProfile.fromJson({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'assignee',
+          'fullName': 'Old',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+        }),
+      );
+
+    final pendingRefresh = session.refreshProfile();
+    session.onUnauthenticated();
+    await Future<void>.delayed(Duration.zero);
+    completer.complete(_json({
+      'id': '11111111-1111-1111-1111-111111111111',
+      'username': 'assignee',
+      'fullName': 'Stale',
+      'role': 'TASK_ASSIGNEE',
+      'mustChangePassword': false,
+    }, 200));
+    expect(await pendingRefresh, isNull);
+    expect(session.me, isNull);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+}
+
+File javaTempMockFile() {
+  final file = File('${Directory.systemTemp.path}/wrms_avatar_test_${DateTime.now().microsecondsSinceEpoch}.png');
+  file.writeAsBytesSync(const [1, 2, 3, 4]);
+  return file;
+}
+
+class _CompleterAdapter implements HttpClientAdapter {
+  _CompleterAdapter(this.completer);
+
+  final Completer<ResponseBody> completer;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      completer.future;
 }

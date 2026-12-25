@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -48,6 +50,7 @@ public class StorageService {
 
 	private static final ZoneId QUOTA_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 	static final String UPLOAD_COMMAND = "UPLOAD_IMAGE";
+	private static final Logger log = LoggerFactory.getLogger(StorageService.class);
 
 	private final ImageRepository imageRepository;
 	private final ImageProcessor imageProcessor;
@@ -320,9 +323,8 @@ public class StorageService {
 
 	/**
 	 * Finds up to {@code limit} expired, unattached image IDs whose {@code received_at} is at or
-	 * before {@code cutoff}. At Story 0.11 no entity attachment columns exist yet on {@code image},
-	 * so all uncleaned rows qualify; feature stories adding attachment foreign keys will extend this
-	 * query to exclude attached images (AD-14 rule 2).
+	 * before {@code cutoff}. Excludes images referenced by {@code "user".avatar_image_id}
+	 * (Story 1.7 / AD-14 rule 2).
 	 */
 	public List<UUID> findExpiredUnattachedUploadIds(Instant cutoff, int limit) {
 		Objects.requireNonNull(cutoff, "cutoff");
@@ -334,6 +336,11 @@ public class StorageService {
 			FROM image
 			WHERE cleaned_at IS NULL
 			  AND received_at <= :cutoff
+			  AND NOT EXISTS (
+			      SELECT 1
+			      FROM "user" u
+			      WHERE u.avatar_image_id = image.id
+			  )
 			ORDER BY received_at ASC, id ASC
 			LIMIT :limit
 			""")
@@ -358,6 +365,11 @@ public class StorageService {
 			WHERE cleaned_at IS NULL
 			  AND purge_after IS NOT NULL
 			  AND purge_after <= :cutoff
+			  AND NOT EXISTS (
+			      SELECT 1
+			      FROM "user" u
+			      WHERE u.avatar_image_id = image.id
+			  )
 			ORDER BY purge_after ASC, id ASC
 			LIMIT :limit
 			""")
@@ -374,6 +386,22 @@ public class StorageService {
 		ImageEntity entity = imageRepository.findById(imageId)
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
 		if (entity.getCleanedAt() != null) {
+			return;
+		}
+		boolean attachedAsAvatar = Boolean.TRUE.equals(
+			jdbcClient.sql("""
+				SELECT EXISTS (
+					SELECT 1
+					FROM "user" u
+					WHERE u.avatar_image_id = :imageId
+				)
+				""")
+				.param("imageId", imageId)
+				.query(Boolean.class)
+				.single()
+		);
+		if (attachedAsAvatar) {
+			log.debug("Skipping cleanup for imageId={} because it is attached as a user avatar", imageId);
 			return;
 		}
 		String storageKey = entity.getStorageKey();

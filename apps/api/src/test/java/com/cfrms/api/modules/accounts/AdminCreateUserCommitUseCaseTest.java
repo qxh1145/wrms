@@ -25,7 +25,7 @@ class AdminCreateUserCommitUseCaseTest {
 	void commitCreateChecksDuplicateInTransactionAndUsesShareLockForUnitValidation() throws Exception {
 		assertThat(
 			AdminCreateUserCommitUseCase.class
-				.getMethod("commitCreate", UUID.class, String.class, String.class, Role.class, UUID.class, String.class)
+				.getMethod("commitCreate", UUID.class, String.class, String.class, Role.class, UUID.class, String.class, String.class)
 				.isAnnotationPresent(Transactional.class)
 		).isTrue();
 
@@ -41,7 +41,7 @@ class AdminCreateUserCommitUseCaseTest {
 		UUID actorId = UUID.randomUUID();
 		when(userRepository.existsByUsernameIgnoreCase("dup.user")).thenReturn(true);
 		assertThatThrownBy(() -> commitUseCase.commitCreate(
-			actorId, "dup.user", "Dup User", Role.WARD_OFFICER, null, "$argon2id$hash"
+			actorId, "dup.user", "Dup User", Role.WARD_OFFICER, null, null, "$argon2id$hash"
 		))
 			.isInstanceOf(BusinessException.class)
 			.extracting(ex -> ((BusinessException) ex).getCode())
@@ -55,7 +55,7 @@ class AdminCreateUserCommitUseCaseTest {
 			.thenReturn(Optional.of(new StaffUnitLookupReader.UnitInfo(unitId, "KTHTDT", "Phòng KTHTDT", true, true)));
 
 		assertThatThrownBy(() -> commitUseCase.commitCreate(
-			actorId, "assignee.hidden", "Hidden Unit", Role.TASK_ASSIGNEE, unitId, "$argon2id$hash"
+			actorId, "assignee.hidden", "Hidden Unit", Role.TASK_ASSIGNEE, unitId, "Chuyên viên", "$argon2id$hash"
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {

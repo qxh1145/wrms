@@ -62,6 +62,7 @@ class AuthGate extends StatelessWidget {
               configSource: scope.configSource,
               sessionStore: scope.sessionStore,
               authSession: authSession,
+              baseUrl: scope.baseUrl,
             );
         }
       },

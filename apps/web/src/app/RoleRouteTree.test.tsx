@@ -13,6 +13,7 @@ import { fetchAdminCatalog } from '../api/adminCatalog';
 import { fetchAdminSettings } from '../api/adminSettings';
 import { fetchAdminUnitManagementList } from '../api/adminUnits';
 import { fetchAdminUnits, fetchAdminUsers } from '../api/adminUsers';
+import { fetchMe } from '../api/auth';
 import { RoleRouteTree } from './RoleRouteTree';
 import type { WebRole, WebScreen } from './roles';
 
@@ -24,6 +25,14 @@ vi.mock('../api/accountEvents', async () => {
     ...actual,
     fetchAdminAccountEvents: vi.fn(),
     fetchOfficerAccountEvents: vi.fn(),
+  };
+});
+
+vi.mock('../api/auth', async () => {
+  const actual = await vi.importActual<typeof import('../api/auth')>('../api/auth');
+  return {
+    ...actual,
+    fetchMe: vi.fn(),
   };
 });
 
@@ -441,5 +450,47 @@ describe('role route registry', () => {
       ).toBeInTheDocument();
       unmountDenied();
     }
+  });
+
+  it('navigates to /profile from header account dropdown, renders avatarUrl, and clears active sidebar item', async () => {
+    vi.mocked(fetchMe).mockResolvedValue({
+      id: '99999999-9999-9999-9999-999999999999',
+      username: 'officer.one',
+      fullName: 'Trần Văn Phường',
+      role: 'WARD_OFFICER',
+      mustChangePassword: false,
+      avatarUrl: '/api/v1/files/officer?sig=1',
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/']}>
+          <RoleRouteTree
+            role="WARD_OFFICER"
+            config={config}
+            user={{
+              fullName: 'Trần Văn Phường',
+              username: 'officer.one',
+              avatarUrl: '/api/v1/files/officer?sig=1',
+            }}
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    const headerAvatar = screen.getByRole('img', { name: 'Trần Văn Phường' });
+    expect(headerAvatar).toHaveAttribute('src', '/api/v1/files/officer?sig=1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tài khoản Trần Văn Phường' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Hồ sơ' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hồ sơ' })).toBeInTheDocument();
+    expect(await screen.findByText('officer.one')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Trang chủ' })).not.toHaveClass(
+      'ant-menu-item-selected',
+    );
   });
 });

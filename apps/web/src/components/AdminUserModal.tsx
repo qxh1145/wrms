@@ -1,25 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, Form, Input, Modal, Select } from 'antd';
+import { Alert, Avatar, Button, Descriptions, Form, Input, Modal, Select, Typography } from 'antd';
 
 import {
   STAFF_ROLE_OPTIONS,
   createAdminUser,
   updateAdminUser,
   type AdminUnitOptionResponse,
-  type AdminUserResponse,
+  type AdminUserProfile,
   type StaffRole,
 } from '../api/adminUsers';
 import { ApiNetworkError, ApiRequestError } from '../api/errors';
+import { initialsOf } from '../utils/initials';
 
 interface AdminUserModalProps {
   open: boolean;
   mode: 'create' | 'edit';
-  user: AdminUserResponse | null;
+  user: AdminUserProfile | null;
   units: AdminUnitOptionResponse[];
   unitsLoading?: boolean;
   unitsError?: boolean;
   onCancel: () => void;
-  onSuccess: (saved: AdminUserResponse, mode: 'create' | 'edit') => void | Promise<void>;
+  onSuccess: (saved: AdminUserProfile, mode: 'create' | 'edit') => void | Promise<void>;
 }
 
 interface AdminUserFormValues {
@@ -27,6 +28,7 @@ interface AdminUserFormValues {
   fullName: string;
   role: StaffRole;
   unitId?: string;
+  position?: string;
   initialPassword: string;
 }
 
@@ -107,6 +109,7 @@ export function AdminUserModal({
         fullName: user.fullName ?? '',
         role: (user.role === 'RESIDENT' ? 'WARD_OFFICER' : user.role) as StaffRole,
         unitId: user.unitId ?? undefined,
+        position: user.position ?? '',
         initialPassword: '',
       });
     } else {
@@ -115,6 +118,7 @@ export function AdminUserModal({
         fullName: '',
         role: 'WARD_OFFICER',
         unitId: undefined,
+        position: '',
         initialPassword: '',
       });
     }
@@ -128,18 +132,22 @@ export function AdminUserModal({
     setSubmitting(true);
     setSubmitError(null);
 
+    const normalizedPosition = values.position?.trim() || null;
+
     try {
       const saved =
         isEdit && user
           ? await updateAdminUser(user.id, {
               fullName: values.fullName.trim(),
               unitId: user.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
+              position: normalizedPosition,
             })
           : await createAdminUser({
               username: values.username.trim(),
               fullName: values.fullName.trim(),
               role: values.role,
               unitId: values.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
+              position: normalizedPosition,
               initialPassword: values.initialPassword,
             });
       await onSuccess(saved, mode);
@@ -147,11 +155,12 @@ export function AdminUserModal({
       if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
         const visibleFields = new Set<AdminUserFormField>(
           isEdit
-            ? ['fullName', ...(requiresUnit ? (['unitId'] as const) : [])]
+            ? ['fullName', 'position', ...(requiresUnit ? (['unitId'] as const) : [])]
             : [
                 'fullName',
                 'username',
                 'role',
+                'position',
                 'initialPassword',
                 ...(requiresUnit ? (['unitId'] as const) : []),
               ],
@@ -379,6 +388,61 @@ export function AdminUserModal({
               options={unitOptions}
             />
           </Form.Item>
+        ) : null}
+
+        <Form.Item
+          name="position"
+          label="Chức vụ"
+          rules={[
+            {
+              validator: (_, value: string | undefined) => {
+                if ((value ?? '').trim().length > 120) {
+                  return Promise.reject(new Error('Chức vụ tối đa 120 ký tự.'));
+                }
+                return Promise.resolve();
+              },
+            },
+          ]}
+        >
+          <Input placeholder="Ví dụ: Chuyên viên địa chính" maxLength={120} />
+        </Form.Item>
+
+        {isEdit && user ? (
+          <div className="admin-user-readonly-section">
+            <div className="admin-user-readonly-header">
+              <Avatar
+                size={40}
+                src={user.avatarUrl ?? undefined}
+                alt={user.fullName ?? user.username ?? 'Ảnh đại diện'}
+              >
+                {initialsOf(user.fullName, user.username)}
+              </Avatar>
+              <Typography.Text type="secondary">
+                Hồ sơ cá nhân do cán bộ tự cập nhật (chỉ xem).
+              </Typography.Text>
+            </div>
+            <Descriptions
+              size="small"
+              column={1}
+              items={[
+                {
+                  key: 'yearOfBirth',
+                  label: 'Năm sinh',
+                  children: user.yearOfBirth != null ? String(user.yearOfBirth) : '—',
+                },
+                {
+                  key: 'phone',
+                  label: 'Số điện thoại',
+                  children: user.phone ?? '—',
+                },
+                {
+                  key: 'email',
+                  label: 'Email',
+                  children: user.email ?? '—',
+                },
+              ]}
+            />
+          </div>
         ) : null}
 
         {!isEdit ? (

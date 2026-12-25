@@ -20,6 +20,33 @@ import {
 
 import { unwrapApiResponse } from './errors';
 
+/**
+ * Story 1.7 extensions kept compatible both before and after regenerating
+ * `@cfrms/api-client` from `contracts/openapi.json`.
+ */
+export type AdminUserProfile = Omit<
+  AdminUserResponse,
+  'position' | 'yearOfBirth' | 'phone' | 'email' | 'avatarUrl'
+> & {
+  position?: string | null;
+  yearOfBirth?: number | null;
+  phone?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+};
+
+export type AdminCreateUserPayload = Omit<AdminCreateUserRequest, 'position'> & {
+  position?: string | null;
+};
+
+export type AdminUpdateUserPayload = Omit<AdminUpdateUserRequest, 'position'> & {
+  position?: string | null;
+};
+
+export type AdminUsersPageResult = Omit<PageResultAdminUserResponse, 'items'> & {
+  items: AdminUserProfile[];
+};
+
 export type {
   AdminCreateUserRequest,
   AdminResetPasswordRequest,
@@ -65,7 +92,7 @@ export interface AdminUsersFilterQuery {
 
 export async function fetchAdminUsers(
   filters: AdminUsersFilterQuery,
-): Promise<PageResultAdminUserResponse> {
+): Promise<AdminUsersPageResult> {
   const params: ListAdminUsersParams = {
     page: filters.page,
     pageSize: filters.pageSize,
@@ -88,16 +115,20 @@ export async function fetchAdminUnits(): Promise<AdminUnitOptionResponse[]> {
 }
 
 export async function createAdminUser(
-  payload: AdminCreateUserRequest,
-): Promise<AdminUserResponse> {
-  return unwrapApiResponse(await createAdminUserRequest(payload));
+  payload: AdminCreateUserPayload,
+): Promise<AdminUserProfile> {
+  return unwrapApiResponse(
+    await createAdminUserRequest(payload as AdminCreateUserRequest),
+  );
 }
 
 export async function updateAdminUser(
   id: string,
-  payload: AdminUpdateUserRequest,
-): Promise<AdminUserResponse> {
-  return unwrapApiResponse(await updateAdminUserRequest(id, payload));
+  payload: AdminUpdateUserPayload,
+): Promise<AdminUserProfile> {
+  return unwrapApiResponse(
+    await updateAdminUserRequest(id, payload as AdminUpdateUserRequest),
+  );
 }
 
 export async function lockAdminUser(id: string): Promise<AdminUserResponse> {

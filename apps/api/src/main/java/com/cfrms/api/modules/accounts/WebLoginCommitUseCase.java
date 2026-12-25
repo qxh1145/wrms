@@ -13,6 +13,7 @@ import com.cfrms.api.core.auth.CreatedSession;
 import com.cfrms.api.core.auth.CredentialService;
 import com.cfrms.api.core.auth.CredentialSnapshot;
 import com.cfrms.api.core.auth.SessionService;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
  * Transactional second half of the web login (Story 1.3). Locks the credential row
@@ -26,17 +27,23 @@ public class WebLoginCommitUseCase {
 	private final UserRepository userRepository;
 	private final CredentialService credentialService;
 	private final SessionService sessionService;
+	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 	private final Clock clock;
 
 	WebLoginCommitUseCase(
 		UserRepository userRepository,
 		CredentialService credentialService,
 		SessionService sessionService,
+		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService,
 		Clock clock
 	) {
 		this.userRepository = userRepository;
 		this.credentialService = credentialService;
 		this.sessionService = sessionService;
+		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 		this.clock = clock;
 	}
 
@@ -88,13 +95,11 @@ public class WebLoginCommitUseCase {
 
 		credentialService.resetFailedAttempts(userId);
 		CreatedSession session = sessionService.createSession(user.getId(), user.getRole(), requestedClient);
-		MeResponse me = new MeResponse(
-			user.getId(),
-			user.getUsername(),
-			user.getFullName(),
-			user.getRole(),
+		MeResponse me = AdminUserSupport.toMeResponse(
+			user,
 			credential.mustChangePassword(),
-			user.getRegisteredAt()
+			unitLookupReader,
+			storageService
 		);
 		return new WebLoginUseCase.Outcome.Authenticated(session, me);
 	}

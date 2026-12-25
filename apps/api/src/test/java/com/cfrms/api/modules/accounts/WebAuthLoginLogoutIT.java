@@ -98,6 +98,12 @@ class WebAuthLoginLogoutIT {
 				.andExpect(jsonPath("$.user.fullName").value(fullName))
 				.andExpect(jsonPath("$.user.role").value(role.name()))
 				.andExpect(jsonPath("$.user.mustChangePassword").value(false))
+				.andExpect(jsonPath("$.user.unitId").value(org.hamcrest.Matchers.nullValue()))
+				.andExpect(jsonPath("$.user.position").value(org.hamcrest.Matchers.nullValue()))
+				.andExpect(jsonPath("$.user.yearOfBirth").value(org.hamcrest.Matchers.nullValue()))
+				.andExpect(jsonPath("$.user.phone").value(org.hamcrest.Matchers.nullValue()))
+				.andExpect(jsonPath("$.user.email").value(org.hamcrest.Matchers.nullValue()))
+				.andExpect(jsonPath("$.user.avatarUrl").value(org.hamcrest.Matchers.nullValue()))
 				.andExpect(jsonPath("$.token").doesNotExist())
 				.andExpect(header().exists(HttpHeaders.SET_COOKIE))
 				.andReturn();

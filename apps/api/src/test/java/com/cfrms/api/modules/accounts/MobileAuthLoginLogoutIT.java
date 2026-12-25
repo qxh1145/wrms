@@ -97,8 +97,13 @@ class MobileAuthLoginLogoutIT {
 
 	@Test
 	void taskAssigneeMobileLoginReturnsBearerTokenWithoutSetCookie() throws Exception {
+		UUID kthtdtId = jdbcTemplate.queryForObject("SELECT id FROM unit WHERE code = 'KTHTDT'", UUID.class);
 		UUID userId = authProbeSupport.insertStaffUser(
 			Role.TASK_ASSIGNEE, "mobile.assignee", "Cán bộ Mobile", TEST_CREDENTIAL, false
+		);
+		jdbcTemplate.update(
+			"UPDATE \"user\" SET unit_id = ?, position = ?, year_of_birth = ?, phone = ?, email = ? WHERE id = ?",
+			kthtdtId, "Chuyên viên", 1990, "0901234567", "mobile@hoaxuan.gov.vn", userId
 		);
 
 		MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
@@ -111,6 +116,12 @@ class MobileAuthLoginLogoutIT {
 			.andExpect(jsonPath("$.user.id").value(userId.toString()))
 			.andExpect(jsonPath("$.user.role").value("TASK_ASSIGNEE"))
 			.andExpect(jsonPath("$.user.mustChangePassword").value(false))
+			.andExpect(jsonPath("$.user.unitId").value(kthtdtId.toString()))
+			.andExpect(jsonPath("$.user.unitCode").value("KTHTDT"))
+			.andExpect(jsonPath("$.user.position").value("Chuyên viên"))
+			.andExpect(jsonPath("$.user.yearOfBirth").value(1990))
+			.andExpect(jsonPath("$.user.phone").value("0901234567"))
+			.andExpect(jsonPath("$.user.email").value("mobile@hoaxuan.gov.vn"))
 			.andExpect(jsonPath("$.token").isString())
 			.andReturn();
 

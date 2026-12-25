@@ -21,6 +21,62 @@ enum AuthStatus {
 
 enum LoginField { username, password }
 
+/// Authenticated account profile including Story 1.7 fields.
+/// Parses core identity via generated [MeResponse] so it stays compatible
+/// both before and after regenerating `cfrms_api`.
+class MeProfile {
+  const MeProfile({
+    required this.id,
+    required this.username,
+    required this.fullName,
+    required this.role,
+    required this.mustChangePassword,
+    this.unitId,
+    this.unitCode,
+    this.unitName,
+    this.position,
+    this.yearOfBirth,
+    this.phone,
+    this.email,
+    this.avatarUrl,
+  });
+
+  factory MeProfile.fromJson(Map<String, dynamic> json) {
+    final base = MeResponse.fromJson(json);
+    String? optString(Object? value) => value is String ? value : null;
+    final rawYear = json['yearOfBirth'];
+    return MeProfile(
+      id: base.id,
+      username: base.username,
+      fullName: base.fullName,
+      role: base.role,
+      mustChangePassword: base.mustChangePassword,
+      unitId: optString(json['unitId']),
+      unitCode: optString(json['unitCode']),
+      unitName: optString(json['unitName']),
+      position: optString(json['position']),
+      yearOfBirth: rawYear is int ? rawYear : null,
+      phone: optString(json['phone']),
+      email: optString(json['email']),
+      avatarUrl: optString(json['avatarUrl']),
+    );
+  }
+
+  final String id;
+  final String? username;
+  final String? fullName;
+  final Role role;
+  final bool mustChangePassword;
+  final String? unitId;
+  final String? unitCode;
+  final String? unitName;
+  final String? position;
+  final int? yearOfBirth;
+  final String? phone;
+  final String? email;
+  final String? avatarUrl;
+}
+
 /// Failed `POST /auth/login`: [message] for the error callout; [invalidFields]
 /// is non-empty only for wrong credentials (`UNAUTHENTICATED`).
 class LoginFailure {
@@ -45,7 +101,19 @@ class ChangePasswordFailure {
   final Map<String, String> fieldErrors;
 }
 
-/// Owns mobile auth bootstrap, login, forced password change, logout, and 401 reset.
+/// Failed `PATCH /me` or `/me/avatar`: per-field validation errors and/or form [message].
+class ProfileFailure {
+  const ProfileFailure({
+    this.message,
+    this.fieldErrors = const {},
+  });
+
+  final String? message;
+  final Map<String, String> fieldErrors;
+}
+
+/// Owns mobile auth bootstrap, login, profile updates, avatar upload/delete,
+/// forced/voluntary password change, logout, and 401 reset.
 class AuthSession extends ChangeNotifier {
   AuthSession({
     required SessionStore sessionStore,
@@ -61,19 +129,25 @@ class AuthSession extends ChangeNotifier {
 
   AuthStatus _status = AuthStatus.bootstrapping;
   String? _bootstrapError;
+  MeProfile? _me;
+  int _sessionEpoch = 0;
   bool _handlingUnauthenticated = false;
   bool _disposed = false;
   Future<void>? _bootstrapInFlight;
 
   AuthStatus get status => _status;
   String? get bootstrapError => _bootstrapError;
+  MeProfile? get me => _me;
   PushService get pushService => _pushService;
 
   Dio get _dio => _api.dio;
 
   @visibleForTesting
-  void debugMarkAuthenticated() {
+  void debugMarkAuthenticated({MeProfile? me}) {
     _status = AuthStatus.authenticated;
+    if (me != null) {
+      _me = me;
+    }
   }
 
   Future<void> bootstrap() {
@@ -83,12 +157,17 @@ class AuthSession extends ChangeNotifier {
   }
 
   Future<void> _bootstrapOnce() async {
+    final epoch = ++_sessionEpoch;
     _status = AuthStatus.bootstrapping;
     _bootstrapError = null;
     _safeNotify();
 
     final token = await _sessionStore.readToken();
+    if (epoch != _sessionEpoch) {
+      return;
+    }
     if (token == null || token.isEmpty) {
+      _me = null;
       _status = AuthStatus.unauthenticated;
       _safeNotify();
       return;
@@ -99,14 +178,21 @@ class AuthSession extends ChangeNotifier {
         '/api/v1/me',
         options: Options(extra: const {'skipUnauthenticated': true}),
       );
+      if (epoch != _sessionEpoch) {
+        return;
+      }
       final data = response.data;
       if (data == null) {
         await _clearToLogin();
         return;
       }
-      final me = MeResponse.fromJson(data);
-      await _enterAfterMe(me.mustChangePassword);
+      final profile = MeProfile.fromJson(data);
+      _me = profile;
+      await _enterAfterMe(profile.mustChangePassword);
     } on DioException catch (error) {
+      if (epoch != _sessionEpoch) {
+        return;
+      }
       final statusCode = error.response?.statusCode;
       final body = shellApiErrorOf(error);
       if (statusCode == 401) {
@@ -152,6 +238,7 @@ class AuthSession extends ChangeNotifier {
     required String username,
     required String password,
   }) async {
+    final epoch = _sessionEpoch;
     try {
       final response = await _dio.post<Map<String, dynamic>>(
         '/api/v1/auth/login',
@@ -170,8 +257,23 @@ class AuthSession extends ChangeNotifier {
       if (token == null || token.isEmpty) {
         return const LoginFailure(message: AuthCopy.loginFailed);
       }
+      final rawUser = data['user'];
+      final profile = rawUser is Map<String, dynamic>
+          ? MeProfile.fromJson(rawUser)
+          : MeProfile(
+              id: body.user.id,
+              username: body.user.username,
+              fullName: body.user.fullName,
+              role: body.user.role,
+              mustChangePassword: body.user.mustChangePassword,
+            );
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      _sessionEpoch++;
       await _sessionStore.writeToken(token);
-      await _enterAfterMe(body.user.mustChangePassword);
+      _me = profile;
+      await _enterAfterMe(profile.mustChangePassword);
       return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
@@ -202,10 +304,141 @@ class AuthSession extends ChangeNotifier {
     }
   }
 
-  /// Forced password change (Mobile-2). Returns null on success.
+  /// Refreshes the cached profile from `GET /api/v1/me`.
+  Future<MeProfile?> refreshProfile() async {
+    final epoch = _sessionEpoch;
+    try {
+      final response = await _dio.get<Map<String, dynamic>>('/api/v1/me');
+      final data = response.data;
+      if (data == null || epoch != _sessionEpoch) {
+        return null;
+      }
+      final profile = MeProfile.fromJson(data);
+      _me = profile;
+      _safeNotify();
+      return profile;
+    } catch (error, stackTrace) {
+      _logUnexpected('Refresh /me failed', error, stackTrace);
+      return null;
+    }
+  }
+
+  /// Self-service profile update (`PATCH /api/v1/me`). Returns null on success.
+  Future<ProfileFailure?> updateProfile({
+    required String fullName,
+    int? yearOfBirth,
+    String? phone,
+    String? email,
+  }) async {
+    final epoch = _sessionEpoch;
+    try {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/me',
+        data: <String, dynamic>{
+          'fullName': fullName,
+          'yearOfBirth': yearOfBirth,
+          'phone': phone,
+          'email': email,
+        },
+      );
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      final data = response.data;
+      if (data == null) {
+        return const ProfileFailure(message: AuthCopy.profileUpdateFailed);
+      }
+      _me = MeProfile.fromJson(data);
+      _safeNotify();
+      return null;
+    } on DioException catch (error) {
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      return _profileFailureFromDio(error, AuthCopy.profileUpdateFailed);
+    } catch (error, stackTrace) {
+      _logUnexpected('Profile update could not be handled', error, stackTrace);
+      return const ProfileFailure(message: AuthCopy.profileUpdateFailed);
+    }
+  }
+
+  /// Uploads a new avatar image (`POST /api/v1/me/avatar`). Returns null on success.
+  Future<ProfileFailure?> uploadAvatar({
+    required String filePath,
+    String? fileName,
+  }) async {
+    final epoch = _sessionEpoch;
+    try {
+      final form = FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          filePath,
+          filename: (fileName != null && fileName.trim().isNotEmpty)
+              ? fileName
+              : 'avatar.jpg',
+        ),
+      });
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/api/v1/me/avatar',
+        data: form,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      final data = response.data;
+      if (data == null) {
+        return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
+      }
+      _me = MeProfile.fromJson(data);
+      _safeNotify();
+      return null;
+    } on DioException catch (error) {
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      return _profileFailureFromDio(error, AuthCopy.avatarUpdateFailed);
+    } catch (error, stackTrace) {
+      _logUnexpected('Avatar upload could not be handled', error, stackTrace);
+      return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
+    }
+  }
+
+  /// Removes the current avatar (`DELETE /api/v1/me/avatar`). Returns null on success.
+  Future<ProfileFailure?> deleteAvatar() async {
+    final epoch = _sessionEpoch;
+    try {
+      final response = await _dio.delete<Map<String, dynamic>>(
+        '/api/v1/me/avatar',
+      );
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      final data = response.data;
+      if (data == null) {
+        return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
+      }
+      _me = MeProfile.fromJson(data);
+      _safeNotify();
+      return null;
+    } on DioException catch (error) {
+      if (epoch != _sessionEpoch) {
+        return null;
+      }
+      return _profileFailureFromDio(error, AuthCopy.avatarUpdateFailed);
+    } catch (error, stackTrace) {
+      _logUnexpected('Avatar delete could not be handled', error, stackTrace);
+      return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
+    }
+  }
+
+  /// Password change (`POST /api/v1/me/password`).
+  /// When [isVoluntary] is false (forced Mobile-2 flow), transitions to authenticated
+  /// and syncs FCM. When [isVoluntary] is true (from Profile), preserves the current
+  /// session and gate state without re-syncing push.
   Future<ChangePasswordFailure?> changePassword({
     required String currentPassword,
     required String newPassword,
+    bool isVoluntary = false,
   }) async {
     try {
       await _dio.post<void>(
@@ -215,7 +448,9 @@ class AuthSession extends ChangeNotifier {
           'newPassword': newPassword,
         },
       );
-      await _enterAuthenticated(syncPush: true);
+      if (!isVoluntary) {
+        await _enterAuthenticated(syncPush: true);
+      }
       return null;
     } on DioException catch (error) {
       if (_isNetworkError(error)) {
@@ -267,6 +502,7 @@ class AuthSession extends ChangeNotifier {
     if (_handlingUnauthenticated || _disposed) {
       return;
     }
+    _sessionEpoch++;
     _handlingUnauthenticated = true;
     Future<void>(() async {
       try {
@@ -275,6 +511,21 @@ class AuthSession extends ChangeNotifier {
         _handlingUnauthenticated = false;
       }
     });
+  }
+
+  ProfileFailure _profileFailureFromDio(DioException error, String fallback) {
+    if (_isNetworkError(error)) {
+      return const ProfileFailure(message: AuthCopy.offlineAction);
+    }
+    final body = shellApiErrorOf(error);
+    final fieldErrors = _fieldMessages(body);
+    if (fieldErrors.isNotEmpty) {
+      return ProfileFailure(fieldErrors: fieldErrors);
+    }
+    if (body != null && body.message.isNotEmpty) {
+      return ProfileFailure(message: body.message);
+    }
+    return ProfileFailure(message: fallback);
   }
 
   Future<void> _enterAfterMe(bool mustChangePassword) async {
@@ -301,7 +552,9 @@ class AuthSession extends ChangeNotifier {
   /// [serverUnlinked] is true only after a successful logout call, which already
   /// removed this device's token on the server.
   Future<void> _clearToLogin({bool serverUnlinked = false}) async {
+    _sessionEpoch++;
     await _sessionStore.clear();
+    _me = null;
     _status = AuthStatus.unauthenticated;
     _bootstrapError = null;
     _safeNotify();

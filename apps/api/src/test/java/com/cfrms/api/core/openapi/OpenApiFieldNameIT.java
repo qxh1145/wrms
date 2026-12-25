@@ -183,7 +183,7 @@ class OpenApiFieldNameIT {
 
 			String unitId = unitsBody.path("items").get(0).path("id").asString();
 			String createBody = """
-				{"username":"openapi.staff","fullName":"OpenAPI Staff","role":"TASK_ASSIGNEE","unitId":"%s","initialPassword":"test-only-openapi-fixture"}
+				{"username":"openapi.staff","fullName":"OpenAPI Staff","role":"TASK_ASSIGNEE","unitId":"%s","position":"Chuyên viên","initialPassword":"test-only-openapi-fixture"}
 				""".formatted(unitId);
 			MvcResult createdResult = mockMvc.perform(post("/api/v1/admin/users")
 					.cookie(sessionCookie)
@@ -199,7 +199,7 @@ class OpenApiFieldNameIT {
 
 			String createdId = createdBody.path("id").asString();
 			String updateBody = """
-				{"fullName":"OpenAPI Staff Updated","unitId":"%s"}
+				{"fullName":"OpenAPI Staff Updated","unitId":"%s","position":"Tổ trưởng"}
 				""".formatted(unitId);
 			MvcResult updatedResult = mockMvc.perform(patch("/api/v1/admin/users/" + createdId)
 					.cookie(sessionCookie)
@@ -212,6 +212,14 @@ class OpenApiFieldNameIT {
 				updatedResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
 			);
 			assertJsonKeysMatchSchema(updatedBody, "AdminUserResponse");
+
+			MvcResult meResult = mockMvc.perform(get("/api/v1/me").cookie(sessionCookie))
+				.andExpect(status().isOk())
+				.andReturn();
+			JsonNode meBody = OpenApiJsonSupport.parse(
+				meResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(meBody, "MeResponse");
 
 			MvcResult settingsResult = mockMvc.perform(get("/api/v1/admin/settings").cookie(sessionCookie))
 				.andExpect(status().isOk())

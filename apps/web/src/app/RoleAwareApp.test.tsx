@@ -167,7 +167,8 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
     expect(await screen.findByText('Lãnh đạo · Chỉ xem')).toBeInTheDocument();
     expect(screen.getByText('Lãnh đạo Phường')).toBeInTheDocument();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Đăng xuất' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tài khoản Lãnh đạo Phường' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Đăng xuất' }));
 
     await waitFor(() => {
       expect(mockedLogoutWeb).toHaveBeenCalledTimes(1);

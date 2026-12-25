@@ -80,6 +80,7 @@ class AuthTextField extends StatelessWidget {
     this.hasError = false,
     this.errorText,
     this.textInputAction,
+    this.keyboardType,
     this.autofillHints,
     this.onSubmitted,
     this.onChanged,
@@ -95,6 +96,7 @@ class AuthTextField extends StatelessWidget {
   final bool hasError;
   final String? errorText;
   final TextInputAction? textInputAction;
+  final TextInputType? keyboardType;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
@@ -131,6 +133,7 @@ class AuthTextField extends StatelessWidget {
           enabled: enabled,
           obscureText: obscureText,
           textInputAction: textInputAction,
+          keyboardType: keyboardType,
           autofillHints: autofillHints,
           onSubmitted: onSubmitted,
           onChanged: onChanged,

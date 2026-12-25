@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wrms/auth/auth_copy.dart';
 import 'package:wrms/auth/auth_session.dart';
 import 'package:wrms/auth/auth_ui.dart';
+import 'package:wrms/auth/change_password_screen.dart';
 import 'package:wrms/auth/force_password_change_screen.dart';
 import 'package:wrms/auth/login_screen.dart';
+import 'package:wrms/profile/avatar_picker_port.dart';
+import 'package:wrms/profile/profile_screen.dart';
 import 'package:wrms/shell/http/force_update_controller.dart';
 import 'package:wrms/shell/http/shell_api.dart';
 import 'package:wrms/shell/push/device_token_registrar.dart';
@@ -242,4 +246,240 @@ void main() {
     expect(find.text('Dữ liệu không hợp lệ.'), findsNothing);
     expect(adapter.calls, 1);
   });
+
+  testWidgets('voluntary ChangePasswordScreen shows passwordHint, back AppBar, and pops true on success',
+      (tester) async {
+    final adapter = _JsonAdapter(204, {});
+    final session = _session(adapter)..debugMarkAuthenticated();
+    bool? poppedResult;
+    await tester.pumpWidget(
+      _host(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                poppedResult = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute<bool>(
+                    builder: (_) => ChangePasswordScreen(authSession: session),
+                  ),
+                );
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.text(AuthCopy.passwordHint), findsOneWidget);
+    expect(find.text(AuthCopy.passwordRequired), findsNothing);
+    expect(find.text(AuthCopy.logoutButton), findsNothing);
+
+    await tester.enterText(find.byType(TextField).at(0), 'test-only-old');
+    await tester.enterText(find.byType(TextField).at(1), 'test-only-new1');
+    await tester.enterText(find.byType(TextField).at(2), 'test-only-new1');
+    await tester.tap(_submitButton);
+    await tester.pumpAndSettle();
+
+    expect(poppedResult, isTrue);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen displays read-only fields, validates, saves profile, uploads/deletes avatar, and navigates to change password',
+      (tester) async {
+    final tempAvatar = File('${Directory.systemTemp.path}/wrms_screen_avatar_${DateTime.now().microsecondsSinceEpoch}.png')
+      ..writeAsBytesSync(const [1, 2, 3]);
+    addTearDown(() {
+      if (tempAvatar.existsSync()) {
+        tempAvatar.deleteSync();
+      }
+    });
+
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final adapter = _SequentialProfileAdapter([
+      (options) {
+        expect(options.method, 'PATCH');
+        return _jsonResponse({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1990,
+          'phone': '0901234567',
+          'email': 'cb@hoaxuan.gov.vn',
+          'avatarUrl': null,
+        }, 200);
+      },
+      (options) {
+        expect(options.method, 'POST');
+        expect(options.path, '/api/v1/me/avatar');
+        return _jsonResponse({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1990,
+          'phone': '0901234567',
+          'email': 'cb@hoaxuan.gov.vn',
+          'avatarUrl': '/api/v1/files/a2?sig=ok',
+        }, 200);
+      },
+      (options) {
+        expect(options.method, 'DELETE');
+        expect(options.path, '/api/v1/me/avatar');
+        return _jsonResponse({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1990,
+          'phone': '0901234567',
+          'email': 'cb@hoaxuan.gov.vn',
+          'avatarUrl': null,
+        }, 200);
+      },
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    final session = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    );
+    session.debugMarkAuthenticated(
+      me: MeProfile.fromJson({
+        'id': '11111111-1111-1111-1111-111111111111',
+        'username': 'cb.ktht',
+        'fullName': 'Nguyễn Văn Cũ',
+        'role': 'TASK_ASSIGNEE',
+        'mustChangePassword': false,
+        'unitId': '22222222-2222-2222-2222-222222222222',
+        'unitCode': 'KTHTDT',
+        'unitName': 'Phòng KTHTDT',
+        'position': 'Chuyên viên',
+        'yearOfBirth': 1990,
+        'phone': '0901234567',
+        'email': 'cb@hoaxuan.gov.vn',
+        'avatarUrl': null,
+      }),
+    );
+
+    await tester.pumpWidget(
+      _host(
+        Scaffold(
+          body: ProfileScreen(
+            authSession: session,
+            avatarPicker: _FakeAvatarPicker(
+              PickedAvatarFile(path: tempAvatar.path, name: 'avatar.png'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('cb.ktht'), findsOneWidget);
+    expect(find.text('Phòng KTHTDT'), findsOneWidget);
+    expect(find.text('Chuyên viên'), findsOneWidget);
+    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
+
+    // Client validation catches invalid email before hitting API.
+    await tester.enterText(find.byType(TextField).at(3), 'bad-email');
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthCopy.emailInvalid), findsOneWidget);
+    expect(adapter.calls, 0);
+
+    await tester.enterText(find.byType(TextField).at(3), 'cb@hoaxuan.gov.vn');
+    await tester.enterText(find.byType(TextField).at(0), 'Nguyễn Văn Mới');
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthCopy.profileSaved), findsOneWidget);
+    expect(session.me?.fullName, 'Nguyễn Văn Mới');
+
+    // Pick & upload avatar via gallery sheet, then delete.
+    await tester.tap(find.text(AuthCopy.changeAvatarButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.pickFromGallery));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthCopy.avatarUpdated), findsOneWidget);
+    expect(session.me?.avatarUrl, '/api/v1/files/a2?sig=ok');
+
+    // Empty baseUrl returns null avatarUrl so remove button is hidden unless baseUrl is set; test direct deleteAvatar state update too.
+    expect(await session.deleteAvatar(), isNull);
+    await tester.pumpAndSettle();
+    expect(session.me?.avatarUrl, isNull);
+
+    // Opens voluntary ChangePasswordScreen.
+    await tester.tap(find.text(AuthCopy.changePasswordButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthCopy.passwordHint), findsOneWidget);
+  });
+}
+
+class _FakeAvatarPicker implements AvatarPickerPort {
+  _FakeAvatarPicker(this.file);
+
+  final PickedAvatarFile file;
+
+  @override
+  Future<PickedAvatarFile?> pickFromGallery() async => file;
+
+  @override
+  Future<PickedAvatarFile?> takePhoto() async => file;
+}
+
+ResponseBody _jsonResponse(Map<String, dynamic> body, int status) =>
+    ResponseBody.fromString(
+      jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+
+class _SequentialProfileAdapter implements HttpClientAdapter {
+  _SequentialProfileAdapter(this.handlers);
+
+  final List<ResponseBody Function(RequestOptions)> handlers;
+  int calls = 0;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return handlers[calls++](options);
+  }
 }

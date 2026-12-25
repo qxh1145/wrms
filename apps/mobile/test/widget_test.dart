@@ -98,10 +98,17 @@ void main() {
     await tester.pumpWidget(WrmsApp(scope: scope, authSession: authSession));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Vỏ mobile sẵn sàng'), findsOneWidget);
-    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
+    expect(find.text(AuthCopy.pendingTab), findsWidgets);
+    expect(find.text(AuthCopy.tasksTab), findsOneWidget);
+    expect(find.text(AuthCopy.notificationsTab), findsOneWidget);
+    expect(find.text(AuthCopy.profileTab), findsOneWidget);
+    expect(find.text(AuthCopy.logoutButton), findsNothing);
     expect(find.byTooltip('Giới thiệu'), findsOneWidget);
 
+    await tester.tap(find.text(AuthCopy.profileTab));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
     await tester.tap(find.text(AuthCopy.logoutButton));
     await tester.pumpAndSettle();
 

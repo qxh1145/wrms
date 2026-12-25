@@ -25,6 +25,7 @@ import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
+import com.cfrms.api.core.storage.StorageService;
 
 class AdminUpdateUserUseCaseTest {
 
@@ -40,6 +41,7 @@ class AdminUpdateUserUseCaseTest {
 		UserRepository userRepository = mock(UserRepository.class);
 		CredentialService credentialService = mock(CredentialService.class);
 		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		StorageService storageService = mock(StorageService.class);
 		HistoryService historyService = mock(HistoryService.class);
 
 		UUID userId = UUID.randomUUID();
@@ -52,7 +54,8 @@ class AdminUpdateUserUseCaseTest {
 			null,
 			"cb.ktht",
 			"Tên Cũ",
-			oldUnitId
+			oldUnitId,
+			"Chuyên viên"
 		);
 		when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 		when(unitLookupReader.findByIdForShare(newUnitId))
@@ -61,18 +64,19 @@ class AdminUpdateUserUseCaseTest {
 			.thenReturn(Optional.of(new CredentialSnapshot(userId, "$argon2id$hash", true, 0, null)));
 
 		AdminUpdateUserUseCase useCase = new AdminUpdateUserUseCase(
-			userRepository, credentialService, unitLookupReader, historyService
+			userRepository, credentialService, unitLookupReader, storageService, historyService
 		);
 
 		AdminUserResponse response = useCase.updateUser(
 			ADMIN_ACTOR,
 			userId,
-			new AdminUpdateUserRequest("  Tên Mới  ", newUnitId)
+			new AdminUpdateUserRequest("  Tên Mới  ", newUnitId, "  Trưởng phòng  ")
 		);
 
 		assertThat(response.fullName()).isEqualTo("Tên Mới");
 		assertThat(response.unitId()).isEqualTo(newUnitId);
 		assertThat(response.unitCode()).isEqualTo("VHXH");
+		assertThat(response.position()).isEqualTo("Trưởng phòng");
 		assertThat(response.mustChangePassword()).isTrue();
 		verify(userRepository).saveAndFlush(user);
 
@@ -87,7 +91,9 @@ class AdminUpdateUserUseCaseTest {
 				"Tên Cũ",
 				"Tên Mới",
 				oldUnitId,
-				newUnitId
+				newUnitId,
+				"Chuyên viên",
+				"Trưởng phòng"
 			)
 		);
 	}
@@ -97,6 +103,7 @@ class AdminUpdateUserUseCaseTest {
 		UserRepository userRepository = mock(UserRepository.class);
 		CredentialService credentialService = mock(CredentialService.class);
 		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		StorageService storageService = mock(StorageService.class);
 		HistoryService historyService = mock(HistoryService.class);
 
 		UUID userId = UUID.randomUUID();
@@ -119,17 +126,18 @@ class AdminUpdateUserUseCaseTest {
 		when(credentialService.findCredential(userId)).thenReturn(Optional.empty());
 
 		AdminUpdateUserUseCase useCase = new AdminUpdateUserUseCase(
-			userRepository, credentialService, unitLookupReader, historyService
+			userRepository, credentialService, unitLookupReader, storageService, historyService
 		);
 
-		// No-op update (same trimmed fullName and same hidden unitId) succeeds without saving or recording history.
+		// No-op update (same trimmed fullName, same hidden unitId, blank position) succeeds without saving or recording history.
 		AdminUserResponse noOpResponse = useCase.updateUser(
 			ADMIN_ACTOR,
 			userId,
-			new AdminUpdateUserRequest("  Tên Ban Đầu  ", hiddenUnitId)
+			new AdminUpdateUserRequest("  Tên Ban Đầu  ", hiddenUnitId, "   ")
 		);
 		assertThat(noOpResponse.fullName()).isEqualTo("Tên Ban Đầu");
 		assertThat(noOpResponse.unitId()).isEqualTo(hiddenUnitId);
+		assertThat(noOpResponse.position()).isNull();
 		verify(userRepository, never()).saveAndFlush(any());
 		verifyNoInteractions(historyService);
 
@@ -137,7 +145,7 @@ class AdminUpdateUserUseCaseTest {
 		AdminUserResponse renamedResponse = useCase.updateUser(
 			ADMIN_ACTOR,
 			userId,
-			new AdminUpdateUserRequest("Tên Đã Sửa", hiddenUnitId)
+			new AdminUpdateUserRequest("Tên Đã Sửa", hiddenUnitId, null)
 		);
 		assertThat(renamedResponse.fullName()).isEqualTo("Tên Đã Sửa");
 		assertThat(renamedResponse.unitId()).isEqualTo(hiddenUnitId);
@@ -149,7 +157,9 @@ class AdminUpdateUserUseCaseTest {
 				"Tên Ban Đầu",
 				"Tên Đã Sửa",
 				hiddenUnitId,
-				hiddenUnitId
+				hiddenUnitId,
+				null,
+				null
 			)
 		);
 
@@ -157,7 +167,7 @@ class AdminUpdateUserUseCaseTest {
 		assertThatThrownBy(() -> useCase.updateUser(
 			ADMIN_ACTOR,
 			userId,
-			new AdminUpdateUserRequest("Tên Đã Sửa", otherHiddenUnitId)
+			new AdminUpdateUserRequest("Tên Đã Sửa", otherHiddenUnitId, null)
 		))
 			.isInstanceOf(BusinessException.class)
 			.satisfies(ex -> {

@@ -1,0 +1,529 @@
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  Descriptions,
+  Form,
+  Input,
+  Space,
+  Spin,
+  Typography,
+} from 'antd';
+
+import { STAFF_ROLE_LABELS } from '../api/adminUsers';
+import {
+  deleteMyAvatar,
+  fetchMe,
+  updateMe,
+  uploadMyAvatar,
+  type MeProfile,
+} from '../api/auth';
+import { ApiNetworkError, ApiRequestError } from '../api/errors';
+import { ApiErrorPanel } from '../components/ApiErrorPanel';
+import { ChangePasswordForm } from '../components/ChangePasswordForm';
+import { initialsOf } from '../utils/initials';
+
+interface ProfileFormValues {
+  fullName: string;
+  yearOfBirth?: string;
+  phone?: string;
+  email?: string;
+}
+
+type ProfileFormField = keyof ProfileFormValues;
+
+const MIN_YEAR_OF_BIRTH = 1900;
+const MAX_PHONE_LENGTH = 20;
+const MAX_EMAIL_LENGTH = 254;
+const PHONE_PATTERN = /^\+?[0-9][0-9\s\-().]*$/;
+const EMAIL_PATTERN =
+  /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+
+function currentYearInHoChiMinh(): number {
+  const formatted = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+  }).format(new Date());
+  const parsed = Number.parseInt(formatted, 10);
+  return Number.isFinite(parsed) ? parsed : new Date().getUTCFullYear();
+}
+
+function resolveErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof ApiRequestError) {
+    return error.apiError?.message?.trim() || error.message.trim() || fallback;
+  }
+  if (error instanceof ApiNetworkError) {
+    return error.message;
+  }
+  return fallback;
+}
+
+export function ProfilePage() {
+  const queryClient = useQueryClient();
+  const [form] = Form.useForm<ProfileFormValues>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const isDirtyRef = useRef(false);
+
+  const meQuery = useQuery({
+    queryKey: ['me'],
+    queryFn: fetchMe,
+  });
+
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
+
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarSuccess, setAvatarSuccess] = useState<string | null>(null);
+
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+
+  const me = meQuery.data;
+  const profileBusy = savingProfile || avatarBusy;
+
+  useEffect(() => {
+    if (!me || isDirtyRef.current) {
+      return;
+    }
+    form.setFieldsValue({
+      fullName: me.fullName ?? '',
+      yearOfBirth: me.yearOfBirth != null ? String(me.yearOfBirth) : '',
+      phone: me.phone ?? '',
+      email: me.email ?? '',
+    });
+  }, [me, form]);
+
+  function syncMe(updated: MeProfile) {
+    queryClient.setQueryData<MeProfile>(['me'], updated);
+  }
+
+  async function handleSaveProfile(values: ProfileFormValues) {
+    if (profileBusy) {
+      return;
+    }
+    setSavingProfile(true);
+    setProfileError(null);
+    setProfileSuccess(null);
+
+    const rawYear = (values.yearOfBirth ?? '').trim();
+    const rawPhone = (values.phone ?? '').trim();
+    const rawEmail = (values.email ?? '').trim();
+
+    try {
+      const updated = await updateMe({
+        fullName: values.fullName.trim(),
+        yearOfBirth: rawYear ? Number.parseInt(rawYear, 10) : null,
+        phone: rawPhone || null,
+        email: rawEmail || null,
+      });
+      isDirtyRef.current = false;
+      syncMe(updated);
+      form.setFieldsValue({
+        fullName: updated.fullName ?? '',
+        yearOfBirth: updated.yearOfBirth != null ? String(updated.yearOfBirth) : '',
+        phone: updated.phone ?? '',
+        email: updated.email ?? '',
+      });
+      setProfileSuccess('Đã cập nhật hồ sơ.');
+    } catch (error: unknown) {
+      if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
+        const knownFields = new Set<ProfileFormField>([
+          'fullName',
+          'yearOfBirth',
+          'phone',
+          'email',
+        ]);
+        const mapped: Array<{ name: ProfileFormField; errors: string[] }> = [];
+        const extras: string[] = [];
+        for (const item of error.apiError.fields) {
+          if (knownFields.has(item.field as ProfileFormField)) {
+            mapped.push({
+              name: item.field as ProfileFormField,
+              errors: [item.message],
+            });
+          } else {
+            extras.push(item.message);
+          }
+        }
+        if (mapped.length > 0) {
+          form.setFields(mapped);
+        }
+        if (extras.length > 0 || mapped.length === 0) {
+          setProfileError(
+            extras[0] ??
+              resolveErrorMessage(error, 'Không thể cập nhật hồ sơ. Vui lòng thử lại.'),
+          );
+        }
+      } else {
+        setProfileError(
+          resolveErrorMessage(error, 'Không thể cập nhật hồ sơ. Vui lòng thử lại.'),
+        );
+      }
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleAvatarFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || profileBusy) {
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarError(null);
+    setAvatarSuccess(null);
+    try {
+      const updated = await uploadMyAvatar(file);
+      syncMe(updated);
+      setAvatarSuccess('Đã cập nhật ảnh đại diện.');
+    } catch (error: unknown) {
+      const fieldMessage =
+        error instanceof ApiRequestError
+          ? error.apiError?.fields?.[0]?.message
+          : undefined;
+      setAvatarError(
+        fieldMessage ||
+          resolveErrorMessage(error, 'Không thể tải ảnh đại diện. Vui lòng thử lại.'),
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function handleDeleteAvatar() {
+    if (profileBusy) {
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarError(null);
+    setAvatarSuccess(null);
+    try {
+      const updated = await deleteMyAvatar();
+      syncMe(updated);
+      setAvatarSuccess('Đã xóa ảnh đại diện.');
+    } catch (error: unknown) {
+      const fieldMessage =
+        error instanceof ApiRequestError
+          ? error.apiError?.fields?.[0]?.message
+          : undefined;
+      setAvatarError(
+        fieldMessage ||
+          resolveErrorMessage(error, 'Không thể xóa ảnh đại diện. Vui lòng thử lại.'),
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  if (meQuery.isPending) {
+    return (
+      <div className="profile-loading" aria-label="Đang tải hồ sơ">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (meQuery.isError || !me) {
+    return (
+      <Space orientation="vertical" size={12} className="profile-page">
+        <ApiErrorPanel error={meQuery.error} />
+        <div>
+          <Button onClick={() => void meQuery.refetch()}>Thử lại</Button>
+        </div>
+      </Space>
+    );
+  }
+
+  const currentYear = currentYearInHoChiMinh();
+
+  const readOnlyItems = [
+    {
+      key: 'username',
+      label: 'Tên đăng nhập',
+      children: me.username ?? '—',
+    },
+    {
+      key: 'role',
+      label: 'Vai trò',
+      children: STAFF_ROLE_LABELS[me.role] ?? me.role,
+    },
+    ...(me.role === 'TASK_ASSIGNEE' || me.unitName
+      ? [
+          {
+            key: 'unit',
+            label: 'Đơn vị xử lý',
+            children: me.unitName ?? '—',
+          },
+        ]
+      : []),
+    {
+      key: 'position',
+      label: 'Chức vụ',
+      children: me.position ?? '—',
+    },
+  ];
+
+  return (
+    <Space orientation="vertical" size={16} className="profile-page">
+      <Card>
+        <Typography.Title level={2} className="profile-section-heading">
+          Ảnh đại diện
+        </Typography.Title>
+        <div className="profile-avatar-row">
+          <Avatar
+            size={72}
+            src={me.avatarUrl ?? undefined}
+            alt={me.fullName ?? me.username ?? 'Ảnh đại diện'}
+          >
+            {initialsOf(me.fullName, me.username)}
+          </Avatar>
+          <Space wrap>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              className="profile-avatar-input"
+              aria-label="Chọn ảnh đại diện"
+              disabled={profileBusy}
+              onChange={(event) => {
+                void handleAvatarFileChange(event);
+              }}
+            />
+            <Button
+              loading={avatarBusy}
+              disabled={profileBusy}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Đổi ảnh đại diện
+            </Button>
+            {me.avatarUrl ? (
+              <Button
+                danger
+                disabled={profileBusy}
+                onClick={() => {
+                  void handleDeleteAvatar();
+                }}
+              >
+                Xóa ảnh
+              </Button>
+            ) : null}
+          </Space>
+        </div>
+        <Typography.Text type="secondary" className="profile-avatar-hint">
+          Hỗ trợ PNG hoặc JPEG. Hệ thống tự xóa siêu dữ liệu ảnh (EXIF).
+        </Typography.Text>
+        {avatarError ? (
+          <Alert
+            type="error"
+            showIcon
+            title={avatarError}
+            className="profile-alert"
+          />
+        ) : null}
+        {avatarSuccess ? (
+          <Alert
+            type="success"
+            showIcon
+            title={avatarSuccess}
+            className="profile-alert"
+          />
+        ) : null}
+      </Card>
+
+      <Card>
+        <Typography.Title level={2} className="profile-section-heading">
+          Thông tin tài khoản
+        </Typography.Title>
+        <Descriptions column={{ xs: 1, sm: 2 }} items={readOnlyItems} />
+        <Typography.Text type="secondary" className="profile-readonly-note">
+          Tên đăng nhập, vai trò, phòng ban và chức vụ do Admin quản lý.
+        </Typography.Text>
+
+        {profileError ? (
+          <Alert
+            type="error"
+            showIcon
+            title={profileError}
+            className="profile-alert"
+          />
+        ) : null}
+        {profileSuccess ? (
+          <Alert
+            type="success"
+            showIcon
+            title={profileSuccess}
+            className="profile-alert"
+          />
+        ) : null}
+
+        <Form
+          form={form}
+          layout="vertical"
+          className="profile-form"
+          disabled={profileBusy}
+          onValuesChange={() => {
+            isDirtyRef.current = true;
+          }}
+          onFinish={(values) => {
+            void handleSaveProfile(values);
+          }}
+        >
+          <Form.Item
+            name="fullName"
+            label="Họ và tên"
+            required
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  const trimmed = (value ?? '').trim();
+                  if (!trimmed) {
+                    return Promise.reject(new Error('Vui lòng nhập họ và tên.'));
+                  }
+                  if (trimmed.length > 120) {
+                    return Promise.reject(new Error('Họ và tên tối đa 120 ký tự.'));
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Input maxLength={120} autoComplete="name" />
+          </Form.Item>
+
+          <Form.Item
+            name="yearOfBirth"
+            label="Năm sinh"
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  const trimmed = (value ?? '').trim();
+                  if (!trimmed) {
+                    return Promise.resolve();
+                  }
+                  if (!/^\d{4}$/.test(trimmed)) {
+                    return Promise.reject(
+                      new Error(
+                        `Năm sinh phải là số nguyên từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
+                      ),
+                    );
+                  }
+                  const parsed = Number.parseInt(trimmed, 10);
+                  if (parsed < MIN_YEAR_OF_BIRTH || parsed > currentYear) {
+                    return Promise.reject(
+                      new Error(
+                        `Năm sinh phải từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
+                      ),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Input inputMode="numeric" maxLength={4} placeholder="Ví dụ: 1990" />
+          </Form.Item>
+
+          <Form.Item
+            name="phone"
+            label="Số điện thoại"
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  const trimmed = (value ?? '').trim();
+                  if (!trimmed) {
+                    return Promise.resolve();
+                  }
+                  const digitCount = (trimmed.match(/\d/g) ?? []).length;
+                  if (
+                    trimmed.length > MAX_PHONE_LENGTH ||
+                    !PHONE_PATTERN.test(trimmed) ||
+                    digitCount < 7 ||
+                    digitCount > 15
+                  ) {
+                    return Promise.reject(
+                      new Error('Số điện thoại không hợp lệ (tối đa 20 ký tự).'),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Input maxLength={MAX_PHONE_LENGTH} autoComplete="tel" placeholder="Ví dụ: 0901234567" />
+          </Form.Item>
+
+          <Form.Item
+            name="email"
+            label="Email"
+            rules={[
+              {
+                validator: (_, value: string | undefined) => {
+                  const trimmed = (value ?? '').trim();
+                  if (!trimmed) {
+                    return Promise.resolve();
+                  }
+                  const localPart = trimmed.split('@')[0] ?? '';
+                  if (
+                    trimmed.length > MAX_EMAIL_LENGTH ||
+                    localPart.startsWith('.') ||
+                    localPart.endsWith('.') ||
+                    localPart.includes('..') ||
+                    !EMAIL_PATTERN.test(trimmed)
+                  ) {
+                    return Promise.reject(
+                      new Error('Email không hợp lệ (tối đa 254 ký tự).'),
+                    );
+                  }
+                  return Promise.resolve();
+                },
+              },
+            ]}
+          >
+            <Input
+              maxLength={MAX_EMAIL_LENGTH}
+              autoComplete="email"
+              placeholder="Ví dụ: canbo@hoaxuan.gov.vn"
+            />
+          </Form.Item>
+
+          <Button type="primary" htmlType="submit" loading={savingProfile} disabled={profileBusy}>
+            Lưu hồ sơ
+          </Button>
+        </Form>
+      </Card>
+
+      <Card>
+        <Typography.Title level={2} className="profile-section-heading">
+          Đổi mật khẩu
+        </Typography.Title>
+        {passwordSuccess ? (
+          <Alert
+            type="success"
+            showIcon
+            title={passwordSuccess}
+            className="profile-alert"
+          />
+        ) : null}
+        <div className="profile-password-form">
+          <ChangePasswordForm
+            idPrefix="profile"
+            clearOnSuccess
+            onSubmittingChange={(busy) => {
+              if (busy) {
+                setPasswordSuccess(null);
+              }
+            }}
+            onSuccess={() => {
+              setPasswordSuccess('Đã đổi mật khẩu.');
+            }}
+          />
+        </div>
+      </Card>
+    </Space>
+  );
+}

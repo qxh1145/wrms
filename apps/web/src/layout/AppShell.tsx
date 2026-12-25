@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { Button, Drawer, Layout, Menu, type MenuProps } from 'antd';
-import type { MeResponse } from '@cfrms/api-client';
+import { Avatar, Button, Drawer, Dropdown, Layout, Menu, type MenuProps } from 'antd';
 import { Link, Outlet, matchPath, useLocation, useNavigate } from 'react-router';
 
+import type { MeProfile } from '../api/auth';
 import type { WebRole, WebScreen } from '../app/roles';
 import { webRoleLabels } from '../app/roles';
+import { initialsOf } from '../utils/initials';
 
 interface AppShellProps {
   role: WebRole;
   screens: readonly WebScreen[];
-  user?: Pick<MeResponse, 'fullName' | 'username'>;
+  user?: Pick<MeProfile, 'fullName' | 'username' | 'avatarUrl'>;
   onLogout?: () => void | Promise<void>;
 }
 
@@ -124,12 +125,15 @@ export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
   menuItems.push({ key: '/about', label: 'Giới thiệu' });
 
   const isAboutPage = location.pathname === '/about';
-  const activeScreen = isAboutPage
-    ? undefined
-    : findBestMatchingScreen(screens, location.pathname, true);
-  const activeMenuScreen = isAboutPage
-    ? undefined
-    : findBestMatchingScreen(menuScreens, location.pathname, false);
+  const isProfilePage = location.pathname === '/profile';
+  const activeScreen =
+    isAboutPage || isProfilePage
+      ? undefined
+      : findBestMatchingScreen(screens, location.pathname, true);
+  const activeMenuScreen =
+    isAboutPage || isProfilePage
+      ? undefined
+      : findBestMatchingScreen(menuScreens, location.pathname, false);
   const selectedKey = isAboutPage
     ? '/about'
     : activeMenuScreen
@@ -137,12 +141,19 @@ export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
       : '';
   const pageTitle = isAboutPage
     ? 'Giới thiệu'
-    : (activeScreen?.label ?? 'Không tìm thấy trang');
+    : isProfilePage
+      ? 'Hồ sơ'
+      : (activeScreen?.label ?? 'Không tìm thấy trang');
 
   function handleMenuClick(key: string) {
     void navigate(key);
     setMobileMenuOpen(false);
   }
+
+  const accountMenuItems: MenuProps['items'] = [
+    { key: 'profile', label: 'Hồ sơ' },
+    ...(onLogout ? [{ type: 'divider' as const }, { key: 'logout', label: 'Đăng xuất', disabled: loggingOut }] : []),
+  ];
 
   const menu = (
     <Menu
@@ -185,18 +196,39 @@ export function AppShell({ role, screens, user, onLogout }: AppShellProps) {
             </div>
             <div className="header-actions">
               <NotificationSlot role={role} />
-              {displayName ? (
-                <span className="header-user">{displayName}</span>
-              ) : null}
-              {onLogout ? (
-                <Button
-                  onClick={() => {
-                    void handleLogoutClick();
+              {displayName || onLogout ? (
+                <Dropdown
+                  trigger={['click']}
+                  menu={{
+                    items: accountMenuItems,
+                    onClick: ({ key }) => {
+                      if (key === 'profile') {
+                        void navigate('/profile');
+                      } else if (key === 'logout') {
+                        void handleLogoutClick();
+                      }
+                    },
                   }}
-                  loading={loggingOut}
                 >
-                  Đăng xuất
-                </Button>
+                  <button
+                    type="button"
+                    className="header-account-btn"
+                    aria-label={displayName ? `Tài khoản ${displayName}` : 'Tài khoản'}
+                  >
+                    <Avatar
+                      size={28}
+                      src={user?.avatarUrl ?? undefined}
+                      alt={displayName ?? 'Tài khoản'}
+                    >
+                      {initialsOf(user?.fullName, user?.username)}
+                    </Avatar>
+                    {displayName ? (
+                      <span className="header-user">{displayName}</span>
+                    ) : (
+                      <span className="header-user">Tài khoản</span>
+                    )}
+                  </button>
+                </Dropdown>
               ) : null}
             </div>
           </Layout.Header>

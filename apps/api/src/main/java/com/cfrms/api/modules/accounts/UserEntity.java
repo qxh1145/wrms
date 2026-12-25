@@ -52,15 +52,27 @@ class UserEntity {
 	@Column(name = "registered_at")
 	private Instant registeredAt;
 
+	@Column(name = "year_of_birth")
+	private Integer yearOfBirth;
+
+	@Column(name = "email")
+	private String email;
+
+	@Column(name = "avatar_image_id")
+	private UUID avatarImageId;
+
+	@Column(name = "position")
+	private String position;
+
 	protected UserEntity() {
 	}
 
 	UserEntity(UUID id, Role role, Instant lockedAt, String zaloId) {
-		this(id, role, lockedAt, zaloId, null, null, null);
+		this(id, role, lockedAt, zaloId, null, null, null, null);
 	}
 
 	UserEntity(UUID id, Role role, Instant lockedAt, String zaloId, String username, String fullName) {
-		this(id, role, lockedAt, zaloId, username, fullName, null);
+		this(id, role, lockedAt, zaloId, username, fullName, null, null);
 	}
 
 	UserEntity(
@@ -72,6 +84,19 @@ class UserEntity {
 		String fullName,
 		UUID unitId
 	) {
+		this(id, role, lockedAt, zaloId, username, fullName, unitId, null);
+	}
+
+	UserEntity(
+		UUID id,
+		Role role,
+		Instant lockedAt,
+		String zaloId,
+		String username,
+		String fullName,
+		UUID unitId,
+		String position
+	) {
 		this.id = id;
 		this.role = role;
 		this.lockedAt = lockedAt;
@@ -80,6 +105,7 @@ class UserEntity {
 		this.fullName = fullName;
 		this.unitId = unitId;
 		this.phoneVerified = false;
+		this.position = position;
 	}
 
 	UUID getId() {
@@ -110,13 +136,45 @@ class UserEntity {
 		return unitId;
 	}
 
-	void updateStaffProfile(String fullName, UUID unitId) {
-		this.fullName = fullName;
-		this.unitId = unitId;
+	Integer getYearOfBirth() {
+		return yearOfBirth;
 	}
 
 	String getPhone() {
 		return phone;
+	}
+
+	String getEmail() {
+		return email;
+	}
+
+	UUID getAvatarImageId() {
+		return avatarImageId;
+	}
+
+	String getPosition() {
+		return position;
+	}
+
+	void updateStaffProfile(String fullName, UUID unitId, String position) {
+		this.fullName = fullName;
+		this.unitId = unitId;
+		this.position = position;
+	}
+
+	void updateOwnProfile(String fullName, Integer yearOfBirth, String phone, String email) {
+		this.fullName = fullName;
+		this.yearOfBirth = yearOfBirth;
+		this.phone = phone;
+		this.email = email;
+	}
+
+	void updateFullName(String fullName) {
+		this.fullName = fullName;
+	}
+
+	void updateAvatarImageId(UUID avatarImageId) {
+		this.avatarImageId = avatarImageId;
 	}
 
 	boolean isPhoneVerified() {

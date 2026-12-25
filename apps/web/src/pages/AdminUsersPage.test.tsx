@@ -12,6 +12,7 @@ import {
   unlockAdminUser,
   updateAdminUser,
   type AdminUnitOptionResponse,
+  type AdminUserProfile,
   type AdminUserResponse,
   type PageResultAdminUserResponse,
 } from '../api/adminUsers';
@@ -305,6 +306,7 @@ describe('AdminUsersPage', () => {
         fullName: 'Phạm Văn Mới',
         role: 'TASK_ASSIGNEE',
         unitId: UNITS[1].id,
+        position: null,
         initialPassword: 'test-only-create-fixture',
       });
     });
@@ -386,6 +388,7 @@ describe('AdminUsersPage', () => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(1, INITIAL_USERS[1].id, {
         fullName: 'Trần Thị Đã Cập Nhật',
         unitId: UNITS[1].id,
+        position: null,
       });
     });
 
@@ -400,6 +403,7 @@ describe('AdminUsersPage', () => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(2, INITIAL_USERS[0].id, {
         fullName: 'Nguyễn Văn Đã Sửa',
         unitId: null,
+        position: null,
       });
     });
 
@@ -426,6 +430,7 @@ describe('AdminUsersPage', () => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(3, hiddenUnitAssignee.id, {
         fullName: 'Cán bộ Đơn vị Ẩn Đã Sửa Tên',
         unitId: hiddenUnitAssignee.unitId,
+        position: null,
       });
     });
     expect(
@@ -515,6 +520,7 @@ describe('AdminUsersPage', () => {
       expect(mockedUpdateAdminUser).toHaveBeenCalledWith(INITIAL_USERS[1].id, {
         fullName: 'Trần Thị Sửa Khi Lỗi Unit',
         unitId: INITIAL_USERS[1].unitId,
+        position: null,
       });
     });
     expect(
@@ -564,6 +570,7 @@ describe('AdminUsersPage', () => {
         fullName: 'Cán bộ Phường Lỗi Unit',
         role: 'WARD_OFFICER',
         unitId: null,
+        position: null,
         initialPassword: 'test-only-create-fixture',
       });
     });
@@ -761,5 +768,57 @@ describe('AdminUsersPage', () => {
     );
     expect(feedback).toBeInTheDocument();
     expect(screen.queryByText(nextSecret)).not.toBeInTheDocument();
+  });
+
+  it('displays read-only self-profile fields in table/modal and updates position only', async () => {
+    const profileUser: AdminUserProfile = {
+      id: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
+      username: 'cb.full',
+      fullName: 'Hoàng Văn Đủ',
+      role: 'WARD_OFFICER',
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: 'Chuyên viên văn phòng',
+      yearOfBirth: 1991,
+      phone: '0909888777',
+      email: 'hoang@hoaxuan.gov.vn',
+      avatarUrl: '/api/v1/files/hoang?sig=1',
+      locked: false,
+      lockedAt: null,
+      mustChangePassword: false,
+    };
+    mockedFetchAdminUsers.mockResolvedValue(createPageResult([profileUser]));
+    mockedUpdateAdminUser.mockResolvedValueOnce({
+      ...profileUser,
+      position: 'Phó Trưởng phòng',
+    });
+
+    renderAdminUsersPage();
+
+    expect(await screen.findByText('Chuyên viên văn phòng')).toBeInTheDocument();
+    expect(screen.getByText('1991')).toBeInTheDocument();
+    expect(screen.getByText('0909888777')).toBeInTheDocument();
+    expect(screen.getByText('hoang@hoaxuan.gov.vn')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa… Hoàng Văn Đủ' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('1991')).toBeInTheDocument();
+    expect(within(dialog).getByText('0909888777')).toBeInTheDocument();
+    expect(within(dialog).getByText('hoang@hoaxuan.gov.vn')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Chức vụ')).toHaveValue('Chuyên viên văn phòng');
+
+    fireEvent.change(within(dialog).getByLabelText('Chức vụ'), {
+      target: { value: '  Phó Trưởng phòng  ' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }));
+
+    await waitFor(() => {
+      expect(mockedUpdateAdminUser).toHaveBeenCalledWith(profileUser.id, {
+        fullName: 'Hoàng Văn Đủ',
+        unitId: null,
+        position: 'Phó Trưởng phòng',
+      });
+    });
   });
 });
