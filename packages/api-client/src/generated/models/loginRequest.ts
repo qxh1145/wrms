@@ -7,7 +7,7 @@
  */
 
 /**
- * Web username and password login request
+ * Username and password login request for web or mobile staff clients
  */
 export interface LoginRequest {
   /**

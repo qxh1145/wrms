@@ -87,8 +87,9 @@ Class | Method | HTTP request | Description
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**getAdminUser**](doc/AdminUsersApi.md#getadminuser) | **GET** /api/v1/admin/users/{id} | Get staff account details
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**listAdminUsers**](doc/AdminUsersApi.md#listadminusers) | **GET** /api/v1/admin/users | List staff accounts
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**updateAdminUser**](doc/AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
-[*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
-[*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
+[*AssigneeApi*](doc/AssigneeApi.md) | [**registerDeviceToken**](doc/AssigneeApi.md#registerdevicetoken) | **POST** /api/v1/assignee/device-token | Register FCM device token
+[*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Staff login
+[*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Logout
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
@@ -130,11 +131,14 @@ Class | Method | HTTP request | Description
  - [BoundaryProperties](doc/BoundaryProperties.md)
  - [ChangePasswordRequest](doc/ChangePasswordRequest.md)
  - [ConfigProjectionResponse](doc/ConfigProjectionResponse.md)
+ - [DeviceTokenRequest](doc/DeviceTokenRequest.md)
  - [HealthResponse](doc/HealthResponse.md)
  - [HealthStatus](doc/HealthStatus.md)
  - [JobHealthSummary](doc/JobHealthSummary.md)
  - [JobRunStatus](doc/JobRunStatus.md)
  - [LoginRequest](doc/LoginRequest.md)
+ - [LoginResponse](doc/LoginResponse.md)
+ - [LogoutRequest](doc/LogoutRequest.md)
  - [MeResponse](doc/MeResponse.md)
  - [PageResultAdminUserResponse](doc/PageResultAdminUserResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)

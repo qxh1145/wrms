@@ -43,14 +43,14 @@ class AuthControllerTest {
 		when(sessionService.buildClearedWebSessionCookie()).thenReturn(clearedCookie);
 		doThrow(new IllegalStateException("Simulated session store failure"))
 			.when(webLogoutUseCase)
-			.logout(actor);
+			.logout(actor, null);
 
 		AuthController controller = new AuthController(
 			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
-		assertThatThrownBy(() -> controller.logout(actor, response))
+		assertThatThrownBy(() -> controller.logout(actor, null, response))
 			.isInstanceOf(IllegalStateException.class);
 
 		String setCookie = response.getHeader(HttpHeaders.SET_COOKIE);

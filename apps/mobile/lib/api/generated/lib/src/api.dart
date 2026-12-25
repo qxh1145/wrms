@@ -11,6 +11,7 @@ import 'package:cfrms_api/src/api/admin_catalog_api.dart';
 import 'package:cfrms_api/src/api/admin_settings_api.dart';
 import 'package:cfrms_api/src/api/admin_units_api.dart';
 import 'package:cfrms_api/src/api/admin_users_api.dart';
+import 'package:cfrms_api/src/api/assignee_api.dart';
 import 'package:cfrms_api/src/api/auth_api.dart';
 import 'package:cfrms_api/src/api/config_api.dart';
 import 'package:cfrms_api/src/api/files_api.dart';
@@ -132,6 +133,12 @@ class CfrmsApi {
   /// by doing that all interceptors will not be executed
   AdminUsersApi getAdminUsersApi() {
     return AdminUsersApi(dio);
+  }
+
+  /// Get AssigneeApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AssigneeApi getAssigneeApi() {
+    return AssigneeApi(dio);
   }
 
   /// Get AuthApi instance, base route and serializer can be overridden by a given but be careful,

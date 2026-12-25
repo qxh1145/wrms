@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'auth/auth_session.dart';
 import 'shell/app_version.dart';
 import 'shell/session/secure_session_store.dart';
 import 'shell/shell_scope.dart';
@@ -15,6 +14,10 @@ const String kDefaultApiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'http://10.0.2.2:8080',
 );
+
+/// `--dart-define=USE_REAL_FCM=true` registers the real FCM token with the API;
+/// off by default so builds without `google-services.json` use the fake token.
+const bool kUseRealFcm = bool.fromEnvironment('USE_REAL_FCM');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,18 +32,21 @@ Future<void> main() async {
     ),
   );
 
+  late final AuthSession authSession;
   // Use ShellScope's default HttpAppConfigSource so GET /config keeps
   // skipUnauthenticated: true (401 must not wipe the stored session).
   final scope = ShellScope.create(
     baseUrl: kDefaultApiBaseUrl,
     sessionStore: sessionStore,
     dio: dio,
-    onUnauthenticated: () => unawaited(sessionStore.clear()),
+    onUnauthenticated: () => authSession.onUnauthenticated(),
+    useRealFcm: kUseRealFcm,
+  );
+  authSession = AuthSession(
+    sessionStore: sessionStore,
+    api: scope.api,
+    pushService: scope.pushService,
   );
 
-  // Session + FCM registration: real login is Story 1.6. For local shell checks,
-  // call `scope.devSessionClient.issueTaskAssigneeSession()` then
-  // `scope.pushService.syncTokenAfterSession()` (fake token until Firebase M6).
-
-  runApp(WrmsApp(scope: scope));
+  runApp(WrmsApp(scope: scope, authSession: authSession));
 }

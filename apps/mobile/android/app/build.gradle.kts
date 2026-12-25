@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// google-services.json is gitignored and supplied per Firebase project; without it the
+// app still builds and USE_REAL_FCM falls back to no token.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.cfrms.wrms"
     compileSdk = flutter.compileSdkVersion

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../auth/auth_copy.dart';
+import '../../auth/auth_session.dart';
 import '../config/app_config.dart';
 import '../session/session_store.dart';
 import 'about_screen.dart';
@@ -8,15 +10,18 @@ import 'about_screen.dart';
 /// Minimal shell home so feature stories only add task screens.
 ///
 /// About is session-gated at the button only (no full-shell auth guard).
+/// Logout lives on this shell until Story 1.7 adds Profile (Mobile-12).
 class ShellHomeScreen extends StatefulWidget {
   const ShellHomeScreen({
     super.key,
     required this.configSource,
     required this.sessionStore,
+    this.authSession,
   });
 
   final AppConfigSource configSource;
   final SessionStore sessionStore;
+  final AuthSession? authSession;
 
   @override
   State<ShellHomeScreen> createState() => _ShellHomeScreenState();
@@ -24,6 +29,7 @@ class ShellHomeScreen extends StatefulWidget {
 
 class _ShellHomeScreenState extends State<ShellHomeScreen> {
   bool _hasSession = false;
+  bool _loggingOut = false;
 
   @override
   void initState() {
@@ -101,6 +107,24 @@ class _ShellHomeScreenState extends State<ShellHomeScreen> {
     }
   }
 
+  Future<void> _logout(BuildContext context) async {
+    final auth = widget.authSession;
+    if (auth == null || _loggingOut) {
+      return;
+    }
+    setState(() => _loggingOut = true);
+    final error = await auth.logout();
+    if (!context.mounted) {
+      return;
+    }
+    if (error != null) {
+      setState(() => _loggingOut = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -112,6 +136,13 @@ class _ShellHomeScreenState extends State<ShellHomeScreen> {
               tooltip: 'Giới thiệu',
               onPressed: () => _openAbout(context),
               icon: const Icon(Icons.info_outline),
+            ),
+          if (_hasSession && widget.authSession != null)
+            TextButton(
+              onPressed: _loggingOut ? null : () => _logout(context),
+              child: Text(
+                _loggingOut ? AuthCopy.sending : AuthCopy.logoutButton,
+              ),
             ),
         ],
       ),

@@ -314,6 +314,20 @@ public class NotificationService {
 		deviceTokenRepository.deleteByToken(token.trim());
 	}
 
+	/**
+	 * Deletes the device token only when the row still belongs to {@code userId}.
+	 * No-op when the token is blank, missing, or already reassigned to another account
+	 * (Story 1.6 logout).
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public boolean removeDeviceTokenIfOwned(UUID userId, String token) {
+		Objects.requireNonNull(userId, "userId");
+		if (token == null || token.isBlank()) {
+			return false;
+		}
+		return deviceTokenRepository.deleteByTokenAndUserId(token.trim(), userId) > 0;
+	}
+
 	@Transactional(propagation = Propagation.MANDATORY)
 	public long removeDeviceTokensForUser(UUID userId) {
 		Objects.requireNonNull(userId, "userId");

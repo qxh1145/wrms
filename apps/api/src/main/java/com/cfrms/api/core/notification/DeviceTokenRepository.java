@@ -14,5 +14,7 @@ interface DeviceTokenRepository extends JpaRepository<DeviceTokenEntity, UUID> {
 
 	long deleteByToken(String token);
 
+	long deleteByTokenAndUserId(String token, UUID userId);
+
 	long deleteByUserId(UUID userId);
 }
