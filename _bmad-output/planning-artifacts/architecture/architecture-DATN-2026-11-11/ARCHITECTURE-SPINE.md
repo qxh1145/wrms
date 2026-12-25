@@ -7,11 +7,11 @@ paradigm: 'Monolith mô-đun với lõi vòng đời dùng chung (aggregate là 
 scope: 'Toàn hệ thống WRMS v1: Zalo Mini App, app mobile cho cán bộ, web, backend, AI Module, triển khai demo'
 status: final
 created: '2026-11-11'
-updated: '2026-11-27'
+updated: '2026-12-24'
 binds:
-  - 'PRD FR-1 đến FR-63 (trừ FR-46 đến FR-49, FR-54 đã bỏ)'
+  - 'PRD FR-1 đến FR-64 (trừ FR-46 đến FR-49, FR-54 đã bỏ)'
   - 'PRD NFR-1 đến NFR-11'
-  - 'chot-2026-10-29.md mục 4, mục 6 (A1 đến A7), mục 7 (quyết định 17 đến 24), mục 8 (quyết định 25 đến 30), mục 9 (quyết định 31 đến 33), mục 10 (quyết định 35, 37 đến 40)'
+  - 'chot-2026-10-29.md mục 4, mục 6 (A1 đến A7), mục 7 (quyết định 17 đến 24), mục 8 (quyết định 25 đến 30), mục 9 (quyết định 31 đến 33), mục 10 (quyết định 35, 37 đến 40), mục 14 (quyết định 56 đến 60)'
 sources:
   - '../../prds/prd-DATN-2026-10-23/prd.md'
   - '../../prds/prd-DATN-2026-10-23/addendum.md'
@@ -33,6 +33,8 @@ Tài liệu này chốt những điều mà 12 nhóm nghiệp vụ (12 epic) ph�
 **Sửa ngày 22/11/2026** sau lượt kiểm độc lập cùng ngày (`reviews/validation-report-2026-11-22.md`), là vòng kiểm đầu tiên cho ba lô sửa 13/11 và 16/11. Đã sửa: AD-2 quy tắc 8 (Cán bộ phường đọc danh sách Nhóm nguy hại của mình, sửa quyết định 35 ở chot mục 10); AD-4 quy tắc 2, 3, 5 và bảng "Lệnh theo vai trò"; AD-7 quy tắc 4 và 9 (các bước nội bộ, trong đó có `receiveStep`); AD-11 quy tắc 7; AD-25 quy tắc 3 (`assertGroupState` kiểm người thao tác); kết quả spike Zalo ngày 22/11 ở AD-6, AD-14, AD-22, AD-24 và mục "Rủi ro và điểm cần kiểm"; điểm mở M13 đến M16; dòng Route ở Conventions, câu về khung ở Structural Seed, `binds` ở frontmatter, Binds của AD-4 và AD-25, bảng Capability. Phần sửa này đã qua một lượt kiểm lại độc lập (`reviews/review-2026-11-22-recheck-update.md`) và đã sửa theo lượt đó. `status` lùi về `draft`, rồi trở lại `final` cùng ngày sau khi M13, M14, M15 được chốt theo `sprint-change-proposal-2026-11-22.md`; các chỗ sửa kèm theo: AD-4 (ô `decideFlaggedImage`), AD-6 quy tắc 4, AD-7 quy tắc 9, AD-10 quy tắc 6 và 7, AD-16 quy tắc 4, Deferred. M16 còn ba giả định chờ nhóm xác nhận. Các phát hiện mức trung bình và thấp của lượt kiểm đầu chưa được xử lý, trừ mục về AD-11 quy tắc 7.
 
 **Sửa ngày 27/11/2026** theo quyết định của người dùng: M3 (máy chủ `demo` là VPS tại Việt Nam), M4 (người trả phí Google Maps), M5 (công bố cả repo theo AGPL-3.0), M6 (chủ tài khoản của `demo`). Chỗ sửa: AD-23 quy tắc 2, AD-26 quy tắc 6 (mới), dòng `demo` ở Structural Seed, dòng `pilot` và dòng giấy phép ở Deferred, các dòng M3 đến M6, R10, R11. Phần sửa đã qua một lượt kiểm độc lập (`reviews/review-2026-11-27-update.md`) và đã sửa theo các phát hiện về AGPL mục 13, nhánh công bố, tài khoản riêng của `pilot` và quyền thanh toán. Tên hệ thống trong các báo cáo đồ án là CFRMS; tài liệu này, repo và tên gói vẫn dùng WRMS.
+
+**Sửa ngày 24/12/2026** theo `../../sprint-change-proposal-2026-12-24.md` (chot mục 14, quyết định 56 đến 60): bỏ Nhóm xử lý, thêm Người đi cùng (AD-2, AD-7, AD-10); thêm Mốc đã báo Công ty môi trường (AD-16, AD-20, AD-25). Chỗ sửa kèm theo: câu dưới bảng của AD-4; Binds của AD-16, AD-20, AD-25; `binds` ở frontmatter; bảng thuật ngữ; dòng `url_launcher` ở Stack; sơ đồ thực thể; bảng "Ai ghi bảng nào"; bảng lệnh của `core/lifecycle`; bảng Capability. Phần sửa này qua lint và một lượt tự kiểm, chưa qua lượt kiểm độc lập. Bản trước khi sửa: commit `806db77`.
 
 ## Design Paradigm
 
@@ -97,7 +99,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
   4. Mỗi tiền tố có bộ DTO đầu ra riêng. Controller chỉ trả DTO của tiền tố mình và không bao giờ trả entity. Không có DTO "đầy đủ" dùng chung giữa các tiền tố. Một test kiến trúc kiểm điều này.
   5. Mỗi tiền tố có một phạm vi dòng do `core/scope` cấp, dưới dạng điều kiện SQL có tham số. Truy vấn đọc nào của tiền tố cũng ghép điều kiện này; không có hàm đọc nào chạy không phạm vi. Dòng ngoài phạm vi trả 404. Mỗi tiền tố có một test gọi từng GET với một id ngoài phạm vi và với một Phản ánh đang ẩn.
   6. Phạm vi của resident: Phản ánh của chính mình; cộng ảnh kết quả của Nhóm khi Nhóm đã `COMPLETED` (ảnh Minh chứng đã duyệt của Đơn vị chủ trì, ảnh Kết thúc xử lý nguy hại). Không bao giờ gồm nội dung Phản ánh của người khác.
-  7. Phạm vi của assignee: Nhiệm vụ mình là Người nhận hoặc thành viên Nhóm xử lý, kèm tên và vai trò (chủ trì hay phối hợp) của các Đơn vị khác trong cùng Nhóm, không kèm nội dung Nhiệm vụ của họ (FR-42). Nội dung của Nhóm (ảnh, mô tả, vị trí) chỉ có khi Nhiệm vụ đó còn mở; khi đã đóng chỉ còn dòng tóm tắt và Minh chứng của chính mình. `[ASSUMPTION]`
+  7. Phạm vi của assignee: Nhiệm vụ mình là Người nhận, kèm tên và vai trò (chủ trì hay phối hợp) của các Đơn vị khác trong cùng Nhóm, không kèm nội dung Nhiệm vụ của họ (FR-42). Được ghi là Người đi cùng (FR-24) không đưa Nhiệm vụ đó vào phạm vi. Với Nhiệm vụ đó, họ chỉ nhận thông báo `TASK_ON_HOLD_COMPANION` (AD-10). Nội dung của Nhóm (ảnh, mô tả, vị trí) chỉ có khi Nhiệm vụ đó còn mở; khi đã đóng chỉ còn dòng tóm tắt và Minh chứng của chính mình. `[ASSUMPTION]`
   8. Phạm vi của officer theo vai trò: `WARD_OFFICER` chỉ thấy Nhóm mà mình là Cán bộ phụ trách (`ownerOfficer`), cùng Nhiệm vụ, điểm trên bản đồ và số liệu của các Nhóm đó (FR-18, FR-22, FR-36, FR-37); `WARD_LEADER` thấy mọi Nhóm và mọi Nhiệm vụ (FR-61). Hàng chờ và danh sách Nhóm nguy hại (FR-13) nằm dưới `/admin` (AD-4 quy tắc 1), mà `/admin` đóng với `WARD_LEADER`; vì vậy hai màn hình này có bản đọc riêng dưới `/officer`: `GET /officer/queue` và `GET /officer/hazard-groups`. Guard toàn cục chỉ cho `WARD_LEADER` gọi `GET /officer/queue`; `WARD_OFFICER` nhận 403, vì Cán bộ phường không thấy Hàng chờ (FR-18). `GET /officer/hazard-groups` mở cho cả hai vai trò và ghép phạm vi dòng của người gọi như mọi truy vấn đọc khác (quy tắc 5): `WARD_LEADER` thấy mọi Nhóm nguy hại, `WARD_OFFICER` chỉ thấy Nhóm nguy hại mình phụ trách (FR-13). Mỗi điều có một test: `WARD_OFFICER` gọi `/officer/queue` nhận 403; `WARD_OFFICER` gọi `/officer/hazard-groups` không thấy Nhóm của người khác. Hai route trả DTO của tiền tố `/officer` (quy tắc 4), và truy vấn đọc lấy từ `modules/intake`, cùng module đang phục vụ Hàng chờ của `/admin`. Test liệt kê route ở quy tắc 3 bao cả hai route. `[ASSUMPTION: Lãnh đạo đọc Hàng chờ và danh sách Nhóm nguy hại qua route chỉ-đọc riêng dưới /officer]`
   9. Phạm vi của admin: mọi Nhóm, mọi Nhiệm vụ, bản đồ và số liệu toàn phường, cộng danh mục, tài khoản và cấu hình (AD-4).
 
@@ -141,7 +143,7 @@ Bốn điều suy ra từ sơ đồ. Module tính năng không import module tí
 | `closeHazard` | không | `IN_PROGRESS`; Cờ `CONFIRMED` | FR-55, PRD §4.1 |
 | Lệnh Nhiệm vụ, trừ lệnh của Cán bộ phòng ban và của tác vụ nền nêu dưới bảng | không | Theo cột "Ai" ở PRD §4.1 | FR-22 đến FR-30, FR-43, FR-59 |
 
-Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi được: `submitReport` của `RESIDENT`; `markTaskRead`, `acceptTask`, `declineTask`, `submitEvidence` và `raiseHazard` báo từ hiện trường của `TASK_ASSIGNEE`, theo cột "Ai" ở PRD §4.1; `applyAnalysis`, `purgeReport`, `markReminderSent` chỉ do tác vụ nền gọi. `assertGroupState` theo AD-25 quy tắc 3.
+Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi được: `submitReport` của `RESIDENT`; `markTaskRead`, `acceptTask`, `declineTask`, `submitEvidence` và `raiseHazard` báo từ hiện trường của `TASK_ASSIGNEE`, theo cột "Ai" ở PRD §4.1; `applyAnalysis`, `purgeReport`, `markReminderSent` chỉ do tác vụ nền gọi. `assertGroupState` và `assertTaskState` theo AD-25 quy tắc 3.
 
 ### AD-5 — Phiên phía server; một cơ chế cho ba client
 
@@ -170,7 +172,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Binds:** PRD §4.1; FR-10, FR-14 đến FR-19, FR-22 đến FR-30, FR-43, FR-50 đến FR-53, FR-55, FR-56, FR-59; addendum (giao diện giữa các nhóm nghiệp vụ)
 - **Prevents:** mỗi chủ epic tự cập nhật một cột trên cùng một dòng; sót hệ quả dây chuyền (Cờ làm Nhiệm vụ sang On Hold rồi Cancelled; gộp nhóm làm lan Cờ); Nhóm kẹt ở In Progress; hai cán bộ thao tác đè lên nhau; lệnh chạy trên Nhóm đã bị gộp đi.
 - **Rule:**
-  1. `core/lifecycle` là nơi duy nhất ghi mọi cột của `report`, `report_group`, `task`, `task_member`, `merge_proposal`, `hazard_flag`, `hazard_source`. Module tính năng và tác vụ nền chỉ đổi các bảng này qua lệnh có tên (danh sách ở Structural Seed).
+  1. `core/lifecycle` là nơi duy nhất ghi mọi cột của `report`, `report_group`, `task`, `merge_proposal`, `hazard_flag`, `hazard_source`. Module tính năng và tác vụ nền chỉ đổi các bảng này qua lệnh có tên (danh sách ở Structural Seed).
   2. Ba máy trạng thái ở PRD §4.1 được cài một lần, dưới dạng bảng chuyển trong một file. Thêm một chuyển trạng thái là sửa file đó qua pull request do người sở hữu `core/lifecycle` duyệt.
   3. Mỗi lệnh có dạng `(actor, input)` và chạy trong giao dịch của use case gọi nó (AD-25). Việc đầu tiên của lệnh là gọi `lockGroups`: lấy khóa ghi bi quan trên dòng Nhóm, hai Nhóm thì theo id tăng dần, và nạp lại trạng thái sau khi có khóa. Trong lifecycle không có cách nào khác để lấy một Nhóm. Lệnh nhận id Nhiệm vụ hoặc id Phản ánh thì tra id Nhóm bằng một truy vấn chỉ trả id, khóa, rồi kiểm lại rằng đối tượng vẫn thuộc Nhóm đó. Sau đó lệnh kiểm trạng thái và kiểm người thao tác theo cột "Ai" ở §4.1 (ví dụ chỉ Người nhận chấp nhận được Nhiệm vụ, chỉ Cán bộ phụ trách giao được Nhiệm vụ của Nhóm, chỉ Admin tiếp nhận; AD-4). Guard theo tiền tố chỉ kiểm vai trò. Lệnh cũng kiểm các điều kiện tiên quyết ghi ở phần Consequences của những FR nó hiện thực (ví dụ có Mức cuối trước khi giao, khóa giao việc khi Nhóm nguy hại, Hạn chót không ở quá khứ); mỗi điều kiện có một test từ chối.
   4. Mỗi lệnh kết thúc bằng một bước chung `settleGroup`. Bước này là nơi duy nhất xét hai chuyển trạng thái suy ra của Nhóm (Received sang In Progress, In Progress sang Completed), ghi Mốc đã trả lời công dân và chèn thông báo kết quả, và chèn thông báo "trạng thái phản ánh đổi" khi trạng thái Nhóm cuối lệnh khác đầu lệnh `[ASSUMPTION: settleGroup chèn thông báo đổi trạng thái; M16]`. Không lệnh nào tự cài hai chuyển trạng thái đó.
@@ -211,9 +213,9 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   2. Dòng chỉ chứa loại (một enum), id đối tượng và tham số có kiểu gồm id và mã. Dòng không chứa câu chữ, tên, địa chỉ hay khóa file. Câu chữ và URL ảnh được dựng lúc đọc, bởi endpoint của từng tiền tố.
   3. Danh sách thông báo và số chưa đọc ở cả ba client đọc bảng này.
   4. Đẩy là việc giao lại dòng đó do tác vụ quét làm (AD-13), theo kiểu ít nhất một lần: gửi xong mới ghi `pushedAt`. Client bỏ trùng theo id thông báo. Đẩy lỗi không ảnh hưởng dòng.
-  5. Ở v1 chỉ đẩy tới app mobile của Cán bộ phòng ban, qua FCM. Payload chỉ gồm id thông báo, loại, id đối tượng và một tiêu đề cố định theo loại. Loại "Nhiệm vụ chuyển On Hold" dùng tiêu đề an toàn cố định và mức ưu tiên cao của FCM (FR-33).
+  5. Ở v1 chỉ đẩy tới app mobile của Cán bộ phòng ban, qua FCM. Payload chỉ gồm id thông báo, loại, id đối tượng và một tiêu đề cố định theo loại. Loại "Nhiệm vụ chuyển On Hold" (`TASK_ON_HOLD`) dùng tiêu đề an toàn cố định và mức ưu tiên cao của FCM (FR-33). Loại `TASK_ON_HOLD_COMPANION` báo cho Người đi cùng (FR-24), dùng cùng tiêu đề an toàn và cùng mức ưu tiên cao. Dòng này được chèn trong cùng lệnh chuyển Nhiệm vụ sang `ON_HOLD`, cạnh dòng `TASK_ON_HOLD` của Người nhận. Người đi cùng là các dòng `evidence_companion` của lần nộp Minh chứng gần nhất; lifecycle đọc chúng bằng SQL (AD-27 quy tắc 2). Bấm vào dòng này thì client mở nội dung thông báo, không mở Nhiệm vụ.
   6. `device_token` lưu token FCM gốc của máy, lấy bằng `FirebaseMessaging.instance.getToken()` của gói `firebase_messaging`. Mỗi token là duy nhất, gắn lại khi đăng nhập, bị xóa khi đăng xuất, khi tài khoản bị khóa, hoặc khi FCM báo token hết hiệu lực. FCM HTTP v1 và `firebase-admin` từ 9.10.0 đã đánh dấu đích gửi `token` là lỗi thời và khuyên dùng Firebase Installation ID (`fid`); chưa có ngày gỡ (kiểm 22/11/2026). v1 giữ token có chủ ý; việc chuyển sang FID nằm ở Deferred.
-  7. Người dân chỉ có thông báo trong Mini App. Cán bộ phường có thông báo trên web. Admin không có dòng nào trong `notification` và không có danh sách thông báo: Admin chỉ thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ (FR-34). Phần "Cần xử lý" của Cán bộ phường (FR-34) là truy vấn trên Nhiệm vụ của các Nhóm mà người gọi đang là `ownerOfficer` (Declined chưa xét, quá hạn, phối hợp ngoài hệ thống quá hạn chưa có kết quả). Nó không đọc theo người nhận của dòng thông báo và không theo cờ đã đọc, nên theo Nhóm khi chuyển quyền. Danh sách thông báo và số chưa đọc lọc theo người nhận, dùng chung một truy vấn; dòng trỏ tới Nhóm đã ngoài phạm vi của người đọc chỉ hiện câu chung theo loại, không có chi tiết, URL ảnh hay liên kết. `transferOwner` chèn `GROUP_ASSIGNED` cho chủ mới và `GROUP_REASSIGNED_AWAY` cho chủ cũ (FR-18).
+  7. Người dân chỉ có thông báo trong Mini App. Cán bộ phường có thông báo trên web. Admin không có dòng nào trong `notification` và không có danh sách thông báo: Admin chỉ thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ (FR-34). Phần "Cần xử lý" của Cán bộ phường (FR-34) là truy vấn trên Nhiệm vụ của các Nhóm mà người gọi đang là `ownerOfficer` (Declined chưa xét, quá hạn, phối hợp ngoài hệ thống quá hạn chưa có kết quả). Nó không đọc theo người nhận của dòng thông báo và không theo cờ đã đọc, nên theo Nhóm khi chuyển quyền. Danh sách thông báo và số chưa đọc lọc theo người nhận, dùng chung một truy vấn; dòng trỏ tới Nhóm đã ngoài phạm vi của người đọc chỉ hiện câu chung theo loại, không có chi tiết, URL ảnh hay liên kết. Ngoại lệ có tên: dòng `TASK_ON_HOLD_COMPANION` trỏ tới Nhiệm vụ ngoài phạm vi của Người đi cùng (AD-2 quy tắc 7), nhưng hiện thêm tên Người nhận, và số điện thoại Công ty môi trường khi cấu hình có số (AD-16 quy tắc 3). Dòng này không có ảnh, vị trí hay liên kết. `transferOwner` chèn `GROUP_ASSIGNED` cho chủ mới và `GROUP_REASSIGNED_AWAY` cho chủ cũ (FR-18).
   8. Cảnh báo đỏ không phải dòng thông báo: web hỏi định kỳ danh sách Cờ đang `PENDING`. Danh sách theo phạm vi của người hỏi: Admin thấy mọi Cờ, Cán bộ phường thấy Cờ của Nhóm mình phụ trách (FR-51).
 
 ### AD-11 — AI Module không trạng thái; backend giữ mọi trạng thái `[ADOPTED: dịch vụ riêng, không gọi AI API ngoài]`
@@ -285,12 +287,12 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 
 ### AD-16 — Cấu hình: mỗi giá trị đúng một nơi
 
-- **Binds:** PRD §2.1; FR-4, FR-5, FR-7, FR-8, FR-13, FR-23, FR-39, FR-41, FR-57, FR-60, FR-63; NFR-2; chot quyết định 12, 14, 15, 24
+- **Binds:** PRD §2.1; FR-4, FR-5, FR-7, FR-8, FR-13, FR-23, FR-39, FR-41, FR-57, FR-60, FR-63, FR-64; NFR-2; chot quyết định 12, 14, 15, 24, 59
 - **Prevents:** giá trị đang chờ phường trả lời bị viết cứng trong code hoặc ở ba client; cùng một giá trị có hai nguồn; hai người đặt hai tên cho cùng một khóa setting.
 - **Rule:**
   1. Có ba nơi, và mỗi giá trị thuộc đúng một nơi.
   2. Bảng danh mục, Admin sửa được: Lĩnh vực, Loại phản ánh, Đơn vị xử lý và chế độ, bộ quy tắc phân luồng (AD-18).
-  3. Bảng `setting`, Admin sửa được: Hạn chót mặc định, lịch ngày làm việc, mốc nhắc sắp quá hạn, Hạn đọc, khung giờ đêm, bán kính lân cận, số ngày giữ dữ liệu ẩn, số tháng giữ phản ánh khác, các ngưỡng AI, thời hạn và giãn cách thử lại của phân tích AI, số ảnh tối đa, hạn mức tải lên, thời hạn giữ ảnh chưa gắn, hạn của URL ảnh, nội dung đồng ý và phiên bản, thời hạn phiên, phiên bản app tối thiểu, chu kỳ của từng tác vụ quét.
+  3. Bảng `setting`, Admin sửa được: Hạn chót mặc định, lịch ngày làm việc, mốc nhắc sắp quá hạn, Hạn đọc, khung giờ đêm, bán kính lân cận, số ngày giữ dữ liệu ẩn, số tháng giữ phản ánh khác, các ngưỡng AI, thời hạn và giãn cách thử lại của phân tích AI, số ảnh tối đa, hạn mức tải lên, thời hạn giữ ảnh chưa gắn, hạn của URL ảnh, nội dung đồng ý và phiên bản, thời hạn phiên, phiên bản app tối thiểu, chu kỳ của từng tác vụ quét, số điện thoại Công ty môi trường (khóa `ENV_COMPANY_PHONE`, được để trống; FR-64). Phép chiếu `/config` cho `TASK_ASSIGNEE` có khóa này (quy tắc 7).
   4. Cấu hình triển khai, không sửa qua giao diện: mã Lĩnh vực thí điểm, mã hai Lĩnh vực ứng với hai Nhãn ảnh (FR-60), secret, file ranh giới, khóa Google Maps của từng client và của backend, danh sách CORS, trần multipart, tài khoản Admin đầu tiên, nguồn số điện thoại của Người dân (AD-6 quy tắc 4).
   5. Khóa setting và kiểu giá trị của từng khóa khai trong một enum Java ở `core/settings`. Module này kiểm khi đọc và khi ghi; khóa trong DB mà không có trong enum làm ứng dụng không khởi động được.
   6. Giá trị mặc định lấy từ PRD §2.1 và `de-xuat-phan-luong-2026-10-29.md` §2 và §3, đặt trong `config/seed`, được đóng gói cùng backend. Lúc khởi động, nơi ghi của từng bảng tự nạp phần của mình và chỉ chèn dòng còn thiếu, nên không ghi đè giá trị đã sửa. Không nạp dữ liệu mặc định bằng Flyway. Mỗi lần nạp là một use case và ghi một sự kiện `CONFIG` với tác nhân `SYSTEM`. `modules/accounts` tạo tài khoản Admin đầu tiên từ cấu hình triển khai, buộc đổi mật khẩu ở lần đăng nhập đầu; tài khoản đóng vai của `demo` nạp từ `config/seed`.
@@ -333,7 +335,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 
 ### AD-20 — Mốc theo dõi: lưu một chỗ, phần còn lại suy ra
 
-- **Binds:** FR-62, FR-63, FR-42, FR-22, FR-37, FR-21
+- **Binds:** FR-62, FR-63, FR-64, FR-42, FR-22, FR-37, FR-21
 - **Prevents:** danh sách của Cán bộ phường, màn hình của Lãnh đạo và thống kê tính mốc theo ba cách; một trạng thái lưu riêng không ai đóng được.
 - **Rule:**
   1. Mốc đã đọc là `task.readAt`, ghi một lần, chỉ bởi lifecycle: lệnh `markTaskRead` khi Người nhận mở chi tiết trên mobile (`POST /assignee/tasks/:id/read`), hoặc các lệnh chấp nhận, từ chối, báo chất thải nguy hại khi người thao tác là Người nhận và mốc còn trống.
@@ -341,6 +343,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   3. Mốc đã xử lý không được lưu: đó là thời điểm của lần nộp Minh chứng gần nhất, chỉ hiển thị khi Nhiệm vụ ở `SUBMITTED` hoặc `APPROVED`.
   4. Mốc đã trả lời công dân là `group.citizenAnsweredAt`, do `settleGroup` ghi trong chính giao dịch chèn thông báo kết quả cho mọi Người gửi khi Nhóm sang `COMPLETED` hoặc `CLOSED`. `[ASSUMPTION: "đã gửi" nghĩa là dòng thông báo đã được lưu, vì v1 không đẩy tới Người dân]`
   5. Yêu cầu bổ sung không có cột trạng thái. Nó "đang mở" khi chưa có câu trả lời và Nhóm của Phản ánh đang ở `RECEIVED` hoặc `IN_PROGRESS`.
+  6. Mốc đã báo Công ty môi trường không có cột trên `task`. Mốc là dòng mới nhất của `env_company_notice` của Nhiệm vụ. Không sửa, không xóa. Không vào dashboard và số liệu (FR-37, FR-38). Lệnh ghi mốc gọi `assertTaskState` trước khi ghi (AD-25 quy tắc 3).
 
 ### AD-21 — Bản đồ: Google Maps Platform; geocode qua backend `[ADOPTED: theo đơn đăng ký, chốt 13/11/2026]`
 
@@ -383,12 +386,12 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 
 ### AD-25 — Một use case, một giao dịch
 
-- **Binds:** mọi lệnh ghi; FR-20, FR-21, FR-29, FR-30, FR-35, FR-45; AD-7, AD-9, AD-10
+- **Binds:** mọi lệnh ghi; FR-20, FR-21, FR-29, FR-30, FR-35, FR-45, FR-64; AD-7, AD-9, AD-10
 - **Prevents:** phần ghi của module và phần ghi của lõi commit ở hai giao dịch (Nhiệm vụ sang Submitted mà không có ảnh Minh chứng, hoặc ngược lại); mỗi epic chọn một kiểu mở giao dịch.
 - **Rule:**
   1. Use case (trong module hoặc trong tác vụ nền) mở đúng một giao dịch. Không hàm nào bên dưới tự mở giao dịch mới. Ngoại lệ có tên: hai bộ lọc ở AD-27 quy tắc 5 mở giao dịch bằng `TransactionTemplate`.
   2. Mọi hàm ghi của `core` đòi phải đang có giao dịch (kiểu lan truyền `MANDATORY`) và báo lỗi nếu không có.
-  3. Trong giao dịch, lệnh lifecycle chạy trước (khóa và kiểm), phần ghi vào bảng riêng của module chạy sau. Use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhóm (ghi Xác minh hiện trường, gửi và trả lời Yêu cầu bổ sung, đánh giá) gọi `assertGroupState` của lifecycle trước. `assertGroupState` là một lệnh theo đúng dạng ở AD-7 quy tắc 3 và nhận `(actor, id Nhóm hoặc id Phản ánh, các trạng thái cho phép)`. Sau khi khóa, nó kiểm trạng thái và kiểm người thao tác: `WARD_OFFICER` phải là `ownerOfficer` của Nhóm; `RESIDENT` phải là Người gửi của Phản ánh đó; vai trò khác bị từ chối. Mã lỗi theo AD-4 quy tắc 3. Mỗi use case gọi nó có một test từ chối với người không phải chủ.
+  3. Trong giao dịch, lệnh lifecycle chạy trước (khóa và kiểm), phần ghi vào bảng riêng của module chạy sau. Use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhóm (ghi Xác minh hiện trường, gửi và trả lời Yêu cầu bổ sung, đánh giá) gọi `assertGroupState` của lifecycle trước. `assertGroupState` là một lệnh theo đúng dạng ở AD-7 quy tắc 3 và nhận `(actor, id Nhóm hoặc id Phản ánh, các trạng thái cho phép)`. Sau khi khóa, nó kiểm trạng thái và kiểm người thao tác: `WARD_OFFICER` phải là `ownerOfficer` của Nhóm; `RESIDENT` phải là Người gửi của Phản ánh đó; vai trò khác bị từ chối. Use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhiệm vụ (ghi Mốc đã báo Công ty môi trường, FR-64) gọi `assertTaskState` trước. `assertTaskState` cùng dạng đó và nhận `(actor, id Nhiệm vụ, các trạng thái cho phép)`; trạng thái ở đây là trạng thái Nhiệm vụ. Sau khi khóa, nó kiểm trạng thái và kiểm người thao tác: `TASK_ASSIGNEE` phải là Người nhận của Nhiệm vụ; vai trò khác bị từ chối. Mã lỗi của cả hai lệnh theo AD-4 quy tắc 3. Mỗi use case gọi một trong hai lệnh có một test từ chối với người không phải chủ.
   4. Lời gọi ra dịch vụ ngoài (Zalo, AI, FCM, bản đồ) không nằm trong giao dịch có khóa Nhóm.
 
 ### AD-26 — Môi trường, secret và vận hành tối thiểu
@@ -460,7 +463,8 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 | PRD §4 | Tên trong code |
 | --- | --- |
 | Phản ánh; Nhóm phản ánh; Đề xuất gom | `Report`; `ReportGroup`; `MergeProposal` |
-| Nhiệm vụ; Người nhận; Nhóm xử lý; Minh chứng | `Task`; `recipient`; `TaskMember`; `Evidence` |
+| Nhiệm vụ; Người nhận; Người đi cùng; Minh chứng | `Task`; `recipient`; `EvidenceCompanion`; `Evidence` |
+| Công ty môi trường; Mốc đã báo Công ty môi trường | `envCompany`; `EnvCompanyNotice` |
 | Cờ nguy hại; nguồn của Cờ; Kết thúc xử lý nguy hại | `HazardFlag`; `HazardSource`; các trường `closure` của `HazardFlag` |
 | Đơn vị xử lý; Đơn vị chủ trì | `Unit`; `isLead` |
 | Lĩnh vực; Loại phản ánh; Khu vực | `Domain`; `Category`; `Area` |
@@ -473,7 +477,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 
 ## Stack
 
-Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/2026. Các dòng Flutter, Google Maps, `exifr`, `transformers` và `ultralytics` kiểm trên pub.dev, npm, PyPI và kho bản phát hành của Flutter ngày 13/11/2026. Ghim đúng dòng lớn; số trong ngoặc là bản mới nhất lúc kiểm. Thư viện Java nào Spring Boot đã quản lý phiên bản thì dùng đúng bản đó. Công cụ test và lint của client theo mặc định của khung dựng sẵn.
+Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/2026. Các dòng Flutter, Google Maps, `exifr`, `transformers` và `ultralytics` kiểm trên pub.dev, npm, PyPI và kho bản phát hành của Flutter ngày 13/11/2026. Dòng `url_launcher` kiểm trên pub.dev ngày 24/12/2026. Ghim đúng dòng lớn; số trong ngoặc là bản mới nhất lúc kiểm. Thư viện Java nào Spring Boot đã quản lý phiên bản thì dùng đúng bản đó. Công cụ test và lint của client theo mặc định của khung dựng sẵn.
 
 | Name | Version | Dùng cho |
 | --- | --- | --- |
@@ -511,6 +515,7 @@ Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/
 | Vite (Mini App) | 5.4 | `apps/mini-app`; zmp-vite-plugin 1.1.6 chỉ hỗ trợ Vite 4 và 5 |
 | Flutter | 3.50 (3.50.0; Dart 3.14.0) | `apps/mobile`, Android trước |
 | firebase_messaging; flutter_secure_storage; camera; geolocator; flutter_image_compress; path_provider | 17 (17.0.1); 11 (11.2.0); 0.12 (0.12.2); 14 (14.1.2); 2.5 (2.5.1); 2.1 (2.1.6) | Đẩy, lưu token, chụp ảnh, GPS, nén ảnh, bản nháp |
+| url_launcher | 6.3 (6.3.3), BSD-3-Clause; cần Dart từ 3.11 | Mở màn hình quay số qua `tel:` (FR-64); không cần quyền `CALL_PHONE`. Trên Android 11 trở lên, `canLaunchUrl` trả `false` nếu `AndroidManifest.xml` không khai `<queries>` cho `tel`. Câu hỏi "Đã báo được chưa?" dùng `AppLifecycleState.resumed` có sẵn của Flutter, không thêm gói |
 | google_maps_flutter | 2.19 (2.19.0) | Bản đồ trên mobile |
 | dio; flutter_riverpod | 5 (5.11.1); 3 (3.5.0) | Lớp HTTP và trạng thái của app mobile `[ASSUMPTION]` |
 | Python | 3.14 | `services/ai` |
@@ -592,7 +597,7 @@ erDiagram
   USER ||--o{ SESSION : "đăng nhập"
   USER ||--o| CREDENTIAL : "mật khẩu"
   USER ||--o{ TASK : "là người nhận"
-  USER ||--o{ TASK_MEMBER : "là thành viên"
+  USER ||--o{ EVIDENCE_COMPANION : "đi cùng"
   USER ||--o{ DEVICE_TOKEN : "thiết bị"
   USER ||--o{ CONSENT : "đồng ý"
   USER ||--o{ NOTIFICATION : "nhận"
@@ -613,9 +618,10 @@ erDiagram
   ROUTING_RULE_SET ||--o{ ROUTING_SUGGESTION : "phiên bản dùng"
   REPORT_GROUP ||--o{ TASK : "nhiệm vụ"
   UNIT ||--o{ TASK : "nhận"
-  TASK ||--o{ TASK_MEMBER : "nhóm xử lý"
   TASK ||--o{ EVIDENCE : "các lần nộp"
   EVIDENCE ||--o{ IMAGE : "ảnh sau, ảnh kiểm tra"
+  EVIDENCE ||--o{ EVIDENCE_COMPANION : "người đi cùng"
+  TASK ||--o{ ENV_COMPANY_NOTICE : "đã báo Công ty môi trường"
   REPORT_GROUP ||--o{ FIELD_CHECK : "xác minh hiện trường"
   FIELD_CHECK ||--o{ IMAGE : "ảnh"
   REPORT ||--o{ SUPPLEMENT_REQUEST : "yêu cầu bổ sung"
@@ -631,7 +637,7 @@ Ngoài sơ đồ còn có `SETTING`, `VIEW_LOG`, `IDEMPOTENCY_KEY` và `JOB_RUN`
 
 | Bảng | Nơi ghi duy nhất |
 | --- | --- |
-| `report`, `report_group`, `task`, `task_member`, `merge_proposal`, `hazard_flag`, `hazard_source` | `core/lifecycle` |
+| `report`, `report_group`, `task`, `merge_proposal`, `hazard_flag`, `hazard_source` | `core/lifecycle` |
 | `routing_suggestion` | `core/routing` |
 | `history_event` | `core/history` |
 | `notification`, `device_token` | `core/notification` |
@@ -645,8 +651,8 @@ Ngoài sơ đồ còn có `SETTING`, `VIEW_LOG`, `IDEMPOTENCY_KEY` và `JOB_RUN`
 | `consent` | `modules/submission` |
 | `ai_analysis`, `image_ai_result` | `modules/analysis` |
 | `field_check`, `supplement_request` | `modules/casework` |
-| `evidence` | `modules/acceptance` |
-| `rating` | `modules/tracking` |
+| `evidence`, `evidence_companion` | `modules/acceptance` |
+| `rating`, `env_company_notice` | `modules/tracking` |
 | `view_log` | `modules/insights` |
 
 **Lệnh của `core/lifecycle`** (tên là giao diện giữa các nhóm nghiệp vụ; dạng chung ở AD-7)
@@ -654,7 +660,7 @@ Ngoài sơ đồ còn có `SETTING`, `VIEW_LOG`, `IDEMPOTENCY_KEY` và `JOB_RUN`
 | Nhóm lệnh | Lệnh |
 | --- | --- |
 | Phản ánh và Nhóm | `submitReport`, `applyAnalysis`, `decideMergeProposal`, `mergeGroups`, `splitReports`, `changeCategory`, `decideFlaggedImage`, `setRepresentative`, `receiveGroup`, `rejectReport`, `setFinalPriority`, `transferOwner`, `closeOutOfJurisdiction`, `revealHidden`, `purgeReport`, `assertGroupState` |
-| Nhiệm vụ | `assignTask`, `setLeadTask`, `markTaskRead`, `acceptTask`, `declineTask`, `reviewDecline`, `submitEvidence`, `approveTask`, `returnTask`, `cancelTask`, `changeDeadline`, `recordExternalNotified`, `recordExternalResult`, `markReminderSent` |
+| Nhiệm vụ | `assignTask`, `setLeadTask`, `markTaskRead`, `acceptTask`, `declineTask`, `reviewDecline`, `submitEvidence`, `approveTask`, `returnTask`, `cancelTask`, `changeDeadline`, `recordExternalNotified`, `recordExternalResult`, `markReminderSent`, `assertTaskState` |
 | Cờ nguy hại | `raiseHazard`, `confirmHazard`, `removeHazard`, `closeHazard` |
 
 Người sở hữu `core/lifecycle` dựng khung (bảng chuyển và các bước nội bộ ở AD-7 quy tắc 9). Chủ từng epic viết lệnh của epic mình trong `core/lifecycle` và gửi pull request cho người sở hữu duyệt.
@@ -702,10 +708,10 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | 3. Phân tích tự động (FR-9 đến FR-12, FR-50, FR-60) | `modules/analysis`, `jobs`, `services/ai` | AD-7, AD-11, AD-12, AD-13, AD-16, AD-23 |
 | 4. Duyệt và tiếp nhận (FR-13 đến FR-18) | `modules/intake`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-10, AD-12, AD-14, AD-15, AD-16 |
 | 5. Xử lý của Cán bộ phường (FR-19 đến FR-22) | `modules/casework`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-14, AD-19, AD-20, AD-25 |
-| 6. Phân công (FR-23 đến FR-25, FR-43) | `modules/assignment`, `core/lifecycle` | AD-4, AD-7, AD-8, AD-16 |
+| 6. Phân công (FR-23, FR-25, FR-43) | `modules/assignment`, `core/lifecycle` | AD-4, AD-7, AD-8, AD-16 |
 | 7. Nhận hoặc từ chối Nhiệm vụ (FR-26 đến FR-28, FR-42) | `modules/tasks`, `core/lifecycle`, `apps/mobile` | AD-2, AD-4, AD-7, AD-19, AD-20, AD-21 |
-| 8. Nghiệm thu (FR-29, FR-30) | `modules/acceptance`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-14, AD-19, AD-25 |
-| 9. Theo dõi và thông báo (FR-31 đến FR-35, FR-44, FR-45, FR-61, FR-62) | `modules/tracking`, `core/notification`, `core/history`, `core/scope` | AD-2, AD-3, AD-8, AD-9, AD-10, AD-13, AD-15, AD-20, AD-25 |
+| 8. Nghiệm thu (FR-24, FR-29, FR-30) | `modules/acceptance`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-14, AD-19, AD-25 |
+| 9. Theo dõi và thông báo (FR-31 đến FR-35, FR-44, FR-45, FR-61, FR-62, FR-64) | `modules/tracking`, `core/notification`, `core/history`, `core/scope`, `apps/mobile` | AD-2, AD-3, AD-8, AD-9, AD-10, AD-13, AD-15, AD-16, AD-20, AD-25 |
 | 10. Bản đồ, dashboard, số liệu (FR-36 đến FR-38) | `modules/insights` | AD-2, AD-3, AD-4, AD-9, AD-15, AD-17, AD-20, AD-21 |
 | 11. Tác vụ theo thời gian (FR-39 đến FR-41, FR-63) | `jobs`, `core/lifecycle` | AD-3, AD-4, AD-9, AD-10, AD-13, AD-15, AD-16, AD-17, AD-20 |
 | 12. Phân luồng, ngoài thẩm quyền, chất thải nguy hại (FR-51 đến FR-53, FR-55 đến FR-59) | `core/routing`, `modules/hazard`, `modules/catalog`, `core/lifecycle` | AD-2, AD-4, AD-7, AD-8, AD-9, AD-10, AD-13, AD-14, AD-16, AD-18, AD-19 |

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 21:33
-last_updated: 12-17-2026 00:10
+last_updated: 12-24-2026 11:45
 project: DATN
 project_key: NOKEY
 tracking_system: file-system
@@ -44,31 +44,31 @@ development_status:
   0-6-hợp-đồng-api-sinh-từ-backend-cho-ba-client: done
   0-7-phiên-phía-server-guard-theo-tiền-tố-và-phạm-vi-dòng: done
   0-8-khung-core-lifecycle-lịch-sử-và-idempotency: done
-  0-9-cấu-hình-dữ-liệu-mặc-định-lịch-làm-việc-và-file-ranh-giới: review
-  0-10-tải-ảnh-lên-và-tải-ảnh-xuống-có-chữ-ký: in-progress
-  0-11-khung-thông-báo-tác-vụ-nền-và-đẩy-fcm: in-progress
-  0-12-vỏ-web-cho-cán-bộ-phường-lãnh-đạo-và-admin: backlog
-  0-13-vỏ-zalo-mini-app-cho-người-dân: in-progress
-  0-14-vỏ-app-mobile-flutter-cho-cán-bộ-phòng-ban: review
-  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: review
-  0-16-môi-trường-demo-triển-khai-và-sao-lưu: review
+  0-9-cấu-hình-dữ-liệu-mặc-định-lịch-làm-việc-và-file-ranh-giới: done
+  0-10-tải-ảnh-lên-và-tải-ảnh-xuống-có-chữ-ký: done
+  0-11-khung-thông-báo-tác-vụ-nền-và-đẩy-fcm: done
+  0-12-vỏ-web-cho-cán-bộ-phường-lãnh-đạo-và-admin: done
+  0-13-vỏ-zalo-mini-app-cho-người-dân: done
+  0-14-vỏ-app-mobile-flutter-cho-cán-bộ-phòng-ban: done
+  0-15-khung-ai-module-và-hợp-đồng-giữa-backend-với-ai: done
+  0-16-môi-trường-demo-triển-khai-và-sao-lưu: done
   0-17-dữ-liệu-mẫu-và-tài-khoản-đóng-vai-cho-buổi-bảo-vệ: backlog
-  epic-0-retrospective: optional
+  epic-0-retrospective: done
 
   epic-1: in-progress
-  1-1-nạp-danh-mục-và-đơn-vị-xử-lý-mặc-định: backlog
-  1-2-tạo-admin-đầu-tiên-khi-cài-hệ-thống: backlog
-  1-3-đăng-nhập-và-đăng-xuất-trên-web: backlog
-  1-4-admin-tạo-và-sửa-tài-khoản-cán-bộ: backlog
-  1-5-admin-khóa-mở-khóa-và-đặt-lại-mật-khẩu-tài-khoản-cán-bộ: backlog
+  1-1-nạp-danh-mục-và-đơn-vị-xử-lý-mặc-định: done
+  1-2-tạo-admin-đầu-tiên-khi-cài-hệ-thống: done
+  1-3-đăng-nhập-và-đăng-xuất-trên-web: done
+  1-4-admin-tạo-và-sửa-tài-khoản-cán-bộ: done
+  1-5-admin-khóa-mở-khóa-và-đặt-lại-mật-khẩu-tài-khoản-cán-bộ: review
   1-6-đăng-nhập-và-đăng-xuất-trên-app-mobile: review
   1-7-cán-bộ-đổi-mật-khẩu-và-sửa-hồ-sơ-cá-nhân: backlog
-  1-8-người-dân-vào-mini-app-bằng-tài-khoản-zalo: backlog
-  1-9-người-dân-đăng-ký-tài-khoản-bằng-số-điện-thoại: backlog
+  1-8-người-dân-vào-mini-app-bằng-tài-khoản-zalo: review
+  1-9-người-dân-đăng-ký-tài-khoản-bằng-số-điện-thoại: in-progress
   1-10-người-dân-xem-và-sửa-hồ-sơ-của-mình: backlog
-  1-11-admin-quản-lý-lĩnh-vực-và-loại-phản-ánh: backlog
-  1-12-admin-quản-lý-đơn-vị-xử-lý: backlog
-  1-13-admin-xem-và-sửa-setting: review
+  1-11-admin-quản-lý-lĩnh-vực-và-loại-phản-ánh: in-progress
+  1-12-admin-quản-lý-đơn-vị-xử-lý: done
+  1-13-admin-xem-và-sửa-setting: done
   1-14-báo-cán-bộ-phụ-trách-khi-khóa-cán-bộ-phòng-ban-còn-nhiệm-vụ: backlog
   epic-1-retrospective: optional
 
@@ -83,12 +83,12 @@ development_status:
   2-8-giữ-bản-nháp-và-gửi-lại-khi-mất-mạng: backlog
   epic-2-retrospective: optional
 
-  epic-3: backlog
+  epic-3: in-progress
   3-1-gửi-phản-ánh-sang-ai-module-và-suy-ra-nhãn-trạng-thái-phân-t: backlog
-  3-2-chốt-giấy-phép-dataset-và-bộ-ảnh-đánh-giá: backlog
+  3-2-chốt-giấy-phép-dataset-và-bộ-ảnh-đánh-giá: in-progress
   3-3-so-ảnh-của-phản-ánh-mới-với-các-nhóm-đang-mở: backlog
   3-4-tạo-đề-xuất-gom-từ-kết-quả-phân-tích: backlog
-  3-5-huấn-luyện-model-nhận-diện-loại-rác: backlog
+  3-5-huấn-luyện-model-nhận-diện-loại-rác: in-progress
   3-6-gợi-ý-mức-ưu-tiên-cho-phản-ánh-thuộc-lĩnh-vực-thí-điểm: backlog
   3-7-gắn-nhãn-nguy-hại-và-y-tế-cho-ảnh: backlog
   3-8-đo-thời-gian-phân-tích-trên-cpu-và-ghi-log-của-ai-module: backlog
@@ -130,7 +130,6 @@ development_status:
   6-3-thu-hồi-nhiệm-vụ: backlog
   6-4-chọn-và-đổi-đơn-vị-chủ-trì: backlog
   6-5-giao-lại-nhiệm-vụ: backlog
-  6-6-giao-nhiệm-vụ-cho-nhóm-xử-lý: backlog
   epic-6-retrospective: optional
 
   epic-7: backlog
@@ -141,7 +140,6 @@ development_status:
   7-5-chấp-nhận-nhiệm-vụ: backlog
   7-6-từ-chối-nhiệm-vụ-kèm-lý-do: backlog
   7-7-xét-lý-do-từ-chối: backlog
-  7-8-thành-viên-nhóm-xử-lý-xem-nhiệm-vụ-ở-chế-độ-chỉ-xem: backlog
   epic-7-retrospective: optional
 
   epic-8: backlog
@@ -152,10 +150,11 @@ development_status:
   8-5-trả-lại-nhiệm-vụ-kèm-lý-do: backlog
   8-6-hoàn-thành-nhóm-phản-ánh-khi-mọi-nhiệm-vụ-xong: backlog
   8-7-ghi-kiểm-tra-hiện-trường-cùng-quyết-định-nghiệm-thu: backlog
+  8-8-ghi-người-đi-cùng-khi-nộp-minh-chứng: backlog
   epic-8-retrospective: optional
 
-  epic-9: backlog
-  9-1-cơ-chế-câu-chữ-thông-báo-theo-từng-tiền-tố: backlog
+  epic-9: in-progress
+  9-1-cơ-chế-câu-chữ-thông-báo-theo-từng-tiền-tố: review
   9-2-xem-danh-sách-và-chi-tiết-phản-ánh-của-mình: backlog
   9-3-xem-danh-sách-thông-báo-trong-mini-app: backlog
   9-4-xem-lý-do-từ-chối-và-ảnh-sau-xử-lý: backlog
@@ -169,6 +168,8 @@ development_status:
   9-12-lãnh-đạo-xem-danh-sách-nhóm-nguy-hại: backlog
   9-13-kiểm-đủ-danh-mục-thông-báo-theo-từng-sự-kiện: backlog
   9-14-đánh-giá-kết-quả-xử-lý: backlog
+  9-15-gọi-công-ty-môi-trường-và-ghi-mốc-đã-báo-trên-app-mobile: backlog
+  9-16-xem-mốc-đã-báo-công-ty-môi-trường-trên-web: backlog
   epic-9-retrospective: optional
 
   epic-10: backlog
@@ -219,3 +220,68 @@ development_status:
   12-22-thông-báo-trình-duyệt-và-âm-báo-khi-có-cảnh-báo-đỏ-mới: backlog
   12-23-gợi-ý-sửa-loại-phản-ánh-theo-nhãn-ảnh: backlog
   epic-12-retrospective: optional
+action_items:
+  - id: "epic-0-retro-item-1-a1-đọc-lỗi-workflow-file-issue-trên-gith"
+    epic: 0
+    action: "A1: Đọc lỗi 'workflow file issue' trên GitHub, sửa để ba workflow đăng
+      ký được và chạy được trên develop; không cần xanh (sửa 21/12, sprint-3-plan) (F1)"
+    owner: "duynhatvo05 + qxh1145"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-2-a2-công-khai-repo-hoặc-nâng-gói-bật-bran"
+    epic: 0
+    action: "A2: Công khai repo hoặc nâng gói, bật branch protection cho develop:
+      bắt buộc review, cấm merge khi còn CHANGES_REQUESTED; không đặt check CI bắt
+      buộc (sửa 21/12, sprint-3-plan) (F2)"
+    owner: "qxh1145"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-3-a3-sửa-hợp-đồng-post-uploads-source-bắt"
+    epic: 0
+    action: "A3: Sửa hợp đồng POST /uploads: source bắt buộc, schema enum ImageSource,
+      một cách truyền cho ba client, web bỏ kiểu tự khai (F3)"
+    owner: "DucNoob05"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-4-a4-hàng-đợi-mobile-giữ-lệnh-4xx-vĩnh-viễ"
+    epic: 0
+    action: "A4: Hàng đợi mobile giữ lệnh 4xx vĩnh viễn ở trạng thái failed kèm lastError
+      như Mini App, thêm test 409 (F4)"
+    owner: "QuynhChauNT"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-5-a5-hòa-giải-quy-ước-x-app-version-cho-we"
+    epic: 0
+    action: "A5: Hòa giải quy ước X-App-Version cho web: thêm header hoặc sửa quy
+      ước thành Mini App và mobile (F5)"
+    owner: "NTD0411 + qxh1145"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-6-a6-kiểm-trên-thiết-bị-khi-có-m6-và-hạn-m"
+    epic: 0
+    action: "A6: Kiểm trên thiết bị khi có M6 và hạn mức Zalo: FCM thật (0.11), Mini
+      App trên điện thoại (0.13), token FCM thật (0.14) (F7)"
+    owner: "duynhatvo05 + QuynhChauNT"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-7-a7-tới-khi-ci-chạy-pr-epic-2-chạm-bảng-i"
+    epic: 0
+    action: "A7: Tới khi CI chạy, PR Epic 2 chạm bảng image phải chạy mvnw verify
+      cục bộ và dán kết quả (F8)"
+    owner: "Chủ Epic 2"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-8-a8-mỗi-story-có-file-story-hoặc-link-pr"
+    epic: 0
+    action: "A8: Mỗi story có file story hoặc link PR; sprint status cập nhật khi
+      merge; bỏ ý link CI xanh (sửa 21/12, sprint-3-plan) (F1, F9)"
+    owner: "qxh1145"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"
+  - id: "epic-0-retro-item-9-a9-mobile-chuyển-config-sang-configapi-s"
+    epic: 0
+    action: "A9: Mobile chuyển /config sang ConfigApi sinh khi nối đăng nhập ở Story
+      1.6 (F6)"
+    owner: "QuynhChauNT"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-0-retro-2026-12-14.md"

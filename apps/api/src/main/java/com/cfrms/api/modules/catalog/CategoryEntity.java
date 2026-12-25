@@ -64,4 +64,19 @@ class CategoryEntity {
 	Instant getHiddenAt() {
 		return hiddenAt;
 	}
+
+	void rename(String name, Instant updatedAt) {
+		this.name = name;
+		this.updatedAt = updatedAt;
+	}
+
+	void hide(Instant hiddenAt) {
+		this.hiddenAt = hiddenAt;
+		this.updatedAt = hiddenAt;
+	}
+
+	void unhide(Instant updatedAt) {
+		this.hiddenAt = null;
+		this.updatedAt = updatedAt;
+	}
 }

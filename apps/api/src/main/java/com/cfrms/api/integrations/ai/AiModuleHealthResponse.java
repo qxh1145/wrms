@@ -1,4 +1,5 @@
 package com.cfrms.api.integrations.ai;
 
-public record AiModuleHealthResponse(String status) {
+/** {@code modelVersion} is null when the AI Module runs without trained weights. */
+public record AiModuleHealthResponse(String status, String modelVersion) {
 }

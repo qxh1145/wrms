@@ -15,7 +15,7 @@ inputDocuments:
 
 Tài liệu này tách yêu cầu của WRMS thành epic và story để nhóm triển khai. Nguồn là PRD (bản 16/11/2026), addendum của PRD, tài liệu kiến trúc (bản 16/11/2026), file chốt `chot-2026-10-29.md` và đề xuất phân luồng. Dự án chưa có tài liệu UX.
 
-Thuật ngữ theo PRD §4. ID của FR và NFR giữ nguyên như PRD (FR-1 đến FR-63; FR-46, 47, 48, 49, 54 đã bỏ). ID của quyết định kiến trúc (AD-1 đến AD-27), điểm còn mở (M1 đến M12), điểm cần kiểm (S0 đến S10) và rủi ro (R1 đến R11) theo tài liệu kiến trúc.
+Thuật ngữ theo PRD §4. ID của FR và NFR giữ nguyên như PRD (FR-1 đến FR-64; FR-46, 47, 48, 49, 54 đã bỏ). ID của quyết định kiến trúc (AD-1 đến AD-27), điểm còn mở (M1 đến M12), điểm cần kiểm (S0 đến S10) và rủi ro (R1 đến R11) theo tài liệu kiến trúc.
 
 ## Requirements Inventory
 
@@ -31,7 +31,7 @@ FR-1: Người dân đăng ký tài khoản qua Zalo. Người dân đăng ký t
 FR-2: Đăng nhập, mật khẩu, hồ sơ cá nhân. Cán bộ phường, Cán bộ phòng ban, Lãnh đạo và Admin đăng nhập bằng tài khoản và mật khẩu, đăng xuất, đổi mật khẩu, sửa hồ sơ cá nhân của mình; Người dân vào bằng tài khoản Zalo (FR-1), không có mật khẩu, không có khôi phục mật khẩu, và sửa được hồ sơ của mình. Cán bộ phòng ban đăng nhập trên app mobile; Cán bộ phường, Lãnh đạo, Admin đăng nhập trên web; đăng nhập sai nền tảng thì nhận thông báo lỗi nêu đúng nền tảng cần dùng. Tài khoản bị Admin khóa không đăng nhập được, kể cả khi còn phiên cũ. Cán bộ quên mật khẩu thì Admin đặt lại (FR-3).
   Nhãn: CXM-4; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: không.
 
-FR-3: Admin quản lý tài khoản cán bộ. Admin (web) tạo, sửa, khóa, mở khóa và đặt lại mật khẩu cho tài khoản Cán bộ phường, Cán bộ phòng ban, Lãnh đạo và Admin, kể cả tạo Admin khác. Khi tạo Cán bộ phòng ban, Admin phải chọn Đơn vị xử lý ở chế độ trong hệ thống. Khi khóa một Cán bộ phòng ban đang là Người nhận hoặc thành viên Nhóm xử lý của Nhiệm vụ đang mở, Admin thấy số Nhiệm vụ đó và Cán bộ phụ trách nhận thông báo để thu hồi và giao lại (FR-43, FR-25). Tài khoản đã có lịch sử thao tác không xóa hẳn được, chỉ khóa.
+FR-3: Admin quản lý tài khoản cán bộ. Admin (web) tạo, sửa, khóa, mở khóa và đặt lại mật khẩu cho tài khoản Cán bộ phường, Cán bộ phòng ban, Lãnh đạo và Admin, kể cả tạo Admin khác. Khi tạo Cán bộ phòng ban, Admin phải chọn Đơn vị xử lý ở chế độ trong hệ thống. Khi khóa một Cán bộ phòng ban đang là Người nhận của Nhiệm vụ đang mở, Admin thấy số Nhiệm vụ đó và Cán bộ phụ trách nhận thông báo để thu hồi và giao lại (FR-43, FR-25). Tài khoản đã có lịch sử thao tác không xóa hẳn được, chỉ khóa.
   Nhãn: CXM-4, CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: Admin tạo được Admin; báo Cán bộ phụ trách khi khóa cán bộ có Nhiệm vụ đang mở; chỉ khóa không xóa (cả ba nhóm tự chốt); câu mở 4, 46.
 
 FR-4: Admin quản lý danh mục 2 cấp. Admin (web) thêm, sửa, ẩn Lĩnh vực và Loại phản ánh; mỗi Loại phản ánh thuộc đúng một Lĩnh vực. Dữ liệu mặc định khi cài đặt: 5 Lĩnh vực môi trường sống ở §4 và 16 Loại phản ánh ở §3 của `de-xuat-phan-luong-2026-10-29.md`; không cài sẵn Lĩnh vực vỉa hè, đường, đèn chiếu sáng. Loại phản ánh bị ẩn không hiện khi Người dân gửi phản ánh mới; phản ánh cũ vẫn hiển thị đúng tên loại. Lĩnh vực thí điểm không ẩn được, không đổi được mã, chỉ đổi được tên hiển thị; không có thao tác bật tắt AI trên giao diện Admin.
@@ -77,7 +77,7 @@ FR-60: Nhãn ảnh cho hai Lĩnh vực có AI ảnh. AI Module gắn Nhãn ảnh
 
 Màn hình của Admin trên web; Cán bộ phường không thấy Hàng chờ.
 
-FR-13: Hàng chờ theo Nhóm phản ánh. Admin (web) xem Hàng chờ; mỗi Nhóm hiển thị Phản ánh đại diện, số Phản ánh, Mức cuối hoặc Mức gợi ý (nếu có), số Ảnh bị gắn cờ, và các nhãn "đang phân tích", "chưa phân tích", "đề xuất gom". Sắp mặc định theo Mức cuối, nếu chưa có thì Mức gợi ý, rồi thời gian gửi cũ nhất; Nhóm chưa có mức nào xếp như Trung bình; Nhóm có Cờ nguy hại Chờ xác nhận luôn đứng đầu với nhãn đỏ bất kể thứ tự sắp và bộ lọc. Lọc được theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Admin có danh sách Nhóm nguy hại toàn phường (mọi Nhóm có Cờ ở Chờ xác nhận hoặc Đã xác nhận, dù ở trạng thái nào; Chờ xác nhận đứng trước, rồi theo thời điểm gắn Cờ cũ nhất); Cán bộ phường có danh sách này trong phạm vi Nhóm mình phụ trách. Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất không có Ảnh bị gắn cờ (nếu tất cả đều có thì là Phản ánh gửi sớm nhất), Admin đổi được; từ một Nhóm, Admin mở được mọi Phản ánh trong Nhóm và các Nhóm đang mở khác trong bán kính cấu hình (mặc định 100 m); Admin sửa được Loại phản ánh của một Phản ánh trong Hàng chờ, kể cả theo gợi ý từ Nhãn ảnh (FR-58, FR-60).
+FR-13: Hàng chờ theo Nhóm phản ánh. Admin (web) xem Hàng chờ; mỗi Nhóm hiển thị Phản ánh đại diện, số Phản ánh, Mức cuối hoặc Mức gợi ý (nếu có), số Ảnh bị gắn cờ, và các nhãn "đang phân tích", "chưa phân tích", "đề xuất gom". Sắp mặc định theo Mức cuối, nếu chưa có thì Mức gợi ý, rồi thời gian gửi cũ nhất; Nhóm chưa có mức nào xếp như Trung bình; Nhóm có Cờ nguy hại Chờ xác nhận luôn đứng đầu với nhãn đỏ bất kể thứ tự sắp và bộ lọc. Lọc được theo Lĩnh vực, Loại phản ánh, Mức ưu tiên, Đơn vị chủ trì gợi ý. Admin có danh sách Nhóm nguy hại toàn phường (mọi Nhóm có Cờ ở Chờ xác nhận hoặc Đã xác nhận, dù ở trạng thái nào; Chờ xác nhận đứng trước, rồi theo thời điểm gắn Cờ cũ nhất); Cán bộ phường có danh sách này trong phạm vi Nhóm mình phụ trách. Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất không có Ảnh bị gắn cờ (nếu tất cả đều có thì là Phản ánh gửi sớm nhất), Admin đổi được; từ một Nhóm, Admin mở được mọi Phản ánh trong Nhóm và các Nhóm đang mở khác trong bán kính cấu hình (mặc định 100 m); Admin sửa được Loại phản ánh của một Phản ánh trong Hàng chờ, kể cả theo gợi ý từ Nhãn ảnh (FR-58, FR-60). Hàng chờ gồm Nhóm ở Submitted và Nhóm ở Received hoặc In Progress còn việc chỉ Admin làm (Ảnh bị gắn cờ chưa quyết định, Cán bộ phụ trách bị khóa); Nhóm ở Submitted chưa có Mức cuối, nên Mức cuối chỉ hiện, để xem, ở dòng của Nhóm đã chuyển, kèm nguồn của mức; Nhóm không có mức nào để trống ô mức (quyết định 51, 52 ngày 23/12/2026).
   Nhãn: CXM-1; Tầng cắt giảm: Lõi (phần Ảnh bị gắn cờ bị bỏ nếu cắt bước 2); Giả định/chờ xác nhận: thứ tự sắp Hàng chờ, quy tắc chọn Phản ánh đại diện, bán kính 100 m, nội dung và thứ tự danh sách Nhóm nguy hại (nhóm tự chốt).
 
 FR-14: Xác nhận gom, tách và gộp nhóm thủ công. Admin (web) xác nhận hoặc bác Đề xuất gom, tách một hoặc nhiều Phản ánh khỏi Nhóm, và gộp hai Nhóm thành một; chỉ Admin làm được, kể cả với Nhóm đã chuyển cho Cán bộ phường (Cán bộ phường thấy gom sai thì báo Admin). Phản ánh bị tách thành Nhóm mới một phần tử ở Submitted; chỉ tách khỏi Nhóm phản ánh đang mở, không tách khỏi Nhóm Completed hoặc Closed. Gộp chỉ làm được khi cả hai Nhóm cùng ở Submitted, hoặc khi một Nhóm ở Submitted được gộp vào Nhóm đã Received hoặc In Progress; Phản ánh được gộp nhận trạng thái của Nhóm đích. Mỗi lần xác nhận, bác, tách, gộp ghi người thao tác và thời điểm (FR-35).
@@ -113,21 +113,18 @@ FR-22: Theo dõi tiến độ Nhiệm vụ. Cán bộ phường (web) xem trạn
 
 #### 5.6 Phân công nhiệm vụ (nhóm nghiệp vụ 6)
 
-FR-23: Giao Nhiệm vụ cho một Cán bộ phòng ban. Cán bộ phường (web) giao Nhiệm vụ cho một Nhóm phản ánh ở Received hoặc In Progress, chọn Đơn vị xử lý, một Cán bộ phòng ban của đơn vị đó làm Người nhận, và Hạn chót; Nhiệm vụ ở Assigned và Người nhận nhận thông báo (FR-33). Hạn chót điền sẵn 10 ngày làm việc kể từ lúc giao, hoặc 1 ngày làm việc nếu Mức cuối là Cao; sửa được; hai mốc và lịch ngày làm việc nằm trong cấu hình; không giao được khi thiếu Hạn chót hoặc Hạn chót ở quá khứ. Không giao được khi Đơn vị đó đã có một Nhiệm vụ đang mở trong Nhóm (Đơn vị khác nhau giao song song được), khi Nhóm là Nhóm nguy hại (FR-53) hoặc đã Closed: nút giao bị khóa và hiển thị lý do; quy tắc này áp dụng cho cả FR-24 và FR-25. Mỗi Nhóm có đúng một Đơn vị chủ trì trong các Nhiệm vụ đang mở: Nhiệm vụ đầu tiên là chủ trì nếu không chọn khác, đổi chủ trì được khi Nhiệm vụ chủ trì cũ đóng. Danh sách chọn Người nhận chỉ gồm cán bộ của Đơn vị đã chọn, hiển thị số Nhiệm vụ đang mở của mỗi người; Đơn vị ở chế độ phối hợp ngoài hệ thống không có Người nhận và đi theo FR-59.
+FR-23: Giao Nhiệm vụ cho một Cán bộ phòng ban. Cán bộ phường (web) giao Nhiệm vụ cho một Nhóm phản ánh ở Received hoặc In Progress, chọn Đơn vị xử lý, một Cán bộ phòng ban của đơn vị đó làm Người nhận, và Hạn chót; Nhiệm vụ ở Assigned và Người nhận nhận thông báo (FR-33). Hạn chót điền sẵn 10 ngày làm việc kể từ lúc giao, hoặc 1 ngày làm việc nếu Mức cuối là Cao; sửa được; hai mốc và lịch ngày làm việc nằm trong cấu hình; không giao được khi thiếu Hạn chót hoặc Hạn chót ở quá khứ. Không giao được khi Đơn vị đó đã có một Nhiệm vụ đang mở trong Nhóm (Đơn vị khác nhau giao song song được), khi Nhóm là Nhóm nguy hại (FR-53) hoặc đã Closed: nút giao bị khóa và hiển thị lý do; quy tắc này áp dụng cho cả FR-25. Mỗi Nhóm có đúng một Đơn vị chủ trì trong các Nhiệm vụ đang mở: Nhiệm vụ đầu tiên là chủ trì nếu không chọn khác, đổi chủ trì được khi Nhiệm vụ chủ trì cũ đóng. Danh sách chọn Người nhận chỉ gồm cán bộ của Đơn vị đã chọn, hiển thị số Nhiệm vụ đang mở của mỗi người; Đơn vị ở chế độ phối hợp ngoài hệ thống không có Người nhận và đi theo FR-59.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: mức Cao dùng mốc khẩn cấp 1 ngày làm việc của QĐ 132/2026/QĐ-CTUBND (phường; câu mở 29); hiển thị số Nhiệm vụ đang mở (nhóm); quyết định 8 (Hạn chót thay bảng SLA) chờ phường.
-
-FR-24: Giao Nhiệm vụ cho Nhóm xử lý. Cán bộ phường (web) giao Nhiệm vụ cho một Nhóm xử lý, chọn các thành viên và đúng một Trưởng nhóm làm Người nhận. Nhóm xử lý có ít nhất hai Cán bộ phòng ban của cùng Đơn vị xử lý với Nhiệm vụ; cần nhiều Đơn vị thì giao nhiều Nhiệm vụ song song. Chỉ Trưởng nhóm chấp nhận, từ chối và nộp Minh chứng được; thành viên khác thấy Nhiệm vụ ở chế độ chỉ xem (FR-42). Mọi thành viên nhận thông báo của Nhiệm vụ (FR-33).
-  Nhãn: CXM-2; Tầng cắt giảm: Cắt-4 (chỉ còn giao cho một Cán bộ phòng ban); Giả định/chờ xác nhận: Nhóm xử lý tối thiểu hai người, cùng Đơn vị (nhóm).
 
 FR-25: Giao lại Nhiệm vụ. Cán bộ phường (web) giao một Nhiệm vụ mới cho cùng Đơn vị hoặc Đơn vị khác sau khi Nhiệm vụ trước đã đóng ở Declined (lý do được chấp nhận) hoặc Cancelled. Nhiệm vụ mới có Người nhận và Hạn chót mới; Nhiệm vụ cũ giữ nguyên trong lịch sử. Phản ánh giữ trạng thái hiện tại (Received hoặc In Progress). Không giao lại được khi Nhóm là Nhóm nguy hại (FR-23).
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: không.
 
-FR-43: Thu hồi Nhiệm vụ. Cán bộ phường (web) thu hồi một Nhiệm vụ ở Assigned, Accepted, Returned hoặc On Hold, kèm lý do bắt buộc; Nhiệm vụ sang Cancelled và không đổi trạng thái được nữa. Người nhận và thành viên Nhóm xử lý nhận thông báo kèm lý do (FR-33); Phản ánh giữ trạng thái hiện tại và Người gửi không nhận thông báo; nếu sau khi thu hồi mọi Nhiệm vụ còn lại đã Approved thì Nhóm sang Completed. Không thu hồi được Nhiệm vụ ở Submitted (phải Nghiệm thu trước, FR-30), trừ khi Nhiệm vụ Submitted đã bị chuyển On Hold do Cờ nguy hại (FR-53). Khi Cán bộ phường xác nhận Cờ nguy hại (FR-52), hệ thống thu hồi Nhiệm vụ On Hold của Nhóm với lý do "Phát hiện chất thải nguy hại", ghi người thao tác là Cán bộ phường đã xác nhận.
+FR-43: Thu hồi Nhiệm vụ. Cán bộ phường (web) thu hồi một Nhiệm vụ ở Assigned, Accepted, Returned hoặc On Hold, kèm lý do bắt buộc; Nhiệm vụ sang Cancelled và không đổi trạng thái được nữa. Người nhận nhận thông báo kèm lý do (FR-33); Phản ánh giữ trạng thái hiện tại và Người gửi không nhận thông báo; nếu sau khi thu hồi mọi Nhiệm vụ còn lại đã Approved thì Nhóm sang Completed. Không thu hồi được Nhiệm vụ ở Submitted (phải Nghiệm thu trước, FR-30), trừ khi Nhiệm vụ Submitted đã bị chuyển On Hold do Cờ nguy hại (FR-53). Khi Cán bộ phường xác nhận Cờ nguy hại (FR-52), hệ thống thu hồi Nhiệm vụ On Hold của Nhóm với lý do "Phát hiện chất thải nguy hại", ghi người thao tác là Cán bộ phường đã xác nhận.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thêm trạng thái Cancelled (phường xác nhận; câu mở 20).
 
 #### 5.7 Nhận hoặc từ chối nhiệm vụ (nhóm nghiệp vụ 7)
 
-FR-42: Cán bộ phòng ban xem nhiệm vụ của mình. Cán bộ phòng ban (app mobile) xem danh sách và chi tiết các Nhiệm vụ mà mình là Người nhận hoặc thành viên Nhóm xử lý; danh sách lọc được theo trạng thái nhiệm vụ và Nhiệm vụ quá hạn. Lần đầu Người nhận mở chi tiết thì hệ thống ghi Mốc đã đọc (FR-62); thành viên không phải Trưởng nhóm mở thì không ghi mốc. Chi tiết gồm: ảnh trước (trừ ảnh bị loại), vị trí trên bản đồ, mô tả, Loại phản ánh, Mức cuối, Hạn chót, vai trò chủ trì hoặc phối hợp, các Đơn vị khác đang xử lý cùng Nhóm, kết quả Xác minh hiện trường (nếu có), lý do các lần bị trả lại, thành viên Nhóm xử lý. Thành viên không phải Trưởng nhóm không có nút thao tác, trừ nút "Báo chất thải nguy hại"; nút này có cho Người nhận và mọi thành viên trên Nhiệm vụ ở Assigned, Accepted hoặc Returned (FR-51). Nhiệm vụ ở On Hold hiển thị cảnh báo đỏ "Dừng xử lý, không tiếp xúc chất thải", không có nút chấp nhận, từ chối hay nộp Minh chứng; bản nháp Minh chứng chờ gửi lại của Nhiệm vụ đã sang On Hold hoặc Cancelled không gửi được, app báo lý do và giữ bản nháp.
+FR-42: Cán bộ phòng ban xem nhiệm vụ của mình. Cán bộ phòng ban (app mobile) xem danh sách và chi tiết các Nhiệm vụ mà mình là Người nhận; danh sách lọc được theo trạng thái nhiệm vụ và Nhiệm vụ quá hạn. Lần đầu Người nhận mở chi tiết thì hệ thống ghi Mốc đã đọc (FR-62). Chi tiết gồm: ảnh trước (trừ ảnh bị loại), vị trí trên bản đồ, mô tả, Loại phản ánh, Mức cuối, Hạn chót, vai trò chủ trì hoặc phối hợp, các Đơn vị khác đang xử lý cùng Nhóm, kết quả Xác minh hiện trường (nếu có), lý do các lần bị trả lại, Người đi cùng của lần nộp gần nhất (nếu có). Người nhận có nút "Báo chất thải nguy hại" trên Nhiệm vụ ở Assigned, Accepted hoặc Returned (FR-51). Nhiệm vụ ở On Hold hiển thị cảnh báo đỏ "Dừng xử lý, không tiếp xúc chất thải"; nếu Nhiệm vụ thuộc Lĩnh vực thí điểm, cảnh báo có thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" và nút "Gọi Công ty môi trường" khi cấu hình có số (FR-64), gọi từ đây thì app không hỏi, không ghi mốc; không có nút chấp nhận, từ chối hay nộp Minh chứng; bản nháp Minh chứng chờ gửi lại của Nhiệm vụ đã sang On Hold hoặc Cancelled không gửi được, app báo lý do và giữ bản nháp.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: không.
 
 FR-26: Chấp nhận Nhiệm vụ. Người nhận (app mobile) chấp nhận một Nhiệm vụ ở Assigned; Nhiệm vụ sang Accepted. Nếu Nhóm phản ánh đang ở Received, mọi Phản ánh trong Nhóm chuyển sang In Progress và mọi Người gửi nhận thông báo.
@@ -144,6 +141,9 @@ FR-28: Xét lý do từ chối. Cán bộ phường (web) chấp nhận hoặc k
 FR-29: Nộp Minh chứng. Người nhận (app mobile) nộp Minh chứng cho một Nhiệm vụ ở Accepted hoặc Returned; không nộp được khi không có ít nhất một ảnh sau xử lý. Ảnh Minh chứng phải chụp trực tiếp trong app, kèm vị trí GPS và thời điểm chụp. Nhiệm vụ sang Submitted; Cán bộ phụ trách nhận thông báo (FR-34). Nộp thất bại vì mất mạng thì Minh chứng được giữ làm bản nháp để nộp lại (NFR-10).
   Nhãn: CXM-2, CXM-3; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: ảnh Minh chứng phải chụp trực tiếp (phường).
 
+FR-24: Ghi Người đi cùng. Người nhận (app mobile) ghi được Người đi cùng khi nộp Minh chứng: chỉ chọn Cán bộ phòng ban cùng Đơn vị với Nhiệm vụ, đang không bị khóa, không phải chính Người nhận; có thể không chọn ai. Mỗi lần nộp, kể cả nộp lại sau khi bị trả lại, lưu danh sách Người đi cùng của lần đó; lịch sử giữ các lần trước. Người đi cùng không thấy Nhiệm vụ trong app và không thao tác trên Nhiệm vụ; họ chỉ nhận một loại thông báo, khi Nhiệm vụ chuyển On Hold (FR-33). Chi tiết Nhiệm vụ trên web và màn Nghiệm thu hiển thị Người đi cùng của lần nộp gần nhất. Thay Nhóm xử lý từ 24/12/2026 (quyết định 58); PRD đặt FR-24 ở §5.8.
+  Nhãn: CXM-2; Tầng cắt giảm: Cắt-4 (khi cắt thì không ghi Người đi cùng); Giả định/chờ xác nhận: Người đi cùng chỉ chọn trong cùng Đơn vị (nhóm).
+
 FR-30: Kiểm tra hiện trường và Nghiệm thu. Cán bộ phường (web, dùng được trên trình duyệt điện thoại) xem ảnh trước (từ các Phản ánh trong Nhóm) và ảnh sau (từ Minh chứng) cạnh nhau, ghi kết quả Kiểm tra hiện trường, rồi duyệt hoặc trả lại Nhiệm vụ ở Submitted; Admin không tham gia. Duyệt: Nhiệm vụ sang Approved; nếu mọi Nhiệm vụ khác của Nhóm đã Approved hoặc đóng và Nhóm không là Nhóm nguy hại thì mọi Phản ánh trong Nhóm sang Completed và mọi Người gửi nhận thông báo kèm ít nhất một ảnh sau xử lý (lấy từ Minh chứng của Đơn vị chủ trì); còn Nhiệm vụ đang mở thì Nhóm giữ In Progress. Trả lại: bắt buộc lý do; Nhiệm vụ sang Returned; Phản ánh giữ In Progress; Người nhận nhận thông báo kèm lý do. Kết quả Kiểm tra hiện trường (ghi chú, ảnh) lưu cùng quyết định Nghiệm thu, không bắt buộc ghi trước khi duyệt.
   Nhãn: CXM-2, CXM-3; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: không bắt buộc ghi kết quả Kiểm tra hiện trường (phường); câu mở 32.
 
@@ -155,10 +155,10 @@ FR-31: Người dân tra cứu tiến độ. Người dân (Mini App) xem danh s
 FR-32: Thông báo cho Người gửi. Hệ thống gửi thông báo cho Người gửi ở mỗi lần trạng thái phản ánh đổi, kể cả Người gửi của các Phản ánh đã gộp nhóm: Received, In Progress, Completed (kèm ảnh sau xử lý), Rejected (kèm lý do), Closed (kèm thông tin ở FR-31), và khi có Yêu cầu bổ sung. Nhiều Nhiệm vụ song song không sinh nhiều thông báo; mỗi Người gửi trong một Nhóm n phần tử nhận đúng một thông báo cho mỗi lần đổi trạng thái của Nhóm. Có thông báo khi Cờ nguy hại chuyển Đã xác nhận (kèm lời khuyên an toàn); Người gửi có Phản ánh được gộp vào Nhóm đang có Cờ Đã xác nhận nhận lời khuyên này lúc gộp; khi Cờ Đã xác nhận bị gỡ thì Người gửi đã được cảnh báo nhận thông báo đính chính; không báo khi Cờ ở Chờ xác nhận hoặc khi Cờ Chờ xác nhận bị gỡ. Ở v1 thông báo cho Người gửi là một mục trong danh sách thông báo của Mini App (FR-44), không đẩy tới điện thoại.
   Nhãn: CXM-3; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: câu mở 32 (có cần nội dung trả lời bằng chữ riêng không).
 
-FR-33: Thông báo cho Cán bộ phòng ban. Hệ thống gửi thông báo cho Người nhận và thành viên Nhóm xử lý theo sự kiện của Nhiệm vụ: có Nhiệm vụ mới; có kết quả xét lý do từ chối; bị trả lại (kèm lý do); sắp quá hạn (FR-39); Hạn chót đổi (FR-22); Nhiệm vụ bị thu hồi (FR-43). Nhắc chưa đọc quá Hạn đọc (FR-63) chỉ gửi cho Người nhận. Có thông báo ưu tiên cao khi Nhiệm vụ chuyển On Hold (nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường) và khi Nhiệm vụ trở lại trạng thái trước sau khi Cờ bị gỡ (FR-53). Thông báo mở thẳng tới Nhiệm vụ liên quan trong app mobile.
+FR-33: Thông báo cho Cán bộ phòng ban. Hệ thống gửi thông báo cho Người nhận theo sự kiện của Nhiệm vụ, và cho Người đi cùng khi Nhiệm vụ chuyển On Hold: có Nhiệm vụ mới; có kết quả xét lý do từ chối; bị trả lại (kèm lý do); sắp quá hạn (FR-39); Hạn chót đổi (FR-22); Nhiệm vụ bị thu hồi (FR-43). Nhắc chưa đọc quá Hạn đọc (FR-63) chỉ gửi cho Người nhận. Có thông báo ưu tiên cao khi Nhiệm vụ chuyển On Hold (nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường; nếu Nhiệm vụ thuộc Lĩnh vực thí điểm, thêm "Gọi ngay cho đơn vị đang dọn để dừng lại" kèm số điện thoại trong cấu hình) và khi Nhiệm vụ trở lại trạng thái trước sau khi Cờ bị gỡ (FR-53). Thông báo mở thẳng tới Nhiệm vụ liên quan trong app mobile. Riêng thông báo On Hold gửi Người đi cùng chứa đủ nội dung ngay trong thông báo, và không mở chi tiết Nhiệm vụ (FR-24).
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thêm hai sự kiện (đổi Hạn chót, thu hồi) ngoài quyết định 11 (nhóm).
 
-FR-34: Thông báo cho Cán bộ phường. Hệ thống thông báo cho Cán bộ phụ trách khi Admin chuyển một Nhóm cho mình, khi Minh chứng được nộp, khi Nhiệm vụ bị từ chối, khi Nhiệm vụ quá hạn, khi Người gửi trả lời Yêu cầu bổ sung, và khi Nhiệm vụ phối hợp ngoài hệ thống (FR-59) quá Hạn chót mà chưa ghi kết quả. Thông báo hiển thị trong web kèm số chưa đọc; không email, không SMS trong v1. Thông báo về Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn hiển thị cho đến khi được xử lý. Admin không có thông báo theo sự kiện: Admin thấy số Nhóm trong Hàng chờ và Cảnh báo đỏ; Cảnh báo đỏ hiện cho mọi Admin đang hoạt động và Cán bộ phụ trách của Nhóm đó (FR-51).
+FR-34: Thông báo cho Cán bộ phường. Hệ thống thông báo cho Cán bộ phụ trách khi Admin chuyển một Nhóm cho mình, khi Minh chứng được nộp, khi Nhiệm vụ bị từ chối, khi Nhiệm vụ quá hạn, khi Người gửi trả lời Yêu cầu bổ sung, và khi Nhiệm vụ phối hợp ngoài hệ thống (FR-59) quá Hạn chót mà chưa ghi kết quả. Thông báo hiển thị trong web kèm số chưa đọc; không email, không SMS trong v1. Thông báo về Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn hiển thị cho đến khi được xử lý. Admin không có thông báo theo sự kiện: Admin thấy số Nhóm ở Submitted trong Hàng chờ (quyết định 53 ngày 23/12/2026) và Cảnh báo đỏ; Cảnh báo đỏ hiện cho mọi Admin đang hoạt động và Cán bộ phụ trách của Nhóm đó (FR-51).
   Nhãn: CXM-4; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: cán bộ phường chỉ nhận thông báo trong web; Admin không nhận thông báo riêng (phường); thông báo cần xử lý không tự ẩn (nhóm); câu mở 26.
 
 FR-44: Danh sách thông báo trong app. Người dân (Mini App) và Cán bộ phòng ban (app mobile) xem lại mọi thông báo đã nhận, đánh dấu đã đọc, và mở phản ánh hoặc nhiệm vụ liên quan. Mọi thông báo ở FR-32 và FR-33 có trong danh sách, kể cả khi thông báo đẩy không đến được (NFR-6). Danh sách hiển thị số chưa đọc.
@@ -173,8 +173,11 @@ FR-35: Lịch sử phản ánh và nhiệm vụ. Hệ thống ghi, kèm người
 FR-61: Lãnh đạo xem toàn bộ, chỉ xem. Lãnh đạo (web) xem mọi Nhóm phản ánh ở mọi trạng thái, mọi Nhiệm vụ của phường, lịch sử (FR-35), các mốc theo dõi Người nhận (FR-62), bản đồ điểm nóng, dashboard, thống kê; thấy cùng nội dung như Admin ở các màn hình xem (Hàng chờ, chi tiết Nhóm và Phản ánh, danh sách Nhiệm vụ, danh sách Nhóm nguy hại), không giới hạn theo Lĩnh vực hay Đơn vị xử lý. Lãnh đạo không có thao tác nào làm đổi dữ liệu nghiệp vụ, danh mục hay cấu hình (không tiếp nhận, từ chối, gom, tách, đặt Mức cuối, giao, thu hồi, Nghiệm thu, đóng Nhóm, xác nhận hay gỡ Cờ); quy tắc kiểm ở server (NFR-4), không chỉ ẩn nút; chỉ đổi được mật khẩu và hồ sơ của chính mình. Lãnh đạo không mở lại được dữ liệu đang ẩn của phản ánh Rejected và ảnh bị loại (FR-41); không nhận thông báo và không thấy dải Cảnh báo đỏ trong v1. Tài khoản Lãnh đạo do Admin tạo (FR-3); nội dung đồng ý ở FR-8 nêu Lãnh đạo UBND phường trong danh sách người được xem.
   Nhãn: CXM-4; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: mọi Lãnh đạo xem mọi Lĩnh vực; Lãnh đạo không nhận thông báo trong v1 (phường; câu mở 33).
 
-FR-62: Theo dõi Người nhận: đã đọc, đã xử lý, đã trả lời công dân. Hệ thống ghi Mốc đã đọc và Mốc đã xử lý cho mỗi Nhiệm vụ của Đơn vị xử lý ở chế độ trong hệ thống, ghi Mốc đã trả lời công dân cho mỗi Nhóm phản ánh; Admin và Lãnh đạo xem mọi Nhiệm vụ, Cán bộ phường xem trong phạm vi FR-22, Cán bộ phòng ban không xem được mốc của người khác. Mốc đã đọc: lần đầu Người nhận mở chi tiết Nhiệm vụ trong app mobile; nếu chấp nhận, từ chối hoặc báo chất thải nguy hại khi chưa có mốc thì ghi tại thời điểm đó; thông báo đẩy tới máy hoặc đánh dấu đã đọc ở danh sách thông báo không tính; với Nhóm xử lý chỉ tính Trưởng nhóm. Mốc đã xử lý: thời điểm nộp Minh chứng gần nhất, chỉ hiển thị khi Nhiệm vụ ở Submitted hoặc Approved; trạng thái khác (kể cả Returned, On Hold, Cancelled) hiển thị "chưa xử lý". Mốc đã trả lời công dân: ghi trên Nhóm khi Nhóm sang Completed hoặc Closed và thông báo kết quả đã gửi cho mọi Người gửi; hiển thị ở chi tiết Nhóm và trên dòng Nhiệm vụ của Đơn vị chủ trì; không có nội dung trả lời bằng chữ do cán bộ soạn, không có hạn trả lời công dân riêng. Danh sách Nhiệm vụ lọc được theo "chưa đọc", "chưa xử lý", Đơn vị xử lý, Người nhận; Nhiệm vụ phối hợp ngoài hệ thống hiển thị thời điểm "đã báo" và "đã ghi kết quả" ở cùng vị trí; các mốc ghi vào lịch sử và không sửa được qua giao diện.
-  Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: "người phụ trách" là Người nhận, chỉ tính Trưởng nhóm; "đã xử lý" là đã nộp Minh chứng; "đã trả lời công dân" là thông báo kết quả đã gửi, không có hạn riêng (cả ba chờ phường; câu mở 32, 33).
+FR-62: Theo dõi Người nhận: đã đọc, đã xử lý, đã trả lời công dân. Hệ thống ghi Mốc đã đọc và Mốc đã xử lý cho mỗi Nhiệm vụ của Đơn vị xử lý ở chế độ trong hệ thống, ghi Mốc đã trả lời công dân cho mỗi Nhóm phản ánh; Admin và Lãnh đạo xem mọi Nhiệm vụ, Cán bộ phường xem trong phạm vi FR-22, Cán bộ phòng ban không xem được mốc của người khác. Mốc đã đọc: lần đầu Người nhận mở chi tiết Nhiệm vụ trong app mobile; nếu chấp nhận, từ chối hoặc báo chất thải nguy hại khi chưa có mốc thì ghi tại thời điểm đó; thông báo đẩy tới máy hoặc đánh dấu đã đọc ở danh sách thông báo không tính. Mốc đã xử lý: thời điểm nộp Minh chứng gần nhất, chỉ hiển thị khi Nhiệm vụ ở Submitted hoặc Approved; trạng thái khác (kể cả Returned, On Hold, Cancelled) hiển thị "chưa xử lý". Mốc đã trả lời công dân: ghi trên Nhóm khi Nhóm sang Completed hoặc Closed và thông báo kết quả đã gửi cho mọi Người gửi; hiển thị ở chi tiết Nhóm và trên dòng Nhiệm vụ của Đơn vị chủ trì; không có nội dung trả lời bằng chữ do cán bộ soạn, không có hạn trả lời công dân riêng. Danh sách Nhiệm vụ lọc được theo "chưa đọc", "chưa xử lý", Đơn vị xử lý, Người nhận; các mốc hiển thị kèm thời điểm, kể cả Mốc đã báo Công ty môi trường (FR-64); Nhiệm vụ phối hợp ngoài hệ thống hiển thị thời điểm "đã báo" và "đã ghi kết quả" ở cùng vị trí; các mốc ghi vào lịch sử và không sửa được qua giao diện.
+  Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: "người phụ trách" là Người nhận; "đã xử lý" là đã nộp Minh chứng; "đã trả lời công dân" là thông báo kết quả đã gửi, không có hạn riêng (cả ba chờ phường; câu mở 32, 33).
+
+FR-64: Ghi Mốc đã báo Công ty môi trường. Người nhận (app mobile) gọi Công ty môi trường từ app và ghi Mốc đã báo Công ty môi trường; Admin, Cán bộ phường và Lãnh đạo (web) xem mốc để theo dõi tiến độ. Chỉ áp dụng cho Nhiệm vụ có Người nhận, thuộc Nhóm của Lĩnh vực thí điểm. Khi Nhiệm vụ ở Accepted hoặc Returned, chi tiết Nhiệm vụ có nút "Gọi Công ty môi trường" mở màn hình quay số của máy, điền sẵn số trong cấu hình; cấu hình chưa có số thì không hiện nút. Bấm gọi chưa ghi mốc; khi Người nhận quay lại app, app hỏi "Đã báo được chưa?": "Đã báo" mở form ghi mốc với kênh "gọi điện" điền sẵn, "Chưa" không ghi gì. Người nhận cũng ghi được mốc không qua nút gọi, giống "đã báo" ở FR-59: kênh (gọi điện, trực tiếp, văn bản), ghi chú không bắt buộc, thời điểm là giờ hệ thống lúc lưu. Báo lại thì ghi thêm một lần; mốc hiện lần gần nhất, các lần trước có trong lịch sử (FR-35); không sửa, không xóa qua giao diện. Mốc không bắt buộc: chưa có mốc vẫn nộp Minh chứng được (FR-29); hệ thống không nhắc; mốc không vào dashboard, thống kê hay số liệu đo SM (FR-37, FR-38). Mốc hiện cạnh Mốc đã đọc và Mốc đã xử lý, cùng chỗ và cùng phạm vi xem như FR-62; chưa có mốc thì hiện "—". Quyết định 59, 24/12/2026.
+  Nhãn: CXM-2; Tầng cắt giảm: Cắt-4 (khi cắt thì không có nút gọi và mốc; cảnh báo On Hold vẫn giữ câu "Gọi ngay cho đơn vị đang dọn để dừng lại"); Giả định/chờ xác nhận: chỉ việc dọn rác cần báo Công ty môi trường (phường); chỉ ghi mốc ở Accepted hoặc Returned (nhóm).
 
 #### 5.10 Bản đồ điểm nóng, dashboard và thống kê (nhóm nghiệp vụ 10)
 
@@ -191,7 +194,7 @@ FR-38: Số liệu đo tiêu chí thành công. Hệ thống ghi và xuất số
 
 #### 5.11 Tác vụ tự động theo thời gian (nhóm nghiệp vụ 11)
 
-FR-39: Nhắc sắp quá hạn. System Timer nhắc Người nhận và thành viên Nhóm xử lý khi một Nhiệm vụ ở Assigned, Accepted hoặc Returned còn 24 giờ đến Hạn chót (mốc mặc định 24 giờ, đặt trong cấu hình). Nhiệm vụ có Hạn chót cách lúc giao dưới 24 giờ được nhắc ngay khi giao. Mỗi Nhiệm vụ chỉ nhận một lần nhắc cho mỗi Hạn chót. Nhiệm vụ ở Submitted, Declined, Approved, Cancelled, On Hold không được nhắc.
+FR-39: Nhắc sắp quá hạn. System Timer nhắc Người nhận khi một Nhiệm vụ ở Assigned, Accepted hoặc Returned còn 24 giờ đến Hạn chót (mốc mặc định 24 giờ, đặt trong cấu hình). Nhiệm vụ có Hạn chót cách lúc giao dưới 24 giờ được nhắc ngay khi giao. Mỗi Nhiệm vụ chỉ nhận một lần nhắc cho mỗi Hạn chót. Nhiệm vụ ở Submitted, Declined, Approved, Cancelled, On Hold không được nhắc.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: mốc nhắc 24 giờ (phường); Hạn chót gần thì nhắc ngay (nhóm).
 
 FR-40: Báo quá hạn. System Timer đánh dấu Nhiệm vụ quá hạn và báo cho Cán bộ phụ trách; thông báo quá hạn gửi một lần cho mỗi Hạn chót. Nhãn quá hạn hiển thị trong danh sách của Cán bộ phường (FR-22) và của Cán bộ phòng ban (FR-42). Nhiệm vụ ở Submitted đang chờ Nghiệm thu không bị đánh dấu quá hạn; nếu bị Returned sau Hạn chót thì quá hạn ngay. Nhiệm vụ ở On Hold không bị đánh dấu quá hạn; khi trở lại sau khi Cờ bị gỡ, Nhiệm vụ không thể có Hạn chót ở quá khứ (FR-52).
@@ -210,7 +213,7 @@ FR-41: Ẩn và xóa dữ liệu hết hạn. Phản ánh Rejected và ảnh b�
 FR-57: Bảng quy tắc phân luồng. Admin (web) quản lý bảng quy tắc phân luồng: Đơn vị chủ trì mặc định cho mỗi Lĩnh vực (đúng một; mặc định khi cài đặt là Phòng Kinh tế, Hạ tầng và Đô thị cho cả 5 Lĩnh vực) và các quy tắc thêm Đơn vị phối hợp. Mỗi quy tắc phối hợp gồm điều kiện và một Đơn vị phối hợp; điều kiện ghép bằng "và" từ Loại phản ánh, từ khóa trong mô tả (so sau khi bỏ dấu, viết thường), khung giờ gửi, Cờ nguy hại; quy tắc không có điều kiện nghĩa là "luôn luôn" cho Lĩnh vực đó; Nhãn ảnh không là điều kiện. Dữ liệu mặc định là bảng ở §3 của `de-xuat-phan-luong-2026-10-29.md`; khung giờ đêm mặc định 22:00 đến 06:00. Sửa bảng chỉ áp cho Nhóm tiếp nhận sau lúc sửa, Gợi ý phân luồng đã tạo không đổi; mỗi lần sửa ghi lịch sử. Không dùng model học máy cho phân luồng.
   Nhãn: CXM-2; Tầng cắt giảm: PL-AT; Giả định/chờ xác nhận: bảng quy tắc và khung giờ đêm mặc định chờ phường xác nhận (câu mở 24).
 
-FR-58: Gợi ý phân luồng và xác nhận. Hệ thống tạo Gợi ý phân luồng cho mỗi Nhóm phản ánh: một Đơn vị chủ trì và không hoặc nhiều Đơn vị phối hợp, mỗi đơn vị kèm lý do đọc được (ví dụ "từ khóa: karaoke", "gửi lúc 23:10", "Cờ nguy hại"); Nhóm không khớp quy tắc phối hợp nào chỉ có Đơn vị chủ trì. Gợi ý tạo lúc Phản ánh vào Hàng chờ, tính lại khi có kết quả AI Module, khi Nhóm gộp thêm Phản ánh, hoặc khi Admin hay Cán bộ phụ trách sửa Loại phản ánh; tính trên hợp các Phản ánh của Nhóm. Cán bộ phường (web) bỏ hoặc thêm đơn vị, đổi Đơn vị chủ trì, rồi bấm giao; hệ thống mở bước giao Nhiệm vụ (FR-23, FR-24, FR-59) cho từng đơn vị đã chọn. Nhãn ảnh (FR-60) chỉ gợi ý sửa Loại phản ánh, không tự đổi. Gợi ý và danh sách đơn vị cuối cùng lưu riêng để đo SM-R6; AI Module lỗi thì vẫn có Gợi ý từ Loại phản ánh, từ khóa và giờ gửi.
+FR-58: Gợi ý phân luồng và xác nhận. Hệ thống tạo Gợi ý phân luồng cho mỗi Nhóm phản ánh: một Đơn vị chủ trì và không hoặc nhiều Đơn vị phối hợp, mỗi đơn vị kèm lý do đọc được (ví dụ "từ khóa: karaoke", "gửi lúc 23:10", "Cờ nguy hại"); Nhóm không khớp quy tắc phối hợp nào chỉ có Đơn vị chủ trì. Gợi ý tạo lúc Phản ánh vào Hàng chờ, tính lại khi có kết quả AI Module, khi Nhóm gộp thêm Phản ánh, hoặc khi Admin hay Cán bộ phụ trách sửa Loại phản ánh; tính trên hợp các Phản ánh của Nhóm. Cán bộ phường (web) bỏ hoặc thêm đơn vị, đổi Đơn vị chủ trì, rồi bấm giao; hệ thống mở bước giao Nhiệm vụ (FR-23, FR-59) cho từng đơn vị đã chọn. Nhãn ảnh (FR-60) chỉ gợi ý sửa Loại phản ánh, không tự đổi. Gợi ý và danh sách đơn vị cuối cùng lưu riêng để đo SM-R6; AI Module lỗi thì vẫn có Gợi ý từ Loại phản ánh, từ khóa và giờ gửi.
   Nhãn: CXM-2; Tầng cắt giảm: PL-AT (phần gợi ý sửa Loại phản ánh theo Nhãn ảnh: Cắt-8; bảng quy tắc không bị ảnh hưởng); Giả định/chờ xác nhận: nhãn ảnh chỉ gợi ý sửa loại (nhóm).
 
 FR-59: Nhiệm vụ phối hợp ngoài hệ thống. Cán bộ phường (web) giao Nhiệm vụ cho Đơn vị xử lý ở chế độ phối hợp ngoài hệ thống (mặc định Công an phường) và tự ghi việc đã báo và kết quả; Nhiệm vụ không có Người nhận, không gửi thông báo cho ai ngoài Cán bộ phụ trách, Hạn chót điền sẵn như FR-23. Ghi "đã báo" kèm thời điểm, kênh (gọi điện, trực tiếp, văn bản) và ghi chú: Nhiệm vụ sang Accepted, Nhóm ở Received sang In Progress. Ghi kết quả đơn vị báo lại kèm ghi chú, ảnh nếu có: Nhiệm vụ sang Approved; hoặc thu hồi theo FR-43. Không có Minh chứng bắt buộc, không Nghiệm thu, không On Hold; quá Hạn chót mà chưa có kết quả thì Cán bộ phụ trách được báo (FR-34). Nhiệm vụ phối hợp ngoài hệ thống không là Đơn vị chủ trì được.
@@ -223,13 +226,13 @@ FR-56: Đóng Nhóm ngoài thẩm quyền. Admin (web) đóng một Nhóm phản
 
 **C. Chất thải nguy hại**
 
-FR-51: Cờ nguy hại và Cảnh báo đỏ. Hệ thống gắn Cờ nguy hại cho một Nhóm phản ánh từ bốn nguồn: (1) AI Module (FR-50); (2) Người nhận hoặc thành viên Nhóm xử lý bấm "Báo chất thải nguy hại" trên app mobile, kèm ít nhất một ảnh chụp trực tiếp trong app và ghi chú; (3) Admin gắn tay trên Nhóm ở Submitted hoặc Cán bộ phụ trách gắn tay trên Nhóm ở Received hoặc In Progress, kèm lý do (hệ thống tạo Cờ Chờ xác nhận rồi xác nhận ngay trong cùng thao tác, nên Nhiệm vụ đang mở đi qua On Hold rồi sang Cancelled); (4) gộp một Nhóm có Cờ Chờ xác nhận vào Nhóm khác. Gắn Cờ Chờ xác nhận chuyển mọi Nhiệm vụ đang mở của Nhóm ở Assigned, Accepted, Submitted hoặc Returned sang On Hold (FR-53). Cảnh báo đỏ là dải đỏ cố định trên mọi trang web của mọi tài khoản Admin không bị khóa và của Cán bộ phụ trách Nhóm đó, ghi nguồn, Loại phản ánh, địa chỉ, thời gian từ lúc gắn Cờ, nhãn và ảnh có nhãn (nếu nguồn là AI), Đề xuất gom chờ duyệt và Nhiệm vụ đang mở của Nhóm đích (nếu có), và nút mở Nhóm; dải hiện theo trạng thái Cờ (người đăng nhập sau vẫn thấy), không tắt bằng "đã đọc", chỉ tắt khi Cờ được xác nhận hoặc gỡ. Nếu trình duyệt đã cho phép, web phát thông báo trình duyệt và âm báo khi có Cảnh báo đỏ mới; không SMS, email hay Zalo trong v1. Mỗi Nhóm có tối đa một Cờ: nguồn mới đến khi Cờ đang Chờ xác nhận hoặc Đã xác nhận chỉ được ghi thêm vào Cờ hiện có; nguồn mới đến khi Cờ ở Đã gỡ hoặc Đã xử lý đưa Cờ về Chờ xác nhận.
+FR-51: Cờ nguy hại và Cảnh báo đỏ. Hệ thống gắn Cờ nguy hại cho một Nhóm phản ánh từ bốn nguồn: (1) AI Module (FR-50); (2) Người nhận bấm "Báo chất thải nguy hại" trên app mobile, kèm ít nhất một ảnh chụp trực tiếp trong app và ghi chú; (3) Admin gắn tay trên Nhóm ở Submitted hoặc Cán bộ phụ trách gắn tay trên Nhóm ở Received hoặc In Progress, kèm lý do (hệ thống tạo Cờ Chờ xác nhận rồi xác nhận ngay trong cùng thao tác, nên Nhiệm vụ đang mở đi qua On Hold rồi sang Cancelled); (4) gộp một Nhóm có Cờ Chờ xác nhận vào Nhóm khác. Gắn Cờ Chờ xác nhận chuyển mọi Nhiệm vụ đang mở của Nhóm ở Assigned, Accepted, Submitted hoặc Returned sang On Hold (FR-53). Cảnh báo đỏ là dải đỏ cố định trên mọi trang web của mọi tài khoản Admin không bị khóa và của Cán bộ phụ trách Nhóm đó, ghi nguồn, Loại phản ánh, địa chỉ, thời gian từ lúc gắn Cờ, nhãn và ảnh có nhãn (nếu nguồn là AI), Đề xuất gom chờ duyệt và Nhiệm vụ đang mở của Nhóm đích (nếu có), và nút mở Nhóm; dải hiện theo trạng thái Cờ (người đăng nhập sau vẫn thấy), không tắt bằng "đã đọc", chỉ tắt khi Cờ được xác nhận hoặc gỡ. Nếu trình duyệt đã cho phép, web phát thông báo trình duyệt và âm báo khi có Cảnh báo đỏ mới; không SMS, email hay Zalo trong v1. Mỗi Nhóm có tối đa một Cờ: nguồn mới đến khi Cờ đang Chờ xác nhận hoặc Đã xác nhận chỉ được ghi thêm vào Cờ hiện có; nguồn mới đến khi Cờ ở Đã gỡ hoặc Đã xử lý đưa Cờ về Chờ xác nhận.
   Nhãn: không; Tầng cắt giảm: PL-AT (phần thông báo trình duyệt và âm báo: Cắt-8); Giả định/chờ xác nhận: Cảnh báo đỏ chỉ trên web trong v1 (phường; câu mở 26, 33).
 
 FR-52: Xác nhận hoặc gỡ Cờ nguy hại. Admin (với Nhóm ở Submitted) hoặc Cán bộ phụ trách (với Nhóm đã chuyển) xác nhận hoặc gỡ một Cờ Chờ xác nhận trên web; Cán bộ phụ trách gỡ được Cờ Đã xác nhận. Khi Nhóm còn Đề xuất gom chờ duyệt, nút xác nhận và nút gỡ bị khóa cho đến khi Admin xác nhận hoặc bác Đề xuất gom (FR-14); Admin xác nhận trên Nhóm ở Submitted thì phải chọn Cán bộ phụ trách trong cùng thao tác, Nhóm được tiếp nhận trước (FR-16). Xác nhận: Cờ sang Đã xác nhận; mọi Nhiệm vụ On Hold của Nhóm chuyển Cancelled (FR-43); Nhóm ở Received sang In Progress; mọi Người gửi được báo (FR-32); Nhiệm vụ phối hợp ngoài hệ thống giữ nguyên. Gỡ Cờ Chờ xác nhận: bắt buộc lý do; nếu trong nguồn có Cán bộ phòng ban thì bắt buộc thêm ít nhất một ảnh mới chụp tại hiện trường, có thời điểm và vị trí; nếu nguồn chỉ là AI Module hoặc gộp nhóm thì gỡ được tại bàn, chọn ảnh có sẵn của Phản ánh làm bằng chứng; Cờ sang Đã gỡ, Nhiệm vụ On Hold trở lại trạng thái trước khi tạm dừng, nếu Hạn chót đã qua thì Cán bộ phường phải đặt Hạn chót mới trong cùng thao tác (không phụ thuộc FR-22), Người nhận được báo (FR-33). Gỡ Cờ Đã xác nhận: bắt buộc lý do và ảnh mới chụp tại hiện trường; Nhóm quay về luồng thường; Người gửi đã được cảnh báo nhận thông báo đính chính. Mọi lần xác nhận và gỡ ghi lịch sử; nhãn của AI và quyết định của người xác nhận hoặc gỡ lưu riêng (FR-38).
   Nhãn: không; Tầng cắt giảm: PL-AT; Giả định/chờ xác nhận: gỡ Cờ chỉ từ AI không cần ra hiện trường; Admin xử lý Cờ khi Nhóm ở Submitted, Cán bộ phụ trách sau khi chuyển (phường).
 
-FR-53: Khóa giao việc nội bộ cho Nhóm nguy hại. Hệ thống chặn giao và giao lại Nhiệm vụ cho Nhóm có Cờ Chờ xác nhận hoặc Đã xác nhận (FR-23, FR-24, FR-25); khóa kiểm ở server, không chỉ ẩn nút; nút giao hiển thị lý do "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn". Nhiệm vụ On Hold: Người nhận không chấp nhận, từ chối hay nộp Minh chứng được; Cán bộ phường không duyệt hay trả lại được; Hạn chót ngừng tính, không nhắc, không quá hạn (FR-39, FR-40). Nhóm nguy hại có Nhiệm vụ ở Declined chưa xét: Cán bộ phường chỉ chấp nhận được lý do (FR-28). Khóa chỉ mở khi Cờ sang Đã gỡ hoặc Đã xử lý; không vai trò nào, kể cả Admin và Cán bộ phường, vượt được khóa mà không đổi trạng thái Cờ.
+FR-53: Khóa giao việc nội bộ cho Nhóm nguy hại. Hệ thống chặn giao và giao lại Nhiệm vụ cho Nhóm có Cờ Chờ xác nhận hoặc Đã xác nhận (FR-23, FR-25); khóa kiểm ở server, không chỉ ẩn nút; nút giao hiển thị lý do "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn". Nhiệm vụ On Hold: Người nhận không chấp nhận, từ chối hay nộp Minh chứng được; Cán bộ phường không duyệt hay trả lại được; Hạn chót ngừng tính, không nhắc, không quá hạn (FR-39, FR-40). Nhóm nguy hại có Nhiệm vụ ở Declined chưa xét: Cán bộ phường chỉ chấp nhận được lý do (FR-28). Khóa chỉ mở khi Cờ sang Đã gỡ hoặc Đã xử lý; không vai trò nào, kể cả Admin và Cán bộ phường, vượt được khóa mà không đổi trạng thái Cờ.
   Nhãn: không; Tầng cắt giảm: PL-AT; Giả định/chờ xác nhận: thêm trạng thái On Hold (nhóm tự chốt).
 
 FR-55: Kết thúc xử lý nguy hại. Cán bộ phường (web, dùng được trên trình duyệt điện thoại) ghi Kết thúc xử lý nguy hại cho Nhóm có Cờ Đã xác nhận, sau khi phần chất thải nguy hại đã được thu gom theo quy trình của phường (ngoài hệ thống). Bắt buộc ít nhất một ảnh hiện trường chụp trực tiếp, có thời điểm và vị trí, và một kết luận "hiện trường sạch" hoặc "còn chất thải thông thường"; ghi chú tùy chọn. "Hiện trường sạch": Cờ sang Đã xử lý; nếu Nhóm không còn Nhiệm vụ đang mở thì Nhóm sang Completed và mọi Người gửi nhận thông báo kèm ảnh (FR-32). "Còn chất thải thông thường": Cờ sang Đã xử lý; Nhóm giữ In Progress; khóa giao việc mở (FR-53); Cán bộ phường giao Nhiệm vụ dọn phần còn lại theo luồng thường, ảnh kết thúc được dùng làm ảnh trước khi Nghiệm thu Nhiệm vụ đó (FR-30). WRMS không ghi biên bản, chứng từ chất thải nguy hại hay tên đơn vị thu gom ở trường riêng.
@@ -240,7 +243,7 @@ FR-55: Kết thúc xử lý nguy hại. Cán bộ phường (web, dùng được
 - NFR-1 Phản hồi khi gửi. Sau khi tải ảnh xong, app xác nhận đã nhận phản ánh trong 5 giây ở 95% lần gửi, không chờ AI Module. (Giả định nhóm tự chốt.)
 - NFR-2 Thời gian phân tích. AI Module trả kết quả cho 95% Phản ánh trong 2 phút khi đang hoạt động; quá 10 phút thì Phản ánh mang nhãn "chưa phân tích" (FR-12). (Giả định nhóm tự chốt.)
 - NFR-3 Quy mô. Thiết kế cho khoảng 100 phản ánh mỗi tháng; chạy ổn với đỉnh 50 phản ánh mỗi ngày và 20 tài khoản cán bộ dùng đồng thời. Nhãn CXM-1, CXM-4. (Giả định nhóm tự chốt.)
-- NFR-4 Phân quyền. Mỗi API và màn hình kiểm tra vai trò. Admin đọc mọi Nhóm, Nhiệm vụ, bản đồ điểm nóng, dashboard, thống kê toàn phường; ngoài quản trị chỉ ghi được các thao tác duyệt ở §5.4 và các thao tác trên Nhóm ở Submitted (FR-51, FR-52, FR-56); không đặt Mức cuối, không giao Nhiệm vụ, không Nghiệm thu. Cán bộ phường chỉ đọc và ghi trên Nhóm mình là Cán bộ phụ trách (kể cả bản đồ, dashboard, thống kê), không thấy Hàng chờ. Người dân chỉ đọc phản ánh của mình. Cán bộ phòng ban chỉ đọc Nhóm phản ánh của Nhiệm vụ mình là Người nhận hoặc thành viên Nhóm xử lý, kèm danh sách Đơn vị khác đang xử lý cùng Nhóm, không đọc nội dung Nhiệm vụ của đơn vị khác, không xem Hàng chờ chung. Lãnh đạo đọc mọi thứ Admin đọc được ở các màn hình nghiệp vụ, trừ dữ liệu đang ẩn theo FR-41; các API ghi dữ liệu nghiệp vụ, danh mục, cấu hình từ chối tài khoản Lãnh đạo; Lãnh đạo chỉ đổi mật khẩu và hồ sơ của mình. Nhãn CXM-4.
+- NFR-4 Phân quyền. Mỗi API và màn hình kiểm tra vai trò. Admin đọc mọi Nhóm, Nhiệm vụ, bản đồ điểm nóng, dashboard, thống kê toàn phường; ngoài quản trị chỉ ghi được các thao tác duyệt ở §5.4 và các thao tác trên Nhóm ở Submitted (FR-51, FR-52, FR-56); không đặt Mức cuối, không giao Nhiệm vụ, không Nghiệm thu. Cán bộ phường chỉ đọc và ghi trên Nhóm mình là Cán bộ phụ trách (kể cả bản đồ, dashboard, thống kê), không thấy Hàng chờ. Người dân chỉ đọc phản ánh của mình. Cán bộ phòng ban chỉ đọc Nhóm phản ánh của Nhiệm vụ mình là Người nhận, kèm danh sách Đơn vị khác đang xử lý cùng Nhóm, không đọc nội dung Nhiệm vụ của đơn vị khác, không xem Hàng chờ chung. Lãnh đạo đọc mọi thứ Admin đọc được ở các màn hình nghiệp vụ, trừ dữ liệu đang ẩn theo FR-41; các API ghi dữ liệu nghiệp vụ, danh mục, cấu hình từ chối tài khoản Lãnh đạo; Lãnh đạo chỉ đổi mật khẩu và hồ sơ của mình. Nhãn CXM-4.
 - NFR-5 Bảo mật. Mọi kết nối dùng HTTPS; mật khẩu lưu dạng băm; ảnh chỉ tải được qua đường dẫn có kiểm tra quyền, không có đường dẫn công khai. Phiên web hết sau 8 giờ không hoạt động; tài khoản bị khóa đăng nhập 15 phút sau 5 lần nhập sai liên tiếp.
 - NFR-6 Thông báo dự phòng. Thông báo đẩy không đến được thì vẫn có trong danh sách thông báo trong app (FR-44) hoặc trên web (FR-34).
 - NFR-7 Ngôn ngữ và nền tảng. Giao diện tiếng Việt; ba giao diện: Zalo Mini App (Người dân), app mobile cho cán bộ (Cán bộ phòng ban), web (Cán bộ phường, Lãnh đạo, Admin). Mini App và app mobile theo cỡ chữ hệ thống; web chạy trên Chrome và Edge bản mới, màn hình rộng từ 1366 px. App mobile làm Android trước, cài bằng APK; iOS chỉ làm nếu còn thời gian. Các màn hình Cán bộ phường chụp ảnh tại hiện trường (FR-20, FR-30, FR-52, FR-55) dùng được trên trình duyệt điện thoại qua `<input type="file" accept="image/*" capture>`; Cán bộ phường không đăng nhập app mobile; trên web "chụp trực tiếp" là ảnh lấy qua `capture`, thời điểm là lúc tải lên, vị trí từ Geolocation của trình duyệt.
@@ -261,7 +264,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 
 **Phần nền mà mọi epic phụ thuộc**
 
-- `core/lifecycle` là nơi duy nhất ghi `report`, `report_group`, `task`, `task_member`, `merge_proposal`, `hazard_flag`, `hazard_source` (AD-7). Khung gồm bảng chuyển trạng thái trong một file, `lockGroups`, `settleGroup`, `assertGroupState`. Tám nhóm nghiệp vụ (2, 4, 5, 6, 7, 8, 11, 12) viết lệnh vào đây; khung và danh sách tên lệnh phải có trong sprint đầu (R5). Chủ từng epic viết lệnh của epic mình và gửi pull request cho người sở hữu `core/lifecycle` duyệt.
+- `core/lifecycle` là nơi duy nhất ghi `report`, `report_group`, `task`, `merge_proposal`, `hazard_flag`, `hazard_source` (AD-7). Khung gồm bảng chuyển trạng thái trong một file, `lockGroups`, `settleGroup`, `assertGroupState`. Tám nhóm nghiệp vụ (2, 4, 5, 6, 7, 8, 11, 12) viết lệnh vào đây; khung và danh sách tên lệnh phải có trong sprint đầu (R5). Chủ từng epic viết lệnh của epic mình và gửi pull request cho người sở hữu `core/lifecycle` duyệt.
 - Các gói `core` khác phải có khung trước khi viết tính năng: `core/db` (GET chạy trong giao dịch chỉ-đọc), `core/auth` (phiên phía server, token mờ, AD-5), guard toàn cục theo tiền tố (AD-2, AD-3, AD-4), `core/scope` (phạm vi dòng theo vai trò), `core/history` (lịch sử chỉ-thêm, AD-9), `core/notification` (AD-10), `core/storage` (ảnh và URL có chữ ký, AD-14), `core/settings` (AD-16), `core/idempotency` (AD-19), `core/calendar` (ngày làm việc), `core/error` (thân lỗi `ApiError`), `core/routing` (hàm phân luồng thuần, AD-18; ở Epic 0 chỉ là gói trống, hàm viết ở Story 12.1).
 - Khung `jobs/` (AD-13): tác vụ quét trạng thái DB, dùng `pg_try_advisory_xact_lock`, ghi `job_run`. Tám tác vụ: nhắc Nhiệm vụ chưa đọc; nhắc sắp quá hạn; báo quá hạn; báo Nhiệm vụ phối hợp ngoài hệ thống quá hạn; gửi AI; đẩy thông báo; dọn ảnh tải lên chưa gắn; xóa dữ liệu hết hạn.
 - Hợp đồng API (AD-1): DTO, enum, mã lỗi khai một lần ở backend; `contracts/openapi.json` sinh bằng test và được commit; `packages/api-client` sinh bằng orval cho web và Mini App; client Dart của app mobile sinh từ cùng file. Không client nào tự khai kiểu.
@@ -280,7 +283,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 - Lệnh có thể bị gửi lại (gửi phản ánh, nộp Minh chứng, các lệnh trên mobile) phải idempotent theo khóa do client sinh (AD-19).
 - AI chạy ngoài request; kết quả đến muộn không đè quyết định của người (AD-12). AI Module không trạng thái và không biết DB (AD-11).
 - Ảnh đi một đường tải lên (`/uploads`) và một đường tải xuống có chữ ký (`/files`); backend mã hóa lại và bỏ metadata (AD-14). Ẩn theo trường, xóa theo chủ dữ liệu (AD-15).
-- Giá trị chờ phường trả lời nằm trong bảng `setting` hoặc `config/seed`, không viết cứng (AD-16): Hạn chót mặc định, Hạn đọc, mốc nhắc, thời hạn lưu, bán kính, ngưỡng AI.
+- Giá trị chờ phường trả lời nằm trong bảng `setting` hoặc `config/seed`, không viết cứng (AD-16): Hạn chót mặc định, Hạn đọc, mốc nhắc, thời hạn lưu, bán kính, ngưỡng AI, số điện thoại Công ty môi trường.
 - Migration đặt tên `V<yyyyMMddHHmm>__...`; cột enum là text kèm CHECK; thời gian là `Instant` theo UTC; danh sách trả `PageResult`.
 
 **Hạ tầng và triển khai**
@@ -321,7 +324,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 - FR-14 cho tách Phản ánh khỏi Nhóm đã Received hoặc In Progress về Submitted, nhưng bảng trạng thái §4.1 không có chuyển này, và FR-32 không nêu Người gửi được báo gì.
 - Bước cắt 6 ở §10.3 cắt FR-18, trong khi FR-16 và NFR-4 dựa vào Cán bộ phụ trách. Cần hiểu là chỉ cắt phần Admin chuyển lại quyền phụ trách.
 - Không FR nào mô tả thao tác Cán bộ phụ trách sửa Loại phản ánh; FR-58 và FR-60 chỉ nhắc gián tiếp.
-- FR-13 sắp Hàng chờ theo Mức cuối, trong khi FR-19 chỉ cho đặt Mức cuối sau khi Nhóm Received.
+- Đã chốt 23/12/2026 (`chot-2026-10-29.md` quyết định 51, 52): FR-13 sắp Hàng chờ theo Mức cuối, trong khi FR-19 chỉ cho đặt Mức cuối sau khi Nhóm Received. Nhóm ở Submitted không có Mức cuối; Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển còn việc chỉ Admin làm (Story 4.1, 4.10, 4.11).
 - Kiến trúc chưa gán từng lệnh của `core/lifecycle` cho nhóm nghiệp vụ; phần gán trong tài liệu này là đề xuất. Phân công thành viên theo addendum của PRD; Epic 0 chưa có người sở hữu (M2).
 - Các lần sửa ngày 13/11 và 16/11 ở PRD và kiến trúc chưa qua vòng kiểm lại độc lập.
 
@@ -360,7 +363,6 @@ Mỗi FR thuộc đúng một epic. Một số FR có phần việc nằm ở ep
 | FR-21 | Epic 5 | Yêu cầu bổ sung thông tin | |
 | FR-22 | Epic 5 | Theo dõi tiến độ Nhiệm vụ | Cần Nhiệm vụ từ Epic 6; các mốc từ Epic 9 (FR-62) |
 | FR-23 | Epic 6 | Giao Nhiệm vụ cho một Cán bộ phòng ban | Khóa giao việc khi có Cờ ở Epic 12 (FR-53) |
-| FR-24 | Epic 6 | Giao Nhiệm vụ cho Nhóm xử lý | |
 | FR-25 | Epic 6 | Giao lại Nhiệm vụ | |
 | FR-43 | Epic 6 | Thu hồi Nhiệm vụ | Thu hồi tự động khi xác nhận Cờ ở Epic 12 |
 | FR-26 | Epic 7 | Chấp nhận Nhiệm vụ | |
@@ -368,6 +370,7 @@ Mỗi FR thuộc đúng một epic. Một số FR có phần việc nằm ở ep
 | FR-28 | Epic 7 | Xét lý do từ chối | Khóa "không chấp nhận" khi có Cờ ở Epic 12 |
 | FR-42 | Epic 7 | Cán bộ phòng ban xem nhiệm vụ của mình | Nút "Báo chất thải nguy hại" và màn hình On Hold ở Epic 12 |
 | FR-29 | Epic 8 | Nộp Minh chứng | |
+| FR-24 | Epic 8 | Ghi Người đi cùng khi nộp Minh chứng | Thông báo On Hold cho Người đi cùng ở Epic 12 (Story 12.9) |
 | FR-30 | Epic 8 | Kiểm tra hiện trường và Nghiệm thu | |
 | FR-31 | Epic 9 | Người dân tra cứu tiến độ | Hiển thị Closed và nhãn nguy hại ở Epic 12 |
 | FR-32 | Epic 9 | Thông báo cho Người gửi | Mỗi lệnh đổi trạng thái tự ghi dòng thông báo ở epic của lệnh đó |
@@ -378,6 +381,7 @@ Mỗi FR thuộc đúng một epic. Một số FR có phần việc nằm ở ep
 | FR-35 | Epic 9 | Lịch sử phản ánh và nhiệm vụ | Mỗi lệnh tự ghi sự kiện lịch sử ở epic của lệnh đó |
 | FR-61 | Epic 9 | Lãnh đạo xem toàn bộ, chỉ xem | Guard chỉ-đọc từ Epic 0; màn hình bản đồ và số liệu ở Epic 10 |
 | FR-62 | Epic 9 | Theo dõi Người nhận qua ba mốc | Ghi Mốc đã đọc ở Epic 7; Mốc đã xử lý ở Epic 8 |
+| FR-64 | Epic 9 | Ghi Mốc đã báo Công ty môi trường | Nút gọi trên dải đỏ On Hold ở Epic 12 |
 | FR-36 | Epic 10 | Bản đồ điểm nóng | |
 | FR-37 | Epic 10 | Dashboard và thống kê | |
 | FR-38 | Epic 10 | Số liệu đo tiêu chí thành công | Ghi lượt xem khi duyệt ở Epic 4; khi Người gửi mở phản ánh ở Epic 9 |
@@ -461,8 +465,8 @@ Cán bộ phường mở các Nhóm được chuyển cho mình, đặt Mức cu
 
 ### Epic 6: Phân công nhiệm vụ
 
-Cán bộ phường giao Nhiệm vụ có Hạn chót cho một Cán bộ phòng ban hoặc một Nhóm xử lý, giao lại khi Nhiệm vụ trước đã đóng, và thu hồi kèm lý do.
-**FRs covered:** FR-23, FR-24, FR-25, FR-43.
+Cán bộ phường giao Nhiệm vụ có Hạn chót cho một Cán bộ phòng ban, giao lại khi Nhiệm vụ trước đã đóng, và thu hồi kèm lý do.
+**FRs covered:** FR-23, FR-25, FR-43.
 **Người sở hữu:** C.
 **Ghi chú:** lệnh `assignTask`, `setLeadTask`, `cancelTask`. Hạn chót mặc định tính bằng `core/calendar`. Chạy được khi chưa có Epic 12: Cán bộ phường tự chọn Đơn vị.
 
@@ -475,16 +479,16 @@ Cán bộ phòng ban xem Nhiệm vụ của mình trên app mobile, chấp nhậ
 
 ### Epic 8: Nghiệm thu
 
-Cán bộ phòng ban nộp Minh chứng bằng ảnh chụp trực tiếp tại hiện trường. Cán bộ phường so ảnh trước và ảnh sau, ghi Kiểm tra hiện trường, rồi duyệt hoặc trả lại. Khi mọi Nhiệm vụ xong, Nhóm sang Completed.
-**FRs covered:** FR-29, FR-30.
+Cán bộ phòng ban nộp Minh chứng bằng ảnh chụp trực tiếp tại hiện trường, và ghi Người đi cùng nếu có. Cán bộ phường so ảnh trước và ảnh sau, ghi Kiểm tra hiện trường, rồi duyệt hoặc trả lại. Khi mọi Nhiệm vụ xong, Nhóm sang Completed.
+**FRs covered:** FR-24, FR-29, FR-30.
 **NFRs:** NFR-10.
 **Người sở hữu:** Leader.
 **Ghi chú:** lệnh `submitEvidence`, `approveTask`, `returnTask`; `settleGroup` quyết định Completed. Phải chốt điều kiện Completed (PRD viết khác nhau ở bốn chỗ) trước khi viết story.
 
 ### Epic 9: Theo dõi và thông báo
 
-Người dân xem tiến độ phản ánh của mình, đọc thông báo trong Mini App và đánh giá kết quả. Cán bộ phòng ban và Cán bộ phường nhận thông báo theo sự kiện. Lãnh đạo xem mọi Nhóm và Nhiệm vụ của phường, chỉ xem, và biết Người nhận đã đọc, đã xử lý, đã trả lời công dân hay chưa. Mọi thay đổi đều có lịch sử.
-**FRs covered:** FR-31, FR-32, FR-33, FR-34, FR-35, FR-44, FR-45, FR-61, FR-62.
+Người dân xem tiến độ phản ánh của mình, đọc thông báo trong Mini App và đánh giá kết quả. Cán bộ phòng ban và Cán bộ phường nhận thông báo theo sự kiện. Lãnh đạo xem mọi Nhóm và Nhiệm vụ của phường, chỉ xem, và biết Người nhận đã đọc, đã xử lý, đã trả lời công dân hay chưa, và đã báo Công ty môi trường lúc nào. Mọi thay đổi đều có lịch sử.
+**FRs covered:** FR-31, FR-32, FR-33, FR-34, FR-35, FR-44, FR-45, FR-61, FR-62, FR-64.
 **NFRs:** NFR-6.
 **Người sở hữu:** A.
 **Ghi chú:** epic này sở hữu danh mục loại thông báo, câu chữ, màn hình danh sách thông báo ở ba client, tác vụ đẩy FCM, màn hình lịch sử và màn hình của Lãnh đạo. Việc ghi dòng thông báo và sự kiện lịch sử nằm trong story của từng lệnh ở epic khác, qua `core/notification` và `core/history`.
@@ -519,7 +523,7 @@ Hệ thống gợi ý Đơn vị chủ trì và Đơn vị phối hợp theo b�
 | 3 | Epic 3, Epic 4; phần Người dân của Epic 9 (Story 9.1 đến 9.3: FR-31, FR-32, FR-44) | Cần phản ánh từ Epic 2 |
 | 4 | Epic 5, Epic 6; phần phân luồng của Epic 12 (Story 12.1 đến 12.7: FR-57, FR-58, FR-59) | Cần Nhóm đã Received từ Epic 4 |
 | 5 | Epic 7, Epic 8; Story 12.8 (FR-56) và phần nguy hại của Epic 12 (FR-51, FR-52, FR-53, FR-55); Epic 11; Story 9.4 | Cần Nhiệm vụ từ Epic 6. Story 12.8 và Story 9.4 làm sau Story 8.6 |
-| 6 | Phần còn lại của Epic 9 (FR-33, FR-34, FR-35, FR-45, FR-61, FR-62); Epic 10 | Cần dữ liệu của mọi epic trước |
+| 6 | Phần còn lại của Epic 9 (FR-33, FR-34, FR-35, FR-45, FR-61, FR-62, FR-64); Epic 10 | Cần dữ liệu của mọi epic trước |
 
 **Phụ thuộc chéo đã biết.** Vì số epic theo nhóm nghiệp vụ, không theo thứ tự làm, có bốn chỗ một epic cần epic mang số lớn hơn:
 
@@ -1860,7 +1864,7 @@ tôi muốn thấy số Nhiệm vụ đang mở của Cán bộ phòng ban tôi 
 
 **Acceptance Criteria:**
 
-**Given** một Cán bộ phòng ban đang là Người nhận hoặc thành viên Nhóm xử lý của n Nhiệm vụ đang mở
+**Given** một Cán bộ phòng ban đang là Người nhận của n Nhiệm vụ đang mở
 **When** Admin mở chi tiết tài khoản đó, hoặc bấm khóa trên web
 **Then** web hiện số n trước khi Admin xác nhận khóa
 **And** số n đếm Nhiệm vụ ở Assigned, Accepted, Submitted, Returned, On Hold, hoặc Declined chưa xét
@@ -1881,9 +1885,9 @@ tôi muốn thấy số Nhiệm vụ đang mở của Cán bộ phòng ban tôi 
 
 **Given** `modules/accounts` cần đếm Nhiệm vụ
 **When** use case khóa chạy
-**Then** nó đọc `task`, `task_member` và `report_group` bằng SQL, không ghi vào bảng nào của `core/lifecycle`
+**Then** nó đọc `task` và `report_group` bằng SQL, không ghi vào bảng nào của `core/lifecycle`
 
-**Yêu cầu:** FR-3 (khóa Cán bộ phòng ban còn Nhiệm vụ đang mở); AD-10, AD-27. Client: web. Mở rộng lệnh khóa của Story 1.5. Loại thông báo thêm vào enum của `core/notification`; câu chữ và màn hình danh sách thông báo thuộc Epic 9. Cần: Epic 6 (bảng `task`, `task_member` và Người nhận; phần thành viên Nhóm xử lý cần story của FR-24), Epic 4 (cột `ownerOfficer` của `report_group`). Làm sau Epic 6, không nằm trong đợt 2.
+**Yêu cầu:** FR-3 (khóa Cán bộ phòng ban còn Nhiệm vụ đang mở); AD-10, AD-27. Client: web. Mở rộng lệnh khóa của Story 1.5. Loại thông báo thêm vào enum của `core/notification`; câu chữ và màn hình danh sách thông báo thuộc Epic 9. Cần: Epic 6 (bảng `task` và Người nhận), Epic 4 (cột `ownerOfficer` của `report_group`). Làm sau Epic 6, không nằm trong đợt 2.
 **Cần chốt:** FR-34 không liệt kê thông báo này trong các sự kiện báo cho Cán bộ phụ trách, dù FR-3 yêu cầu. Story thêm giá trị enum của loại thông báo mới này; Epic 9 viết câu chữ.
 
 ## Epic 2: Gửi phản ánh
@@ -2853,7 +2857,7 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 **When** Admin mở màn hình Hàng chờ trên web và web gọi `GET /api/v1/admin/queue`
 **Then** response là `PageResult` gồm mọi Nhóm ở Submitted, do truy vấn của `modules/intake` trả qua DTO riêng của `/admin`
 **And** mỗi dòng có Phản ánh đại diện (ảnh đầu tiên, Loại phản ánh, địa chỉ, thời điểm gửi), số Phản ánh trong Nhóm, và số Ảnh bị gắn cờ (bằng 0)
-**And** dòng chưa hiển thị Mức cuối, Mức gợi ý và nhãn phân tích nào (Story 4.8 thêm; Mức cuối chỉ hiện ở màn hình của Cán bộ phường, Story 5.2)
+**And** dòng chưa hiển thị Mức gợi ý và nhãn phân tích nào (Story 4.8 thêm); Nhóm ở Submitted không có Mức cuối nên dòng không có Mức cuối (Mức cuối chỉ hiện ở dòng của Nhóm đã chuyển, từ Story 4.10)
 **And** Phản ánh đại diện mặc định là Phản ánh gửi sớm nhất của Nhóm (Story 4.10 sửa quy tắc này khi có Ảnh bị gắn cờ)
 
 **Given** Hàng chờ có nhiều Nhóm
@@ -2868,7 +2872,7 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 
 **Given** các Nhóm ở Received, In Progress, Completed, Closed, `REJECTED` hoặc `MERGED`
 **When** Admin mở Hàng chờ
-**Then** không Nhóm nào trong số đó xuất hiện
+**Then** không Nhóm nào trong số đó xuất hiện (Story 4.10 và 4.11 thêm Nhóm ở Received, In Progress còn việc chỉ Admin làm)
 **And** không ảnh, mô tả hay địa chỉ nào của Phản ánh đang ẩn có trong response
 
 **Given** một tài khoản `WARD_OFFICER`, `WARD_LEADER`, `TASK_ASSIGNEE` hoặc `RESIDENT`
@@ -2877,10 +2881,14 @@ tôi muốn xem Hàng chờ gồm các Nhóm phản ánh đang chờ duyệt,
 
 **Given** Admin đang ở bất kỳ trang nào của web
 **When** nhìn menu
-**Then** mục Hàng chờ hiển thị số Nhóm đang chờ, lấy từ `total` của truy vấn Hàng chờ
+**Then** mục Hàng chờ hiển thị số Nhóm ở Submitted, lấy từ `total` của truy vấn Hàng chờ (từ Story 4.10 vẫn là mọi Nhóm ở Submitted: khu Chờ tiếp nhận cộng Nhóm ở Submitted đang ghim; quyết định 55)
 
-**Yêu cầu:** FR-13 (danh sách, thứ tự sắp theo thời gian gửi, lọc theo Lĩnh vực và Loại phản ánh); NFR-4; AD-2, AD-4, AD-12. Cần: Epic 2. Mức gợi ý, thứ tự sắp theo mức, lọc theo Mức ưu tiên và nhãn "đang phân tích", "chưa phân tích" (do Story 3.1 cấp) ở Story 4.8; Mức cuối ở Story 5.2; nhãn "đề xuất gom" ở Story 4.9; số Ảnh bị gắn cờ ở Story 4.10. Không làm ở đây: lọc theo Đơn vị chủ trì gợi ý, ghim Nhóm có Cờ nguy hại, danh sách Nhóm nguy hại (Epic 12); `GET /officer/queue` cho Lãnh đạo (Epic 9, dùng lại truy vấn này).
-**Cần chốt:** FR-13 sắp Hàng chờ theo Mức cuối, nhưng FR-19 chỉ cho đặt Mức cuối sau khi Nhóm đã Received. Trường hợp nào một Nhóm trong Hàng chờ đã có Mức cuối? Định nghĩa Hàng chờ ở §4 có vế "hoặc có Đề xuất gom chờ duyệt": Nhóm đích đã Received hoặc In Progress của một Đề xuất gom có hiện thành dòng riêng trong Hàng chờ không? Phần "sắp theo Mức cuối" của FR-13 giữ ở đây: story đang hiểu Hàng chờ chỉ gồm Nhóm ở Submitted, nên Mức cuối luôn trống và thứ tự thực tế là Mức gợi ý (Story 4.8) rồi thời điểm gửi; Admin mở Nhóm đích từ dòng của Phản ánh có Đề xuất gom (Story 4.9).
+**Given** một tài khoản `ADMIN` đăng nhập web khi chưa có màn hình Tổng quan (Story 10.4)
+**When** web mở trang đầu theo vai trò (Story 1.3)
+**Then** trang đầu của Admin là Hàng chờ, thay cho trang chủ tạm
+
+**Yêu cầu:** FR-13 (danh sách, thứ tự sắp theo thời gian gửi, lọc theo Lĩnh vực và Loại phản ánh); NFR-4; AD-2, AD-4, AD-12; `chot-2026-10-29.md` quyết định 51 đến 55. Cần: Epic 2. Mức gợi ý, thứ tự sắp theo mức, lọc theo Mức ưu tiên và nhãn "đang phân tích", "chưa phân tích" (do Story 3.1 cấp) ở Story 4.8; Mức cuối trên dòng của Nhóm đã chuyển ở Story 4.10; nhãn "đề xuất gom" ở Story 4.9; số Ảnh bị gắn cờ ở Story 4.10. Không làm ở đây: chia khu theo trạng thái và dòng của Nhóm đã chuyển (Story 4.10, 4.11); lọc theo Đơn vị chủ trì gợi ý, ghim Nhóm có Cờ nguy hại, danh sách Nhóm nguy hại (Epic 12); `GET /officer/queue` cho Lãnh đạo (Epic 9, dùng lại truy vấn này); đổi trang đầu của Admin sang Tổng quan (Story 10.4).
+**Đã chốt 23/12/2026** (`chot-2026-10-29.md` quyết định 51, 52): Nhóm ở Submitted không bao giờ có Mức cuối, nên thứ tự thực tế của các Nhóm này là Mức gợi ý (Story 4.8) rồi thời điểm gửi. Mức cuối chỉ hiện, để xem, ở dòng của Nhóm đã chuyển còn việc chỉ Admin làm (Story 4.10, 4.11). Nhóm đích đã Received hoặc In Progress của một Đề xuất gom không có dòng riêng; Phản ánh có Đề xuất gom vẫn ở nhóm một phần tử ở Submitted, và Admin mở Nhóm đích từ dòng đó (Story 4.9).
 
 ### Story 4.2: Xem chi tiết Nhóm, từng Phản ánh và ghi lượt xem
 
@@ -3185,6 +3193,7 @@ tôi muốn thấy Phản ánh nào đang được phân tích và Mức gợi �
 **When** Admin xem Hàng chờ theo thứ tự mặc định
 **Then** Nhóm có Mức gợi ý Cao đứng trước, rồi Trung bình, rồi Thấp; Nhóm chưa có mức nào xếp như Trung bình; cùng mức thì thời điểm gửi cũ nhất đứng trước
 **And** mỗi dòng hiển thị Mức gợi ý của Nhóm, là mức cao nhất trong các Phản ánh của Nhóm
+**And** Nhóm chưa có mức nào để trống ô mức, không ghi "Trung bình" (quyết định 52 ngày 23/12/2026)
 
 **Given** Hàng chờ có Nhóm ở nhiều mức
 **When** Admin lọc theo một Mức ưu tiên
@@ -3282,8 +3291,26 @@ tôi muốn giữ hoặc loại từng Ảnh bị gắn cờ,
 **Then** backend trả 409 với mã `INVALID_STATE`
 
 **Given** một Ảnh bị gắn cờ chưa có quyết định, thuộc Nhóm ở Received hoặc In Progress
-**When** Admin mở chi tiết Nhóm từ danh sách toàn phường và quyết định
+**When** Admin mở chi tiết Nhóm từ Hàng chờ hoặc danh sách toàn phường và quyết định
 **Then** lệnh chạy như với Nhóm ở Submitted; Cán bộ phụ trách không có route này (PRD §4.1, FR-15; chốt 22/11/2026)
+
+**Given** một Nhóm ở Received hoặc In Progress còn Ảnh bị gắn cờ chưa quyết định
+**When** Admin mở Hàng chờ và web gọi `GET /api/v1/admin/queue`
+**Then** Nhóm đó có trong Hàng chờ, ở khu theo trạng thái của Nhóm (quyết định 51 ngày 23/12/2026)
+**And** khi mọi Ảnh bị gắn cờ của Nhóm đã có quyết định, Nhóm rời Hàng chờ, trừ khi Cán bộ phụ trách bị khóa (Story 4.11)
+**And** Nhóm ở Received hoặc In Progress không còn việc nào chỉ Admin làm thì không có trong Hàng chờ
+
+**Given** Hàng chờ có Nhóm ở Submitted, Received và In Progress
+**When** Admin xem Hàng chờ
+**Then** danh sách chia ba khu theo trạng thái: Chờ tiếp nhận, Đã tiếp nhận, Đang xử lý; tiêu đề mỗi khu có số Nhóm của khu, lấy từ backend chứ không đếm trên trang đang tải (quyết định 53 ngày 23/12/2026)
+**And** khu Đã tiếp nhận và khu Đang xử lý thu gọn được; khu Chờ tiếp nhận không thu gọn
+**And** trong mỗi khu, thứ tự sắp và bộ lọc giữ như Story 4.1 và 4.8
+**And** mục Hàng chờ ở menu đếm mọi Nhóm ở Submitted, kể cả Nhóm ở Submitted đang ghim vì có Cờ Chờ xác nhận (Story 12.13); không đếm khu Đã tiếp nhận, Đang xử lý (quyết định 55 ngày 24/12/2026)
+
+**Given** dòng của một Nhóm ở Received hoặc In Progress trong Hàng chờ
+**When** Admin xem ô mức
+**Then** ô hiện Mức cuối nếu Nhóm đã có, nếu không thì Mức gợi ý, kèm nguồn của mức (Mức cuối hay Mức gợi ý); Admin chỉ xem, không đặt Mức cuối (quyết định 52 ngày 23/12/2026)
+**And** thứ tự sắp dùng mức đang hiện; Nhóm không có mức nào để trống ô mức và xếp như Trung bình
 
 **Given** một Nhóm một phần tử mà mọi ảnh của Phản ánh đã bị loại
 **When** Admin gọi lệnh tiếp nhận
@@ -3302,7 +3329,7 @@ tôi muốn giữ hoặc loại từng Ảnh bị gắn cờ,
 **When** gọi `POST /api/v1/admin/images/:id/decide-flag`
 **Then** backend trả 403
 
-**Yêu cầu:** FR-15, FR-13 (số Ảnh bị gắn cờ, quy tắc chọn Phản ánh đại diện theo Ảnh bị gắn cờ); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15. PRD không xếp tầng cho FR-15; story này bị bỏ theo khi cắt bước 2 (FR-9), nên đứng riêng. Cần: Story 4.9; Epic 3. Story thêm cột quyết định Admin (giữ hoặc loại, Admin quyết định, thời điểm quyết định) trên bảng `image` do Story 0.10 tạo; cột do `core/storage` ghi, qua hàm giống cách đặt `hiddenAt`. Chặn loại ảnh mang nhãn "nguy hại" hoặc "y tế" khi Cờ Chờ xác nhận thuộc Epic 12. Xóa ảnh bị loại sau 90 ngày và mở lại ảnh đang ẩn thuộc Epic 11.
+**Yêu cầu:** FR-15, FR-13 (số Ảnh bị gắn cờ, quy tắc chọn Phản ánh đại diện theo Ảnh bị gắn cờ, Nhóm đã chuyển còn việc chỉ Admin làm trong Hàng chờ, Mức cuối trên dòng của Nhóm đó); NFR-4; AD-4, AD-7, AD-9, AD-14, AD-15; `chot-2026-10-29.md` quyết định 51 đến 53 và 55. PRD không xếp tầng cho FR-15; story này bị bỏ theo khi cắt bước 2 (FR-9), nên đứng riêng. Nếu cắt story này, phần chia khu theo trạng thái chuyển sang Story 4.11. Ghim Nhóm có Cờ nguy hại trên mọi khu thuộc Story 12.13. Cần: Story 4.9; Epic 3. Story thêm cột quyết định Admin (giữ hoặc loại, Admin quyết định, thời điểm quyết định) trên bảng `image` do Story 0.10 tạo; cột do `core/storage` ghi, qua hàm giống cách đặt `hiddenAt`. Chặn loại ảnh mang nhãn "nguy hại" hoặc "y tế" khi Cờ Chờ xác nhận thuộc Epic 12. Xóa ảnh bị loại sau 90 ngày và mở lại ảnh đang ẩn thuộc Epic 11.
 
 ### Story 4.11: Chuyển lại quyền phụ trách cho Cán bộ phường khác
 
@@ -3336,6 +3363,13 @@ tôi muốn chuyển một Nhóm đang mở sang Cán bộ phường khác,
 **Then** web hiển thị tên cán bộ đó kèm số Nhóm đang mở còn phụ trách, và lọc được danh sách theo cán bộ đó để chuyển lại từng Nhóm
 **And** `GET /api/v1/admin/owner-officers` có tham số để trả thêm các Cán bộ phường bị khóa còn phụ trách Nhóm đang mở, kèm số Nhóm
 
+**Given** một Nhóm ở Received hoặc In Progress có Cán bộ phụ trách bị khóa
+**When** Admin mở Hàng chờ
+**Then** Nhóm đó có trong Hàng chờ, ở khu theo trạng thái của Nhóm, và dòng ghi tên Cán bộ phụ trách bị khóa (quyết định 51 ngày 23/12/2026)
+**And** Admin mở được Nhóm từ dòng đó để chuyển lại
+**And** khi Nhóm đã chuyển cho một Cán bộ phường không bị khóa, Nhóm rời Hàng chờ, trừ khi còn Ảnh bị gắn cờ chưa quyết định (Story 4.10)
+**And** ô mức của dòng theo quy tắc của Story 4.10 (quyết định 52)
+
 **Given** Admin sắp khóa một tài khoản `WARD_OFFICER` ở màn hình khóa tài khoản (Epic 1, Story 1.5)
 **When** màn hình gọi `GET /api/v1/admin/owner-officers` kèm tham số `userId` của tài khoản đó
 **Then** response trả đúng cán bộ đó, kể cả khi chưa bị khóa, kèm số Nhóm đang mở (Received, In Progress) cán bộ đang phụ trách
@@ -3345,7 +3379,7 @@ tôi muốn chuyển một Nhóm đang mở sang Cán bộ phường khác,
 **When** tìm cách chuyển Nhóm
 **Then** dưới `/officer` không có route chuyển quyền phụ trách, và gọi route dưới `/admin` nhận 403
 
-**Yêu cầu:** FR-18 (Admin chuyển lại quyền phụ trách; số Nhóm của Cán bộ phường bị khóa); NFR-4; AD-4, AD-7, AD-9, AD-10. Tầng cắt giảm: Cắt-6. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 4.3; Story 1.4 (tạo Cán bộ phường), Story 1.5 (khóa). Màn hình khóa tài khoản thuộc Epic 1 và dùng truy vấn đếm ở trên.
+**Yêu cầu:** FR-18 (Admin chuyển lại quyền phụ trách; số Nhóm của Cán bộ phường bị khóa), FR-13 (Nhóm có Cán bộ phụ trách bị khóa trong Hàng chờ); NFR-4; AD-4, AD-7, AD-9, AD-10; `chot-2026-10-29.md` quyết định 51 đến 53. Tầng cắt giảm: Cắt-6. Nếu Story 4.10 bị cắt cùng bước 2, story này làm phần chia khu theo trạng thái, huy hiệu menu và ô mức của Story 4.10. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 4.3; Story 1.4 (tạo Cán bộ phường), Story 1.5 (khóa). Màn hình khóa tài khoản thuộc Epic 1 và dùng truy vấn đếm ở trên.
 **Cần chốt:** Bước cắt 6 ở §10.3 ghi cắt "chuyển quyền phụ trách (FR-18)", trong khi FR-16 và NFR-4 dựa vào Cán bộ phụ trách. Story đang hiểu: chỉ story này bị cắt; phần ghi Cán bộ phụ trách khi tiếp nhận và phạm vi dòng của Cán bộ phường (Story 4.3) là lõi, không cắt. Nếu cắt story này, Nhóm của Cán bộ phường bị khóa không có cách chuyển trong hệ thống.
 
 ## Epic 5: Xử lý của Cán bộ phường
@@ -3466,7 +3500,7 @@ tôi muốn xem và lọc mọi Nhiệm vụ thuộc các Nhóm mình phụ trá
 **Given** một Nhóm do A phụ trách có nhiều Nhiệm vụ song song
 **When** A mở chi tiết Nhóm (`GET /api/v1/officer/groups/:id`)
 **Then** mỗi Nhiệm vụ của Nhóm là một dòng: Đơn vị, vai trò chủ trì hoặc phối hợp, Người nhận, trạng thái, Hạn chót
-**And** từ mỗi dòng A mở được `GET /api/v1/officer/tasks/:id`, gồm thêm thành viên Nhóm xử lý nếu có
+**And** từ mỗi dòng A mở được `GET /api/v1/officer/tasks/:id`
 
 **Given** một Nhiệm vụ thuộc Nhóm do Cán bộ phường B phụ trách
 **When** A gọi `GET /api/v1/officer/tasks/:id` với id đó
@@ -3536,7 +3570,7 @@ tôi muốn đổi Hạn chót của một Nhiệm vụ đang mở,
 **When** Cán bộ phường chọn Hạn chót mới ở tương lai và web gọi `POST /api/v1/officer/tasks/:id/change-deadline` với Hạn chót mới
 **Then** lệnh `changeDeadline` lưu Hạn chót mới; trạng thái Nhiệm vụ không đổi
 **And** có một sự kiện lịch sử phạm vi `CASE` ghi người thao tác, thời điểm, Hạn chót cũ và Hạn chót mới
-**And** Người nhận, và mọi thành viên Nhóm xử lý nếu có, mỗi người có đúng một dòng thông báo "Hạn chót đổi"
+**And** Người nhận có đúng một dòng thông báo "Hạn chót đổi"
 
 **Given** một Nhiệm vụ vừa được đổi Hạn chót
 **When** Cán bộ phường xem danh sách Nhiệm vụ của Story 5.3
@@ -3655,7 +3689,7 @@ tôi muốn trả lời Yêu cầu bổ sung bằng chữ và ảnh ngay trong M
 
 ## Epic 6: Phân công nhiệm vụ
 
-Cán bộ phường giao Nhiệm vụ có Hạn chót cho một Cán bộ phòng ban hoặc một Nhóm xử lý, giao lại khi Nhiệm vụ trước đã đóng, và thu hồi kèm lý do.
+Cán bộ phường giao Nhiệm vụ có Hạn chót cho một Cán bộ phòng ban, giao lại khi Nhiệm vụ trước đã đóng, và thu hồi kèm lý do.
 
 ### Story 6.1: Giao Nhiệm vụ cho một Cán bộ phòng ban
 
@@ -3748,7 +3782,6 @@ tôi muốn Hạn chót được điền sẵn theo Mức cuối và thấy mỗ
 **And** response chỉ chứa con số, không chứa nội dung Nhiệm vụ của Nhóm tôi không phụ trách
 
 **Yêu cầu:** FR-23; AD-2, AD-16; quyết định 15. Tầng: Lõi. Cần: Story 6.1; `core/calendar` và `core/settings` từ Epic 0 (Story 0.9); Story sửa setting của Epic 1 (cho tiêu chí giá trị setting đổi).
-**Cần chốt:** FR-23 nói "số Nhiệm vụ đang mở của mỗi người" nhưng không nêu có đếm Nhiệm vụ mà người đó là thành viên Nhóm xử lý (Story 6.6) không. Story đếm theo Người nhận; sau Story 6.6 đếm thêm Nhiệm vụ mà người đó là thành viên nếu được chốt như vậy.
 
 ### Story 6.3: Thu hồi Nhiệm vụ
 
@@ -3886,45 +3919,6 @@ tôi muốn giao một Nhiệm vụ mới sau khi Nhiệm vụ trước đã đ�
 
 **Yêu cầu:** FR-25; FR-33, FR-35; AD-7, AD-8. Tầng: Lõi. Cần: Story 6.1, 6.2, 6.3, 6.4; nhánh Declined kiểm được sau Story 7.7; nút "Giao lại" nằm trên dòng Nhiệm vụ ở chi tiết Nhóm (màn hình của FR-22, Epic 5). Không gồm: khóa giao lại khi Nhóm là Nhóm nguy hại (Epic 12).
 
-### Story 6.6: Giao Nhiệm vụ cho Nhóm xử lý
-
-Là Cán bộ phường,
-tôi muốn giao một Nhiệm vụ cho nhiều Cán bộ phòng ban của cùng một Đơn vị và chọn một Trưởng nhóm,
-để việc cần nhiều người vẫn có đúng một Người nhận chịu trách nhiệm.
-
-**Acceptance Criteria:**
-
-**Given** form giao Nhiệm vụ của Story 6.1 và một Đơn vị có từ hai Cán bộ phòng ban không bị khóa
-**When** tôi chọn giao cho Nhóm xử lý, chọn từ hai thành viên trở lên, chọn đúng một Trưởng nhóm, rồi giao
-**Then** `assignTask` tạo một Nhiệm vụ ở Assigned có Người nhận là Trưởng nhóm
-**And** mỗi thành viên, gồm cả Trưởng nhóm, có một dòng trong bảng `task_member`
-**And** bảng `task_member` được tạo bằng Flyway trong story này, nơi ghi duy nhất là `core/lifecycle`, có ràng buộc duy nhất trên cặp Nhiệm vụ và thành viên
-
-**Given** lệnh giao cho Nhóm xử lý vừa chạy xong
-**When** kiểm DB trong cùng giao dịch
-**Then** mỗi thành viên Nhóm xử lý có đúng một dòng thông báo loại "có Nhiệm vụ mới" (FR-33)
-**And** sự kiện lịch sử của lần giao ghi id mọi thành viên và id Trưởng nhóm
-
-**Given** một request giao cho Nhóm xử lý chỉ có một thành viên, không có Trưởng nhóm, có hơn một Trưởng nhóm, hoặc Trưởng nhóm không nằm trong danh sách thành viên
-**When** backend kiểm request
-**Then** backend trả 400 kèm `fields` và không tạo Nhiệm vụ
-
-**Given** một request giao cho Nhóm xử lý có một thành viên thuộc Đơn vị khác với Đơn vị của Nhiệm vụ, không có vai trò Cán bộ phòng ban, hoặc đang bị khóa
-**When** backend kiểm request
-**Then** backend trả 400 kèm `fields`
-**And** trên form, danh sách thành viên chỉ gồm cán bộ của Đơn vị đã chọn
-
-**Given** một Nhiệm vụ đã giao cho Nhóm xử lý, ở Assigned, Accepted hoặc Returned
-**When** tôi thu hồi Nhiệm vụ theo Story 6.3
-**Then** mỗi thành viên Nhóm xử lý nhận một dòng thông báo loại "Nhiệm vụ bị thu hồi"
-
-**Given** Nhóm phản ánh cần hai Đơn vị cùng xử lý
-**When** tôi giao
-**Then** tôi giao hai Nhiệm vụ song song, mỗi Nhiệm vụ một Đơn vị; một Nhóm xử lý không gồm người của hai Đơn vị
-**And** các quy tắc của Story 6.1 (trạng thái Nhóm, Mức cuối, Hạn chót, một Nhiệm vụ đang mở mỗi Đơn vị) áp dụng nguyên vẹn
-
-**Yêu cầu:** FR-24; FR-33, FR-35; AD-7, AD-8, AD-10. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Tầng cắt giảm: Cắt-4 (khi cắt chỉ còn giao cho một Cán bộ phòng ban; bỏ cùng Story 7.8). Cần: Story 6.1, Story 6.3. Quyền chỉ xem của thành viên không phải Trưởng nhóm trên app mobile viết ở Story 7.8.
-
 ## Epic 7: Nhận hoặc từ chối nhiệm vụ
 
 Cán bộ phòng ban xem Nhiệm vụ của mình trên app mobile, chấp nhận, hoặc từ chối kèm lý do. Cán bộ phường xét lý do từ chối.
@@ -3963,7 +3957,7 @@ tôi muốn xem danh sách các Nhiệm vụ mình là Người nhận ngay khi 
 **Then** app hiện trạng thái trống hoặc thông báo lỗi kèm nút thử lại, không hiện màn hình trắng
 **And** kéo xuống để tải lại danh sách được
 
-**Yêu cầu:** FR-42; AD-1, AD-2, AD-13; NFR-4, NFR-7. Tầng: Lõi. Cần: Story 6.1 (bảng `task`); Epic 1 (đăng nhập app mobile); vỏ app mobile từ Story 0.14. Không gồm: nhãn quá hạn và nhãn do tác vụ theo thời gian (Epic 11); Nhiệm vụ mà tôi chỉ là thành viên Nhóm xử lý (Story 7.8).
+**Yêu cầu:** FR-42; AD-1, AD-2, AD-13; NFR-4, NFR-7. Tầng: Lõi. Cần: Story 6.1 (bảng `task`); Epic 1 (đăng nhập app mobile); vỏ app mobile từ Story 0.14. Không gồm: nhãn quá hạn và nhãn do tác vụ theo thời gian (Epic 11).
 
 ### Story 7.2: Xem chi tiết Nhiệm vụ
 
@@ -3999,7 +3993,7 @@ tôi muốn mở chi tiết một Nhiệm vụ để xem ảnh, vị trí và y�
 **When** tôi gọi `GET /api/v1/assignee/tasks/:id`
 **Then** backend trả 404
 
-**Yêu cầu:** FR-42; AD-2, AD-14, AD-20; NFR-4. Tầng: Lõi. Cần: Story 7.1; Story 6.4 (vai trò chủ trì hoặc phối hợp); Story của FR-20 ở Epic 5 cho tiêu chí Xác minh hiện trường (FR-20 thuộc Cắt-6; khi cắt thì bỏ tiêu chí đó). Hai mục còn lại của chi tiết theo FR-42 viết ở story có dữ liệu: lý do các lần bị trả lại (Story 8.5); thành viên Nhóm xử lý (Story 7.8). Bản đồ viết ở Story 7.3, Mốc đã đọc ở Story 7.4. Không gồm: nút "Báo chất thải nguy hại" và màn hình On Hold (Epic 12).
+**Yêu cầu:** FR-42; AD-2, AD-14, AD-20; NFR-4. Tầng: Lõi. Cần: Story 7.1; Story 6.4 (vai trò chủ trì hoặc phối hợp); Story của FR-20 ở Epic 5 cho tiêu chí Xác minh hiện trường (FR-20 thuộc Cắt-6; khi cắt thì bỏ tiêu chí đó). Hai mục còn lại của chi tiết theo FR-42 viết ở story có dữ liệu: lý do các lần bị trả lại (Story 8.5); Người đi cùng của lần nộp gần nhất (Story 8.8). Bản đồ viết ở Story 7.3, Mốc đã đọc ở Story 7.4. Không gồm: nút "Báo chất thải nguy hại" và màn hình On Hold (Epic 12).
 **Cần chốt:** (1) AD-2 ghi "nội dung Nhóm chỉ có khi Nhiệm vụ còn mở" là giả định của kiến trúc; FR-42 và NFR-4 không nêu giới hạn này. Story theo AD-2: Nhiệm vụ đã đóng (kể cả Approved) không còn trả ảnh, mô tả, vị trí. (2) FR-42 liệt kê "vị trí, mô tả, Loại phản ánh" ở số ít trong khi Nhóm có thể có nhiều Phản ánh. Story hiển thị theo từng Phản ánh của Nhóm, Phản ánh đại diện đứng đầu.
 
 ### Story 7.3: Xem vị trí Nhiệm vụ trên bản đồ
@@ -4178,42 +4172,9 @@ tôi muốn xem lý do từ chối của một Nhiệm vụ rồi chấp nhận 
 
 **Yêu cầu:** FR-28; FR-32, FR-33, FR-35; AD-2, AD-4, AD-7, AD-9, AD-10; PRD §4.1 (Declined sang Accepted; Declined đóng). Thêm vào `task` cột kết quả xét và thời điểm xét; cột "đang mở" do lifecycle cập nhật theo đó. Tầng: Lõi. Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 7.6; Story 6.5 (bước giao lại). Không gồm: khóa "không chấp nhận" khi Nhóm là Nhóm nguy hại (Epic 12). Trường hợp chấp nhận lý do làm Nhóm sang Completed viết ở Story 8.6.
 
-### Story 7.8: Thành viên Nhóm xử lý xem Nhiệm vụ ở chế độ chỉ xem
-
-Là thành viên Nhóm xử lý không phải Trưởng nhóm,
-tôi muốn xem Nhiệm vụ của nhóm mình trên app mobile,
-để tôi nắm việc mà không thao tác thay Trưởng nhóm.
-
-**Acceptance Criteria:**
-
-**Given** một Nhiệm vụ giao cho Nhóm xử lý mà tôi là thành viên, không phải Trưởng nhóm
-**When** tôi mở danh sách và chi tiết Nhiệm vụ trên app mobile
-**Then** Nhiệm vụ có trong `GET /api/v1/assignee/tasks` của tôi, và `GET /api/v1/assignee/tasks/:id` trả cùng nội dung như của Người nhận
-**And** chi tiết hiện danh sách thành viên Nhóm xử lý, có đánh dấu Trưởng nhóm
-**And** màn hình không có nút chấp nhận hay từ chối
-
-**Given** tôi là thành viên không phải Trưởng nhóm và `task.readAt` còn trống
-**When** app gọi `POST /api/v1/assignee/tasks/:id/read` khi tôi mở chi tiết
-**Then** backend trả thành công nhưng `task.readAt` vẫn trống và không có sự kiện lịch sử
-**And** khi Trưởng nhóm mở chi tiết thì `task.readAt` được ghi như Story 7.4
-
-**Given** tôi là thành viên không phải Trưởng nhóm của một Nhiệm vụ ở Assigned
-**When** tôi gọi `POST /api/v1/assignee/tasks/:id/accept` hoặc `POST /api/v1/assignee/tasks/:id/decline`
-**Then** backend trả 403 và Nhiệm vụ giữ Assigned
-
-**Given** Trưởng nhóm đã từ chối Nhiệm vụ và Cán bộ phường xét lý do theo Story 7.7
-**When** lệnh `reviewDecline` chạy xong
-**Then** mỗi thành viên Nhóm xử lý nhận đúng một dòng thông báo loại "kết quả xét lý do từ chối" (FR-33)
-
-**Given** một Nhiệm vụ của Nhóm xử lý mà tôi không phải thành viên
-**When** tôi gọi `GET /api/v1/assignee/tasks/:id`
-**Then** backend trả 404, kể cả khi tôi cùng Đơn vị xử lý với nhóm đó
-
-**Yêu cầu:** FR-42 (phần thành viên Nhóm xử lý), FR-24, FR-33, FR-62; AD-2, AD-20. Tầng: FR-42 thuộc Lõi, nhưng story này chỉ có nghĩa khi có FR-24 (Cắt-4); bỏ cùng Story 6.6 khi cắt bước 4. Cần: Story 6.6, Story 7.2, 7.4, 7.5, 7.6, 7.7. Không gồm: nút "Báo chất thải nguy hại" cho mọi thành viên (Epic 12).
-
 ## Epic 8: Nghiệm thu
 
-Cán bộ phòng ban nộp Minh chứng bằng ảnh chụp trực tiếp tại hiện trường. Cán bộ phường so ảnh trước và ảnh sau, ghi Kiểm tra hiện trường, rồi duyệt hoặc trả lại. Khi mọi Nhiệm vụ xong, Nhóm sang Completed.
+Cán bộ phòng ban nộp Minh chứng bằng ảnh chụp trực tiếp tại hiện trường, và ghi Người đi cùng nếu có. Cán bộ phường so ảnh trước và ảnh sau, ghi Kiểm tra hiện trường, rồi duyệt hoặc trả lại. Khi mọi Nhiệm vụ xong, Nhóm sang Completed.
 
 ### Story 8.1: Nộp Minh chứng bằng ảnh chụp trực tiếp
 
@@ -4264,9 +4225,8 @@ tôi muốn chụp ảnh sau xử lý ngay trong app và nộp làm Minh chứng
 **Given** id của một Nhiệm vụ mà tôi không phải Người nhận
 **When** tôi gọi lệnh nộp Minh chứng
 **Then** backend trả 404
-**And** nếu tôi là thành viên Nhóm xử lý nhưng không phải Trưởng nhóm (khi có Story 6.6) thì backend trả 403
 
-**Yêu cầu:** FR-29; FR-34, FR-35, FR-62 (Mốc đã xử lý); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (nén 2 MB); A4. Tầng: Lõi. Cần: Story 7.5 (Nhiệm vụ ở Accepted) và màn hình chi tiết của Story 7.2; `Idempotency-Key` từ Story 0.8; vỏ app mobile và camera từ Story 0.14; `/uploads`, `/files` và bảng `image` (đã có cột nguồn, thời điểm chụp, tọa độ) từ Story 0.10; nhánh Returned kiểm được sau story trả lại Nhiệm vụ của epic này. Loại thông báo "Minh chứng được nộp" (`EVIDENCE_SUBMITTED`) thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Không gồm: chặn nộp khi Nhiệm vụ ở On Hold (Epic 12).
+**Yêu cầu:** FR-29; FR-34, FR-35, FR-62 (Mốc đã xử lý); AD-7, AD-9, AD-10, AD-14, AD-19, AD-20, AD-25; NFR-10 (nén 2 MB); A4. Tầng: Lõi. Cần: Story 7.5 (Nhiệm vụ ở Accepted) và màn hình chi tiết của Story 7.2; `Idempotency-Key` từ Story 0.8; vỏ app mobile và camera từ Story 0.14; `/uploads`, `/files` và bảng `image` (đã có cột nguồn, thời điểm chụp, tọa độ) từ Story 0.10; nhánh Returned kiểm được sau story trả lại Nhiệm vụ của epic này. Loại thông báo "Minh chứng được nộp" (`EVIDENCE_SUBMITTED`) thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Không gồm: chặn nộp khi Nhiệm vụ ở On Hold (Epic 12); chọn Người đi cùng (Story 8.8).
 
 ### Story 8.2: Giữ bản nháp Minh chứng và nộp lại khi mất mạng
 
@@ -4405,7 +4365,6 @@ tôi muốn trả lại một Nhiệm vụ chưa đạt kèm lý do,
 **When** kiểm DB trong cùng giao dịch
 **Then** có một sự kiện lịch sử phạm vi `CASE` ghi Nhiệm vụ từ Submitted sang Returned, tác nhân là Cán bộ phường; payload không chứa câu chữ của lý do
 **And** Người nhận có đúng một dòng thông báo loại "Nhiệm vụ bị trả lại", trỏ tới Nhiệm vụ; lý do được đọc lúc hiển thị (FR-33)
-**And** khi Nhiệm vụ giao cho Nhóm xử lý (Story 6.6), mỗi thành viên nhận một dòng thông báo cùng loại
 
 **Given** một request trả lại không có lý do hoặc lý do chỉ gồm khoảng trắng
 **When** backend kiểm request
@@ -4525,9 +4484,48 @@ tôi muốn ghi ghi chú và ảnh Kiểm tra hiện trường ngay khi duyệt 
 **Yêu cầu:** FR-30; AD-2, AD-14, AD-25; NFR-7 (dùng được trên trình duyệt điện thoại, `capture`), NFR-10 (nén 2 MB); quyết định 19. Tầng: Lõi. Thêm vào `evidence` cột ghi chú Kiểm tra hiện trường, và bảng nối `evidence_check_image` (dòng `evidence`, ảnh, thứ tự) để gắn ảnh Kiểm tra hiện trường; ảnh dùng bảng `image` từ Story 0.10. Cần: Story 8.4, Story 8.5.
 **Cần chốt:** (1) FR-30 không nêu ảnh Kiểm tra hiện trường có bắt buộc kèm vị trí không (khác FR-52 và FR-55 ghi rõ "có thời điểm và vị trí"). Story lưu vị trí khi trình duyệt cho, không chặn khi thiếu. (2) FR-42 không liệt kê kết quả Kiểm tra hiện trường trong chi tiết Nhiệm vụ của Cán bộ phòng ban, chỉ có lý do trả lại. Story không trả kết quả Kiểm tra hiện trường cho app mobile.
 
+### Story 8.8: Ghi Người đi cùng khi nộp Minh chứng
+
+Là Người nhận,
+tôi muốn ghi đồng nghiệp đã ra hiện trường cùng tôi khi nộp Minh chứng,
+để Cán bộ phường biết ai đã có mặt, và người đó được báo nếu Nhiệm vụ chuyển On Hold.
+
+**Acceptance Criteria:**
+
+**Given** form nộp Minh chứng của Story 8.1
+**When** tôi mở mục "Người đi cùng"
+**Then** danh sách chỉ gồm Cán bộ phòng ban cùng Đơn vị với Nhiệm vụ, không bị khóa, trừ chính tôi
+**And** mục này không bắt buộc; chọn được nhiều người
+
+**Given** tôi chọn n người (n ≥ 0) rồi nộp
+**When** app gọi `POST /api/v1/assignee/tasks/:id/evidence` kèm `companionIds`
+**Then** trong cùng giao dịch của Story 8.1, `modules/acceptance` ghi mỗi người một dòng `evidence_companion` gắn với dòng `evidence` mới
+**And** bảng `evidence_companion` được tạo bằng Flyway trong story này; nơi ghi duy nhất là `modules/acceptance`; khóa duy nhất trên cặp (Minh chứng, người)
+**And** sự kiện lịch sử của lần nộp ghi id các Người đi cùng; Người đi cùng không nhận thông báo nào
+
+**Given** `companionIds` có người khác Đơn vị, không phải Cán bộ phòng ban, đang bị khóa, bị trùng, hoặc là chính tôi
+**When** backend kiểm
+**Then** trả 400 kèm `fields` và không ghi gì
+
+**Given** Nhiệm vụ bị trả lại, rồi được nộp lại với danh sách khác
+**Then** lần nộp mới có danh sách riêng; danh sách của lần trước vẫn giữ trong lịch sử
+
+**Given** Nhiệm vụ đã có Minh chứng
+**When** Cán bộ phường mở chi tiết Nhiệm vụ trên web (Story 5.3) hoặc màn Nghiệm thu (Story 8.3), hoặc Người nhận mở chi tiết trên app (Story 7.2)
+**Then** thấy Người đi cùng của lần nộp gần nhất; không có ai thì không hiện mục này
+
+**Given** tôi chỉ là Người đi cùng của một Nhiệm vụ
+**When** gọi `GET /api/v1/assignee/tasks` hoặc `GET /api/v1/assignee/tasks/:id`
+**Then** Nhiệm vụ không có trong danh sách; gọi chi tiết thì nhận 404
+
+**Given** app gửi lại cùng `Idempotency-Key`
+**Then** không có dòng `evidence_companion` thứ hai
+
+**Yêu cầu:** FR-24; FR-29, FR-35, FR-42; NFR-4; AD-19, AD-25. Tầng: Cắt-4 (khi cắt thì form nộp không có mục Người đi cùng). Cần: Story 8.1, 8.3, 5.3, 7.2. Không gồm: thông báo On Hold cho Người đi cùng (Story 12.9).
+
 ## Epic 9: Theo dõi và thông báo
 
-Người dân xem tiến độ phản ánh của mình, đọc thông báo trong Mini App và đánh giá kết quả. Cán bộ phòng ban và Cán bộ phường nhận thông báo theo sự kiện. Lãnh đạo xem mọi Nhóm và Nhiệm vụ của phường, chỉ xem, và biết Người nhận đã đọc, đã xử lý, đã trả lời công dân hay chưa. Mọi thay đổi đều có lịch sử.
+Người dân xem tiến độ phản ánh của mình, đọc thông báo trong Mini App và đánh giá kết quả. Cán bộ phòng ban và Cán bộ phường nhận thông báo theo sự kiện. Lãnh đạo xem mọi Nhóm và Nhiệm vụ của phường, chỉ xem, và biết Người nhận đã đọc, đã xử lý, đã trả lời công dân hay chưa, và đã báo Công ty môi trường lúc nào. Mọi thay đổi đều có lịch sử.
 
 Epic này làm theo hai nửa. Story 9.1 đến 9.3 là phần Người dân, chỉ cần Epic 0 và Epic 2, làm ở đợt 3. Story 9.4 trở đi cần các epic nghiệp vụ, ghi ở dòng "Yêu cầu" của từng story; Story 9.4 làm ở đợt 5. Việc chèn dòng thông báo và ghi sự kiện lịch sử nằm trong story của từng lệnh ở epic khác. Epic này giữ danh mục loại thông báo, câu chữ, các màn hình, tác vụ đẩy, màn hình lịch sử và màn hình của Lãnh đạo.
 
@@ -4739,7 +4737,7 @@ tôi muốn xem lại mọi thông báo về Nhiệm vụ trong app mobile, th�
 
 **Acceptance Criteria:**
 
-**Given** một Cán bộ phòng ban là Người nhận của một Nhiệm vụ và là thành viên Nhóm xử lý của một Nhiệm vụ khác
+**Given** một Cán bộ phòng ban là Người nhận của hai Nhiệm vụ
 **When** mở màn hình "Thông báo" trên app mobile (`GET /assignee/notifications`)
 **Then** danh sách hiện thông báo của cả hai Nhiệm vụ, mới nhất đứng trước, mỗi mục có tiêu đề, nội dung dựng theo Story 9.1, thời điểm và dấu đã đọc hay chưa
 **And** danh sách trả `PageResult`
@@ -4747,7 +4745,7 @@ tôi muốn xem lại mọi thông báo về Nhiệm vụ trong app mobile, th�
 **Given** các thông báo `TASK_RETURNED`, `TASK_CANCELLED` và `TASK_DECLINE_REVIEWED`
 **When** xem danh sách
 **Then** mục bị trả lại và mục bị thu hồi kèm lý do đọc từ Nhiệm vụ; mục kết quả xét nêu lý do từ chối được chấp nhận hay không
-**And** `TASK_ON_HOLD` ghi dừng xử lý, không tiếp xúc chất thải, rời hiện trường
+**And** `TASK_ON_HOLD` ghi dừng xử lý, không tiếp xúc chất thải, rời hiện trường; nếu Nhiệm vụ thuộc Lĩnh vực thí điểm, thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" (câu này thuộc Lõi, không cần số điện thoại; Story 9.15 thêm số)
 **And** các loại còn lại cho Cán bộ phòng ban (`TASK_ASSIGNED`, `TASK_DUE_SOON`, `TASK_DEADLINE_CHANGED`, `TASK_UNREAD_REMINDER`, `TASK_RESUMED`) có tiêu đề và nội dung ở tiền tố `/assignee`
 
 **Given** có thông báo chưa đọc
@@ -4870,7 +4868,7 @@ tôi muốn thấy thông báo về các Nhóm mình phụ trách trên web, kè
 **Then** web không hiện biểu tượng thông báo
 **And** test liệt kê route xác nhận không có route thông báo nào dưới `/admin`
 
-**Yêu cầu:** FR-34 (câu chữ của `/officer`); NFR-6; AD-2 (quy tắc 2), AD-3 (quy tắc 4), AD-10 (quy tắc 7). Cần: Story 9.1, Epic 4 (chuyển Nhóm), Epic 6, Epic 7 (từ chối Nhiệm vụ); Epic 11 cho `TASK_OVERDUE`; Epic 12 cho `EXTERNAL_TASK_OVERDUE`; Story sửa setting của Epic 1 (chu kỳ làm mới). Số Nhóm trong Hàng chờ ở menu Admin thuộc Story 4.1. Cảnh báo đỏ thuộc Epic 12.
+**Yêu cầu:** FR-34 (câu chữ của `/officer`); NFR-6; AD-2 (quy tắc 2), AD-3 (quy tắc 4), AD-10 (quy tắc 7). Cần: Story 9.1, Epic 4 (chuyển Nhóm), Epic 6, Epic 7 (từ chối Nhiệm vụ); Epic 11 cho `TASK_OVERDUE`; Epic 12 cho `EXTERNAL_TASK_OVERDUE`; Story sửa setting của Epic 1 (chu kỳ làm mới). Số Nhóm ở Submitted trong Hàng chờ ở menu Admin thuộc Story 4.1 (quyết định 53). Cảnh báo đỏ thuộc Epic 12.
 **Cần chốt:** FR-34 ghi thông báo Nhiệm vụ bị từ chối và Nhiệm vụ quá hạn "hiển thị cho đến khi được xử lý" nhưng không định nghĩa "được xử lý". Story đang hiểu theo AD-10: mục còn hiện chừng nào Nhiệm vụ còn ở Declined chưa xét, hoặc còn là Nhiệm vụ quá hạn.
 
 ### Story 9.9: Xem lịch sử của Nhóm phản ánh
@@ -5088,9 +5086,10 @@ tôi muốn một bộ test xác nhận mỗi sự kiện ở FR-32, FR-33 và F
 **Then** lần lượt: chỉ Người gửi của Phản ánh đó có `SUPPLEMENT_REQUESTED`; mọi Người gửi có `HAZARD_ADVISORY`; Người gửi của Phản ánh được gộp có `HAZARD_ADVISORY`; những Người gửi đã được cảnh báo có `HAZARD_ADVISORY_RETRACTED`
 **And** không Người gửi nào có dòng mới khi Cờ ở Chờ xác nhận hoặc khi Cờ Chờ xác nhận bị gỡ
 
-**Given** một Nhiệm vụ giao cho Nhóm xử lý gồm Trưởng nhóm và hai thành viên
+**Given** một Nhiệm vụ có Người nhận, và lần nộp Minh chứng gần nhất ghi hai Người đi cùng (Story 8.8)
 **When** chạy `assignTask`, `reviewDecline` (cả hai kết quả), `returnTask`, `changeDeadline`, `cancelTask`, nhắc sắp quá hạn, chuyển On Hold, trở lại sau khi Cờ bị gỡ
-**Then** Người nhận và từng thành viên có đúng một dòng loại tương ứng cho mỗi lệnh: `TASK_ASSIGNED`, `TASK_DECLINE_REVIEWED`, `TASK_RETURNED`, `TASK_DEADLINE_CHANGED`, `TASK_CANCELLED`, `TASK_DUE_SOON`, `TASK_ON_HOLD`, `TASK_RESUMED`
+**Then** Người nhận có đúng một dòng loại tương ứng cho mỗi lệnh: `TASK_ASSIGNED`, `TASK_DECLINE_REVIEWED`, `TASK_RETURNED`, `TASK_DEADLINE_CHANGED`, `TASK_CANCELLED`, `TASK_DUE_SOON`, `TASK_ON_HOLD`, `TASK_RESUMED`
+**And** mỗi Người đi cùng chỉ có `TASK_ON_HOLD_COMPANION`, một dòng khi Nhiệm vụ chuyển On Hold; không có dòng loại nào khác
 **And** nhắc chưa đọc chỉ chèn `TASK_UNREAD_REMINDER` cho Người nhận
 **And** Nhiệm vụ bị thu hồi tự động khi xác nhận Cờ cũng chèn `TASK_CANCELLED`
 
@@ -5154,6 +5153,74 @@ tôi muốn chấm kết quả xử lý phản ánh của mình từ 1 đến 5 
 **And** Cán bộ phường không phụ trách Nhóm đó nhận 404
 
 **Yêu cầu:** FR-45; AD-2, AD-8, AD-25 (dùng `assertGroupState`). Tầng cắt giảm: Cắt-5. Cần: Story 9.2, Epic 8 (Completed), Epic 5 (chi tiết Nhóm của Cán bộ phường). Tạo bảng `rating` (id Phản ánh duy nhất, số sao, thời điểm); bảng do `modules/tracking` ghi. Điểm trung bình ở thống kê thuộc Epic 10 (FR-37).
+
+### Story 9.15: Gọi Công ty môi trường và ghi Mốc đã báo trên app mobile
+
+Là Người nhận của một Nhiệm vụ dọn rác,
+tôi muốn gọi Công ty môi trường ngay từ app và ghi lại lúc đã báo,
+để Admin theo dõi được tiến độ mà tôi không phải tự ghi giờ.
+
+**Acceptance Criteria:**
+
+**Given** enum của `core/settings`
+**Then** có khóa `ENV_COMPANY_PHONE` kiểu số điện thoại, mặc định trống; Admin sửa ở màn hình của Story 1.13
+**And** phép chiếu `/config` cho `TASK_ASSIGNEE` có số này, hoặc `null` khi trống
+
+**Given** Nhiệm vụ của tôi ở Accepted hoặc Returned, thuộc Nhóm có Lĩnh vực thí điểm, và cấu hình đã có số
+**When** tôi mở chi tiết trên app
+**Then** có nút "Gọi Công ty môi trường"; bấm nút thì app mở màn hình quay số qua `tel:`
+**And** app không xin quyền gọi điện và không gọi backend
+
+**Given** tôi vừa bấm gọi
+**When** app trở lại tiền cảnh
+**Then** app hỏi "Đã báo được chưa?"
+**And** chọn "Đã báo": app mở form ghi mốc, kênh "gọi điện" điền sẵn
+**And** chọn "Chưa": app đóng hộp thoại, không ghi gì
+
+**Given** Nhiệm vụ như trên, kể cả khi cấu hình chưa có số
+**When** tôi bấm "Ghi đã báo", chọn kênh (gọi điện, trực tiếp, văn bản), có thể thêm ghi chú, rồi lưu
+**Then** app gọi `POST /api/v1/assignee/tasks/:id/env-company-notices`
+**And** `modules/tracking` ghi một dòng `env_company_notice`: thời điểm lấy theo giờ server, kênh, ghi chú, người ghi
+**And** có một sự kiện lịch sử; không ai nhận thông báo
+
+**Given** Nhiệm vụ đã có một lần ghi
+**When** tôi ghi thêm
+**Then** có thêm một dòng mới; chi tiết trên app hiện lần gần nhất; không có route nào sửa hay xóa
+
+**Given** Nhiệm vụ không ở Accepted hoặc Returned
+**When** gọi lệnh
+**Then** backend trả 409 `INVALID_STATE`; app không hiện hai nút
+**And** Nhiệm vụ thuộc Lĩnh vực khác thì backend trả 409 `NOT_APPLICABLE`
+**And** người gọi không phải Người nhận (kể cả Người đi cùng) thì nhận 404
+**And** kênh sai hoặc ghi chú quá dài thì nhận 400 kèm `fields`
+
+**Given** cấu hình có số và Nhiệm vụ thuộc Lĩnh vực thí điểm
+**When** hệ thống dựng nội dung `TASK_ON_HOLD` (Story 9.6)
+**Then** câu "Gọi ngay cho đơn vị đang dọn để dừng lại" có kèm số đó
+
+**Yêu cầu:** FR-64; FR-33, FR-35, FR-62; NFR-4; AD-2, AD-16, AD-20, AD-25 (dùng `assertTaskState`). Tầng: Cắt-4. Cần: Story 1.13, 7.2, 7.5, 8.5. Không gồm: hiển thị trên web (Story 9.16); nút gọi trên dải đỏ On Hold (Story 12.10).
+
+### Story 9.16: Xem Mốc đã báo Công ty môi trường trên web
+
+Là Admin, Cán bộ phường hoặc Lãnh đạo,
+tôi muốn thấy Người nhận đã báo Công ty môi trường lúc nào,
+để theo dõi tiến độ dọn rác mà không phải gọi hỏi.
+
+**Acceptance Criteria:**
+
+**Given** một Nhiệm vụ có Người nhận, thuộc Nhóm có Lĩnh vực thí điểm
+**When** xem danh sách Nhiệm vụ và chi tiết Nhóm trên web (Story 9.10)
+**Then** cạnh Mốc đã đọc và Mốc đã xử lý có mục "Đã báo Công ty môi trường", ghi thời điểm, kênh và ghi chú của lần gần nhất
+**And** chưa có lần nào thì mục hiện "—"
+
+**Given** một Nhiệm vụ thuộc Lĩnh vực khác, hoặc là Nhiệm vụ phối hợp ngoài hệ thống
+**Then** không có mục này
+
+**Given** các route `/officer/tasks`, `/admin/tasks` và route của Lãnh đạo
+**Then** mục này dùng cùng phạm vi xem như Story 9.10 và 9.11
+**And** không có bộ lọc theo mục này, không có nút sửa; mọi lần ghi đều có trong lịch sử (Story 9.9)
+
+**Yêu cầu:** FR-64, FR-62; NFR-4; AD-2, AD-20. Tầng: Cắt-4. Cần: Story 9.10, 9.11, 9.15.
 
 ## Epic 10: Bản đồ điểm nóng, dashboard và thống kê
 
@@ -5320,7 +5387,12 @@ tôi muốn xem số phản ánh theo loại, trạng thái, mức ưu tiên, Kh
 **When** xem dashboard
 **Then** có điểm đánh giá trung bình theo Loại phản ánh và theo Khu vực, kèm số lượt đánh giá
 
-**Yêu cầu:** FR-37 (nhóm số liệu theo phản ánh); NFR-4; AD-2 (quy tắc 8, 9), AD-3, AD-9, AD-15, AD-17. Tầng cắt giảm: Cắt-3. Cần: Epic 4, Epic 5 (Mức cuối), Epic 8 (Completed); Epic 12 cho Nhóm Closed; Story 9.14 cho điểm đánh giá (bỏ tiêu chí đó nếu cắt bước 5).
+**Given** một tài khoản `ADMIN` đăng nhập web sau khi story này xong
+**When** web mở trang đầu theo vai trò (Story 1.3)
+**Then** trang đầu của Admin là Tổng quan, thay cho Hàng chờ mà Story 4.1 đặt (quyết định 54 ngày 23/12/2026)
+**And** mục Hàng chờ vẫn ở menu, kèm số Nhóm ở Submitted (quyết định 55)
+
+**Yêu cầu:** FR-37 (nhóm số liệu theo phản ánh); NFR-4; AD-2 (quy tắc 8, 9), AD-3, AD-9, AD-15, AD-17; `chot-2026-10-29.md` quyết định 54. Tầng cắt giảm: Cắt-3; nếu cắt bước 3, trang đầu của Admin vẫn là Hàng chờ. Cần: Epic 4, Epic 5 (Mức cuối), Epic 8 (Completed); Epic 12 cho Nhóm Closed; Story 9.14 cho điểm đánh giá (bỏ tiêu chí đó nếu cắt bước 5).
 **Cần chốt:** PRD chưa nêu bốn điểm. (1) "Mức ưu tiên" trong thống kê là Mức cuối hay Mức gợi ý; story dùng Mức cuối, Nhóm chưa có Mức cuối vào nhóm "chưa đặt". (2) Khoảng thời gian lọc theo mốc nào; story lọc theo thời điểm gửi của Phản ánh. (3) Thời gian xử lý hiện trung bình hay trung vị; story hiện trung vị. (4) Nhóm có nhiều Loại phản ánh thì đếm Nhóm Closed theo loại nào; story dùng loại của Phản ánh đại diện.
 
 ### Story 10.5: Xem số liệu theo Nhiệm vụ và Đơn vị xử lý
@@ -5399,7 +5471,7 @@ tôi muốn xem số Cờ nguy hại theo nguồn và kết quả, cùng thời 
 
 **Given** các Cờ nguy hại trong khoảng thời gian đã chọn
 **When** xem dashboard
-**Then** có số Cờ theo từng nguồn: AI Module; Cán bộ phòng ban (gồm Người nhận và thành viên Nhóm xử lý); Cán bộ phường; gộp nhóm
+**Then** có số Cờ theo từng nguồn: AI Module; Cán bộ phòng ban (Người nhận); Cán bộ phường; gộp nhóm
 **And** có số Cờ theo kết quả: xác nhận, gỡ
 
 **Given** một Cờ được gắn, gỡ, rồi gắn lại do có nguồn mới
@@ -5495,7 +5567,7 @@ Mọi tác vụ trong epic này dùng khung `jobs/` của Story 0.11: quét tr�
 
 ### Story 11.1: Nhắc Nhiệm vụ sắp quá hạn
 
-Là Người nhận hoặc thành viên Nhóm xử lý,
+Là Người nhận,
 tôi muốn được nhắc khi Nhiệm vụ còn 24 giờ đến Hạn chót,
 để tôi kịp xử lý trước khi quá hạn.
 
@@ -5504,7 +5576,7 @@ tôi muốn được nhắc khi Nhiệm vụ còn 24 giờ đến Hạn chót,
 **Given** một Nhiệm vụ ở Accepted của Đơn vị trong hệ thống, còn 23 giờ đến Hạn chót và chưa được nhắc cho Hạn chót này
 **When** tác vụ "nhắc sắp quá hạn" chạy
 **Then** tác vụ gọi lệnh `markReminderSent` (loại sắp quá hạn) trong một giao dịch riêng cho Nhiệm vụ đó
-**And** lệnh ghi giá trị Hạn chót đã nhắc lên Nhiệm vụ, chèn một dòng `TASK_DUE_SOON` cho Người nhận và cho từng thành viên Nhóm xử lý, và ghi một sự kiện lịch sử với tác nhân `SYSTEM`
+**And** lệnh ghi giá trị Hạn chót đã nhắc lên Nhiệm vụ, chèn một dòng `TASK_DUE_SOON` chỉ cho Người nhận, và ghi một sự kiện lịch sử với tác nhân `SYSTEM`
 **And** thông báo được tác vụ đẩy gửi qua FCM và có trong danh sách thông báo của app mobile
 
 **Given** Nhiệm vụ đã được nhắc cho Hạn chót hiện tại
@@ -5594,7 +5666,7 @@ tôi muốn được nhắc khi một Nhiệm vụ đã giao quá Hạn đọc m
 **When** tác vụ "nhắc Nhiệm vụ chưa đọc" chạy
 **Then** tác vụ gọi `markReminderSent` (loại chưa đọc) trong một giao dịch riêng
 **And** lệnh ghi thời điểm đã nhắc chưa đọc lên Nhiệm vụ, chèn một dòng `TASK_UNREAD_REMINDER` chỉ cho Người nhận, và ghi một sự kiện lịch sử với tác nhân `SYSTEM`
-**And** thành viên Nhóm xử lý và Cán bộ phụ trách không nhận thông báo nào
+**And** Cán bộ phụ trách không nhận thông báo nào
 **And** thông báo được đẩy qua FCM và có trong danh sách thông báo của app mobile
 
 **Given** Hạn đọc mặc định 4 giờ, đặt trong setting
@@ -5945,13 +6017,13 @@ tôi muốn giao Nhiệm vụ cho Đơn vị ở chế độ phối hợp ngoài
 
 **Given** một Nhóm ở Received hoặc In Progress tôi phụ trách, đã có Mức cuối, và Đơn vị `EXTERNAL` (mặc định Công an phường) chưa có Nhiệm vụ đang mở trong Nhóm
 **When** tôi giao Nhiệm vụ cho Đơn vị đó trên web (`assignTask`)
-**Then** Nhiệm vụ ở Assigned, không có Người nhận, không có thành viên Nhóm xử lý, không là Đơn vị chủ trì
+**Then** Nhiệm vụ ở Assigned, không có Người nhận, không là Đơn vị chủ trì
 **And** chế độ `EXTERNAL` của Đơn vị được chép vào Nhiệm vụ lúc tạo
 **And** Hạn chót điền sẵn như FR-23: 10 ngày làm việc kể từ lúc giao, hoặc 1 ngày làm việc nếu Mức cuối là Cao; hai mốc đặt trong setting; tính bằng `core/calendar`; sửa được
 **And** không có dòng thông báo nào được chèn; lệnh ghi một sự kiện lịch sử
 
 **Given** lệnh giao cho Đơn vị `EXTERNAL`
-**When** request có Người nhận, có thành viên Nhóm xử lý, hoặc đặt Nhiệm vụ làm chủ trì
+**When** request có Người nhận, hoặc đặt Nhiệm vụ làm chủ trì
 **Then** backend trả 400 và không tạo Nhiệm vụ
 **And** thiếu Hạn chót hoặc Hạn chót ở quá khứ trả 400
 **And** Đơn vị đã có một Nhiệm vụ đang mở trong Nhóm trả 409 với mã `ALREADY_EXISTS`
@@ -6042,7 +6114,7 @@ tôi muốn xem Gợi ý phân luồng của Nhóm, bỏ hoặc thêm đơn vị
 
 **Given** tôi đã chọn xong các đơn vị
 **When** tôi bấm giao
-**Then** web mở bước giao Nhiệm vụ lần lượt cho từng đơn vị đã chọn, điền sẵn Đơn vị và vai trò chủ trì hoặc phối hợp: bước của FR-23 hoặc FR-24 cho Đơn vị `IN_SYSTEM`, bước của Story 12.4 cho Đơn vị `EXTERNAL`
+**Then** web mở bước giao Nhiệm vụ lần lượt cho từng đơn vị đã chọn, điền sẵn Đơn vị và vai trò chủ trì hoặc phối hợp: bước của FR-23 cho Đơn vị `IN_SYSTEM`, bước của Story 12.4 cho Đơn vị `EXTERNAL`
 **And** mỗi Nhiệm vụ được tạo bằng một lời gọi `assignTask` riêng; bỏ qua hoặc lỗi ở một đơn vị không hủy Nhiệm vụ đã tạo cho đơn vị khác
 
 **Given** các Nhiệm vụ đã được tạo cho Nhóm
@@ -6060,7 +6132,7 @@ tôi muốn xem Gợi ý phân luồng của Nhóm, bỏ hoặc thêm đơn vị
 **Then** thấy cùng nội dung, không có nút bỏ, thêm, đổi chủ trì hay giao
 **And** Cán bộ phường không phụ trách Nhóm gọi GET chi tiết Nhóm nhận 404
 
-**Yêu cầu:** FR-58, FR-23, FR-24, FR-59, FR-35, FR-38 (SM-R6); AD-18. Cần: Story 12.3, Story 12.4; Epic 5 (chi tiết Nhóm); Epic 6 (bước giao Nhiệm vụ, `assignTask`).
+**Yêu cầu:** FR-58, FR-23, FR-59, FR-35, FR-38 (SM-R6); AD-18. Cần: Story 12.3, Story 12.4; Epic 5 (chi tiết Nhóm); Epic 6 (bước giao Nhiệm vụ, `assignTask`).
 **Cần chốt:** FR-58 ghi "Gợi ý và danh sách đơn vị cuối cùng lưu riêng"; AD-18 ghi danh sách cuối không lưu riêng mà là tập Đơn vị của các Nhiệm vụ đã tạo. Story theo cách hiểu: lưu riêng nghĩa là không ghi đè nhau, và không thêm bảng cho lần bấm giao. Nếu phải lưu danh sách tại lúc bấm giao (kể cả đơn vị bị bỏ) thì cần thêm một lệnh ghi.
 
 ### Story 12.7: Cán bộ phụ trách sửa Loại phản ánh
@@ -6150,7 +6222,7 @@ tôi muốn báo ngay khi thấy dấu hiệu chất thải nguy hại, kèm ả
 
 **Acceptance Criteria:**
 
-**Given** một Nhiệm vụ ở Assigned, Accepted hoặc Returned mà tôi là Người nhận hoặc thành viên Nhóm xử lý, và Nhóm chưa có Cờ
+**Given** một Nhiệm vụ ở Assigned, Accepted hoặc Returned mà tôi là Người nhận, và Nhóm chưa có Cờ
 **When** tôi bấm "Báo chất thải nguy hại" trên app mobile, chụp ít nhất một ảnh trong app, nhập ghi chú và gửi (`raiseHazard`, `POST /api/v1/assignee/tasks/:id/report-hazard`, có `Idempotency-Key`)
 **Then** Nhóm có một dòng `hazard_flag` ở `PENDING` và một dòng `hazard_source` ghi nguồn Cán bộ phòng ban, người báo, Nhiệm vụ, ghi chú, ảnh và thời điểm; hai bảng do `core/lifecycle` ghi
 **And** mọi Nhiệm vụ của Đơn vị `IN_SYSTEM` trong Nhóm đang ở Assigned, Accepted, Submitted hoặc Returned sang On Hold, và trạng thái trước khi tạm dừng được lưu trên Nhiệm vụ
@@ -6159,7 +6231,9 @@ tôi muốn báo ngay khi thấy dấu hiệu chất thải nguy hại, kèm ả
 
 **Given** lệnh trên chạy xong
 **When** xem thông báo và lịch sử
-**Then** Người nhận và mọi thành viên Nhóm xử lý của từng Nhiệm vụ vừa sang On Hold nhận mỗi người một dòng thông báo loại "Nhiệm vụ chuyển On Hold", đẩy qua FCM với mức ưu tiên cao và tiêu đề an toàn cố định; nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường
+**Then** Người nhận của từng Nhiệm vụ vừa sang On Hold nhận một dòng thông báo loại "Nhiệm vụ chuyển On Hold" (`TASK_ON_HOLD`), đẩy qua FCM với mức ưu tiên cao và tiêu đề an toàn cố định; nội dung: dừng xử lý, không tiếp xúc chất thải, rời hiện trường
+**And** mỗi Người đi cùng của lần nộp gần nhất (Story 8.8) của Nhiệm vụ đó nhận một dòng `TASK_ON_HOLD_COMPANION`, cùng mức ưu tiên cao, tiêu đề và nội dung
+**And** bấm vào thông báo `TASK_ON_HOLD_COMPANION` (thông báo đẩy hay mục trong danh sách) thì app mở nội dung thông báo, không mở Nhiệm vụ
 **And** Người gửi không nhận thông báo nào
 **And** lịch sử ghi Cờ sang Chờ xác nhận kèm nguồn, và từng Nhiệm vụ sang On Hold, với tác nhân là người báo
 **And** Gợi ý phân luồng của Nhóm được tính lại
@@ -6167,7 +6241,6 @@ tôi muốn báo ngay khi thấy dấu hiệu chất thải nguy hại, kèm ả
 **Given** người báo là Người nhận và Nhiệm vụ chưa có Mốc đã đọc
 **When** lệnh chạy
 **Then** Mốc đã đọc được ghi tại thời điểm đó
-**And** người báo là thành viên không phải Trưởng nhóm thì Mốc đã đọc không được ghi
 
 **Given** request báo chất thải nguy hại
 **When** không có ảnh, không có ghi chú, hoặc có ảnh không mang nguồn `CAMERA`
@@ -6187,14 +6260,14 @@ tôi muốn báo ngay khi thấy dấu hiệu chất thải nguy hại, kèm ả
 **Given** route báo chất thải nguy hại
 **When** Nhiệm vụ ở Submitted, Declined, Approved, Cancelled hoặc On Hold
 **Then** backend trả 409 với mã `INVALID_STATE`
-**And** người gọi không phải Người nhận hay thành viên Nhóm xử lý của Nhiệm vụ nhận 404
+**And** người gọi không phải Người nhận của Nhiệm vụ, kể cả Người đi cùng, nhận 404
 
 **Given** chi tiết Nhiệm vụ trên app mobile
 **When** Nhiệm vụ ở Assigned, Accepted hoặc Returned
-**Then** nút "Báo chất thải nguy hại" hiện cho Người nhận và mọi thành viên; với thành viên không phải Trưởng nhóm đây là nút thao tác duy nhất
+**Then** nút "Báo chất thải nguy hại" chỉ hiện cho Người nhận
 **And** khi gửi thất bại vì mất mạng, app báo lỗi và cho gửi lại với cùng khóa
 
-**Yêu cầu:** FR-51 (nguồn 2), FR-53, FR-33, FR-42, FR-62, FR-35; AD-7, AD-8, AD-10, AD-14, AD-19, AD-20. Story này tạo bằng Flyway bảng `hazard_flag` (Nhóm, trạng thái, thời điểm; chỉ mục duy nhất một Cờ mỗi Nhóm) và `hazard_source` (nguồn, người báo, Nhiệm vụ, ghi chú, ảnh, thời điểm), thêm vào `task` cột trạng thái trước khi tạm dừng, và thêm trạng thái On Hold vào bảng chuyển của `task` (Epic 6 chưa có). Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 12.3; Story 0.11 (khung thông báo, FCM); Story 0.14 (app mobile nhận push); Epic 6; Epic 7 (màn hình chi tiết Nhiệm vụ trên app mobile).
+**Yêu cầu:** FR-51 (nguồn 2), FR-53, FR-33, FR-24 (thông báo cho Người đi cùng), FR-42, FR-62, FR-35; AD-7, AD-8, AD-10, AD-14, AD-19, AD-20. Story này tạo bằng Flyway bảng `hazard_flag` (Nhóm, trạng thái, thời điểm; chỉ mục duy nhất một Cờ mỗi Nhóm) và `hazard_source` (nguồn, người báo, Nhiệm vụ, ghi chú, ảnh, thời điểm), thêm vào `task` cột trạng thái trước khi tạm dừng, và thêm trạng thái On Hold vào bảng chuyển của `task` (Epic 6 chưa có). Loại thông báo thêm vào enum của `core/notification`; câu chữ thuộc Epic 9. Cần: Story 12.3; Story 0.11 (khung thông báo, FCM); Story 0.14 (app mobile nhận push); Epic 6; Epic 7 (màn hình chi tiết Nhiệm vụ trên app mobile); Story 8.8 cho nhánh Người đi cùng (bỏ theo khi cắt bước 4).
 
 ### Story 12.10: Nhiệm vụ On Hold bị khóa thao tác và hiện cảnh báo dừng xử lý
 
@@ -6218,15 +6291,20 @@ tôi muốn thấy rõ Nhiệm vụ của mình đang tạm dừng và không th
 **When** Cán bộ phường thu hồi kèm lý do (`cancelTask`)
 **Then** Nhiệm vụ sang Cancelled (FR-43)
 **And** story này thêm On Hold vào tập trạng thái nguồn của `cancelTask` (Story 6.3 chỉ có Assigned, Accepted, Returned); Nhiệm vụ Submitted không On Hold vẫn trả 409 "Phải Nghiệm thu trước"
-**And** Người nhận và thành viên Nhóm xử lý nhận thông báo thu hồi kèm lý do
+**And** Người nhận nhận thông báo thu hồi kèm lý do
 **And** lệnh gọi `settleGroup` khi đó là Nhiệm vụ mở cuối cùng
 **And** chuyển On Hold sang Cancelled này cũng là chuyển mà Story 12.15 dùng khi xác nhận Cờ (thu hồi tự động)
 
-**Given** Người nhận hoặc thành viên mở một Nhiệm vụ ở On Hold trên app mobile
+**Given** Người nhận mở một Nhiệm vụ ở On Hold trên app mobile
 **When** xem chi tiết
 **Then** màn hình hiện cảnh báo đỏ "Dừng xử lý, không tiếp xúc chất thải"
 **And** không có nút chấp nhận, từ chối, nộp Minh chứng hay "Báo chất thải nguy hại"
 **And** bấm vào thông báo "Nhiệm vụ chuyển On Hold" mở thẳng tới Nhiệm vụ này
+
+**Given** Nhiệm vụ ở On Hold thuộc Lĩnh vực thí điểm
+**When** Người nhận xem chi tiết trên app mobile
+**Then** cảnh báo đỏ có thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại"
+**And** khi đã có Story 9.15 và cấu hình có số, dải đỏ có thêm nút "Gọi Công ty môi trường"; gọi từ đây thì app không hỏi "Đã báo được chưa?" và không ghi mốc
 
 **Given** hàng đợi gửi lại của app mobile còn bản nháp Minh chứng của một Nhiệm vụ đã sang On Hold hoặc Cancelled
 **When** hàng đợi gửi bản nháp và nhận 409
@@ -6236,7 +6314,7 @@ tôi muốn thấy rõ Nhiệm vụ của mình đang tạm dừng và không th
 **When** xem danh sách Nhiệm vụ của Cán bộ phường trên web và của Cán bộ phòng ban trên app mobile
 **Then** Nhiệm vụ không mang nhãn quá hạn (FR-53: Hạn chót ngừng tính, không nhắc, không quá hạn)
 
-**Yêu cầu:** FR-53, FR-42, FR-43, FR-33; AD-19. Trạng thái On Hold do Epic 12 thêm vào bảng chuyển của `cancelTask`. Cần: Story 12.9; Story 6.3 (`cancelTask`); Epic 7 (`acceptTask`, `declineTask`); Epic 8 (`submitEvidence`, `approveTask`, `returnTask`).
+**Yêu cầu:** FR-53, FR-42, FR-43, FR-33, FR-64 (nút gọi trên dải đỏ); AD-19. Trạng thái On Hold do Epic 12 thêm vào bảng chuyển của `cancelTask`. Cần: Story 12.9; Story 6.3 (`cancelTask`); Epic 7 (`acceptTask`, `declineTask`); Epic 8 (`submitEvidence`, `approveTask`, `returnTask`); Story 9.15 cho nút gọi (Cắt-4; khi cắt thì dải đỏ chỉ giữ câu "Gọi ngay…").
 
 ### Story 12.11: Cảnh báo đỏ trên web cho Admin và Cán bộ phụ trách
 
@@ -6295,7 +6373,7 @@ tôi muốn hệ thống tự gắn Cờ Chờ xác nhận khi AI Module thấy 
 
 **Given** kết quả AI đến sau khi Nhóm đã Received hoặc In Progress và Nhóm có Nhiệm vụ đang mở
 **When** `applyAnalysis` tạo Cờ
-**Then** các Nhiệm vụ sang On Hold và Người nhận, thành viên được báo, như Story 12.9
+**Then** các Nhiệm vụ sang On Hold; Người nhận và Người đi cùng được báo như Story 12.9
 
 **Given** Nhóm hiện tại của Phản ánh ở Completed, Closed hoặc Rejected
 **When** `applyAnalysis` chạy với nhãn "nguy hại" hoặc "y tế"
@@ -6336,6 +6414,7 @@ tôi muốn Nhóm có Cờ Chờ xác nhận luôn đứng đầu Hàng chờ v�
 **Then** các Nhóm đó đứng đầu danh sách với nhãn đỏ, kể cả khi bộ lọc không khớp chúng
 **And** giữa các Nhóm được ghim, Nhóm có thời điểm gắn Cờ cũ nhất đứng trước
 **And** khi Cờ sang Đã xác nhận hoặc Đã gỡ, Nhóm không còn được ghim
+**And** khi Hàng chờ đã chia khu theo trạng thái (Story 4.10), các Nhóm được ghim nằm trên mọi khu, không thuộc khu nào, và vẫn hiện khi các khu đang thu gọn (quyết định 53 ngày 23/12/2026)
 
 **Given** Admin mở danh sách Nhóm nguy hại (`GET /api/v1/admin/hazard-groups`)
 **When** backend trả danh sách
@@ -6358,7 +6437,7 @@ tôi muốn Nhóm có Cờ Chờ xác nhận luôn đứng đầu Hàng chờ v�
 **Then** nhận danh sách toàn phường, cùng thứ tự và cùng cột như trên
 **And** story này làm truy vấn và hai route cho cả Admin, Cán bộ phường và Lãnh đạo; màn hình của Lãnh đạo (chỉ xem, Story 9.12) dùng lại route này
 
-**Yêu cầu:** FR-13, FR-51, FR-61; AD-2. Truy vấn đặt ở `modules/intake` theo AD-2 quy tắc 8. Cần: Story 12.9; Epic 4 (Hàng chờ).
+**Yêu cầu:** FR-13, FR-51, FR-61; AD-2; `chot-2026-10-29.md` quyết định 53. Truy vấn đặt ở `modules/intake` theo AD-2 quy tắc 8. Cần: Story 12.9; Epic 4 (Hàng chờ; chia khu ở Story 4.10 hoặc 4.11).
 **Đã chốt 22/11/2026:** AD-2 quy tắc 8 đã sửa theo FR-13: `GET /officer/hazard-groups` mở cho `WARD_OFFICER` (chỉ Nhóm mình phụ trách) và `WARD_LEADER` (toàn phường), khớp các tiêu chí ở trên; `GET /officer/queue` vẫn chỉ cho `WARD_LEADER` (file chốt, quyết định 35). Story 9.12 không có tiêu chí 403 nào cho Cán bộ phường ở route này, nên không phải sửa.
 
 ### Story 12.14: Khóa thao tác khi Nhóm có Cờ nguy hại
@@ -6370,7 +6449,7 @@ tôi muốn hệ thống chặn mọi thao tác đưa cán bộ đi dọn hoặc
 **Acceptance Criteria:**
 
 **Given** một Nhóm có Cờ ở Chờ xác nhận hoặc Đã xác nhận
-**When** Cán bộ phụ trách giao hoặc giao lại Nhiệm vụ cho một Đơn vị `IN_SYSTEM` (`assignTask`, cho cả FR-23, FR-24, FR-25)
+**When** Cán bộ phụ trách giao hoặc giao lại Nhiệm vụ cho một Đơn vị `IN_SYSTEM` (`assignTask`, cho cả FR-23, FR-25)
 **Then** backend trả 409 với mã `HAZARD_LOCKED` và không tạo Nhiệm vụ
 **And** trên web nút giao bị khóa và hiện lý do "Có dấu hiệu chất thải nguy hại: phường phối hợp Đơn vị có chức năng, cán bộ không tự dọn"
 
@@ -6403,8 +6482,8 @@ tôi muốn hệ thống chặn mọi thao tác đưa cán bộ đi dọn hoặc
 **Then** các lệnh chạy theo quy tắc thường
 **And** khi Cờ còn ở Chờ xác nhận hoặc Đã xác nhận, không tham số nào và không vai trò nào bỏ qua được kiểm tra; `ADMIN` gọi giao Nhiệm vụ vẫn nhận 403
 
-**Yêu cầu:** FR-53, FR-23, FR-24, FR-25, FR-28, FR-17, FR-15, FR-56, FR-30; AD-7 (quy tắc 3: mỗi điều kiện một test từ chối). Tiêu chí về Ảnh bị gắn cờ bỏ theo nếu nhóm cắt bước 2. Cần: Story 12.8, Story 12.9; Epic 4 (`rejectReport`, `decideFlaggedImage`); Epic 6 (`assignTask`); Epic 7 (`reviewDecline`); Epic 3 cho nhãn của ảnh.
-**Cần chốt:** (1) Khóa giao việc có áp cho Đơn vị `EXTERNAL` không? FR-53 gọi là "khóa giao việc nội bộ" và chỉ dẫn FR-23, FR-24, FR-25; story không khóa việc giao Nhiệm vụ phối hợp ngoài hệ thống. (2) Quy tắc mặc định "Cờ nguy hại sang Trạm Y tế" gợi ý một Đơn vị `IN_SYSTEM` đúng lúc khóa giao việc đang đóng. Story vẫn hiện gợi ý nhưng không giao được; cần phường hoặc nhóm chốt chế độ của Trạm Y tế hoặc bỏ quy tắc này.
+**Yêu cầu:** FR-53, FR-23, FR-25, FR-28, FR-17, FR-15, FR-56, FR-30; AD-7 (quy tắc 3: mỗi điều kiện một test từ chối). Tiêu chí về Ảnh bị gắn cờ bỏ theo nếu nhóm cắt bước 2. Cần: Story 12.8, Story 12.9; Epic 4 (`rejectReport`, `decideFlaggedImage`); Epic 6 (`assignTask`); Epic 7 (`reviewDecline`); Epic 3 cho nhãn của ảnh.
+**Cần chốt:** (1) Khóa giao việc có áp cho Đơn vị `EXTERNAL` không? FR-53 gọi là "khóa giao việc nội bộ" và chỉ dẫn FR-23, FR-25; story không khóa việc giao Nhiệm vụ phối hợp ngoài hệ thống. (2) Quy tắc mặc định "Cờ nguy hại sang Trạm Y tế" gợi ý một Đơn vị `IN_SYSTEM` đúng lúc khóa giao việc đang đóng. Story vẫn hiện gợi ý nhưng không giao được; cần phường hoặc nhóm chốt chế độ của Trạm Y tế hoặc bỏ quy tắc này.
 
 ### Story 12.15: Xác nhận Cờ nguy hại
 
@@ -6426,7 +6505,7 @@ tôi muốn xác nhận một Cờ đang Chờ xác nhận,
 **When** xem thông báo và lịch sử
 **Then** mỗi Người gửi trong Nhóm nhận đúng một thông báo loại "Cờ nguy hại Đã xác nhận", kèm lời khuyên an toàn
 **And** nếu Nhóm vừa từ Received sang In Progress, mỗi Người gửi nhận thêm đúng một thông báo đổi trạng thái In Progress (loại khác loại Cờ, nên là dòng thứ hai, không phải thứ ba)
-**And** Người nhận và thành viên Nhóm xử lý của từng Nhiệm vụ bị thu hồi nhận mỗi người một thông báo thu hồi kèm lý do
+**And** Người nhận của từng Nhiệm vụ bị thu hồi nhận một thông báo thu hồi kèm lý do
 **And** lịch sử ghi Cờ sang Đã xác nhận kèm người xác nhận, và từng Nhiệm vụ sang Cancelled; các dòng `hazard_source` không bị sửa
 **And** mục của Cờ mất khỏi Cảnh báo đỏ ở lần hỏi kế tiếp, và Gợi ý phân luồng được tính lại
 
@@ -6469,8 +6548,8 @@ tôi muốn tự gắn Cờ nguy hại cho một Nhóm kèm lý do,
 **When** tôi gắn Cờ trên web kèm lý do (`raiseHazard` nguồn gắn tay, `POST /api/v1/officer/groups/:id/raise-hazard`)
 **Then** lệnh tạo Cờ `PENDING` kèm một `hazard_source` gắn tay rồi xác nhận ngay trong cùng lệnh; Cờ kết thúc ở `CONFIRMED`
 **And** các Nhiệm vụ đi qua On Hold rồi sang Cancelled với lý do "Phát hiện chất thải nguy hại"; lịch sử ghi cả hai bước của Cờ và của từng Nhiệm vụ
-**And** mọi hệ quả khác giống Story 12.15: Nhóm ở Received sang In Progress, Người gửi được báo, Người nhận và thành viên nhận thông báo thu hồi
-**And** Người nhận và thành viên nhận thêm thông báo ưu tiên cao "Nhiệm vụ chuyển On Hold"
+**And** mọi hệ quả khác giống Story 12.15: Nhóm ở Received sang In Progress, Người gửi được báo, Người nhận nhận thông báo thu hồi
+**And** Người nhận và Người đi cùng được báo "Nhiệm vụ chuyển On Hold" như Story 12.9, với mức ưu tiên cao
 **And** Cảnh báo đỏ không bật, vì Cờ không dừng ở Chờ xác nhận
 **And** Gợi ý phân luồng của Nhóm được tính lại
 
@@ -6532,7 +6611,7 @@ tôi muốn gỡ một Cờ Chờ xác nhận khi kiểm tra thấy không có c
 **Given** Nhóm có Nhiệm vụ On Hold
 **When** Cờ được gỡ
 **Then** mỗi Nhiệm vụ trở lại đúng trạng thái trước khi tạm dừng (Assigned, Accepted, Submitted hoặc Returned)
-**And** Người nhận và thành viên Nhóm xử lý nhận mỗi người một thông báo ưu tiên cao rằng Nhiệm vụ đã trở lại
+**And** Người nhận nhận một thông báo ưu tiên cao rằng Nhiệm vụ đã trở lại
 **And** Nhiệm vụ trở về Assigned được đặt lại `readClockStartedAt`
 **And** lịch sử ghi từng Nhiệm vụ trở lại
 
@@ -6659,7 +6738,7 @@ tôi muốn Cờ nguy hại đi theo Phản ánh khi tôi gộp nhóm,
 **Given** Nhóm nguồn ở Submitted có Cờ `PENDING`, và Nhóm đích ở Received hoặc In Progress chưa có Cờ hoặc có Cờ ở Đã gỡ, Đã xử lý
 **When** Admin gộp Nhóm nguồn vào Nhóm đích (`mergeGroups`, hoặc xác nhận Đề xuất gom bằng `decideMergeProposal`)
 **Then** trong cùng giao dịch, Nhóm đích có Cờ `PENDING` với một `hazard_source` ghi nguồn gộp nhóm và id Nhóm nguồn
-**And** mọi Nhiệm vụ của Đơn vị `IN_SYSTEM` trong Nhóm đích đang ở Assigned, Accepted, Submitted hoặc Returned sang On Hold, và Người nhận, thành viên được báo như Story 12.9
+**And** mọi Nhiệm vụ của Đơn vị `IN_SYSTEM` trong Nhóm đích đang ở Assigned, Accepted, Submitted hoặc Returned sang On Hold; Người nhận và Người đi cùng được báo như Story 12.9
 **And** Cảnh báo đỏ hiện Cờ của Nhóm đích và không còn hiện Cờ của Nhóm nguồn
 **And** lịch sử ghi Cờ của Nhóm đích kèm nguồn gộp nhóm; Gợi ý phân luồng của Nhóm đích được tính lại
 

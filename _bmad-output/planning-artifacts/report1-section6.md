@@ -1,18 +1,18 @@
-# Report 1 – Section 6: Project Scope & Limitations (CFRMS)
+# Report 1 – Section 6: Project Scope & Limitations (WRMS)
 
-Nguồn: `chot-2026-10-29.md` (ưu tiên khi lệch PRD), `prds/prd-DATN-2026-10-23/prd.md` §5, §9, §10. Phần dưới đường kẻ đầu tiên là nội dung tiếng Anh để dán vào doc. Cập nhật 13/11/2026 theo `chot-2026-10-29.md` mục 8 và mục 9.
+Nguồn: `chot-2026-10-29.md` (ưu tiên khi lệch PRD), `prds/prd-DATN-2026-10-23/prd.md` §5, §9, §10. Phần dưới đường kẻ đầu tiên là nội dung tiếng Anh để dán vào doc. Cập nhật 13/11/2026 theo `chot-2026-10-29.md` mục 8 và mục 9. Viết lại 24/12/2026 theo quyết định 61 và 62: bản tiếng Anh chỉ nêu rác thải, không liệt kê các lĩnh vực khác (PRD vẫn giữ năm Lĩnh vực làm chỗ mở rộng).
 
 ---
 
 ## 6. Project Scope & Limitations
 
-CFRMS digitizes the handling of on-site environmental reports at Hoa Xuan Ward, from the moment a citizen submits a report to the moment a ward officer accepts the result. The scope covers five environmental categories: (1) waste and environmental sanitation, (2) water pollution, (3) air pollution, smoke, dust and odor, (4) noise pollution, and (5) drainage, clogged sewers and residential sanitation. The system has three front ends: a Zalo Mini App for citizens, a mobile app for unit officers who handle tasks in the field, and a role-based web application for the Admin, ward officers and ward leaders. All AI outputs are suggestions; the Admin or a ward officer makes every final decision.
+WRMS digitizes the handling of waste reports at Hoa Xuan Ward, such as illegal dumping, from the moment a citizen submits a report to the moment a ward officer accepts the result. The system has three front ends: a Zalo Mini App for citizens, a mobile app for unit officers who handle tasks in the field, and a role-based web application for the Admin, ward officers and ward leaders. Report types, units, routing rules and deadlines are kept in a configurable catalog, so the intake and handling workflow can be extended in later releases. All AI outputs are suggestions; the Admin or a ward officer makes every final decision.
 
 ### 6.1 Major Features
 
-FE-01: Citizen Reporting. Through the Zalo Mini App, citizens register with their Zalo account, submit a report in one of the five environmental categories with photos, a description and a location (device GPS, photo EXIF data when available, or a pin on the map), give consent to personal-data processing, and track the status of their own reports in the Mini App.
+FE-01: Citizen Reporting. Through the Zalo Mini App, citizens register with their Zalo account, submit a waste report with a report type from the catalog, photos, a description and a location (device GPS, photo EXIF data when available, or a pin on the map), give consent to personal-data processing, and track the status of their own reports in the Mini App.
 
-FE-02: AI Analysis. For all five categories, an image AI module flags invalid photos (not a real scene, unreadable, duplicate) and proposes grouping of reports about the same site by location, category and photo. For waste reports it also suggests a priority level. Routing for the other categories uses keyword and report-type rules. Reports are always accepted into the queue, even when the AI module is unavailable.
+FE-02: AI Analysis. An image AI module flags invalid photos (not a real scene, unreadable, duplicate), proposes grouping of reports about the same site by location, report type and photo, and suggests a priority level for waste reports. Routing uses keyword and report-type rules. Reports are always accepted into the queue, even when the AI module is unavailable.
 
 FE-03: Report Intake. The Admin reviews reports grouped by site, confirms or rejects grouping suggestions, rejects reports with a reason, or accepts them and forwards each group to the appropriate ward officer. The ward officer sets the final priority and requests more information when needed. Reports outside the ward's jurisdiction are closed with a note to the citizen.
 
@@ -22,25 +22,25 @@ FE-05: Task Tracking. Ward officers assign tasks to an individual or a team, set
 
 FE-06: Field Execution. Through the staff mobile app, unit officers receive task notifications and deadline reminders, accept or decline tasks with a reason, and submit before/after photo evidence from the site. Ward officers compare before/after photos, approve or return the work, and the citizen sees the result in the Mini App.
 
-FE-07: Hazard Safety. When the AI module (waste category) or an officer detects signs of hazardous or medical waste (needles, chemicals, batteries), the system raises a red alert to the Admin and the responsible ward officer and locks task assignment until one of them confirms or removes the flag, so no officer is sent to clean it up by hand.
+FE-07: Hazard Safety. When the AI module or an officer detects signs of hazardous or medical waste (needles, chemicals, batteries), the system raises a red alert to the Admin and the responsible ward officer and locks task assignment until one of them confirms or removes the flag, so no officer is sent to clean it up by hand.
 
-FE-08: Monitoring. The Admin views a ward-wide heat map of reports and statistics by category, area, unit, processing time and overdue tasks; ward officers see the same views limited to the report groups assigned to them. Ward leaders (Chairman, Vice Chairmen) have read-only access to all reports.
+FE-08: Monitoring. The Admin views a ward-wide heat map of reports and statistics by report type, area, unit, processing time and overdue tasks; ward officers see the same views limited to the report groups assigned to them. Ward leaders (Chairman, Vice Chairmen) have read-only access to all reports.
 
 FE-09: Administration. Administrators manage staff accounts, the two-level catalog (category, report type), ward units and their mode, routing rules and default deadlines.
 
-*Figure 1: CFRMS feature tree (file report1-section6-feature-tree.png, generated by draw_feature_tree.py).*
+*Figure 1: WRMS feature tree (file report1-section6-feature-tree.png, generated by draw_feature_tree.py).*
 
 ### 6.2 Limitations & Exclusions
 
-LI-01: CFRMS is used only for Hoa Xuan Ward and only for the five environmental categories listed above. Sidewalks, roads, street lights and other urban-order issues are out of scope.
+LI-01: WRMS is used only for Hoa Xuan Ward and only for waste reports in this release.
 
-LI-02: CFRMS handles reception and coordination within the ward only. It does not assign tasks to, integrate with, or track the progress of agencies outside the ward. Reports beyond the ward's authority are closed as "Out of jurisdiction"; any escalation to higher levels is done by the ward outside the system.
+LI-02: WRMS handles reception and coordination within the ward only. It does not assign tasks to, integrate with, or track the progress of agencies outside the ward. Reports beyond the ward's authority are closed as "Out of jurisdiction"; any escalation to higher levels is done by the ward outside the system.
 
-LI-03: CFRMS does not replace and does not receive reports from existing city channels such as the 1022 hotline, the Gop y Da Nang app, or Zalo Official Account chat.
+LI-03: WRMS does not replace and does not receive reports from existing city channels such as the 1022 hotline, the Gop y Da Nang app, or Zalo Official Account chat.
 
-LI-04: AI is advisory only. It never rejects a report, assigns a task, or confirms a hazardous-waste flag on its own. Photo screening and photo-based grouping run for all five categories, image labels cover only waste and drainage, and priority suggestion covers only waste; routing uses a rule table, not machine learning. No external AI API is called.
+LI-04: AI is advisory only. It never rejects a report, assigns a task, or confirms a hazardous-waste flag on its own. Photo screening and photo-based grouping run on every report, image labels and priority suggestion cover waste only; routing uses a rule table, not machine learning. No external AI API is called.
 
-LI-05: CFRMS does not handle complaints, denunciations or administrative procedures. It does not issue violation records, identify polluters, impose penalties, or manage hazardous-waste collection documents.
+LI-05: WRMS does not handle complaints, denunciations or administrative procedures. It does not issue violation records, identify polluters, impose penalties, or manage hazardous-waste collection documents.
 
 LI-06: The project delivers a demo, not a production release. The Zalo Mini App runs in Development/Testing mode and can only be opened by accounts registered as Developer/Admin of the Mini App. Push notifications and chat via Zalo Official Account are future work; citizens check status inside the Mini App.
 

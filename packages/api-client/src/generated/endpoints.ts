@@ -6,13 +6,18 @@
  * OpenAPI spec version: v1
  */
 import type {
+  AdminCreateCategoryRequest,
+  AdminCreateDomainRequest,
   AdminCreateUnitRequest,
   AdminCreateUserRequest,
+  AdminDomainsResponse,
   AdminSettingItemResponse,
   AdminSettingsResponse,
   AdminUnitDetailsResponse,
   AdminUnitsManagementResponse,
   AdminUnitsResponse,
+  AdminUpdateCategoryRequest,
+  AdminUpdateDomainRequest,
   AdminUpdateSettingRequest,
   AdminUpdateUnitRequest,
   AdminUpdateUserRequest,
@@ -36,6 +41,947 @@ import type {
 } from './models';
 
 import { customInstance } from '../http-adapter';
+
+export type createAdminCategoryResponse201 = {
+  data: void
+  status: 201
+}
+
+export type createAdminCategoryResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type createAdminCategoryResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type createAdminCategoryResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type createAdminCategoryResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type createAdminCategoryResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type createAdminCategoryResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type createAdminCategoryResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type createAdminCategoryResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type createAdminCategoryResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type createAdminCategoryResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type createAdminCategoryResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type createAdminCategoryResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type createAdminCategoryResponseSuccess = (createAdminCategoryResponse201) & {
+  headers: Headers;
+};
+export type createAdminCategoryResponseError = (createAdminCategoryResponse400 | createAdminCategoryResponse401 | createAdminCategoryResponse403 | createAdminCategoryResponse404 | createAdminCategoryResponse405 | createAdminCategoryResponse406 | createAdminCategoryResponse409 | createAdminCategoryResponse413 | createAdminCategoryResponse415 | createAdminCategoryResponse426 | createAdminCategoryResponse429 | createAdminCategoryResponse500) & {
+  headers: Headers;
+};
+
+export type createAdminCategoryResponse = (createAdminCategoryResponseSuccess | createAdminCategoryResponseError)
+
+export const getCreateAdminCategoryUrl = () => {
+
+
+
+
+  return `/api/v1/admin/categories`
+}
+
+/**
+ * @summary Create category with a server-generated code
+ */
+export const createAdminCategory = async (adminCreateCategoryRequest: AdminCreateCategoryRequest, options?: Parameters<typeof customInstance>[1]): Promise<createAdminCategoryResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<createAdminCategoryResponse>(getCreateAdminCategoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminCreateCategoryRequest)
+  }
+);}
+
+
+
+export type updateAdminCategoryResponse204 = {
+  data: void
+  status: 204
+}
+
+export type updateAdminCategoryResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateAdminCategoryResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateAdminCategoryResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateAdminCategoryResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateAdminCategoryResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateAdminCategoryResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateAdminCategoryResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateAdminCategoryResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateAdminCategoryResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateAdminCategoryResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateAdminCategoryResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateAdminCategoryResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateAdminCategoryResponseSuccess = (updateAdminCategoryResponse204) & {
+  headers: Headers;
+};
+export type updateAdminCategoryResponseError = (updateAdminCategoryResponse400 | updateAdminCategoryResponse401 | updateAdminCategoryResponse403 | updateAdminCategoryResponse404 | updateAdminCategoryResponse405 | updateAdminCategoryResponse406 | updateAdminCategoryResponse409 | updateAdminCategoryResponse413 | updateAdminCategoryResponse415 | updateAdminCategoryResponse426 | updateAdminCategoryResponse429 | updateAdminCategoryResponse500) & {
+  headers: Headers;
+};
+
+export type updateAdminCategoryResponse = (updateAdminCategoryResponseSuccess | updateAdminCategoryResponseError)
+
+export const getUpdateAdminCategoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/categories/${id}`
+}
+
+/**
+ * @summary Rename category
+ */
+export const updateAdminCategory = async (id: string,
+    adminUpdateCategoryRequest: AdminUpdateCategoryRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateAdminCategoryResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateAdminCategoryResponse>(getUpdateAdminCategoryUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUpdateCategoryRequest)
+  }
+);}
+
+
+
+export type hideAdminCategoryResponse204 = {
+  data: void
+  status: 204
+}
+
+export type hideAdminCategoryResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type hideAdminCategoryResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type hideAdminCategoryResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type hideAdminCategoryResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type hideAdminCategoryResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type hideAdminCategoryResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type hideAdminCategoryResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type hideAdminCategoryResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type hideAdminCategoryResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type hideAdminCategoryResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type hideAdminCategoryResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type hideAdminCategoryResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type hideAdminCategoryResponseSuccess = (hideAdminCategoryResponse204) & {
+  headers: Headers;
+};
+export type hideAdminCategoryResponseError = (hideAdminCategoryResponse400 | hideAdminCategoryResponse401 | hideAdminCategoryResponse403 | hideAdminCategoryResponse404 | hideAdminCategoryResponse405 | hideAdminCategoryResponse406 | hideAdminCategoryResponse409 | hideAdminCategoryResponse413 | hideAdminCategoryResponse415 | hideAdminCategoryResponse426 | hideAdminCategoryResponse429 | hideAdminCategoryResponse500) & {
+  headers: Headers;
+};
+
+export type hideAdminCategoryResponse = (hideAdminCategoryResponseSuccess | hideAdminCategoryResponseError)
+
+export const getHideAdminCategoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/categories/${id}/hide`
+}
+
+/**
+ * @summary Hide category
+ */
+export const hideAdminCategory = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<hideAdminCategoryResponse> => {
+
+  return customInstance<hideAdminCategoryResponse>(getHideAdminCategoryUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export type unhideAdminCategoryResponse204 = {
+  data: void
+  status: 204
+}
+
+export type unhideAdminCategoryResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type unhideAdminCategoryResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type unhideAdminCategoryResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type unhideAdminCategoryResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type unhideAdminCategoryResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type unhideAdminCategoryResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type unhideAdminCategoryResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type unhideAdminCategoryResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type unhideAdminCategoryResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type unhideAdminCategoryResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type unhideAdminCategoryResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type unhideAdminCategoryResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type unhideAdminCategoryResponseSuccess = (unhideAdminCategoryResponse204) & {
+  headers: Headers;
+};
+export type unhideAdminCategoryResponseError = (unhideAdminCategoryResponse400 | unhideAdminCategoryResponse401 | unhideAdminCategoryResponse403 | unhideAdminCategoryResponse404 | unhideAdminCategoryResponse405 | unhideAdminCategoryResponse406 | unhideAdminCategoryResponse409 | unhideAdminCategoryResponse413 | unhideAdminCategoryResponse415 | unhideAdminCategoryResponse426 | unhideAdminCategoryResponse429 | unhideAdminCategoryResponse500) & {
+  headers: Headers;
+};
+
+export type unhideAdminCategoryResponse = (unhideAdminCategoryResponseSuccess | unhideAdminCategoryResponseError)
+
+export const getUnhideAdminCategoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/categories/${id}/unhide`
+}
+
+/**
+ * @summary Unhide category
+ */
+export const unhideAdminCategory = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<unhideAdminCategoryResponse> => {
+
+  return customInstance<unhideAdminCategoryResponse>(getUnhideAdminCategoryUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export type listAdminDomainsResponse200 = {
+  data: AdminDomainsResponse
+  status: 200
+}
+
+export type listAdminDomainsResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type listAdminDomainsResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type listAdminDomainsResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type listAdminDomainsResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type listAdminDomainsResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type listAdminDomainsResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type listAdminDomainsResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type listAdminDomainsResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type listAdminDomainsResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type listAdminDomainsResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type listAdminDomainsResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type listAdminDomainsResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type listAdminDomainsResponseSuccess = (listAdminDomainsResponse200) & {
+  headers: Headers;
+};
+export type listAdminDomainsResponseError = (listAdminDomainsResponse400 | listAdminDomainsResponse401 | listAdminDomainsResponse403 | listAdminDomainsResponse404 | listAdminDomainsResponse405 | listAdminDomainsResponse406 | listAdminDomainsResponse409 | listAdminDomainsResponse413 | listAdminDomainsResponse415 | listAdminDomainsResponse426 | listAdminDomainsResponse429 | listAdminDomainsResponse500) & {
+  headers: Headers;
+};
+
+export type listAdminDomainsResponse = (listAdminDomainsResponseSuccess | listAdminDomainsResponseError)
+
+export const getListAdminDomainsUrl = () => {
+
+
+
+
+  return `/api/v1/admin/domains`
+}
+
+/**
+ * Returns all domains and categories, including hidden rows, with the pilot-domain flag.
+ * @summary List domains with categories
+ */
+export const listAdminDomains = async ( options?: Parameters<typeof customInstance>[1]): Promise<listAdminDomainsResponse> => {
+
+  return customInstance<listAdminDomainsResponse>(getListAdminDomainsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type createAdminDomainResponse201 = {
+  data: void
+  status: 201
+}
+
+export type createAdminDomainResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type createAdminDomainResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type createAdminDomainResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type createAdminDomainResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type createAdminDomainResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type createAdminDomainResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type createAdminDomainResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type createAdminDomainResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type createAdminDomainResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type createAdminDomainResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type createAdminDomainResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type createAdminDomainResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type createAdminDomainResponseSuccess = (createAdminDomainResponse201) & {
+  headers: Headers;
+};
+export type createAdminDomainResponseError = (createAdminDomainResponse400 | createAdminDomainResponse401 | createAdminDomainResponse403 | createAdminDomainResponse404 | createAdminDomainResponse405 | createAdminDomainResponse406 | createAdminDomainResponse409 | createAdminDomainResponse413 | createAdminDomainResponse415 | createAdminDomainResponse426 | createAdminDomainResponse429 | createAdminDomainResponse500) & {
+  headers: Headers;
+};
+
+export type createAdminDomainResponse = (createAdminDomainResponseSuccess | createAdminDomainResponseError)
+
+export const getCreateAdminDomainUrl = () => {
+
+
+
+
+  return `/api/v1/admin/domains`
+}
+
+/**
+ * @summary Create domain
+ */
+export const createAdminDomain = async (adminCreateDomainRequest: AdminCreateDomainRequest, options?: Parameters<typeof customInstance>[1]): Promise<createAdminDomainResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<createAdminDomainResponse>(getCreateAdminDomainUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminCreateDomainRequest)
+  }
+);}
+
+
+
+export type updateAdminDomainResponse204 = {
+  data: void
+  status: 204
+}
+
+export type updateAdminDomainResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateAdminDomainResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateAdminDomainResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateAdminDomainResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateAdminDomainResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateAdminDomainResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateAdminDomainResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateAdminDomainResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateAdminDomainResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateAdminDomainResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateAdminDomainResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateAdminDomainResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateAdminDomainResponseSuccess = (updateAdminDomainResponse204) & {
+  headers: Headers;
+};
+export type updateAdminDomainResponseError = (updateAdminDomainResponse400 | updateAdminDomainResponse401 | updateAdminDomainResponse403 | updateAdminDomainResponse404 | updateAdminDomainResponse405 | updateAdminDomainResponse406 | updateAdminDomainResponse409 | updateAdminDomainResponse413 | updateAdminDomainResponse415 | updateAdminDomainResponse426 | updateAdminDomainResponse429 | updateAdminDomainResponse500) & {
+  headers: Headers;
+};
+
+export type updateAdminDomainResponse = (updateAdminDomainResponseSuccess | updateAdminDomainResponseError)
+
+export const getUpdateAdminDomainUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/domains/${id}`
+}
+
+/**
+ * @summary Rename domain
+ */
+export const updateAdminDomain = async (id: string,
+    adminUpdateDomainRequest: AdminUpdateDomainRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateAdminDomainResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateAdminDomainResponse>(getUpdateAdminDomainUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(adminUpdateDomainRequest)
+  }
+);}
+
+
+
+export type hideAdminDomainResponse204 = {
+  data: void
+  status: 204
+}
+
+export type hideAdminDomainResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type hideAdminDomainResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type hideAdminDomainResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type hideAdminDomainResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type hideAdminDomainResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type hideAdminDomainResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type hideAdminDomainResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type hideAdminDomainResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type hideAdminDomainResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type hideAdminDomainResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type hideAdminDomainResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type hideAdminDomainResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type hideAdminDomainResponseSuccess = (hideAdminDomainResponse204) & {
+  headers: Headers;
+};
+export type hideAdminDomainResponseError = (hideAdminDomainResponse400 | hideAdminDomainResponse401 | hideAdminDomainResponse403 | hideAdminDomainResponse404 | hideAdminDomainResponse405 | hideAdminDomainResponse406 | hideAdminDomainResponse409 | hideAdminDomainResponse413 | hideAdminDomainResponse415 | hideAdminDomainResponse426 | hideAdminDomainResponse429 | hideAdminDomainResponse500) & {
+  headers: Headers;
+};
+
+export type hideAdminDomainResponse = (hideAdminDomainResponseSuccess | hideAdminDomainResponseError)
+
+export const getHideAdminDomainUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/domains/${id}/hide`
+}
+
+/**
+ * @summary Hide domain
+ */
+export const hideAdminDomain = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<hideAdminDomainResponse> => {
+
+  return customInstance<hideAdminDomainResponse>(getHideAdminDomainUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+export type unhideAdminDomainResponse204 = {
+  data: void
+  status: 204
+}
+
+export type unhideAdminDomainResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type unhideAdminDomainResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type unhideAdminDomainResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type unhideAdminDomainResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type unhideAdminDomainResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type unhideAdminDomainResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type unhideAdminDomainResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type unhideAdminDomainResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type unhideAdminDomainResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type unhideAdminDomainResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type unhideAdminDomainResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type unhideAdminDomainResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type unhideAdminDomainResponseSuccess = (unhideAdminDomainResponse204) & {
+  headers: Headers;
+};
+export type unhideAdminDomainResponseError = (unhideAdminDomainResponse400 | unhideAdminDomainResponse401 | unhideAdminDomainResponse403 | unhideAdminDomainResponse404 | unhideAdminDomainResponse405 | unhideAdminDomainResponse406 | unhideAdminDomainResponse409 | unhideAdminDomainResponse413 | unhideAdminDomainResponse415 | unhideAdminDomainResponse426 | unhideAdminDomainResponse429 | unhideAdminDomainResponse500) & {
+  headers: Headers;
+};
+
+export type unhideAdminDomainResponse = (unhideAdminDomainResponseSuccess | unhideAdminDomainResponseError)
+
+export const getUnhideAdminDomainUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/admin/domains/${id}/unhide`
+}
+
+/**
+ * @summary Unhide domain
+ */
+export const unhideAdminDomain = async (id: string, options?: Parameters<typeof customInstance>[1]): Promise<unhideAdminDomainResponse> => {
+
+  return customInstance<unhideAdminDomainResponse>(getUnhideAdminDomainUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
 
 export type listAdminSettingsResponse200 = {
   data: AdminSettingsResponse
