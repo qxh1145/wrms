@@ -28,7 +28,7 @@ def fmt(values):
 
 def git_commit():
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=AI_ROOT,
+        return subprocess.run(["git", "describe", "--always", "--dirty"], cwd=AI_ROOT,
                               capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "không rõ"
@@ -57,7 +57,7 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         f"torch {torch.__version__}, thiết bị {device}",
         f"- Siêu tham số: model `{hp['model']}`, imgsz {hp['imgsz']}, epochs {hp['epochs']} "
         f"(chạy {epochs_run}), batch {hp['batch']}, patience {hp['patience']}, seed {cfg['seed']}, "
-        f"fraction {args.fraction}",
+        f"fraction {args.fraction}, optimizer {hp['optimizer']}, lr0 {hp['lr0']:g}",
         f"- Trọng số: `{best.name}`, SHA-256 `{sha256(best)}`, modelVersion `{weights_version(best)}`",
         f"- TACO ODbL: `include_taco_odbl: {str(cfg['include_taco_odbl']).lower()}`",
         "",
@@ -96,6 +96,10 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         "## Hạn chế",
         "",
         "- Tập test tách từ dataset công khai, không phải ảnh Hòa Xuân; đánh giá trên ảnh Hòa Xuân thuộc Story 3.10.",
+        "- Lớp có ít nhãn trong tập test (xem \"Số mẫu\") có số đo dao động mạnh; trung bình theo nhóm chịu ảnh hưởng theo.",
+        "- Phần lớn các lớp chỉ đến từ một hoặc hai dataset, nên số đo cao có thể do model nhận ra kiểu ảnh của dataset.",
+        "- Precision và recall lấy ở ngưỡng có F1 cao nhất, không phải ngưỡng AI Module dùng khi chạy.",
+        "- Một lần chạy, không tất định hoàn toàn (`deterministic=False`); chạy lại có thể lệch nhẹ.",
         "- Model không có lớp `chemical_container`, `needle` (chưa có dữ liệu).",
         "- Lớp xếp vào nhóm theo bảng `classes` trong `config.yaml`; số theo nhóm ở trên không gộp box giữa các lớp.",
         "",
@@ -109,8 +113,8 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         "garbage-dumping": "garbage-dumping: lớp nguồn `0` (xem tay giống đống/túi rác) gộp vào `general_waste`.",
         "street-photos": "street-photos: chỉ giữ các lớp là rác; bỏ đồ chứa còn dùng (Trash Can, Bucket, Pot...), "
                          "đá, lá, kênh, người bán hàng.",
-        "garbage-zgdc2": "garbage-zgdc2: có ảnh stock/báo (alamy, depositphotos), bản quyền ảnh gốc chưa rõ dù trang ghi "
-                         "CC BY 4.0.",
+        "garbage-zgdc2": "garbage-zgdc2, garbage-dumping: có ảnh stock, người dùng xác nhận đã mua (26/12/2026); cần kiểm "
+                         "giấy phép stock có cho huấn luyện AI trước khi công bố trọng số.",
         "illegal-dumping-au": "illegal-dumping-au: `furniture`, `mattress` gộp vào `bulky_waste`; bỏ `pallet`, `trolley`, "
                               "`tyre`.",
     }
@@ -123,12 +127,23 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def check_resume_args(parser, args, trained):
+    """--resume lấy mọi tham số từ checkpoint. Dừng nếu lệnh đòi khác đi, để không chạy hay báo cáo nhầm lần chạy."""
+    for key in ("epochs", "batch", "fraction"):
+        asked = getattr(args, key)
+        if asked is not None and asked != trained[key]:
+            parser.error(f"--resume: lần chạy {args.name!r} đã dùng {key}={trained[key]}, lệnh ghi {asked}. "
+                         "Đổi tham số thì đặt --name mới.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", required=True, type=Path, help="data.yaml do prepare_data sinh")
     parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--epochs", type=int)
     parser.add_argument("--batch", type=int)
+    parser.add_argument("--workers", type=int, default=8,
+                        help="tiến trình nạp ảnh; Windows tốn khoảng 1,4 GB bộ nhớ cam kết mỗi tiến trình, nên để 2")
     parser.add_argument("--fraction", type=float, default=1.0, help="phần tập train dùng; <1 chỉ để chạy thử")
     parser.add_argument("--device", help="vd 0, cpu; mặc định để Ultralytics tự chọn")
     parser.add_argument("--project", type=Path, default=AI_ROOT / "runs")
@@ -143,19 +158,24 @@ def main():
     run_dir = args.project.resolve() / args.name
     last = run_dir / "weights" / "last.pt"
     if args.resume and last.is_file():
+        ckpt = torch.load(last, map_location="cpu", weights_only=False)
+        check_resume_args(parser, args, ckpt["train_args"])
         # Ultralytics đặt epoch = -1 khi đã train xong; khi đó chỉ đo lại trên tập test.
-        if torch.load(last, map_location="cpu", weights_only=False).get("epoch", -1) != -1:
-            YOLO(last).train(resume=True)
+        if ckpt.get("epoch", -1) != -1:
+            YOLO(last).train(resume=True, workers=args.workers)
     else:
         # deterministic=False: chế độ tất định tắt cuDNN benchmark, train chậm hơn; seed vẫn cố định.
         YOLO(hp["model"]).train(
             data=str(args.data), imgsz=hp["imgsz"], epochs=hp["epochs"], batch=hp["batch"], patience=hp["patience"],
             seed=cfg["seed"], deterministic=False, fraction=args.fraction, device=args.device,
-            project=str(args.project.resolve()), name=args.name, exist_ok=True,
+            workers=args.workers, project=str(args.project.resolve()), name=args.name, exist_ok=True,
         )
     best = run_dir / "weights" / "best.pt"
+    # Báo cáo ghi tham số thật trong checkpoint: --resume giữ tham số cũ, Ultralytics tự chọn optimizer và lr0.
+    trained = torch.load(best, map_location="cpu", weights_only=False)["train_args"]
+    hp |= {k: trained[k] for k in ("imgsz", "epochs", "batch", "patience", "optimizer", "lr0")}
     metrics = YOLO(best).val(
-        data=str(args.data), split="test", imgsz=hp["imgsz"], batch=hp["batch"], device=args.device,
+        data=str(args.data), split="test", imgsz=hp["imgsz"], batch=hp["batch"], device=args.device, workers=args.workers,
         project=str(args.project.resolve()), name=f"{args.name}-test", exist_ok=True,
     )
     suffix = "-smoke" if args.fraction < 1 else ""
