@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -231,5 +232,97 @@ class UpdateMeUseCaseTest {
 			HistoryActor.user(userId),
 			new HistoryEventPayload.AccountProfileUpdatedPayload(userId, List.of("fullName"))
 		);
+	}
+
+	@Test
+	void dateOfBirthSyncsYearOfBirthValidatesBoundsMismatchAndResidentRejection() {
+		UserRepository userRepository = mock(UserRepository.class);
+		CredentialService credentialService = mock(CredentialService.class);
+		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		StorageService storageService = mock(StorageService.class);
+		HistoryService historyService = mock(HistoryService.class);
+
+		UUID staffId = UUID.randomUUID();
+		UserEntity staff = new UserEntity(staffId, Role.WARD_OFFICER, null, null, "officer", "Cán bộ");
+		when(userRepository.findByIdForUpdate(staffId)).thenReturn(Optional.of(staff));
+		AuthenticatedActor staffActor = new AuthenticatedActor(staffId, Role.WARD_OFFICER, ClientType.WEB, UUID.randomUUID());
+
+		UpdateMeUseCase useCase = new UpdateMeUseCase(
+			userRepository, credentialService, unitLookupReader, storageService, historyService, FIXED_CLOCK
+		);
+
+		UpdateMeRequest dobReq = UpdateMeRequest.withDateOfBirth("Cán bộ", LocalDate.of(1992, 8, 15), null, null);
+		assertThat(dobReq.toString()).doesNotContain("1992").doesNotContain("08-15");
+
+		MeResponse saved = useCase.updateMe(staffActor, dobReq);
+		assertThat(saved.dateOfBirth()).isEqualTo(LocalDate.of(1992, 8, 15));
+		assertThat(saved.yearOfBirth()).isEqualTo(1992);
+
+		ArgumentCaptor<HistoryEventPayload> captor = ArgumentCaptor.forClass(HistoryEventPayload.class);
+		verify(historyService).recordAccount(org.mockito.ArgumentMatchers.eq(HistoryActor.user(staffId)), captor.capture());
+		assertThat(captor.getValue()).isEqualTo(
+			new HistoryEventPayload.AccountProfileUpdatedPayload(staffId, List.of("dateOfBirth", "yearOfBirth"))
+		);
+
+		// Legacy yearOfBirth-only update with same year keeps dateOfBirth; different year clears dateOfBirth.
+		MeResponse sameYear = useCase.updateMe(staffActor, new UpdateMeRequest("Cán bộ", 1992, null, null));
+		assertThat(sameYear.dateOfBirth()).isEqualTo(LocalDate.of(1992, 8, 15));
+		assertThat(sameYear.yearOfBirth()).isEqualTo(1992);
+
+		MeResponse changedYear = useCase.updateMe(staffActor, new UpdateMeRequest("Cán bộ", 1993, null, null));
+		assertThat(changedYear.dateOfBirth()).isNull();
+		assertThat(changedYear.yearOfBirth()).isEqualTo(1993);
+
+		// Re-set dateOfBirth then clear with null.
+		useCase.updateMe(staffActor, UpdateMeRequest.withDateOfBirth("Cán bộ", LocalDate.of(1990, 1, 20), null, null));
+		MeResponse cleared = useCase.updateMe(staffActor, UpdateMeRequest.withDateOfBirth("Cán bộ", null, null, null));
+		assertThat(cleared.dateOfBirth()).isNull();
+		assertThat(cleared.yearOfBirth()).isNull();
+
+		// Invalid bounds and year/date mismatch fail validation.
+		assertThatThrownBy(() -> useCase.updateMe(
+			staffActor,
+			UpdateMeRequest.withDateOfBirth("Cán bộ", LocalDate.of(2026, 12, 26), null, null)
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactly("dateOfBirth"));
+
+		assertThatThrownBy(() -> useCase.updateMe(
+			staffActor,
+			UpdateMeRequest.withDateOfBirth("Cán bộ", LocalDate.of(1899, 12, 31), null, null)
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactly("dateOfBirth"));
+
+		assertThatThrownBy(() -> useCase.updateMe(
+			staffActor,
+			new UpdateMeRequest("Cán bộ", LocalDate.of(1990, 5, 10), 1991, null, null)
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactly("dateOfBirth"));
+
+		// RESIDENT cannot send dateOfBirth (non-null or explicit null).
+		UUID residentId = UUID.randomUUID();
+		UserEntity resident = new UserEntity(residentId, Role.RESIDENT, null, "zalo-dob", null, "Cư dân");
+		when(userRepository.findByIdForUpdate(residentId)).thenReturn(Optional.of(resident));
+		AuthenticatedActor residentActor = new AuthenticatedActor(residentId, Role.RESIDENT, ClientType.MINI_APP, UUID.randomUUID());
+
+		assertThatThrownBy(() -> useCase.updateMe(
+			residentActor,
+			UpdateMeRequest.withDateOfBirth("Cư dân", LocalDate.of(1995, 3, 4), null, null)
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactlyInAnyOrder("dateOfBirth", "phone", "email"));
+
+		UpdateMeRequest dobOnlyNull = UpdateMeRequest.withFullNameOnly("Cư dân");
+		dobOnlyNull.setDateOfBirth(null);
+		assertThatThrownBy(() -> useCase.updateMe(residentActor, dobOnlyNull))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactly("dateOfBirth"));
 	}
 }

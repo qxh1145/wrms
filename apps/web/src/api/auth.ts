@@ -24,6 +24,7 @@ export type MeProfile = Omit<
   | 'unitName'
   | 'position'
   | 'yearOfBirth'
+  | 'dateOfBirth'
   | 'phone'
   | 'email'
   | 'avatarUrl'
@@ -33,6 +34,7 @@ export type MeProfile = Omit<
   unitName?: string | null;
   position?: string | null;
   yearOfBirth?: number | null;
+  dateOfBirth?: string | null;
   phone?: string | null;
   email?: string | null;
   avatarUrl?: string | null;
@@ -40,7 +42,8 @@ export type MeProfile = Omit<
 
 export interface UpdateMePayload {
   fullName: string;
-  yearOfBirth: number | null;
+  dateOfBirth?: string | null;
+  yearOfBirth?: number | null;
   phone: string | null;
   email: string | null;
 }

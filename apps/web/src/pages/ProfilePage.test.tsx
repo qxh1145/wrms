@@ -38,6 +38,7 @@ const INITIAL_ME: MeProfile = {
   unitName: null,
   position: 'Phó Chủ tịch phường',
   yearOfBirth: 1985,
+  dateOfBirth: '1985-08-15',
   phone: '0901234567',
   email: 'lanhdao@hoaxuan.gov.vn',
   avatarUrl: '/api/v1/files/avatar-1?sig=ok',
@@ -61,6 +62,22 @@ function renderProfilePage(queryClient?: QueryClient) {
   };
 }
 
+async function selectBirthDate(isoDate: string, displayDate: string) {
+  const dateInput = screen.getByLabelText('Ngày sinh');
+  fireEvent.click(dateInput);
+  const cell = await waitFor(() => {
+    const match = document.querySelector<HTMLElement>(
+      `td.ant-picker-cell[title="${isoDate}"]`,
+    );
+    expect(match).not.toBeNull();
+    return match!;
+  });
+  fireEvent.click(cell);
+  await waitFor(() => {
+    expect(dateInput).toHaveValue(displayDate);
+  });
+}
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     mockedFetchMe.mockReset();
@@ -71,11 +88,12 @@ describe('ProfilePage', () => {
     mockedFetchMe.mockResolvedValue(INITIAL_ME);
   });
 
-  it('displays profile fields, updates self-service fields, and syncs me cache', async () => {
+  it('displays profile fields in Figma order, updates full date of birth, and syncs me cache', async () => {
     const updatedMe: MeProfile = {
       ...INITIAL_ME,
       fullName: 'Lê Thị Mới',
-      yearOfBirth: 1986,
+      yearOfBirth: 1985,
+      dateOfBirth: '1985-08-20',
       phone: null,
       email: 'moi@hoaxuan.gov.vn',
     };
@@ -85,30 +103,105 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText('leader.one')).toBeInTheDocument();
     expect(screen.getByText('Phó Chủ tịch phường')).toBeInTheDocument();
-    expect(screen.getByLabelText('Họ và tên')).toHaveValue('Lê Thị Lãnh Đạo');
+    expect(screen.getByRole('heading', { level: 2, name: 'Tài khoản' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Họ tên')).toHaveValue('Lê Thị Lãnh Đạo');
+    expect(screen.getByLabelText('Ngày sinh')).toHaveValue('15/08/1985');
 
-    fireEvent.change(screen.getByLabelText('Họ và tên'), {
+    // Outlined save button matches single-primary-button rule.
+    const saveButton = screen.getByRole('button', { name: 'Lưu hồ sơ' });
+    expect(saveButton).not.toHaveClass('ant-btn-primary');
+
+    // Editable fields appear before read-only metadata list (Figma layout).
+    const fullNameInput = screen.getByLabelText('Họ tên');
+    const usernameValue = screen.getByText('leader.one');
+    expect(
+      fullNameInput.compareDocumentPosition(usernameValue) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    fireEvent.change(fullNameInput, {
       target: { value: '  Lê Thị Mới  ' },
     });
-    fireEvent.change(screen.getByLabelText('Năm sinh'), {
-      target: { value: '1986' },
-    });
+    await selectBirthDate('1985-08-20', '20/08/1985');
     fireEvent.change(screen.getByLabelText('Số điện thoại'), {
       target: { value: '   ' },
     });
     fireEvent.change(screen.getByLabelText('Email'), {
       target: { value: 'moi@hoaxuan.gov.vn' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+    fireEvent.click(saveButton);
 
     expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
     expect(mockedUpdateMe).toHaveBeenCalledWith({
       fullName: 'Lê Thị Mới',
-      yearOfBirth: 1986,
+      dateOfBirth: '1985-08-20',
       phone: null,
       email: 'moi@hoaxuan.gov.vn',
     });
     expect(client.getQueryData(['me'])).toEqual(updatedMe);
+  });
+
+  it('clears date of birth and sends null to the profile API', async () => {
+    mockedUpdateMe.mockResolvedValueOnce({
+      ...INITIAL_ME,
+      yearOfBirth: null,
+      dateOfBirth: null,
+    });
+
+    renderProfilePage();
+    await screen.findByText('leader.one');
+
+    const dateInput = screen.getByLabelText('Ngày sinh');
+    expect(dateInput).toHaveValue('15/08/1985');
+
+    const clearButton = dateInput.closest('.ant-picker')?.querySelector<HTMLElement>(
+      '.ant-picker-clear',
+    );
+    expect(clearButton).not.toBeNull();
+    fireEvent.mouseDown(clearButton!);
+    fireEvent.click(clearButton!);
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
+    expect(mockedUpdateMe).toHaveBeenCalledWith({
+      fullName: 'Lê Thị Lãnh Đạo',
+      dateOfBirth: null,
+      phone: '0901234567',
+      email: 'lanhdao@hoaxuan.gov.vn',
+    });
+  });
+
+  it('preserves legacy yearOfBirth without inventing a fake date when dateOfBirth is null', async () => {
+    const legacyMe: MeProfile = {
+      ...INITIAL_ME,
+      yearOfBirth: 1985,
+      dateOfBirth: null,
+    };
+    mockedFetchMe.mockResolvedValue(legacyMe);
+    mockedUpdateMe.mockResolvedValueOnce({
+      ...legacyMe,
+      fullName: 'Tên Đã Sửa',
+    });
+
+    renderProfilePage();
+    await screen.findByText('leader.one');
+
+    expect(screen.getByLabelText('Ngày sinh')).toHaveValue('');
+    expect(
+      screen.getByText('Năm sinh hiện tại: 1985. Chọn ngày/tháng/năm để cập nhật.'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Họ tên'), {
+      target: { value: 'Tên Đã Sửa' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
+    expect(mockedUpdateMe).toHaveBeenCalledWith({
+      fullName: 'Tên Đã Sửa',
+      phone: '0901234567',
+      email: 'lanhdao@hoaxuan.gov.vn',
+    });
   });
 
   it('shows inline server validation errors without overwriting form values', async () => {
@@ -167,7 +260,7 @@ describe('ProfilePage', () => {
       ...INITIAL_ME,
       avatarUrl: '/api/v1/files/avatar-3?sig=newer',
     });
-    const fullNameInput = screen.getByLabelText('Họ và tên');
+    const fullNameInput = screen.getByLabelText('Họ tên');
     fireEvent.change(fullNameInput, { target: { value: 'Tên Chưa Lưu' } });
     fireEvent.change(fileInput, { target: { files: [file] } });
     expect(await screen.findByText('Đã cập nhật ảnh đại diện.')).toBeInTheDocument();
@@ -244,13 +337,13 @@ describe('ProfilePage', () => {
 
     // Save valid name resets dirty flag so subsequent cache update refreshes form.
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: assigneeMe.email! } });
-    fireEvent.change(screen.getByLabelText('Họ và tên'), { target: { value: 'Tên Đã Lưu' } });
+    fireEvent.change(screen.getByLabelText('Họ tên'), { target: { value: 'Tên Đã Lưu' } });
     fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
     expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
 
     client.setQueryData<MeProfile>(['me'], { ...assigneeMe, fullName: 'Tên Từ Server' });
     await waitFor(() => {
-      expect(screen.getByLabelText('Họ và tên')).toHaveValue('Tên Từ Server');
+      expect(screen.getByLabelText('Họ tên')).toHaveValue('Tên Từ Server');
     });
   });
 });

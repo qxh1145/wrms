@@ -1,6 +1,7 @@
 package com.cfrms.api.modules.accounts;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.cfrms.api.core.auth.Role;
@@ -34,6 +35,8 @@ public record MeResponse(
 		String position,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
 		Integer yearOfBirth,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true, description = "Date of birth (YYYY-MM-DD)")
+		LocalDate dateOfBirth,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
 		String phone,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)

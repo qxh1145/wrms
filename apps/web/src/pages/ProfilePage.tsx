@@ -4,14 +4,16 @@ import {
   Alert,
   Avatar,
   Button,
-  Card,
-  Descriptions,
+  DatePicker,
   Form,
   Input,
   Space,
   Spin,
   Typography,
 } from 'antd';
+import dayjs, { type Dayjs } from 'dayjs';
+import 'dayjs/locale/vi';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import { STAFF_ROLE_LABELS } from '../api/adminUsers';
 import {
@@ -20,15 +22,19 @@ import {
   updateMe,
   uploadMyAvatar,
   type MeProfile,
+  type UpdateMePayload,
 } from '../api/auth';
 import { ApiNetworkError, ApiRequestError } from '../api/errors';
 import { ApiErrorPanel } from '../components/ApiErrorPanel';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { initialsOf } from '../utils/initials';
 
+dayjs.extend(customParseFormat);
+dayjs.locale('vi');
+
 interface ProfileFormValues {
   fullName: string;
-  yearOfBirth?: string;
+  dateOfBirth?: Dayjs | null;
   phone?: string;
   email?: string;
 }
@@ -36,19 +42,30 @@ interface ProfileFormValues {
 type ProfileFormField = keyof ProfileFormValues;
 
 const MIN_YEAR_OF_BIRTH = 1900;
+const MIN_DATE_OF_BIRTH = dayjs(`${MIN_YEAR_OF_BIRTH}-01-01`, 'YYYY-MM-DD', true);
 const MAX_PHONE_LENGTH = 20;
 const MAX_EMAIL_LENGTH = 254;
 const PHONE_PATTERN = /^\+?[0-9][0-9\s\-().]*$/;
 const EMAIL_PATTERN =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
-function currentYearInHoChiMinh(): number {
+function todayInHoChiMinh(): Dayjs {
   const formatted = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(new Date());
-  const parsed = Number.parseInt(formatted, 10);
-  return Number.isFinite(parsed) ? parsed : new Date().getUTCFullYear();
+  const parsed = dayjs(formatted, 'YYYY-MM-DD', true);
+  return parsed.isValid() ? parsed.startOf('day') : dayjs().startOf('day');
+}
+
+function parseDateOfBirth(value: string | null | undefined): Dayjs | null {
+  if (!value) {
+    return null;
+  }
+  const parsed = dayjs(value, 'YYYY-MM-DD', true);
+  return parsed.isValid() ? parsed : null;
 }
 
 function resolveErrorMessage(error: unknown, fallback: string): string {
@@ -91,7 +108,7 @@ export function ProfilePage() {
     }
     form.setFieldsValue({
       fullName: me.fullName ?? '',
-      yearOfBirth: me.yearOfBirth != null ? String(me.yearOfBirth) : '',
+      dateOfBirth: parseDateOfBirth(me.dateOfBirth),
       phone: me.phone ?? '',
       email: me.email ?? '',
     });
@@ -109,22 +126,28 @@ export function ProfilePage() {
     setProfileError(null);
     setProfileSuccess(null);
 
-    const rawYear = (values.yearOfBirth ?? '').trim();
+    const formattedDate = values.dateOfBirth ? values.dateOfBirth.format('YYYY-MM-DD') : null;
     const rawPhone = (values.phone ?? '').trim();
     const rawEmail = (values.email ?? '').trim();
 
+    const payload: UpdateMePayload = {
+      fullName: values.fullName.trim(),
+      phone: rawPhone || null,
+      email: rawEmail || null,
+    };
+    if (formattedDate !== null) {
+      payload.dateOfBirth = formattedDate;
+    } else if (me?.dateOfBirth != null) {
+      payload.dateOfBirth = null;
+    }
+
     try {
-      const updated = await updateMe({
-        fullName: values.fullName.trim(),
-        yearOfBirth: rawYear ? Number.parseInt(rawYear, 10) : null,
-        phone: rawPhone || null,
-        email: rawEmail || null,
-      });
+      const updated = await updateMe(payload);
       isDirtyRef.current = false;
       syncMe(updated);
       form.setFieldsValue({
         fullName: updated.fullName ?? '',
-        yearOfBirth: updated.yearOfBirth != null ? String(updated.yearOfBirth) : '',
+        dateOfBirth: parseDateOfBirth(updated.dateOfBirth),
         phone: updated.phone ?? '',
         email: updated.email ?? '',
       });
@@ -133,16 +156,18 @@ export function ProfilePage() {
       if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
         const knownFields = new Set<ProfileFormField>([
           'fullName',
-          'yearOfBirth',
+          'dateOfBirth',
           'phone',
           'email',
         ]);
         const mapped: Array<{ name: ProfileFormField; errors: string[] }> = [];
         const extras: string[] = [];
         for (const item of error.apiError.fields) {
-          if (knownFields.has(item.field as ProfileFormField)) {
+          const targetField =
+            item.field === 'yearOfBirth' ? 'dateOfBirth' : item.field;
+          if (knownFields.has(targetField as ProfileFormField)) {
             mapped.push({
-              name: item.field as ProfileFormField,
+              name: targetField as ProfileFormField,
               errors: [item.message],
             });
           } else {
@@ -230,59 +255,43 @@ export function ProfilePage() {
 
   if (meQuery.isError || !me) {
     return (
-      <Space orientation="vertical" size={12} className="profile-page">
+      <div className="profile-page">
         <ApiErrorPanel error={meQuery.error} />
         <div>
           <Button onClick={() => void meQuery.refetch()}>Thử lại</Button>
         </div>
-      </Space>
+      </div>
     );
   }
 
-  const currentYear = currentYearInHoChiMinh();
-
-  const readOnlyItems = [
-    {
-      key: 'username',
-      label: 'Tên đăng nhập',
-      children: me.username ?? '—',
-    },
-    {
-      key: 'role',
-      label: 'Vai trò',
-      children: STAFF_ROLE_LABELS[me.role] ?? me.role,
-    },
-    ...(me.role === 'TASK_ASSIGNEE' || me.unitName
-      ? [
-          {
-            key: 'unit',
-            label: 'Đơn vị xử lý',
-            children: me.unitName ?? '—',
-          },
-        ]
-      : []),
-    {
-      key: 'position',
-      label: 'Chức vụ',
-      children: me.position ?? '—',
-    },
-  ];
+  const today = todayInHoChiMinh();
+  const legacyBirthYearHint =
+    !me.dateOfBirth && me.yearOfBirth != null
+      ? `Năm sinh hiện tại: ${me.yearOfBirth}. Chọn ngày/tháng/năm để cập nhật.`
+      : undefined;
 
   return (
-    <Space orientation="vertical" size={16} className="profile-page">
-      <Card>
-        <Typography.Title level={2} className="profile-section-heading">
+    <div className="profile-page">
+      <section
+        className="profile-section profile-avatar-section"
+        aria-labelledby="profile-avatar-heading"
+      >
+        <Typography.Title
+          id="profile-avatar-heading"
+          level={2}
+          className="profile-section-heading"
+        >
           Ảnh đại diện
         </Typography.Title>
         <div className="profile-avatar-row">
           <Avatar
-            size={72}
+            size={64}
             src={me.avatarUrl ?? undefined}
             alt={me.fullName ?? me.username ?? 'Ảnh đại diện'}
           >
             {initialsOf(me.fullName, me.username)}
           </Avatar>
-          <Space wrap>
+          <Space wrap size={8}>
             <input
               ref={fileInputRef}
               type="file"
@@ -295,6 +304,7 @@ export function ProfilePage() {
               }}
             />
             <Button
+              className="profile-secondary-btn"
               loading={avatarBusy}
               disabled={profileBusy}
               onClick={() => fileInputRef.current?.click()}
@@ -333,16 +343,16 @@ export function ProfilePage() {
             className="profile-alert"
           />
         ) : null}
-      </Card>
+      </section>
 
-      <Card>
-        <Typography.Title level={2} className="profile-section-heading">
-          Thông tin tài khoản
+      <section className="profile-section" aria-labelledby="profile-account-heading">
+        <Typography.Title
+          id="profile-account-heading"
+          level={2}
+          className="profile-section-heading"
+        >
+          Tài khoản
         </Typography.Title>
-        <Descriptions column={{ xs: 1, sm: 2 }} items={readOnlyItems} />
-        <Typography.Text type="secondary" className="profile-readonly-note">
-          Tên đăng nhập, vai trò, phòng ban và chức vụ do Admin quản lý.
-        </Typography.Text>
 
         {profileError ? (
           <Alert
@@ -364,6 +374,7 @@ export function ProfilePage() {
         <Form
           form={form}
           layout="vertical"
+          requiredMark={false}
           className="profile-form"
           disabled={profileBusy}
           onValuesChange={() => {
@@ -375,17 +386,16 @@ export function ProfilePage() {
         >
           <Form.Item
             name="fullName"
-            label="Họ và tên"
-            required
+            label="Họ tên"
             rules={[
               {
                 validator: (_, value: string | undefined) => {
                   const trimmed = (value ?? '').trim();
                   if (!trimmed) {
-                    return Promise.reject(new Error('Vui lòng nhập họ và tên.'));
+                    return Promise.reject(new Error('Vui lòng nhập họ tên.'));
                   }
                   if (trimmed.length > 120) {
-                    return Promise.reject(new Error('Họ và tên tối đa 120 ký tự.'));
+                    return Promise.reject(new Error('Họ tên tối đa 120 ký tự.'));
                   }
                   return Promise.resolve();
                 },
@@ -396,27 +406,23 @@ export function ProfilePage() {
           </Form.Item>
 
           <Form.Item
-            name="yearOfBirth"
-            label="Năm sinh"
+            name="dateOfBirth"
+            label="Ngày sinh"
+            extra={legacyBirthYearHint}
             rules={[
               {
-                validator: (_, value: string | undefined) => {
-                  const trimmed = (value ?? '').trim();
-                  if (!trimmed) {
+                validator: (_, value: Dayjs | null | undefined) => {
+                  if (!value) {
                     return Promise.resolve();
                   }
-                  if (!/^\d{4}$/.test(trimmed)) {
+                  if (
+                    !value.isValid() ||
+                    value.isBefore(MIN_DATE_OF_BIRTH, 'day') ||
+                    value.isAfter(today, 'day')
+                  ) {
                     return Promise.reject(
                       new Error(
-                        `Năm sinh phải là số nguyên từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
-                      ),
-                    );
-                  }
-                  const parsed = Number.parseInt(trimmed, 10);
-                  if (parsed < MIN_YEAR_OF_BIRTH || parsed > currentYear) {
-                    return Promise.reject(
-                      new Error(
-                        `Năm sinh phải từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
+                        `Ngày sinh phải từ 01/01/${MIN_YEAR_OF_BIRTH} đến ${today.format('DD/MM/YYYY')}.`,
                       ),
                     );
                   }
@@ -425,7 +431,15 @@ export function ProfilePage() {
               },
             ]}
           >
-            <Input inputMode="numeric" maxLength={4} placeholder="Ví dụ: 1990" />
+            <DatePicker
+              format="DD/MM/YYYY"
+              allowClear
+              placeholder="Chọn ngày/tháng/năm"
+              style={{ width: '100%' }}
+              disabledDate={(date) =>
+                date.isBefore(MIN_DATE_OF_BIRTH, 'day') || date.isAfter(today, 'day')
+              }
+            />
           </Form.Item>
 
           <Form.Item
@@ -454,7 +468,11 @@ export function ProfilePage() {
               },
             ]}
           >
-            <Input maxLength={MAX_PHONE_LENGTH} autoComplete="tel" placeholder="Ví dụ: 0901234567" />
+            <Input
+              maxLength={MAX_PHONE_LENGTH}
+              autoComplete="tel"
+              placeholder="Ví dụ: 0901234567"
+            />
           </Form.Item>
 
           <Form.Item
@@ -491,14 +509,41 @@ export function ProfilePage() {
             />
           </Form.Item>
 
-          <Button type="primary" htmlType="submit" loading={savingProfile} disabled={profileBusy}>
+          <Button
+            className="profile-save-btn"
+            htmlType="submit"
+            loading={savingProfile}
+            disabled={profileBusy}
+          >
             Lưu hồ sơ
           </Button>
         </Form>
-      </Card>
 
-      <Card>
-        <Typography.Title level={2} className="profile-section-heading">
+        <dl className="profile-readonly-grid">
+          <dt>Tên đăng nhập</dt>
+          <dd>{me.username ?? '—'}</dd>
+          <dt>Vai trò</dt>
+          <dd>{STAFF_ROLE_LABELS[me.role] ?? me.role}</dd>
+          {me.role === 'TASK_ASSIGNEE' || me.unitName ? (
+            <>
+              <dt>Đơn vị xử lý</dt>
+              <dd>{me.unitName ?? '—'}</dd>
+            </>
+          ) : null}
+          <dt>Chức vụ</dt>
+          <dd>{me.position ?? '—'}</dd>
+        </dl>
+        <Typography.Text type="secondary" className="profile-readonly-note">
+          Tên đăng nhập, vai trò, phòng ban và chức vụ do Admin quản lý.
+        </Typography.Text>
+      </section>
+
+      <section className="profile-section" aria-labelledby="profile-password-heading">
+        <Typography.Title
+          id="profile-password-heading"
+          level={2}
+          className="profile-section-heading"
+        >
           Đổi mật khẩu
         </Typography.Title>
         {passwordSuccess ? (
@@ -523,7 +568,7 @@ export function ProfilePage() {
             }}
           />
         </div>
-      </Card>
-    </Space>
+      </section>
+    </div>
   );
 }

@@ -1,5 +1,7 @@
 package com.cfrms.api.modules.accounts;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,6 +32,8 @@ final class AdminUserSupport {
 	static final int MAX_FULL_NAME_LENGTH = 120;
 	static final int MAX_POSITION_LENGTH = 120;
 	static final int MIN_YEAR_OF_BIRTH = 1900;
+	static final LocalDate MIN_DATE_OF_BIRTH = LocalDate.of(MIN_YEAR_OF_BIRTH, 1, 1);
+	private static final DateTimeFormatter DATE_OF_BIRTH_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 	static final int MAX_PHONE_LENGTH = 20;
 	static final int MIN_PHONE_DIGITS = 7;
 	static final int MAX_PHONE_DIGITS = 15;
@@ -124,6 +128,19 @@ final class AdminUserSupport {
 			));
 		}
 		return yearOfBirth;
+	}
+
+	static LocalDate validateDateOfBirth(LocalDate dateOfBirth, LocalDate today, List<ApiErrorField> errors) {
+		if (dateOfBirth == null) {
+			return null;
+		}
+		if (dateOfBirth.isBefore(MIN_DATE_OF_BIRTH) || dateOfBirth.isAfter(today)) {
+			errors.add(new ApiErrorField(
+				"dateOfBirth",
+				"Ngày sinh phải từ 01/01/" + MIN_YEAR_OF_BIRTH + " đến " + DATE_OF_BIRTH_FORMATTER.format(today) + "."
+			));
+		}
+		return dateOfBirth;
 	}
 
 	static String validatePhone(String rawPhone, List<ApiErrorField> errors) {
@@ -354,6 +371,7 @@ final class AdminUserSupport {
 			unit == null ? null : unit.name(),
 			user.getPosition(),
 			user.getYearOfBirth(),
+			user.getDateOfBirth(),
 			user.getPhone(),
 			user.getEmail(),
 			resolveAvatarUrl(user.getAvatarImageId(), storageService),
@@ -377,6 +395,7 @@ final class AdminUserSupport {
 			unit == null ? null : unit.name(),
 			user.getPosition(),
 			user.getYearOfBirth(),
+			user.getDateOfBirth(),
 			user.getPhone(),
 			user.getEmail(),
 			avatarUrl,

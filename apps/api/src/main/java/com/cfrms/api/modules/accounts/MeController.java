@@ -83,7 +83,7 @@ public class MeController {
 	@Operation(
 		operationId = "updateMe",
 		summary = "Update current account profile",
-		description = "Updates editable profile fields for the active session. Staff may update fullName, yearOfBirth, phone, and email; RESIDENT may only update fullName."
+		description = "Updates editable profile fields for the active session. Staff may update fullName, dateOfBirth, yearOfBirth, phone, and email; RESIDENT may only update fullName."
 	)
 	@ApiResponses({
 		@ApiResponse(responseCode = "200", description = "Updated account profile",

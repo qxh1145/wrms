@@ -127,6 +127,12 @@ context:
   - Backend non-Docker tests (`mvn test -Dtest=*Test`): **164/164 PASS** (12 lỗi còn lại thuộc `LenientExternalJsonMapperTest`, `StrictJsonMapperTest`, `AiFixtureContractTest` vì đều cần `TestcontainersConfiguration`/Docker).
   - Web: `tsc --noEmit` PASS, `eslint src` PASS, `vitest run` **18/18 file (84/84 test) PASS**, `vite build` PASS.
   - Đã ghi 7 mục `defer` vào `deferred-work.md`.
+- 2026-12-27 (UI Figma refresh + `dateOfBirth`):
+  - Backend & DB: thêm `V202612272030__add_user_date_of_birth.sql` (`date_of_birth date NULL`, giữ đồng bộ `year_of_birth`); mở rộng `UserEntity`, `MeResponse`, `AdminUserResponse`, `UpdateMeRequest`, `AdminUserSupport`, `UpdateMeUseCase`, `MeController`, cùng unit test & IT (`UpdateMeUseCaseTest`, `ProfileAndAvatarIT`, `MobileLoginLogoutUnitTest`, `UpdateMyAvatarUseCaseTest`, `AdminCreateUserUseCaseTest`).
+  - Web: cập nhật `api/auth.ts`, `pages/ProfilePage.tsx`, `styles.css` theo bố cục Figma (phẳng không card, `max-width: 480px`, mục **Tài khoản** đưa form lên trên nút viền `Lưu hồ sơ` và metadata chỉ đọc xuống dưới, nút **Đổi mật khẩu** là nút chính duy nhất gọn theo nội dung; trường **Ngày sinh** dùng `DatePicker` `DD/MM/YYYY` với `dayjs/locale/vi`, giữ nguyên `yearOfBirth` cũ khi `dateOfBirth` chưa có).
+  - Kiểm thử: Web `tsc --noEmit`, `eslint src`, `vitest run` (**18/18 file, 86/86 test**), `vite build` PASS; Backend Maven 3.9.9 `compile`/`test-compile`, `ArchitectureRulesVerificationTest` (14/14), `ArchitectureTest` (16/16), `AdminCreateUserUseCaseTest` (2/2), `MobileLoginLogoutUnitTest` (9/9), `UpdateMyAvatarUseCaseTest` (2/2), `UpdateMeUseCaseTest` (5/5) PASS.
+  - Chưa chạy được do môi trường: Docker IT (`ProfileAndAvatarIT`, v.v.), sinh lại `contracts/openapi.json` / TS & Dart client, và `flutter test`.
+  - Trạng thái Story 1.7 đồng bộ `done` ở cả `sprint-status.yaml` và spec này; đã xóa file trống `spec-1-7-web-profile-figma-refresh.md`.
 
 ## Spec Change Log
 

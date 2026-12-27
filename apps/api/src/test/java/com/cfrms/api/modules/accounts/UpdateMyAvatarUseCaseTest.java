@@ -62,7 +62,7 @@ class UpdateMyAvatarUseCaseTest {
 			.thenReturn(new UploadResponse(uploadId));
 		MeResponse expected = new MeResponse(
 			leader.userId(), "leader", "Lãnh đạo", Role.WARD_LEADER, false,
-			null, null, null, null, null, null, null, "/api/v1/files/" + uploadId + "?sig=abc"
+			null, null, null, null, null, null, null, null, "/api/v1/files/" + uploadId + "?sig=abc"
 		);
 		when(commitUseCase.attachAvatar(leader, uploadId)).thenReturn(expected);
 
