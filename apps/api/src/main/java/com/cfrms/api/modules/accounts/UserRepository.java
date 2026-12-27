@@ -26,4 +26,15 @@ interface UserRepository extends JpaRepository<UserEntity, UUID>, JpaSpecificati
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("SELECT u FROM UserEntity u WHERE u.id = :id")
 	Optional<UserEntity> findByIdForUpdate(@Param("id") UUID id);
+
+	@Query("SELECT u.role FROM UserEntity u WHERE u.id = :id")
+	Optional<Role> findRoleById(@Param("id") UUID id);
+
+	long countByRoleAndLockedAtIsNull(Role role);
+
+	@Query(
+		value = "SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext('cfrms:accounts:admin-lock'))) AS lock_acquired",
+		nativeQuery = true
+	)
+	Integer acquireAdminLockGuard();
 }

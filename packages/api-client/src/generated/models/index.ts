@@ -6,6 +6,7 @@
  * OpenAPI spec version: v1
  */
 
+export * from './adminAccountEventResponse';
 export * from './adminCategoryItem';
 export * from './adminCreateCategoryRequest';
 export * from './adminCreateDomainRequest';
@@ -15,6 +16,7 @@ export * from './adminCreateUnitRequestUnitType';
 export * from './adminCreateUserRequest';
 export * from './adminDomainItem';
 export * from './adminDomainsResponse';
+export * from './adminResetPasswordRequest';
 export * from './adminSettingItemResponse';
 export * from './adminSettingsResponse';
 export * from './adminUnitDetailsResponse';
@@ -46,15 +48,22 @@ export * from './deviceTokenRequest';
 export * from './downloadParams';
 export * from './healthResponse';
 export * from './healthStatus';
+export * from './historyActorType';
+export * from './historyEventType';
 export * from './jobHealthSummary';
 export * from './jobRunStatus';
+export * from './listAdminAccountEventsParams';
 export * from './listAdminUsersParams';
 export * from './listAdminUsersRole';
+export * from './listOfficerAccountEventsParams';
 export * from './loginRequest';
 export * from './loginResponse';
 export * from './logoutRequest';
 export * from './meResponse';
+export * from './officerAccountEventResponse';
+export * from './pageResultAdminAccountEventResponse';
 export * from './pageResultAdminUserResponse';
+export * from './pageResultOfficerAccountEventResponse';
 export * from './residentCategoriesResponse';
 export * from './residentCategoryItem';
 export * from './residentDomainItem';
