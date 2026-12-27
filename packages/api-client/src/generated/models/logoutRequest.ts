@@ -12,6 +12,7 @@
 export interface LogoutRequest {
   /**
      * FCM device token for this device; omit when unavailable
+     * @minLength 0
      * @maxLength 512
      * @nullable
      */

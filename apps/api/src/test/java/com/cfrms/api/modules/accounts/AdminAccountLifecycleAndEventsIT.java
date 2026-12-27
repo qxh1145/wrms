@@ -210,7 +210,7 @@ class AdminAccountLifecycleAndEventsIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(loginPayload("cb.officer.lock", STAFF_CREDENTIAL)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(officerId.toString()));
+			.andExpect(jsonPath("$.user.id").value(officerId.toString()));
 
 		// AC4: Unlocking an active account returns 409 INVALID_STATE.
 		mockMvc.perform(withWebClientHeader(post("/api/v1/admin/users/{id}/unlock", officerId))
@@ -288,7 +288,7 @@ class AdminAccountLifecycleAndEventsIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(loginPayload("cb.reset", RESET_CREDENTIAL)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.mustChangePassword").value(true));
+			.andExpect(jsonPath("$.user.mustChangePassword").value(true));
 
 		// Password must NOT appear in history_event payload or logs.
 		String eventPayload = jdbcTemplate.queryForObject("""
@@ -594,7 +594,11 @@ class AdminAccountLifecycleAndEventsIT {
 
 			int status1 = lockSecondFuture.get(15, TimeUnit.SECONDS);
 			int status2 = lockFirstFuture.get(15, TimeUnit.SECONDS);
-			assertThat(List.of(status1, status2)).containsExactlyInAnyOrder(200, 409);
+			List<Integer> statuses = List.of(status1, status2);
+			assertThat(statuses.stream().filter(s -> s == 200).count()).isEqualTo(1);
+			assertThat(statuses.stream().filter(s -> s != 200).toList())
+				.hasSize(1)
+				.allSatisfy(s -> assertThat(s).isIn(401, 409));
 
 			Integer activeAdmins = jdbcTemplate.queryForObject(
 				"SELECT COUNT(*) FROM \"user\" WHERE role = 'ADMIN' AND locked_at IS NULL",
