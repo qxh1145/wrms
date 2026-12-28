@@ -211,6 +211,18 @@ def test_drop_partial_removes_images_with_dropped_labels(fake_data):
     assert json.loads((work / "yolo/stats.json").read_text(encoding="utf-8"))["per_dataset"]["codd"]["partial"] == 1
 
 
+def test_keep_unlabelled_keeps_background_only_for_that_dataset(fake_data):
+    root, work, cfg = fake_data
+    cfg["datasets"]["taco"]["keep_unlabelled"] = True
+    stats = pd.prepare(root, work, cfg)
+    taco = stats["per_dataset"]["taco"]
+    assert taco["background"] == 1 and taco["unlabelled"] == 0
+    assert stats["per_dataset"]["battery-automotive"]["background"] == 0
+    [label] = (work / "yolo").glob("labels/*/taco__original_batch_1_000009.txt")
+    assert label.read_text() == ""
+    assert len(list((work / "yolo").glob("images/*/taco__original_batch_1_000009.jpg"))) == 1
+
+
 def test_frame_block_groups_consecutive_frames():
     assert pd.frame_block("CODD/training/foam-2736", 50) == pd.frame_block("CODD/testing/foam-2749", 50)
     assert pd.frame_block("training/foam-2749", 50) != pd.frame_block("training/foam-2750", 50)
