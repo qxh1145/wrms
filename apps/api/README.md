@@ -283,6 +283,7 @@ Epic owners writing new commands into `core/lifecycle` must follow [`LIFECYCLE.m
 | 1.2 | Done: initial `ADMIN` bootstrap (`modules/accounts` + `core/auth` `credential` Argon2id), idempotent on restart, fail-fast missing deployment config |
 | 1.5 | Done: Admin lock/unlock (`POST /admin/users/{id}/lock`, `unlock` revoking sessions & `device_token`, `CANNOT_LOCK_SELF`), password reset (`reset-password` forcing change + clearing lockout), `ACCOUNT` history queries (`GET /admin/account-events`, `GET /officer/account-events`), explicit `ON DELETE RESTRICT` on `image.uploader_id` |
 | 1.8 | Done: `POST /api/v1/auth/zalo` silent resident login (`integrations/zalo` Graph `/v2.0/me` + `appsecret_proof`, IP rate limit, fail-fast `CFRMS_ZALO_APP_SECRET` outside `local`), `"user"` resident registration columns, `setting` key `mini_app_session_ttl_days`, `ZALO_UNAVAILABLE`, `MeResponse.registeredAt`, and `apps/mini-app` silent Zalo login + retry UI |
+| 2.1 | Done: `consent` table (`modules/submission`), `GET`/`POST /api/v1/resident/consent`, `hidden_data_retention_days` setting (default `90`), `CONSENT_VERSION_OUTDATED` (409), idempotent `ON CONFLICT (user_id, version) DO NOTHING` preserving original `consented_at` |
 | later | Business entities/workflows, real Zalo/map/AI model inference, user notification inbox endpoints |
 
 ## Initial Admin bootstrap (Story 1.2)

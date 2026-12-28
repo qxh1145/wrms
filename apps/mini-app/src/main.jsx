@@ -4,6 +4,8 @@ import { App } from "zmp-ui";
 import "zmp-ui/zaui.css";
 
 import { AboutPanel } from "./about/AboutPanel.jsx";
+import { ConsentStep } from "./consent/ConsentStep.jsx";
+import { ensureConsentBeforeSubmit } from "./consent/consent-guard.js";
 import {
   canSubmitDraft,
   imagesNeedingRepick,
@@ -66,6 +68,8 @@ function ShellHome() {
   const [draftLocation, setDraftLocation] = useState(null);
   const [draftImages, setDraftImages] = useState([]);
   const [draftNote, setDraftNote] = useState("Đang khôi phục nháp…");
+  const [consentPrompt, setConsentPrompt] = useState(null);
+  const [consentStatusNote, setConsentStatusNote] = useState(null);
 
   useEffect(() => {
     if (configError) {
@@ -147,6 +151,32 @@ function ShellHome() {
     setDraftLocation(saved.location);
     setDraftImages(saved.images);
     setDraftNote("Đã lưu nháp (chữ, vị trí, uploadId; không lưu ảnh thô).");
+  }
+
+  async function onCheckConsentBeforeSubmit() {
+    setConsentStatusNote("Đang kiểm tra trạng thái đồng ý…");
+    const outcome = await ensureConsentBeforeSubmit({
+      requestConsent: (consent) =>
+        new Promise((resolve) => {
+          setConsentPrompt({ consent, resolve });
+        }),
+      onSubmit: async () => true,
+    });
+    if (outcome.ok) {
+      setConsentStatusNote(
+        outcome.prompted
+          ? "Đã đồng ý phiên bản hiện hành — sẵn sàng gửi phản ánh."
+          : "Bạn đã đồng ý phiên bản hiện hành — không cần hỏi lại.",
+      );
+      return;
+    }
+    if (outcome.reason === "declined") {
+      setConsentStatusNote(
+        "Bạn chưa đồng ý xử lý dữ liệu — không gửi phản ánh và vẫn giữ nguyên bản nháp.",
+      );
+      return;
+    }
+    setConsentStatusNote(outcome.error ?? "Không kiểm tra được trạng thái đồng ý.");
   }
 
   if (configError) {
@@ -246,6 +276,20 @@ function ShellHome() {
       </nav>
       {tab === "about" ? (
         <AboutPanel />
+      ) : consentPrompt ? (
+        <ConsentStep
+          initialConsent={consentPrompt.consent}
+          onAgree={(accepted) => {
+            const pending = consentPrompt;
+            setConsentPrompt(null);
+            pending.resolve({ agreed: true, consent: accepted });
+          }}
+          onDecline={() => {
+            const pending = consentPrompt;
+            setConsentPrompt(null);
+            pending.resolve({ agreed: false });
+          }}
+        />
       ) : (
         <section aria-label="Nháp">
           <p style={{ margin: "0 0 8px" }}>{draftNote}</p>
@@ -264,9 +308,17 @@ function ShellHome() {
               ? `${draftLocation.lat}, ${draftLocation.lng}`
               : "(chưa có)"}
           </p>
-          <button type="button" onClick={onSaveDraftProbe}>
-            Lưu nháp
-          </button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" onClick={onSaveDraftProbe}>
+              Lưu nháp
+            </button>
+            <button type="button" onClick={onCheckConsentBeforeSubmit}>
+              Kiểm tra đồng ý trước khi gửi
+            </button>
+          </div>
+          {consentStatusNote ? (
+            <p style={{ margin: "8px 0 0", fontSize: 14 }}>{consentStatusNote}</p>
+          ) : null}
         </section>
       )}
     </main>

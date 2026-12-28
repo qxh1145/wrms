@@ -4,6 +4,7 @@
  *
  * Trạng thái lệnh:
  * - pending / awaiting_upload / awaiting_command: còn gửi lại được, giữ nguyên khóa.
+ * - awaiting_consent: máy chủ trả 409 CONSENT_REQUIRED, chờ đồng ý rồi gửi lại cùng khóa.
  * - awaiting_update: máy chủ trả 426, chờ cập nhật Mini App rồi gửi lại.
  * - needs_repick: ảnh chưa tải lên và không còn file trong bộ nhớ.
  * - failed: máy chủ từ chối hẳn (4xx khác); giữ lại kèm lastError cho người dùng, không tự gửi lại.
@@ -277,6 +278,9 @@ export function createCommandQueue(deps) {
       return { ok: true, response, command: working };
     }
     const lastError = toLastError(response?.status ?? null, response?.data);
+    if (response?.status === 409 && lastError.code === "CONSENT_REQUIRED") {
+      return stop(working, "awaiting_consent", lastError, "consent_required");
+    }
     if (kind === "update_required") {
       return stop(working, "awaiting_update", lastError, "update_required");
     }

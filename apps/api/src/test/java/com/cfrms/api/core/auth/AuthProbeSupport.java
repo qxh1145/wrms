@@ -150,6 +150,7 @@ public class AuthProbeSupport {
 	}
 
 	public void cleanAuthTables() {
+		jdbcTemplate.update("DELETE FROM consent");
 		jdbcTemplate.update("DELETE FROM notification");
 		jdbcTemplate.update("DELETE FROM device_token");
 		jdbcTemplate.update("DELETE FROM image");

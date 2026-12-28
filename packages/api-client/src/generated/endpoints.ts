@@ -40,6 +40,8 @@ import type {
   PageResultAdminUserResponse,
   PageResultOfficerAccountEventResponse,
   ResidentCategoriesResponse,
+  ResidentConsentRequest,
+  ResidentConsentResponse,
   UploadBody,
   UploadParams,
   UploadResponse,
@@ -3950,6 +3952,218 @@ export const getCategories = async ( options?: Parameters<typeof customInstance>
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type getResidentConsentResponse200 = {
+  data: ResidentConsentResponse
+  status: 200
+}
+
+export type getResidentConsentResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type getResidentConsentResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type getResidentConsentResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type getResidentConsentResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type getResidentConsentResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type getResidentConsentResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type getResidentConsentResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type getResidentConsentResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type getResidentConsentResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type getResidentConsentResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type getResidentConsentResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type getResidentConsentResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type getResidentConsentResponseSuccess = (getResidentConsentResponse200) & {
+  headers: Headers;
+};
+export type getResidentConsentResponseError = (getResidentConsentResponse400 | getResidentConsentResponse401 | getResidentConsentResponse403 | getResidentConsentResponse404 | getResidentConsentResponse405 | getResidentConsentResponse406 | getResidentConsentResponse409 | getResidentConsentResponse413 | getResidentConsentResponse415 | getResidentConsentResponse426 | getResidentConsentResponse429 | getResidentConsentResponse500) & {
+  headers: Headers;
+};
+
+export type getResidentConsentResponse = (getResidentConsentResponseSuccess | getResidentConsentResponseError)
+
+export const getGetResidentConsentUrl = () => {
+
+
+
+
+  return `/api/v1/resident/consent`
+}
+
+/**
+ * Returns the current consent version, content, and whether the authenticated resident has accepted that version.
+ * @summary Get active consent content and acceptance state
+ */
+export const getResidentConsent = async ( options?: Parameters<typeof customInstance>[1]): Promise<getResidentConsentResponse> => {
+
+  return customInstance<getResidentConsentResponse>(getGetResidentConsentUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export type acceptResidentConsentResponse200 = {
+  data: ResidentConsentResponse
+  status: 200
+}
+
+export type acceptResidentConsentResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type acceptResidentConsentResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type acceptResidentConsentResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type acceptResidentConsentResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type acceptResidentConsentResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type acceptResidentConsentResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type acceptResidentConsentResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type acceptResidentConsentResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type acceptResidentConsentResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type acceptResidentConsentResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type acceptResidentConsentResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type acceptResidentConsentResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type acceptResidentConsentResponseSuccess = (acceptResidentConsentResponse200) & {
+  headers: Headers;
+};
+export type acceptResidentConsentResponseError = (acceptResidentConsentResponse400 | acceptResidentConsentResponse401 | acceptResidentConsentResponse403 | acceptResidentConsentResponse404 | acceptResidentConsentResponse405 | acceptResidentConsentResponse406 | acceptResidentConsentResponse409 | acceptResidentConsentResponse413 | acceptResidentConsentResponse415 | acceptResidentConsentResponse426 | acceptResidentConsentResponse429 | acceptResidentConsentResponse500) & {
+  headers: Headers;
+};
+
+export type acceptResidentConsentResponse = (acceptResidentConsentResponseSuccess | acceptResidentConsentResponseError)
+
+export const getAcceptResidentConsentUrl = () => {
+
+
+
+
+  return `/api/v1/resident/consent`
+}
+
+/**
+ * Idempotently records the authenticated resident's acceptance of the active consent version; rejects outdated versions with 409 CONSENT_VERSION_OUTDATED.
+ * @summary Accept the active consent version
+ */
+export const acceptResidentConsent = async (residentConsentRequest: ResidentConsentRequest, options?: Parameters<typeof customInstance>[1]): Promise<acceptResidentConsentResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<acceptResidentConsentResponse>(getAcceptResidentConsentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(residentConsentRequest)
   }
 );}
 

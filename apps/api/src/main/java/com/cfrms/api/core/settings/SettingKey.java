@@ -22,6 +22,7 @@ public enum SettingKey {
 	REVEAL_SIGNED_URL_TTL_SECONDS("reveal_signed_url_ttl_seconds", SettingValueType.INTEGER),
 	UNATTACHED_UPLOAD_TTL_HOURS("unattached_upload_ttl_hours", SettingValueType.INTEGER),
 	JOB_BATCH_LIMIT("job_batch_limit", SettingValueType.INTEGER),
+	HIDDEN_DATA_RETENTION_DAYS("hidden_data_retention_days", SettingValueType.INTEGER),
 	RETENTION_YEARS("retention_years", SettingValueType.INTEGER),
 	LOGIN_RATE_LIMIT_PER_MINUTE("login_rate_limit_per_minute", SettingValueType.INTEGER),
 	MINI_APP_SESSION_TTL_DAYS("mini_app_session_ttl_days", SettingValueType.INTEGER),

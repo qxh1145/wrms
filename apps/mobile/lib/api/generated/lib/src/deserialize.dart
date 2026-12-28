@@ -42,6 +42,8 @@ import 'package:cfrms_api/src/model/page_result_admin_user_response.dart';
 import 'package:cfrms_api/src/model/page_result_officer_account_event_response.dart';
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
+import 'package:cfrms_api/src/model/resident_consent_request.dart';
+import 'package:cfrms_api/src/model/resident_consent_response.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
 import 'package:cfrms_api/src/model/zalo_login_request.dart';
@@ -168,6 +170,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ResidentCategoriesResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentCategoryItem':
           return ResidentCategoryItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ResidentConsentRequest':
+          return ResidentConsentRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ResidentConsentResponse':
+          return ResidentConsentResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentDomainItem':
           return ResidentDomainItem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Role':
