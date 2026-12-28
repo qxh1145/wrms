@@ -20,9 +20,9 @@ def test_class_list_and_groups_cover_story_table():
         "general_waste", "construction_waste", "bulky_waste",
         "battery", "car_battery", "fluorescent_lamp",
         "syringe", "gauze", "medicine_bottle",
+        "chemical_container", "needle",
     ]
     assert set(cfg["classes"].values()) == GROUPS
-    assert "chemical_container" not in cfg["classes"] and "needle" not in cfg["classes"]
     targets = {t["to"] if isinstance(t, dict) else t for ds in cfg["datasets"].values() for t in ds["classes"].values()}
     assert targets == set(cfg["classes"])
 
