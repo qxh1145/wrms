@@ -127,7 +127,7 @@ Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.loca
 
 1. Copy `deploy/secrets.example` to an external location (or gitignored `deploy/.env.demo`):
    - Mandatory domain & off-host restic repo: `CFRMS_DOMAIN`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` (no defaults or placeholders in Git).
-   - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, Google Maps, FCM).
+   - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, VietMap, FCM).
 2. Review `deploy/demo-accounts.md` for platform account roles (AD-26), GCP budget/alert status, and backup key holder designation.
 
 ### Optional: install YOLOv8n model weights

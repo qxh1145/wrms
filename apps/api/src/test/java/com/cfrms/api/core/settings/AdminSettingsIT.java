@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -392,6 +394,25 @@ class AdminSettingsIT {
 				.andExpect(jsonPath("$.value").value(update.getValue()));
 			assertThat(settingsService.getString(update.getKey())).isEqualTo(update.getValue());
 		}
+	}
+
+	@Test
+	void mapProviderMigrationKeepsAdminEditsAndBumpsConsentVersionOnce() throws Exception {
+		int originalVersion = Integer.parseInt(baselineSettings.get(SettingKey.CONSENT_VERSION));
+		String migration = new ClassPathResource("db/migration/V202612291530__update_consent_map_provider.sql")
+			.getContentAsString(StandardCharsets.UTF_8);
+		jdbcTemplate.update(
+			"UPDATE setting SET value = ? WHERE key = ?",
+			"Admin đã sửa. Ngoại lệ là tọa độ gửi tới Map Service (Google Maps Platform). Hết.",
+			SettingKey.CONSENT_TEXT.key()
+		);
+
+		jdbcTemplate.execute(migration);
+		jdbcTemplate.execute(migration);
+
+		assertThat(settingsService.getString(SettingKey.CONSENT_TEXT))
+			.isEqualTo("Admin đã sửa. Ngoại lệ là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ. Hết.");
+		assertThat(settingsService.getInt(SettingKey.CONSENT_VERSION)).isEqualTo(originalVersion + 1);
 	}
 
 	@Test

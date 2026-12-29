@@ -14,7 +14,7 @@ Tài liệu này là hướng dẫn chuẩn cho chủ các epic khi viết lện
 2. **Một use case, một giao dịch (AD-25):**
    - `@Transactional` đặt ở lớp `*UseCase` trong `modules/` hoặc `jobs/`.
    - Mọi hàm ghi của `core/*` dùng `@Transactional(propagation = Propagation.MANDATORY)` và sẽ ném `IllegalTransactionStateException` nếu gọi ngoài giao dịch.
-   - Không gọi dịch vụ ngoài (Zalo, AI, FCM, Google Maps) khi đang giữ khóa dòng `report_group`.
+   - Không gọi dịch vụ ngoài (Zalo, AI, FCM, VietMap) khi đang giữ khóa dòng `report_group`.
 3. **Lệnh lifecycle không gọi lệnh lifecycle khác (AD-7 quy tắc 9):**
    - Không một lệnh public nào trong `core/lifecycle` được gọi trực tiếp một lệnh public khác của `core/lifecycle`.
    - Nếu hai hoặc nhiều epic cần dùng chung một đoạn nghiệp vụ (ví dụ tiếp nhận Nhóm, gắn Cờ `PENDING`, thu hồi Nhiệm vụ), phần dùng chung phải được trích thành **bước nội bộ** package-private trong `core/lifecycle`.

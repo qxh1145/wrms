@@ -1677,14 +1677,14 @@
    "link": null,
    "locked": false,
    "index": "bC",
-   "text": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới Google Maps để đọc địa chỉ",
+   "text": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới VietMap để đọc địa chỉ",
    "fontSize": 12,
    "fontFamily": 2,
    "textAlign": "left",
    "verticalAlign": "top",
    "baseline": 12,
    "containerId": null,
-   "originalText": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới Google Maps để đọc địa chỉ",
+   "originalText": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới VietMap để đọc địa chỉ",
    "lineHeight": 1.25
   },
   {
@@ -15372,14 +15372,14 @@
    "link": null,
    "locked": false,
    "index": "mF",
-   "text": "Đăng ký lần đầu — nhánh 1a. Chỉ lần đầu: giải thích\nvì sao xin số điện thoại, Zalo hỏi quyền, đồng ý xử\nlý dữ liệu (mục đích, ai xem, ẩn/xóa 90 ngày, tọa\nđộ tới Google Maps), họ tên tùy chọn. Từ chối chia\nsẻ số = không gửi được, có thể thử lại. Các lần sau\nkhông hỏi.",
+   "text": "Đăng ký lần đầu — nhánh 1a. Chỉ lần đầu: giải thích\nvì sao xin số điện thoại, Zalo hỏi quyền, đồng ý xử\nlý dữ liệu (mục đích, ai xem, ẩn/xóa 90 ngày, tọa\nđộ tới VietMap), họ tên tùy chọn. Từ chối chia\nsẻ số = không gửi được, có thể thử lại. Các lần sau\nkhông hỏi.",
    "fontSize": 12,
    "fontFamily": 2,
    "textAlign": "left",
    "verticalAlign": "top",
    "baseline": 12,
    "containerId": null,
-   "originalText": "Đăng ký lần đầu — nhánh 1a. Chỉ lần đầu: giải thích\nvì sao xin số điện thoại, Zalo hỏi quyền, đồng ý xử\nlý dữ liệu (mục đích, ai xem, ẩn/xóa 90 ngày, tọa\nđộ tới Google Maps), họ tên tùy chọn. Từ chối chia\nsẻ số = không gửi được, có thể thử lại. Các lần sau\nkhông hỏi.",
+   "originalText": "Đăng ký lần đầu — nhánh 1a. Chỉ lần đầu: giải thích\nvì sao xin số điện thoại, Zalo hỏi quyền, đồng ý xử\nlý dữ liệu (mục đích, ai xem, ẩn/xóa 90 ngày, tọa\nđộ tới VietMap), họ tên tùy chọn. Từ chối chia\nsẻ số = không gửi được, có thể thử lại. Các lần sau\nkhông hỏi.",
    "lineHeight": 1.25
   },
   {
