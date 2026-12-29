@@ -95,6 +95,7 @@ Class | Method | HTTP request | Description
 [*AdminUsersApi*](doc/AdminUsersApi.md) | [**updateAdminUser**](doc/AdminUsersApi.md#updateadminuser) | **PATCH** /api/v1/admin/users/{id} | Update staff account
 [*AssigneeApi*](doc/AssigneeApi.md) | [**registerDeviceToken**](doc/AssigneeApi.md#registerdevicetoken) | **POST** /api/v1/assignee/device-token | Register FCM device token
 [*AuthApi*](doc/AuthApi.md) | [**login**](doc/AuthApi.md#login) | **POST** /api/v1/auth/login | Staff login
+[*AuthApi*](doc/AuthApi.md) | [**loginWithZalo**](doc/AuthApi.md#loginwithzalo) | **POST** /api/v1/auth/zalo | Zalo Mini App login
 [*AuthApi*](doc/AuthApi.md) | [**logout**](doc/AuthApi.md#logout) | **POST** /api/v1/auth/logout | Logout
 [*ConfigApi*](doc/ConfigApi.md) | [**getConfig**](doc/ConfigApi.md#getconfig) | **GET** /api/v1/config | Client configuration projection
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
@@ -163,6 +164,8 @@ Class | Method | HTTP request | Description
  - [UnitMode](doc/UnitMode.md)
  - [UnitType](doc/UnitType.md)
  - [UploadResponse](doc/UploadResponse.md)
+ - [ZaloLoginRequest](doc/ZaloLoginRequest.md)
+ - [ZaloLoginResponse](doc/ZaloLoginResponse.md)
 
 
 ## Documentation For Authorization

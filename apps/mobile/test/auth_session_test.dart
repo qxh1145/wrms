@@ -41,6 +41,7 @@ Map<String, dynamic> _loginBody({required bool mustChangePassword}) => {
         'fullName': 'A',
         'role': 'TASK_ASSIGNEE',
         'mustChangePassword': mustChangePassword,
+        'registeredAt': null,
       },
     };
 
@@ -101,6 +102,7 @@ void main() {
               'fullName': 'A',
               'role': 'TASK_ASSIGNEE',
               'mustChangePassword': true,
+              'registeredAt': null,
             }),
             200,
             headers: {

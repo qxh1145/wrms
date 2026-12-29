@@ -120,13 +120,13 @@ class MobileLoginLogoutUnitTest {
 		CreatedSession session = new CreatedSession(
 			UUID.randomUUID(), "bearer-token", ClientType.MOBILE, FIXED_NOW.plusSeconds(60)
 		);
-		MeResponse me = new MeResponse(userId, "assignee", "A", Role.TASK_ASSIGNEE, false);
+		MeResponse me = new MeResponse(userId, "assignee", "A", Role.TASK_ASSIGNEE, false, null);
 		when(clientIpResolver.resolveRateLimitKey(any())).thenReturn("ip");
 		when(webLoginUseCase.authenticate(any(), eq(ClientType.MOBILE)))
 			.thenReturn(new WebLoginUseCase.Outcome.Authenticated(session, me));
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, mock(ZaloLoginUseCase.class), clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.addHeader(SessionAuthenticationFilter.CLIENT_HEADER, "mobile");
@@ -155,7 +155,7 @@ class MobileLoginLogoutUnitTest {
 			.thenReturn(new WebLoginUseCase.Outcome.WrongPlatform(ClientType.WEB));
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, mock(ZaloLoginUseCase.class), clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.addHeader(SessionAuthenticationFilter.CLIENT_HEADER, "mobile");
@@ -216,7 +216,7 @@ class MobileLoginLogoutUnitTest {
 		CreatedSession session = new CreatedSession(
 			UUID.randomUUID(), "cookie-secret", ClientType.WEB, FIXED_NOW.plusSeconds(60)
 		);
-		MeResponse me = new MeResponse(userId, "officer", "O", Role.WARD_OFFICER, false);
+		MeResponse me = new MeResponse(userId, "officer", "O", Role.WARD_OFFICER, false, null);
 		when(clientIpResolver.resolveRateLimitKey(any())).thenReturn("ip");
 		when(webLoginUseCase.authenticate(any(), eq(ClientType.WEB)))
 			.thenReturn(new WebLoginUseCase.Outcome.Authenticated(session, me));
@@ -224,7 +224,7 @@ class MobileLoginLogoutUnitTest {
 			.thenReturn(org.springframework.http.ResponseCookie.from("cfrms_session", "cookie-secret").build());
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, mock(ZaloLoginUseCase.class), clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.addHeader(SessionAuthenticationFilter.CLIENT_HEADER, "web");
@@ -248,7 +248,7 @@ class MobileLoginLogoutUnitTest {
 		when(clientIpResolver.resolveRateLimitKey(any())).thenReturn("ip");
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, mock(ZaloLoginUseCase.class), clientIpResolver, loginRateLimiter, sessionService
 		);
 
 		MockHttpServletRequest miniApp = new MockHttpServletRequest();
@@ -281,7 +281,7 @@ class MobileLoginLogoutUnitTest {
 			.thenReturn(org.springframework.http.ResponseCookie.from("cfrms_session", "").maxAge(0).build());
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, mock(ZaloLoginUseCase.class), clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
