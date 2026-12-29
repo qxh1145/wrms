@@ -37,4 +37,6 @@ interface UserRepository extends JpaRepository<UserEntity, UUID>, JpaSpecificati
 		nativeQuery = true
 	)
 	Integer acquireAdminLockGuard();
+
+	Optional<UserEntity> findByZaloId(String zaloId);
 }

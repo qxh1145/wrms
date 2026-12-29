@@ -55,6 +55,7 @@ test('generated auth and me endpoints invoke expected methods, paths, and JSON p
           fullName: 'Admin',
           role: 'ADMIN',
           mustChangePassword: false,
+          registeredAt: null,
         },
         status: 200,
         headers: new Headers(),

@@ -39,6 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
 	"cfrms.deployment.source-url=https://github.com/cfrms/wrms",
 	"cfrms.deployment.commit=0123456789abcdef0123456789abcdef01234567",
 	"cfrms.deployment.signing-secret=demo-test-signing-secret",
+	"cfrms.zalo.app-secret=demo-test-only-zalo-secret",
 	"cfrms.accounts.initial-admin.username=demo-test-admin",
 	"cfrms.accounts.initial-admin.password=demo-test-only-fixture",
 	"cfrms.auth.trusted-proxy-cidrs=172.30.10.10/32",

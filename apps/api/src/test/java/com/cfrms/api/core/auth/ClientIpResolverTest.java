@@ -11,7 +11,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 class ClientIpResolverTest {
 
 	private final AuthProperties proxyEnabledProperties = new AuthProperties(
-		null, null, null, null, null, null, List.of("127.0.0.1/32", "::1/128", "172.18.0.0/16", "10.0.0.0/8")
+		null, null, null, null, null, List.of("127.0.0.1/32", "::1/128", "172.18.0.0/16", "10.0.0.0/8")
 	);
 	private final ClientIpResolver resolver = new ClientIpResolver(proxyEnabledProperties);
 
@@ -46,7 +46,7 @@ class ClientIpResolverTest {
 	@Test
 	void emptyTrustedProxyListDisablesForwardingHeaderTrust() {
 		ClientIpResolver strictResolver = new ClientIpResolver(
-			new AuthProperties(null, null, null, null, null, null, List.of())
+			new AuthProperties(null, null, null, null, null, List.of())
 		);
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		request.setRemoteAddr("127.0.0.1");
@@ -103,7 +103,7 @@ class ClientIpResolverTest {
 	@Test
 	void failsFastOnInvalidConfiguredCidr() {
 		AuthProperties badProps = new AuthProperties(
-			null, null, null, null, null, null, List.of("10.0.0.0/99")
+			null, null, null, null, null, List.of("10.0.0.0/99")
 		);
 
 		assertThatThrownBy(() -> new ClientIpResolver(badProps))
