@@ -32,7 +32,7 @@
   evidence: Chưa kiểm (maybe-false, nếu đúng là medium). Bộ spike chỉ đặt Mini App cạnh gói React 19, không import gói nào ngoài `mini-app/`; cần thêm một gói `workspace:*` vào Mini App rồi build và deploy để biết Vite `fs.allow` và zmp-cli có xử lý symlink không.
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-3-kiem-chung-ban-do-workspace-ban-nhap.md`
   summary: Phương án dự phòng S6 "Leaflet 1.9.4 với lớp raster" chưa nêu nguồn tile, điều khoản và chi phí.
-  evidence: Có từ kiến trúc (ARCHITECTURE-SPINE, rủi ro S6), không do Story 0.3. Máy chủ tile công khai của OSM không cho lưu lượng app chính thức, nên phương án chưa dùng được như đang ghi.
+  evidence: Có từ kiến trúc (ARCHITECTURE-SPINE, rủi ro S6), không do Story 0.3. Máy chủ tile công khai của OSM không cho lưu lượng app chính thức, nên phương án chưa dùng được như đang ghi. **Đã đóng 29/12/2026:** phương án dự phòng đọc file PMTiles tự host của dự án (AD-21, S6; `sprint-change-proposal-2026-12-29.md`).
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-13-vo-zalo-mini-app-s7.md`
   summary: Pin `zmp-cli@4.0.7` làm dependency workspace để chứng minh CLI nằm trong pnpm, không chỉ Vite build.
   evidence: S7 local đã PASS với `vite build` + `workspace:*`; spike và đợt này dùng CLI toàn cục. Deploy và kiểm trên điện thoại vẫn Chưa kiểm.

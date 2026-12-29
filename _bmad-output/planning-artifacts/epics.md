@@ -46,9 +46,9 @@ FR-6: Gửi phản ánh. Người dân (Mini App) gửi một phản ánh gồm 
   Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: tối đa 5 ảnh (nhóm tự chốt); ảnh bắt buộc mọi loại đã chốt 11/11, hỏi lại phường.
 
 FR-7: Xác định vị trí. Người dân (Mini App) xác định vị trí bằng GPS (`getLocation`), EXIF của ảnh khi có tọa độ, hoặc ghim trên bản đồ. Thứ tự mặc định: GPS; nếu từ chối quyền hoặc không có GPS thì dùng EXIF của ảnh đầu tiên có tọa độ; nếu không ảnh nào có thì yêu cầu ghim. Người dân luôn thấy ghim và kéo được trước khi gửi; hệ thống lưu nguồn vị trí (GPS, EXIF hoặc ghim), hiển thị địa chỉ từ tọa độ qua Map Service (Map Service lỗi vẫn gửi được với tọa độ), và gán Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) từ tọa độ lúc gửi. Vị trí ngoài ranh giới phường Hòa Xuân thì không gửi được, kèm thông báo giải thích; ranh giới là hợp của ba Khu vực, lưu trong một file GeoJSON thuộc cấu hình do nhóm dựng từ dữ liệu mở. Nếu spike cho thấy ảnh từ `chooseImage` không còn EXIF thì nhánh EXIF không có dữ liệu, chỉ dùng GPS hoặc ghim.
-  Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thứ tự GPS, EXIF, ghim (nhóm); Mini App đọc được EXIF (nhóm, spike câu 36); chặn vị trí ngoài ranh giới (phường); câu mở 35 (Google Maps), 36.
+  Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thứ tự GPS, EXIF, ghim (nhóm); Mini App đọc được EXIF (nhóm, spike câu 36); chặn vị trí ngoài ranh giới (phường); câu mở 35 (VietMap), 36.
 
-FR-8: Đồng ý xử lý dữ liệu cá nhân khi gửi. Người dân (Mini App) phải đồng ý cho UBND phường xử lý ảnh, vị trí và thông tin liên hệ trước khi gửi phản ánh đầu tiên. Nội dung đồng ý nêu: mục đích; ai được xem (Admin và Cán bộ phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc); thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41); thời hạn lưu phản ánh khác (giá trị tạm 24 tháng); WRMS không gửi ảnh, mô tả, thông tin liên hệ ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới Map Service (Google Maps Platform); khi phường chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại Người gửi. Hệ thống lưu thời điểm và phiên bản nội dung đã đồng ý. Khi nội dung đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo.
+FR-8: Đồng ý xử lý dữ liệu cá nhân khi gửi. Người dân (Mini App) phải đồng ý cho UBND phường xử lý ảnh, vị trí và thông tin liên hệ trước khi gửi phản ánh đầu tiên. Nội dung đồng ý nêu: mục đích; ai được xem (Admin và Cán bộ phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc); thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41); thời hạn lưu phản ánh khác (giá trị tạm 24 tháng); WRMS không gửi ảnh, mô tả, thông tin liên hệ ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ; khi phường chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại Người gửi. Hệ thống lưu thời điểm và phiên bản nội dung đã đồng ý. Khi nội dung đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo.
   Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: 24 tháng là giá trị tạm (phường; câu mở 10, 11); không chia sẻ thông tin liên hệ khi chuyển việc ra ngoài (phường); đổi phiên bản thì đồng ý lại (nhóm); câu mở 22.
 
 #### 5.3 Phân tích tự động (nhóm nghiệp vụ 3)
@@ -297,8 +297,8 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 
 **Tích hợp ngoài và điểm cần kiểm**
 
-- Zalo: đăng nhập (S0, S4), tải ảnh từ `chooseImage` (S1), `getPhoneNumber` và `getLocation` trên bản Development (S2), gọi backend từ điện thoại (S3), origin của webview cho CORS (S5), Google Maps trong webview và giới hạn 10 MB (S6), `zmp-cli` trong workspace pnpm (S7), bản nháp sống qua khởi động lại (S8), EXIF còn trong ảnh (S10). Mỗi điểm có phương án dự phòng ghi trong kiến trúc, trừ S0.
-- Google Maps Platform (AD-21): Maps JavaScript API ở web và Mini App, `google_maps_flutter` ở mobile, Geocoding API gọi từ `integrations/map` của backend. Mỗi nơi một khóa. Cần tài khoản thanh toán (M4, M6).
+- Zalo: đăng nhập (S0, S4), tải ảnh từ `chooseImage` (S1), `getPhoneNumber` và `getLocation` trên bản Development (S2), gọi backend từ điện thoại (S3), origin của webview cho CORS (S5), MapLibre trong webview và giới hạn 10 MB (S6), `zmp-cli` trong workspace pnpm (S7), bản nháp sống qua khởi động lại (S8), EXIF còn trong ảnh (S10). Mỗi điểm có phương án dự phòng ghi trong kiến trúc, trừ S0.
+- Bản đồ (AD-21): `maplibre-gl` ở web và Mini App, `maplibre_gl` ở mobile, cùng đọc file bản đồ của phường ở `/map/` trên máy chủ của dự án; không có khóa ở client. VietMap Reverse v4 gọi từ `integrations/map` của backend, dùng một khóa. Cần tài khoản VietMap (M4).
 - Firebase Cloud Messaging: chỉ đẩy tới app mobile của Cán bộ phòng ban. Cần tài khoản Firebase (M6).
 - Model AI (AD-23): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh; YOLOv8n cho nhận diện loại rác. YOLOv8n theo AGPL-3.0; nhóm chốt công bố mã trên `main` theo AGPL-3.0 (M5); không cần văn bản xác nhận riêng. `ultralytics` cô lập trong `services/ai/pipelines`.
 
@@ -314,7 +314,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 - M1: Maven và Spring Data JPA (đang là giả định).
 - M2: ai sở hữu `core/` (trước hết `core/lifecycle`), ai giữ khung `jobs/`, ai giữ vỏ của từng client.
 - M3: đã chốt 27/11/2026, `demo` chạy trên VPS tại Việt Nam. Còn mở: nhà cung cấp, cấu hình, tên miền, ai có quyền vào, ai giữ khóa sao lưu.
-- M4, M6: đã chốt 27/11/2026 cho `demo`: Zalo App, Google Cloud, Firebase đứng tên Quân, bốn người còn lại có quyền quản trị, Quân giữ quyền thanh toán. Còn mở: điều khoản lưu địa chỉ của Google (M4).
+- M4, M6: đã chốt 27/11/2026 cho `demo`: Zalo App, Google Cloud, Firebase đứng tên Quân, bốn người còn lại có quyền quản trị, Quân giữ quyền thanh toán. Sửa 29/12/2026: bản đồ không dùng Google Maps Platform nữa. Còn mở ở M4: điều khoản lưu địa chỉ, phần miễn phí và người đứng tên tài khoản VietMap.
 - M5: nhóm đã chốt 27/11/2026, mã trên `main` công bố theo AGPL-3.0; không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026).
 - M10: AI Module chạy CPU có đạt NFR-2 không (người làm nhóm nghiệp vụ 3 đo).
 
@@ -651,6 +651,7 @@ tôi muốn biết Google Maps, công cụ build và bộ nhớ của Mini App c
 **Then** file kết quả có thêm mục S6, S7, S8, và ghi S9 (`id` Zalo có đổi theo thời gian không) là không kiểm được bằng spike
 
 **Yêu cầu:** S6, S7, S8, S9; AD-21, AD-24; M4, M6 (S6 cần một khóa Maps JavaScript API, tức cần tài khoản Google Cloud đã có tài khoản thanh toán). Cần: Story 0.1.
+**Ghi chú 29/12/2026:** S6 với Google Maps chưa chạy và không chạy nữa. S6 kiểm lại bằng MapLibre ở Story 2.3.
 
 ### Story 0.4: Khung backend chạy được với PostgreSQL
 
@@ -1192,7 +1193,7 @@ tôi muốn một môi trường `demo` có HTTPS, triển khai bằng một l�
 **Given** thư mục `deploy/`
 **When** kiểm repo
 **Then** có một file ghi ba tài khoản nền tảng của `demo` (Zalo App, dự án Google Cloud, dự án Firebase), vai trò của người giữ (chủ, quản trị, thanh toán) theo AD-26 quy tắc 6, không ghi email hay số điện thoại
-**And** file ghi ngày đặt ngân sách và cảnh báo chi phí trên Google Cloud (R11)
+**And** nếu dự án Google Cloud có bật thanh toán, file ghi ngày đặt ngân sách và cảnh báo chi phí (sửa 29/12/2026: Google Cloud nay chỉ phục vụ Firebase)
 
 **Given** backend chạy sau Caddy
 **When** gọi trực tiếp backend với header `X-Forwarded-For` giả, và kiểm Caddyfile
@@ -1914,7 +1915,7 @@ tôi muốn đọc và đồng ý cho UBND phường xử lý ảnh, vị trí v
 **Then** nội dung nêu mục đích xử lý ảnh, vị trí và thông tin liên hệ
 **And** nêu ai được xem: Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc
 **And** nêu thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (mặc định 90 ngày, đặt trong setting) và thời hạn lưu phản ánh khác (mặc định 24 tháng, đặt trong setting)
-**And** nêu WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới Map Service (Google Maps Platform)
+**And** nêu WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ
 **And** nêu khi phường chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại của Người gửi
 
 **Given** một Người dân chưa đồng ý phiên bản hiện hành
@@ -1947,7 +1948,7 @@ tôi muốn đọc và đồng ý cho UBND phường xử lý ảnh, vị trí v
 **And** Mini App không hiện lại bước đồng ý
 
 **Yêu cầu:** FR-8; PRD §8.1; AD-1, AD-15, AD-16. Client: Mini App. Bảng mới: `consent` (`modules/submission`), duy nhất theo tài khoản và phiên bản. Thêm khóa setting: nội dung đồng ý, phiên bản, số tháng giữ phản ánh khác (mặc định 24); số ngày giữ dữ liệu ẩn (mặc định 90) dùng chung với Epic 11. Mã lỗi mới: `CONSENT_VERSION_OUTDATED`. Việc backend từ chối lệnh gửi khi chưa đồng ý nằm ở Story 2.4; nút gửi và lệnh gửi do Story 2.4 dựng, story này cấp bước đồng ý và hàm kiểm để Story 2.4 và 2.8 gọi. Cần: Story 1.8; Story sửa setting của Epic 1 (đổi nội dung và phiên bản đồng ý).
-**Cần chốt:** (1) AD-16 xếp nội dung đồng ý vào setting Admin sửa được; Admin sửa ở Story sửa setting của Epic 1, phiên bản tăng khi nội dung đổi. Story này chỉ đọc setting. (2) M9: nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không; story chưa nêu. (3) 24 tháng là giá trị tạm của PRD (câu mở 10, 11). (4) PRD §8.1 kể cả đơn vị thu gom chất thải nguy hại trong các nơi phường có thể chia sẻ dữ liệu; phần Consequences của FR-8 chỉ kể cấp trên và Công an phường. Story đang hiểu: nội dung đồng ý theo §8.1, nêu cả ba nơi. (5) FR-8 chỉ ghi phải đồng ý "trước khi gửi phản ánh đầu tiên". Theo thứ tự story hiện tại, số điện thoại (Story 1.9), ảnh tải lên (Story 2.2) và token vị trí (Story 2.7) tới backend trước bước đồng ý, và bước vị trí (Story 2.3) tải bản đồ của Google trước bước đồng ý. Story đang hiểu: giữ thứ tự này. Khi Người dân không đồng ý, ảnh đã tải bị xóa sau thời hạn dọn của tác vụ dọn ảnh chưa gắn (Story 0.11), backend không lưu tọa độ ở bước đổi token (Story 2.7), còn số điện thoại vẫn nằm trong tài khoản. Nhóm chốt có đưa bước đồng ý lên trước bước đăng ký và bước thêm ảnh hay không.
+**Cần chốt:** (1) AD-16 xếp nội dung đồng ý vào setting Admin sửa được; Admin sửa ở Story sửa setting của Epic 1, phiên bản tăng khi nội dung đổi. Story này chỉ đọc setting. (2) M9: nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không; story chưa nêu. (3) 24 tháng là giá trị tạm của PRD (câu mở 10, 11). (4) PRD §8.1 kể cả đơn vị thu gom chất thải nguy hại trong các nơi phường có thể chia sẻ dữ liệu; phần Consequences của FR-8 chỉ kể cấp trên và Công an phường. Story đang hiểu: nội dung đồng ý theo §8.1, nêu cả ba nơi. (5) FR-8 chỉ ghi phải đồng ý "trước khi gửi phản ánh đầu tiên". Theo thứ tự story hiện tại, số điện thoại (Story 1.9), ảnh tải lên (Story 2.2) và token vị trí (Story 2.7) tới backend trước bước đồng ý, và bước vị trí (Story 2.3) mở trước bước đồng ý (từ 29/12/2026 bản đồ tải từ máy chủ của dự án, không gửi gì cho bên thứ ba). Story đang hiểu: giữ thứ tự này. Khi Người dân không đồng ý, ảnh đã tải bị xóa sau thời hạn dọn của tác vụ dọn ảnh chưa gắn (Story 0.11), backend không lưu tọa độ ở bước đổi token (Story 2.7), còn số điện thoại vẫn nằm trong tài khoản. Nhóm chốt có đưa bước đồng ý lên trước bước đăng ký và bước thêm ảnh hay không.
 
 ### Story 2.2: Chọn Loại phản ánh, nhập mô tả và thêm ảnh
 
@@ -2001,11 +2002,20 @@ tôi muốn thấy và kéo ghim vị trí trên bản đồ trước khi gửi,
 
 **Acceptance Criteria:**
 
-**Given** Mini App đã lấy khóa bản đồ và file ranh giới từ `GET /api/v1/config`
+**Given** `deploy/` có cách cắt file PMTiles theo khung của `config/boundary.geojson`
+**When** triển khai `demo`
+**Then** `/map/` phục vụ file PMTiles, style, font và sprite; request có header `Range` nhận 206
+**And** origin của Mini App đọc được `/map/`, và style không trỏ tới tên miền nào khác
+
+**Given** Mini App bản Development mở trên điện thoại thật
+**When** mở màn hình bản đồ
+**Then** kết quả S6 ghi vào `spikes/zalo-login/KET-QUA.md`: bản đồ có hiện không, dung lượng gói app (dưới 10 MB) và file lớn nhất (dưới 3 MB)
+**And** nếu không đạt thì bản đồ dùng Leaflet 1.9.4 cùng `protomaps-leaflet`, đọc cùng file PMTiles; các tiêu chí còn lại không đổi
+
+**Given** Mini App đã lấy `mapStyleUrl` và file ranh giới từ `GET /api/v1/config`
 **When** Người dân mở bước vị trí
-**Then** thấy bản đồ Google Maps nạp qua `@googlemaps/js-api-loader`, giới hạn trong khung của phường
+**Then** thấy bản đồ MapLibre giới hạn trong khung của phường, có dòng ghi công OpenStreetMap và Protomaps
 **And** Mini App dùng chính file ranh giới từ `/config`, không đóng gói bản riêng
-**And** nếu Story 0.3 kết luận S6 không đạt thì bản đồ dùng Leaflet 1.9.4, các tiêu chí còn lại không đổi
 
 **Given** bước vị trí chưa có vị trí từ nguồn nào
 **When** Người dân chưa đặt ghim
@@ -2021,16 +2031,16 @@ tôi muốn thấy và kéo ghim vị trí trên bản đồ trước khi gửi,
 **Then** Mini App không cho sang bước gửi và hiện thông báo giải thích vị trí nằm ngoài phường Hòa Xuân
 **And** kéo ghim vào trong ranh giới thì đi tiếp được
 
-**Given** bản đồ không tải được (mất mạng, khóa bản đồ sai, hoặc Google trả lỗi)
+**Given** bản đồ không tải được (mất mạng, `/map/` lỗi, hoặc webview không có WebGL)
 **When** Người dân mở bước vị trí
 **Then** Mini App báo bản đồ không tải được và cho thử lại; ảnh và nội dung đã nhập không mất
 **And** khi chưa có tọa độ từ nguồn nào, Mini App không cho sang bước gửi
 
 **Given** mã nguồn của Mini App
 **When** tìm lời gọi tới API đổi tọa độ thành địa chỉ
-**Then** không có lời gọi nào; Mini App chỉ tải bản đồ từ Google
+**Then** không có lời gọi nào; Mini App chỉ tải bản đồ từ máy chủ của dự án
 
-**Yêu cầu:** FR-7 (ghim, ranh giới); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Thêm khóa Maps của Mini App vào phép chiếu `/config` của Người dân. Backend kiểm ranh giới lần cuối ở Story 2.4. Cần: Story 0.9 (file ranh giới thật và `/config`); kết quả Story 0.3 (S6).
+**Yêu cầu:** FR-7 (ghim, ranh giới); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Thêm `mapStyleUrl` vào phép chiếu `/config` của mọi vai trò. Backend kiểm ranh giới lần cuối ở Story 2.4. Cần: Story 0.9 (file ranh giới thật và `/config`), Story 0.16 (môi trường `demo`). S6 kiểm trong chính story này, trước khi viết màn hình ghim.
 **Cần chốt:** (1) FR-7 ghi "hệ thống hiển thị địa chỉ đọc được từ tọa độ" nhưng không nói trước hay sau khi gửi; AD-21 chỉ đổi địa chỉ ở backend lúc gửi và cấm client gọi geocode. Story đang hiểu: bước ghim chỉ có bản đồ và ghim; địa chỉ hiện sau khi gửi (Story 2.6). (2) FR-7 ghi "nếu Map Service lỗi, vẫn gửi được với tọa độ" ở dòng về địa chỉ, và cũng ghi Người dân luôn thấy ghim trên bản đồ; PRD không nói làm gì khi bản đồ không tải được trong Mini App. Story đang hiểu: không có bản đồ và chưa có tọa độ thì không gửi được; trường hợp đã có tọa độ GPS hoặc EXIF nằm ở Story 2.7.
 
 ### Story 2.4: Gửi phản ánh
@@ -2114,8 +2124,9 @@ tôi muốn thấy màn hình xác nhận có địa chỉ và thời điểm g�
 
 **Given** tọa độ hợp lệ
 **When** backend xử lý lệnh gửi
-**Then** `integrations/map` gọi Geocoding API trước khi mở giao dịch, và địa chỉ nhận được lưu vào Phản ánh
-**And** nếu Geocoding lỗi hoặc quá thời hạn gọi (đặt trong setting, mặc định 2 giây) thì địa chỉ để trống và lệnh gửi vẫn thành công
+**Then** `integrations/map` gọi VietMap Reverse v4 (`display_type=1`, địa chỉ hai cấp) trước khi mở giao dịch, và lưu trường `display` của kết quả đầu tiên vào Phản ánh
+**And** nếu VietMap lỗi, trả mảng rỗng, hết hạn mức (423) hoặc quá thời hạn gọi (đặt trong setting, mặc định 2 giây) thì địa chỉ để trống và lệnh gửi vẫn thành công
+**And** log và thông báo lỗi không chứa khóa VietMap, tọa độ hay URL đã gọi
 
 **Given** backend trả 201 cho lệnh gửi
 **When** Mini App nhận kết quả
@@ -2124,10 +2135,10 @@ tôi muốn thấy màn hình xác nhận có địa chỉ và thời điểm g�
 **Given** môi trường `demo` và AI Module đang tắt
 **When** đo thời gian từ lúc Mini App gửi lệnh (ảnh đã tải xong) tới lúc nhận 201, ít nhất 20 lần
 **Then** 95% lần gửi nhận xác nhận trong 5 giây, và kết quả đo được ghi lại trong repo
-**And** một lần Geocoding treo không làm vượt ngưỡng này
+**And** một lần gọi VietMap treo không làm vượt ngưỡng này
 
-**Yêu cầu:** FR-7 (địa chỉ); NFR-1; AD-21. Client: Mini App. Thêm cột địa chỉ (cho phép rỗng) vào `report` (`core/lifecycle`); Geocoding gọi qua `integrations/map`. Cần: Story 2.4, Story 0.16 (môi trường `demo`).
-**Cần chốt:** (1) FR-7 không nói địa chỉ hiển thị cho ai, lúc nào; story hiện địa chỉ ở màn hình xác nhận sau khi gửi (xem Story 2.3). (2) Thời hạn Geocoding mặc định 2 giây và số lần đo tối thiểu 20 là do story đặt; nhóm chốt.
+**Yêu cầu:** FR-7 (địa chỉ); NFR-1; AD-21. Client: Mini App. Thêm cột địa chỉ (cho phép rỗng) vào `report` (`core/lifecycle`); VietMap gọi qua `integrations/map`. Cần: Story 2.4, Story 0.16 (môi trường `demo`).
+**Cần chốt:** (1) FR-7 không nói địa chỉ hiển thị cho ai, lúc nào; story hiện địa chỉ ở màn hình xác nhận sau khi gửi (xem Story 2.3). (2) Thời hạn gọi VietMap mặc định 2 giây và số lần đo tối thiểu 20 là do story đặt; nhóm chốt. (3) VietMap có cho lưu địa chỉ vào Phản ánh và hiện nó cạnh bản đồ khác không (M4); không cho thì không lưu địa chỉ, chỉ hiện Khu vực.
 
 ### Story 2.7: Lấy vị trí từ GPS và EXIF của ảnh
 
@@ -4006,8 +4017,8 @@ tôi muốn thấy vị trí của Nhóm phản ánh trên bản đồ trong chi
 
 **Given** chi tiết Nhiệm vụ đang mở (Story 7.2)
 **When** màn hình hiện phần vị trí
-**Then** app hiện bản đồ bằng `google_maps_flutter` với ghim tại vị trí của các Phản ánh trong Nhóm, kèm địa chỉ nếu có
-**And** bản đồ bị giới hạn trong khung của phường; khóa bản đồ của app mobile đặt vào bản build, giới hạn theo tên gói và chữ ký APK (AD-21)
+**Then** app hiện bản đồ bằng `maplibre_gl`, với `mapStyleUrl` từ `/config`, và ghim tại vị trí của các Phản ánh trong Nhóm, kèm địa chỉ nếu có
+**And** bản đồ bị giới hạn trong khung của phường; APK không chứa khóa bản đồ nào (AD-21)
 **And** khi bản đồ không tải được, tọa độ và địa chỉ vẫn hiện dạng chữ
 
 **Given** Nhóm của Nhiệm vụ có nhiều Phản ánh, trong đó một Phản ánh chưa có địa chỉ
@@ -5500,7 +5511,7 @@ tôi muốn xem mật độ phản ánh trên bản đồ của phường và m�
 
 **Given** một Admin mở màn hình "Bản đồ điểm nóng" trên web
 **When** bản đồ tải xong
-**Then** web dùng Maps JavaScript API nạp qua `@googlemaps/js-api-loader`, với khóa lấy từ `/config` (khóa riêng cho client web, giới hạn theo tên miền web)
+**Then** web dùng `maplibre-gl`, với `mapStyleUrl` từ `/config`
 **And** khung nhìn bị giới hạn trong khung của phường, lấy từ file ranh giới của `/config`
 **And** bản đồ hiện mật độ phản ánh của toàn phường (`GET /admin/insights/map`), mỗi điểm là một Phản ánh
 
@@ -5523,12 +5534,12 @@ tôi muốn xem mật độ phản ánh trên bản đồ của phường và m�
 **Then** mỗi điểm chỉ có id Phản ánh, id Nhóm, tọa độ của Phản ánh, Loại phản ánh, trạng thái và thời điểm gửi; không có mô tả, ảnh hay thông tin Người gửi
 **And** Nhóm ở trạng thái `MERGED` không sinh điểm nào; Phản ánh của Nhóm đã gộp hiện theo Nhóm đích
 
-**Given** Maps JavaScript API không tải được
+**Given** bản đồ không tải được
 **When** mở màn hình bản đồ
 **Then** web hiện thông báo lỗi, các màn hình khác vẫn dùng được
 **And** web không gọi thẳng API geocode nào
 
-**Yêu cầu:** FR-36; NFR-4, NFR-8; AD-2 (quy tắc 8, 9), AD-17, AD-21. Tầng cắt giảm: Cắt-1. Cần: Epic 2, Epic 4, Epic 5. Thêm khóa Maps cho client web vào phép chiếu `/config` của web. Không story nào của FR-37 và FR-38 phụ thuộc story này. Kiểm trước khi làm: lớp Heatmap của Maps JavaScript API có thể đã bị Google ngừng hỗ trợ; nếu vậy thì vẽ mật độ bằng cụm điểm.
+**Yêu cầu:** FR-36; NFR-4, NFR-8; AD-2 (quy tắc 8, 9), AD-17, AD-21. Tầng cắt giảm: Cắt-1. Cần: Epic 2, Epic 4, Epic 5. Không story nào của FR-37 và FR-38 phụ thuộc story này. Mật độ vẽ bằng lớp `heatmap` hoặc cụm điểm của MapLibre.
 **Cần chốt:** FR-36 nói "mật độ phản ánh" mà không nêu đơn vị điểm. Story đang hiểu: một điểm là một Phản ánh (tọa độ riêng của nó), bấm vào mở Nhóm chứa nó.
 
 ### Story 10.9: Lọc bản đồ điểm nóng và xem phản ánh bị từ chối theo Khu vực

@@ -37,7 +37,7 @@ Lấy theo Jira và GitHub ngày 21/12/2026.
 
 Sprint 2 có 10 ngày làm việc, cam kết 10 story và xong 14 story trên Jira (0.9–0.16, 1.1–1.4, 1.12, 1.13). Theo tốc độ đó, 14 ngày làm được khoảng 18–20 story. Sprint 3 cam kết 13 story. Trong đó 3 story gần xong (1.8 chờ merge, 1.5 và 1.6 đang review), nên phần việc mới là 10 story. Mức cam kết thấp hơn tốc độ vì hai lý do:
 - Story Epic 2 nặng hơn story Epic 1: lệnh `submitReport` trong `core/lifecycle`, các luồng Mini App có ảnh và bản đồ.
-- Giới hạn thật là chuỗi phụ thuộc của Epic 2, không phải số người. Hầu hết story Epic 2 cần 1.9, và 2.3 cần kết quả S6. Thêm người vào chuỗi không làm chuỗi ngắn lại. Người rảnh nhận việc ngoài chuỗi (xem "Làm thêm").
+- Giới hạn thật là chuỗi phụ thuộc của Epic 2, không phải số người. Hầu hết story Epic 2 cần 1.9, và 2.3 phải chạy S6 trước khi viết màn hình ghim. Thêm người vào chuỗi không làm chuỗi ngắn lại. Người rảnh nhận việc ngoài chuỗi (xem "Làm thêm").
 
 Quỳnh Châu Nguyễn đang giữ ba story chuyển sang: 1.6, 1.9, 1.11. Trong đó 1.9 nằm trên đường găng. Nên chuyển 1.11 cho người khác nếu Châu chưa làm xa.
 
@@ -91,10 +91,10 @@ Người sở hữu Epic 2 là "A" theo `epics.md`. Người làm gán sau.
 | --- | --- | --- | --- |
 | 2.1 Đồng ý xử lý dữ liệu cá nhân | 1.8, 1.13 (đã xong) | 26/12 | Bắt đầu được ngay 21/12. Bảng `consent` (`modules/submission`). Cấp hàm kiểm cho 2.4 và 2.8 |
 | 2.2 Chọn Loại phản ánh, nhập mô tả, thêm ảnh | 1.9, A3 | 29/12 | Nén ảnh tối đa 2 MB. Chạm bảng `image` nên áp A7 |
-| 2.3 Ghim vị trí trên bản đồ trong ranh giới phường | S6 | 29/12 | Phải chạy S6 trước. Xem phần đường găng |
+| 2.3 Ghim vị trí trên bản đồ trong ranh giới phường | S6 | 29/12 | Trễ mốc (sửa 29/12). S6 là việc đầu tiên của story. Xem phần đường găng |
 | 2.4 Gửi phản ánh | 1.9, 2.1 (và 2.2, 2.3 để có luồng đủ) | 31/12 | Lệnh `submitReport` trong `core/lifecycle`: chủ epic viết, gửi PR cho người sở hữu `core/lifecycle`. Chạm bảng `image` nên áp A7 |
 | 2.5 Gửi lại không tạo trùng và kiểm ảnh tải lên | 2.4 | 02/01 | Idempotency của 0.8. Phần backend viết song song với 2.4 |
-| 2.6 Địa chỉ từ tọa độ, màn hình xác nhận, thời gian nhận | 2.4, 0.16 (đã xong) | 02/01 | Geocoding qua `integrations/map`, chạy trên `demo`. Cần chốt thời hạn Geocoding (mặc định 2 giây) |
+| 2.6 Địa chỉ từ tọa độ, màn hình xác nhận, thời gian nhận | 2.4, 0.16 (đã xong) | 02/01 | VietMap qua `integrations/map`, chạy trên `demo`. Cần khóa VietMap. Cần chốt thời hạn gọi VietMap (mặc định 2 giây) |
 
 Tổng cam kết: 13 story (5 chuyển từ Sprint 2, 2 Epic 1, 6 Epic 2) và 4 action item của retro.
 
@@ -120,13 +120,15 @@ Không kéo sớm Epic 3 (trừ 3.2 và 3.5 đang làm): mọi story còn lại 
 ## Đường găng
 
 - Chuỗi 1 (dài nhất): 1.8, rồi 1.9, rồi 2.2 và 2.4, rồi 2.5 và 2.6, rồi 2.8. Story 1.9 trễ thì cả Epic 2 trễ. Story 2.4 trễ quá 31/12 thì 2.5 và 2.6 không kịp.
-- Chuỗi 2: S6, rồi 2.3, rồi 2.7.
+- Chuỗi 2: 2.3 (chạy S6 trước), rồi 2.7.
 - Chuỗi 3: A3, rồi 2.2.
 - Chuỗi 4: 2.1, rồi 2.4.
 
-**S6 chưa chạy.** `spikes/zalo-login/KET-QUA.md` vẫn ghi S6 (Google Maps trong webview Zalo) là "Chưa chạy". Phải chạy trong 21–23/12.
-- S6 đạt: làm 2.3 với Google Maps.
-- S6 không đạt: dùng Leaflet 1.9.4 với lớp raster, chỉ trong `apps/mini-app`. Phải chọn nguồn tile trước, vì máy chủ tile công khai của OSM không cho app chính thức dùng (`deferred-work.md`). Phương án này lệch đơn đăng ký (Google Maps), nên phải báo GVHD và ghi ngày báo.
+**S6 chưa chạy (sửa 29/12/2026).** Không lấy được Google Maps API, nên bản đồ đổi sang MapLibre và VietMap (`sprint-change-proposal-2026-12-29.md`). S6 nay kiểm MapLibre trong webview Zalo, là việc đầu tiên của Story 2.3.
+- S6 đạt: làm 2.3 với MapLibre.
+- S6 không đạt: dùng Leaflet 1.9.4 cùng `protomaps-leaflet`, đọc cùng file bản đồ, chỉ trong `apps/mini-app`.
+- Cả hai cách đều lệch đơn đăng ký (Google Maps), nên phải báo GVHD và ghi ngày báo.
+- Story 2.3 trễ mốc 29/12 vì lý do trên. Mốc mới do nhóm đặt trong daily. Phần backend của 2.4 không cần chờ 2.3.
 
 ## Điểm cần chốt trước khi làm story
 
@@ -134,10 +136,10 @@ Nhóm chốt trong daily 21–22/12. Chưa chốt thì story làm theo cách "đ
 
 | Story | Điểm cần chốt |
 | --- | --- |
-| 2.1 | Có đưa bước đồng ý lên trước bước đăng ký (1.9) và bước thêm ảnh (2.2) không. Hiện số điện thoại, ảnh và bản đồ Google tới trước bước đồng ý |
+| 2.1 | Có đưa bước đồng ý lên trước bước đăng ký (1.9) và bước thêm ảnh (2.2) không. Hiện số điện thoại và ảnh tới trước bước đồng ý |
 | 2.1 | Nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không (M9) |
 | 2.2, 2.4 | Mô tả có bắt buộc không, dài tối đa bao nhiêu |
-| 2.6 | Thời hạn Geocoding (mặc định 2 giây) và số lần đo tối thiểu (20) |
+| 2.6 | VietMap có cho lưu địa chỉ không (M4). Thời hạn gọi VietMap (mặc định 2 giây) và số lần đo tối thiểu (20) |
 | 2.8 | Thời hạn client giữ bản nháp và thời hạn giữ ảnh chưa gắn (AD-14 đòi cái sau không ngắn hơn cái trước) |
 | 2.3 | Khi bản đồ không tải được và chưa có tọa độ: chặn gửi (story đang hiểu như vậy) |
 | 1.7 | Hồ sơ cán bộ gồm trường nào (đang hiểu: chỉ họ tên) |
@@ -186,7 +188,7 @@ Board: "SCRUM Sprint 2" (id 34) đóng ngày 21/12; "SCRUM Sprint 3" (id 36, 21/
 
 ## Rủi ro
 
-- **S6 không đạt.** 2.3 và 2.7 chậm vì phải chọn nguồn tile và báo GVHD. Chạy S6 ngay ngày đầu để còn thời gian.
+- **S6 không đạt.** 2.3 và 2.7 chậm vì Mini App phải chuyển sang Leaflet cùng `protomaps-leaflet` (sửa 29/12). Chạy S6 ngay ngày đầu của 2.3 để còn thời gian.
 - **Châu giữ nhiều story.** 1.6, 1.9, 1.11 cùng một người, trong đó 1.9 nằm trên đường găng.
 - **Không có CI xanh.** Lỗi hồi quy chỉ lộ ra khi người review chạy test cục bộ. A7 bắt buộc với PR chạm bảng `image`. Nên áp cho cả PR chạm `core/lifecycle` (2.4).
 - **Branch protection cần đổi gói.** A2 không bật được trên repo private gói miễn phí. Nếu chưa công khai repo, nhóm tự giữ quy tắc "không merge khi còn yêu cầu sửa".

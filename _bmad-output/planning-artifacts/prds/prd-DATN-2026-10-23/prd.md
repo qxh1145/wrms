@@ -2,7 +2,7 @@
 title: "PRD: WRMS"
 status: final
 created: 2026-10-23
-updated: 2026-12-24
+updated: 2026-12-29
 ---
 
 # PRD: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân
@@ -48,7 +48,7 @@ Cách đọc:
   - Người dân đăng ký tài khoản trước khi gửi phản ánh; vẫn định danh bằng Zalo, không mật khẩu (FR-1).
   - Vị trí lấy từ GPS, EXIF của ảnh khi có, hoặc ghim trên bản đồ (FR-7). Thay dòng "Bỏ lấy vị trí từ EXIF" ngày 02/11.
   - So ảnh khi Gom nhóm chạy cho cả 5 Lĩnh vực (§4, §5.3, FR-10, RQ-3, SM-R2). Nhãn ảnh và Mức gợi ý giữ phạm vi cũ.
-  - Model: CLIP cho Sàng lọc và Nhãn ảnh, YOLOv8n cho nhận diện loại rác (§6, §8.2). Map Service là Google Maps Platform (§4).
+  - Model: CLIP cho Sàng lọc và Nhãn ảnh, YOLOv8n cho nhận diện loại rác (§6, §8.2). Map Service là Google Maps Platform (§4; đã thay ngày 29/12/2026).
   - App mobile viết bằng Flutter: chỉ đổi ở kiến trúc, vì PRD không nêu công nghệ của app mobile.
   - Việc còn mở: §14, câu 34 đến 36. Bản trước khi sửa: commit `a7c5693` trong git.
 - **Sửa ngày 13/11/2026 (phân quyền)** theo `chot-2026-10-29.md` mục 9 (quyết định 31 đến 33): phân quyền theo đơn đăng ký.
@@ -70,6 +70,7 @@ Cách đọc:
   - Bỏ Nhóm xử lý và Trưởng nhóm. FR-24 đổi thành "Ghi Người đi cùng": Người nhận ghi đồng nghiệp cùng Đơn vị lúc nộp Minh chứng; Người đi cùng chỉ nhận thông báo On Hold. FR-24 chuyển từ §5.6 sang §5.8, đặt sau FR-29, giữ số. Sửa theo: §4, FR-3, FR-23, FR-29, FR-33, FR-37, FR-39, FR-42, FR-43, FR-51, FR-62, NFR-4, §10.3.
   - Thêm FR-64: Mốc đã báo Công ty môi trường, kèm nút gọi dùng một số điện thoại chung trong cấu hình. Cảnh báo On Hold thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" (FR-33, FR-42).
   - UJ-2, UJ-3, UJ-9, UJ-10 sửa theo. §11 thêm thay đổi 7 so với đơn đăng ký. §14 sửa câu 2 và 14; §14.1 thêm câu 2 (một phần), 48, 49. §15 sửa mục FR-62, thay mục FR-24, thêm hai mục FR-64. Bản trước khi sửa: commit `806db77` trong git.
+- **Sửa ngày 29/12/2026** theo `chot-2026-10-29.md` mục 16 (quyết định 63) và `sprint-change-proposal-2026-12-29.md`: không lấy được Google Maps API, nên Map Service đổi sang MapLibre với dữ liệu bản đồ tự host và VietMap để đổi tọa độ sang địa chỉ (§4). Sửa theo: FR-8, §8.1, §11 (thay đổi 8), §13, §14 câu 14 và 35, §14.1 câu 38 và 50.
 - `[ASSUMPTION: …]` đánh dấu chỗ PRD tự suy ra, chưa ai xác nhận. Tất cả có trong Chỉ mục giả định ở §15, chia theo người cần xác nhận. `[NOTE FOR PM: …]` đánh dấu điểm căng cần nhóm quyết định; mỗi điểm có một dòng ở §14. Thẻ giữ tiếng Anh để công cụ ở bước sau tìm được.
 - `[CXM-1]` đến `[CXM-4]` đánh dấu yêu cầu phụ thuộc vào câu trả lời của UBND phường cho bốn câu ở mục "Cần xác minh với phường" của brief. Xem §2.
 
@@ -188,7 +189,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Tài khoản** — Mỗi tài khoản có đúng một vai trò. `[ASSUMPTION: mỗi tài khoản một vai trò; xem lại nếu CXM-4 cho thấy một người giữ hai vai trò]`
 - **AI Module** — Dịch vụ riêng, nằm ngoài ranh giới hệ thống, chạy khi có phản ánh mới: sàng lọc ảnh, gom nhóm, gợi ý mức ưu tiên, Nhãn ảnh để gợi ý sửa Loại phản ánh (FR-60). Thành phần nào chạy cho Lĩnh vực nào: bảng ở §5.3.
 - **Notification Service** — Dịch vụ bên ngoài đẩy thông báo tới điện thoại của Cán bộ phòng ban. Ở v1 Người dân không được đẩy thông báo mà đọc thông báo trong Mini App (`chot-2026-10-29.md` quyết định 9); đẩy tới Người dân qua Zalo OA là hướng mở rộng sau.
-- **Map Service** — Dịch vụ bên ngoài cung cấp bản đồ, ghim vị trí và chuyển tọa độ thành địa chỉ. Dùng Google Maps Platform (chốt 13/11/2026, theo đơn đăng ký).
+- **Map Service** — Phần cung cấp bản đồ, ghim vị trí và chuyển tọa độ thành địa chỉ. Bản đồ dùng MapLibre với dữ liệu OpenStreetMap đặt trên máy chủ của hệ thống; việc chuyển tọa độ thành địa chỉ dùng dịch vụ ngoài VietMap (chốt 29/12/2026, thay Google Maps Platform).
 - **System Timer** — Tác vụ định kỳ trên server: nhắc Nhiệm vụ chưa đọc, nhắc sắp quá hạn, báo quá hạn, xóa dữ liệu hết hạn.
 
 **Danh mục và tổ chức**
@@ -405,7 +406,7 @@ Người dân phải đồng ý cho UBND phường xử lý ảnh, vị trí và
 
 **Consequences (testable):**
 - Nội dung đồng ý nêu mục đích xử lý, ai được xem (Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc), thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41), và thời hạn lưu phản ánh khác. `[ASSUMPTION: giữ phản ánh không bị từ chối 24 tháng, làm giá trị tạm để viết được nội dung đồng ý]` Giá trị thật chờ §14, câu 10 và 11.
-- Nội dung đồng ý nêu rằng WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường. Ngoại lệ duy nhất: tọa độ của phản ánh được gửi tới Map Service (Google Maps Platform) để hiện bản đồ và đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí theo quy trình của phường, không kèm họ tên và số điện thoại của Người gửi. `[ASSUMPTION: không chia sẻ thông tin liên hệ của Người gửi khi phường chuyển việc ra ngoài]`
+- Nội dung đồng ý nêu rằng WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường. Ngoại lệ duy nhất: tọa độ của phản ánh được gửi tới dịch vụ VietMap để đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí theo quy trình của phường, không kèm họ tên và số điện thoại của Người gửi. `[ASSUMPTION: không chia sẻ thông tin liên hệ của Người gửi khi phường chuyển việc ra ngoài]`
 - Hệ thống lưu thời điểm và phiên bản nội dung mà Người dân đã đồng ý.
 - Khi nội dung đồng ý đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo. `[ASSUMPTION: đổi phiên bản thì phải đồng ý lại]`
 
@@ -1093,7 +1094,7 @@ Phần này mô tả phần nghiên cứu của đồ án, không phải yêu c�
 - WRMS không làm mờ mặt người và biển số trong v1 (chốt 11/11/2026; §14.1, câu 13); đây là hướng mở rộng. Lý do: thêm một thành phần AI vào khối lượng vốn đã lớn. WRMS dựa vào nội dung đồng ý (FR-8) và giới hạn người xem (NFR-4). Chờ GVHD xác nhận.
 - Chưa có quy tắc cho: thời hạn lưu phản ánh không bị từ chối (FR-8 đang dùng giá trị tạm 24 tháng); Người dân rút lại đồng ý hoặc xóa tài khoản thì phản ánh của họ xử lý thế nào; ảnh phản ánh được chấp nhận có được dùng để huấn luyện không. Xem §14, câu 10, 11.
 - Ảnh nhóm tự chụp cho tập đánh giá cũng chịu luật này.
-- WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường; ngoại lệ duy nhất là tọa độ của phản ánh gửi tới Map Service (Google Maps Platform) để hiện bản đồ và đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, việc chia sẻ dữ liệu thuộc quy trình của phường; nội dung đồng ý ở FR-8 nêu việc này.
+- WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường; ngoại lệ duy nhất là tọa độ của phản ánh gửi tới dịch vụ VietMap để đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, việc chia sẻ dữ liệu thuộc quy trình của phường; nội dung đồng ý ở FR-8 nêu việc này.
 
 ### 8.2 AI
 
@@ -1177,10 +1178,10 @@ Các FR chia thành bốn tầng:
 | Bên | Phê duyệt gì | Khi nào |
 | --- | --- | --- |
 | UBND phường Hòa Xuân | Đồng ý thí điểm; trả lời bốn câu ở §2; xác nhận 16 quyết định nghiệp vụ | Trước 01/01/2027 |
-| GVHD | Các thay đổi còn lại so với đơn đăng ký (dưới đây, cập nhật 24/12/2026); tiêu chí ưu tiên; thước đo nghiên cứu; hướng mặc định ở §2.1 | Trước khi chốt PRD cho kiến trúc |
+| GVHD | Các thay đổi còn lại so với đơn đăng ký (dưới đây, cập nhật 29/12/2026); tiêu chí ưu tiên; thước đo nghiên cứu; hướng mặc định ở §2.1 | Trước khi chốt PRD cho kiến trúc |
 | Hội đồng bảo vệ | Đánh giá đồ án | Sau 30/04/2027 |
 
-Bảy thay đổi so với đơn đăng ký cần báo GVHD:
+Tám thay đổi so với đơn đăng ký cần báo GVHD:
 
 1. Bỏ tình nguyện viên; Cán bộ phòng ban chỉ là cán bộ phòng ban của phường. (Không còn lệch: đơn bản 12/11/2026 đã bỏ tình nguyện viên.)
 2. ~~Admin chỉ quản trị hệ thống. Cán bộ phường điều phối toàn bộ, nghiệm thu cuối, và xem bản đồ điểm nóng, dashboard, thống kê (đơn ghi các việc này cho Admin).~~ Bỏ ngày 13/11/2026: phân quyền theo đơn (quyết định 31). Nghiệm thu vẫn do Cán bộ phường làm, như đơn ghi.
@@ -1189,10 +1190,11 @@ Bảy thay đổi so với đơn đăng ký cần báo GVHD:
 5. Phản ánh bị từ chối bị ẩn 90 ngày rồi xóa dữ liệu chi tiết, thay cho "giữ dạng ẩn danh".
 6. Kế hoạch dữ liệu, baseline và thử nghiệm mới (addendum của PRD).
 7. Giao nhiệm vụ. Đơn ghi "Admin assigns tasks to individuals or to a team with a team leader" (dòng 82). PRD chỉ giao cho một người, là Người nhận. Người nhận ghi Người đi cùng khi nộp Minh chứng (FR-24, sửa 24/12/2026). Lý do: đội dọn là Công ty môi trường ở ngoài phường, và cán bộ chụp ảnh cố định theo địa bàn. Dòng 84 ("One team member uploads…") vẫn khớp.
+8. Bản đồ. Đơn ghi Google Maps Platform. PRD dùng MapLibre với dữ liệu OpenStreetMap tự host và VietMap để đổi tọa độ sang địa chỉ (§4, sửa 29/12/2026). Lý do: nhóm không lấy được Google Maps API.
 
 Trạng thái nhiệm vụ Cancelled (FR-43), nếu nhóm giữ, là một thay đổi nữa, nhưng so với addendum của brief chứ không so với đơn đăng ký.
 
-Thay đổi so với brief và addendum của brief, không so với đơn đăng ký: nhóm nghiệp vụ 12 (§5.12) với phân luồng tới Đơn vị xử lý và nhiều Nhiệm vụ song song mỗi Nhóm (thay quyết định 10 của brief), trạng thái phản ánh Closed, trạng thái nhiệm vụ On Hold, luồng chất thải nguy hại rút gọn. Nên báo GVHD cùng bảy thay đổi trên.
+Thay đổi so với brief và addendum của brief, không so với đơn đăng ký: nhóm nghiệp vụ 12 (§5.12) với phân luồng tới Đơn vị xử lý và nhiều Nhiệm vụ song song mỗi Nhóm (thay quyết định 10 của brief), trạng thái phản ánh Closed, trạng thái nhiệm vụ On Hold, luồng chất thải nguy hại rút gọn. Nên báo GVHD cùng tám thay đổi trên.
 
 Hai thay đổi nữa so với đơn đăng ký, chốt ngày 29/10 và đưa vào PRD ngày 11/11/2026; nên báo GVHD cùng lúc:
 
@@ -1201,7 +1203,7 @@ Hai thay đổi nữa so với đơn đăng ký, chốt ngày 29/10 và đưa v�
 
 Nhãn ảnh cho hai Lĩnh vực (FR-60, quyết định 4 ngày 29/10) là thành phần AI thêm so với bảng khai báo AI trong đơn đăng ký, vốn chỉ có sàng lọc, chấm ưu tiên và gom nhóm.
 
-**Cập nhật 13/11/2026.** Đơn đăng ký bản 12/11/2026 đã thu về 5 Lĩnh vực môi trường sống và không còn tình nguyện viên, nên thay đổi 1 và việc thu hẹp phạm vi ở trên không còn lệch với đơn. Sáu điểm khác đã sửa theo đơn (`chot-2026-10-29.md` mục 8): Flutter, Google Maps Platform, CLIP và YOLOv8n, vị trí từ EXIF, Người dân đăng ký tài khoản, so ảnh khi Gom nhóm cho mọi Lĩnh vực. Phân quyền cũng đã sửa theo đơn (mục 9, quyết định 31, 32): Admin duyệt và chuyển phản ánh cho Cán bộ phường, xem toàn phường; Cán bộ phường xử lý Nhóm được chuyển. Thay đổi 2 và 4 vì thế không còn. Còn khác đơn, cần báo GVHD: trạng thái Rejected và Closed (thay đổi 3; đơn sẽ ghi "bốn trạng thái chính, cộng Rejected"), vai trò Lãnh đạo chỉ xem cùng ba mốc theo dõi (quyết định 33), thay đổi 5 và 6.
+**Cập nhật 13/11/2026.** Đơn đăng ký bản 12/11/2026 đã thu về 5 Lĩnh vực môi trường sống và không còn tình nguyện viên, nên thay đổi 1 và việc thu hẹp phạm vi ở trên không còn lệch với đơn. Sáu điểm khác đã sửa theo đơn (`chot-2026-10-29.md` mục 8): Flutter, Google Maps Platform (đã thay ngày 29/12/2026, xem thay đổi 8), CLIP và YOLOv8n, vị trí từ EXIF, Người dân đăng ký tài khoản, so ảnh khi Gom nhóm cho mọi Lĩnh vực. Phân quyền cũng đã sửa theo đơn (mục 9, quyết định 31, 32): Admin duyệt và chuyển phản ánh cho Cán bộ phường, xem toàn phường; Cán bộ phường xử lý Nhóm được chuyển. Thay đổi 2 và 4 vì thế không còn. Còn khác đơn, cần báo GVHD: trạng thái Rejected và Closed (thay đổi 3; đơn sẽ ghi "bốn trạng thái chính, cộng Rejected"), vai trò Lãnh đạo chỉ xem cùng ba mốc theo dõi (quyết định 33), thay đổi 5, 6 và 8.
 
 **Vận hành sau 04/2027.** `[CXM-4]` Chưa có kế hoạch: chưa rõ server đặt ở đâu, ai trả chi phí, ai bảo trì phần mềm và model. Hiện chỉ có một thành viên nhóm nhận lời hỗ trợ khi phường liên hệ. Theo brief, nơi đặt server và người chịu chi phí chốt khi phường duyệt. Kế hoạch vận hành là điều kiện để đạt mục tiêu "phường thật sự dùng" ở §1.
 
@@ -1256,7 +1258,7 @@ Bảy rủi ro trong brief vẫn giữ nguyên. Bảng dưới tóm tắt hệ q
 | Cảnh báo đỏ chỉ trên web (thêm sau brief) | Không ai thấy cảnh báo kịp thời ngoài giờ mở web | FR-51; §14, câu 26 |
 | Căn cứ pháp lý chưa đối chiếu văn bản gốc (thêm sau brief) | Hội đồng chỉ ra căn cứ sai hoặc hết hiệu lực | §8.3; §14, câu 24 |
 | YOLOv8n theo giấy phép AGPL-3.0 (thêm 13/11) | Không bàn giao được cho phường dưới dạng mã đóng nếu không công bố mã nguồn hoặc mua giấy phép | §6; §14, câu 34 |
-| Google Maps Platform cần tài khoản thanh toán và tính phí theo lượt dùng (thêm 13/11) | Bản đồ ngừng chạy khi hết hạn mức hoặc không ai đứng tên tài khoản | §4 (Map Service); §14, câu 35 |
+| VietMap giới hạn 1.500 lượt đổi địa chỉ mỗi ngày và tính phí khi hết phần miễn phí (thêm 29/12, thay rủi ro Google Maps Platform) | Phản ánh mới không có địa chỉ, nhưng vẫn gửi được | §4 (Map Service); §14, câu 35 |
 | Ảnh từ Zalo Mini App có thể không còn EXIF (thêm 13/11) | Nhánh EXIF của FR-7 không có dữ liệu | FR-7 (GPS và ghim vẫn chạy); §14, câu 36 |
 | Admin vừa duyệt phản ánh vừa quản trị, đọc được dữ liệu cá nhân toàn phường (thêm 13/11) | Một tài khoản bị lộ thì lộ cả dữ liệu và quyền cấp tài khoản; Admin vắng thì Hàng chờ dồn lại, không Cán bộ phường nào thấy | NFR-4, §8.1 (sinh viên không giữ Admin trên dữ liệu thật); FR-3 (tạo được nhiều Admin); §14, câu 46 |
 
@@ -1274,7 +1276,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 10 | Thời hạn lưu phản ánh không bị từ chối; ảnh phản ánh được chấp nhận có dùng cho huấn luyện hay đánh giá không | UBND phường | Trước khi viết nội dung đồng ý | FR-8 |
 | 11 | Người dân rút lại đồng ý hoặc xóa tài khoản thì phản ánh đang xử lý và đã xong xử lý thế nào | UBND phường, nhóm | Trước thí điểm | FR-8, §8.1 |
 | 12 | Sau 04/2027: server đặt ở đâu, ai trả chi phí, ai bảo trì phần mềm và model | UBND phường, nhóm | Khi phường duyệt | §11 |
-| 14 | Báo GVHD các thay đổi còn lại so với đơn đăng ký bản 12/11/2026 (§11, cập nhật 24/12/2026): Rejected và Closed, Lãnh đạo chỉ xem và ba mốc theo dõi, FR-60, thay đổi 5, 6 và 7; và xin xác nhận | GVHD | Trước khi chốt PRD cho kiến trúc | §11 |
+| 14 | Báo GVHD các thay đổi còn lại so với đơn đăng ký bản 12/11/2026 (§11, cập nhật 29/12/2026): Rejected và Closed, Lãnh đạo chỉ xem và ba mốc theo dõi, FR-60, thay đổi 5, 6, 7 và 8; và xin xác nhận | GVHD | Trước khi chốt PRD cho kiến trúc | §11 |
 | 15 | GVHD xác nhận hướng mặc định ở §2.1 (nhóm đã chấp nhận ngày 11/11/2026); mốc cuối được đổi phạm vi | GVHD, nhóm | 01/01/2027 | §2.1 |
 | 16 | Cách đóng một Nhóm đã Received mà không cần xử lý | UBND phường | Trước kiến trúc | §4.1, FR-16 |
 | 17 | Ngưỡng tối thiểu cho Mức gợi ý | Nhóm, GVHD | Trước thí điểm | FR-11, §6 |
@@ -1291,7 +1293,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 30 | Nguồn dữ liệu và thước đo cho nhãn "thoát nước"; tỷ lệ gợi ý sửa loại sai chấp nhận được; GVHD xác nhận phạm vi AI theo Lĩnh vực ở §5.3 (nhóm đã chốt ngày 11/11/2026) | Nhóm, GVHD | Trước khi huấn luyện | §5.3, FR-60, §6 |
 | 32 | "Người phụ trách" phường muốn theo dõi là ai trong phòng (Trưởng phòng, Phó Trưởng phòng hay công chức được giao); ai soạn câu trả lời cho công dân, và có cần nội dung chữ riêng ngoài thông báo kết quả không (`chot-2026-10-29.md`, câu 6, 8) | UBND phường | Trước UX | FR-62, FR-30, FR-32 |
 | 33 | "Quá thời gian chưa nhận tin" là bao lâu, tính theo giờ đồng hồ hay giờ làm việc; hạn trả lời công dân là bao lâu, có cần nhắc khi Nghiệm thu chậm không; Lãnh đạo có cần xem theo mảng mình phụ trách, có cần nhận thông báo quá hạn hay Cảnh báo đỏ không (`chot-2026-10-29.md`, câu 3, 7) | UBND phường | Trước thí điểm | FR-61, FR-62, FR-63, FR-51 |
-| 35 | Tài khoản Google Maps Platform đứng tên ai, ai trả chi phí, hạn mức; điều khoản của Google có cho lưu địa chỉ đổi từ tọa độ không | Nhóm, UBND phường | Trước sprint đầu | FR-7, FR-36, §4 (Map Service) |
+| 35 | Tài khoản VietMap đứng tên ai; điều khoản có cho lưu địa chỉ đổi từ tọa độ và hiện cạnh bản đồ khác không; phần miễn phí tính một lần hay mỗi tháng (sửa 29/12/2026) | Nhóm, UBND phường | Trước Story 2.6 | FR-7, FR-36, §4 (Map Service) |
 | 36 | Spike: ảnh Người dân chọn trong Zalo Mini App có còn EXIF tọa độ không | Nhóm | Trước khi làm FR-7 | FR-7 |
 | 46 | Admin vừa duyệt phản ánh vừa quản trị hệ thống: phường có một người làm cả hai không, hay cần tách người quản trị kỹ thuật; ai giữ tài khoản Admin trên dữ liệu thật | UBND phường | Trước thí điểm | §4, FR-3, NFR-4, §8.1 |
 | 47 | Admin chọn Cán bộ phường theo tiêu chí nào (Lĩnh vực, địa bàn, khối lượng việc); có cần hệ thống gợi ý không | UBND phường, nhóm | Trước UX | FR-16, FR-18 |
@@ -1314,7 +1316,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 31 | Ảnh bắt buộc với mọi Loại phản ánh, kể cả Tiếng ồn, Không khí và mùi hôi (FR-6) | Người dùng | 11/11/2026 | Hỏi lại phường trong buổi làm việc |
 | 34 | YOLOv8n theo AGPL-3.0: công bố mã trên nhánh `main` theo AGPL-3.0, không mua giấy phép Enterprise của Ultralytics (§6; kiến trúc AD-23 quy tắc 2) | Người dùng | 27/11/2026 | Không cần văn bản xác nhận của GVHD và các thành viên (người dùng chốt 27/11/2026) |
 | 37 | App mobile cho Cán bộ phòng ban viết bằng Flutter, theo đơn đăng ký (kiến trúc A1) | Người dùng | 13/11/2026 | Không |
-| 38 | Map Service là Google Maps Platform, theo đơn đăng ký (§4) | Người dùng | 13/11/2026 | Câu 35 ở bảng trên |
+| 38 | Map Service là Google Maps Platform, theo đơn đăng ký (§4). Đã thay ngày 29/12/2026, xem câu 50 | Người dùng | 13/11/2026 | Không |
 | 39 | Vị trí lấy từ GPS, EXIF của ảnh khi có, hoặc ghim (FR-7), theo đơn đăng ký | Người dùng | 13/11/2026 | Câu 36 ở bảng trên |
 | 40 | Người dân đăng ký tài khoản trước khi gửi phản ánh, vẫn định danh bằng Zalo (FR-1), theo đơn đăng ký | Người dùng | 13/11/2026 | Báo GVHD cách hiểu "đăng ký" |
 | 41 | So ảnh khi Gom nhóm chạy cho cả 5 Lĩnh vực (§5.3, FR-10), theo đơn đăng ký; thay một phần câu 30 | Người dùng | 13/11/2026 | Ảnh đánh giá cho ba Lĩnh vực không có AI ảnh (§6) |
@@ -1324,6 +1326,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 45 | "Phạm vi phụ trách" của Cán bộ phường là các Nhóm Admin đã chuyển cho chính người đó (FR-18) | Người dùng | 13/11/2026 | Không |
 | 48 | Bỏ Nhóm xử lý. Mỗi Nhiệm vụ có một Người nhận; Người nhận ghi Người đi cùng (cùng Đơn vị) lúc nộp Minh chứng; Người đi cùng chỉ nhận thông báo On Hold (FR-24) | Người dùng | 24/12/2026 | Báo GVHD: lệch dòng 82 của đơn đăng ký ("assigns tasks ... to a team") |
 | 49 | Công ty môi trường có một số điện thoại chung, đặt trong cấu hình. Người nhận gọi từ app và ghi Mốc đã báo, không bắt buộc. Admin đọc mốc để theo dõi tiến độ; không nhắc, không số liệu (FR-64). Cảnh báo On Hold thêm câu gọi để dừng dọn (FR-33, FR-42) | Người dùng | 24/12/2026 | Phường cho số điện thoại; xác nhận chỉ việc dọn rác cần báo |
+| 50 | Map Service: bản đồ bằng MapLibre với dữ liệu OpenStreetMap tự host, đổi tọa độ sang địa chỉ bằng VietMap gọi từ backend (§4; kiến trúc AD-21); thay câu 38 | Người dùng | 29/12/2026 | Câu 35 ở bảng trên; báo GVHD |
 
 ## 15. Chỉ mục giả định
 
