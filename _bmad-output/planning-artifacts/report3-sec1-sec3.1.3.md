@@ -56,8 +56,8 @@ flowchart LR
   SYS -->|"task, return reason"| UO
   SYS -->|"access token"| ZALO
   ZALO -->|"Zalo user ID, phone number, location"| SYS
-  SYS -->|"coordinates"| MAPS
-  MAPS -->|"street address"| SYS
+  SYS -->|"coordinates, typed location"| MAPS
+  MAPS -->|"street address, coordinates"| SYS
   SYS -->|"push notification"| FCM
   FCM -->|"delivery result"| SYS
   WO -->|"coordination request"| CU
@@ -224,7 +224,7 @@ Notes:
 | Unit Officer → WRMS | FR-26, FR-27, FR-29, FR-33, FR-42, FR-51 |
 | Ward Officer ↔ Coordinating Unit (coordination request, handling result) | FR-59 (Nhiệm vụ phối hợp ngoài hệ thống, mặc định Công an phường); PRD §3.2 |
 | WRMS → Zalo Platform | AD-6 (token, `/v2.0/me`, `/v2.0/me/info`); Mini App chạy trên nền Zalo |
-| WRMS → VietMap | AD-21 (đổi tọa độ thành địa chỉ qua backend; bản đồ do máy chủ của dự án phục vụ nên không phải thực thể ngoài) |
+| WRMS → VietMap | AD-21 (đổi tọa độ thành địa chỉ và vị trí nhập tay thành tọa độ, qua backend; bản đồ do máy chủ của dự án phục vụ nên không phải thực thể ngoài) |
 | WRMS → FCM | AD-10 quy tắc 5–6; spine "Backend chỉ gọi ra ba nơi" |
 | Không vẽ: kho sao lưu ngoài máy chủ | Structural Seed. Là hạ tầng bên trong cách triển khai, không phải thực thể ngoài của nghiệp vụ, nên không vẽ; sẽ xuất hiện ở sơ đồ triển khai (Report 4) |
 
