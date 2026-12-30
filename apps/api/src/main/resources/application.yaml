@@ -86,6 +86,8 @@ cfrms:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
     signing-secret: ${CFRMS_SIGNING_SECRET:}
+  maps:
+    mini-app-browser-key: ${CFRMS_GOOGLE_MAPS_MINI_APP_API_KEY:}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

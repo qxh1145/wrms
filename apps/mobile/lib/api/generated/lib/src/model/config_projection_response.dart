@@ -39,6 +39,8 @@ class ConfigProjectionResponse {
 
      this.minMobileAppVersion,
 
+     this.miniAppMapsApiKey,
+
      this.nightWindowEnd,
 
      this.nightWindowStart,
@@ -160,6 +162,19 @@ class ConfigProjectionResponse {
 
 
 
+      /// Mini App Maps JavaScript API browser key; RESIDENT only
+  @JsonKey(
+    
+    name: r'miniAppMapsApiKey',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? miniAppMapsApiKey;
+
+
+
   @JsonKey(
     
     name: r'nightWindowEnd',
@@ -245,6 +260,7 @@ class ConfigProjectionResponse {
       other.maxPhotosPerReport == maxPhotosPerReport &&
       other.maxUploadSizeMb == maxUploadSizeMb &&
       other.minMobileAppVersion == minMobileAppVersion &&
+      other.miniAppMapsApiKey == miniAppMapsApiKey &&
       other.nightWindowEnd == nightWindowEnd &&
       other.nightWindowStart == nightWindowStart &&
       other.retentionYears == retentionYears &&
@@ -263,6 +279,7 @@ class ConfigProjectionResponse {
         maxPhotosPerReport.hashCode +
         maxUploadSizeMb.hashCode +
         (minMobileAppVersion == null ? 0 : minMobileAppVersion.hashCode) +
+        (miniAppMapsApiKey == null ? 0 : miniAppMapsApiKey.hashCode) +
         (nightWindowEnd == null ? 0 : nightWindowEnd.hashCode) +
         (nightWindowStart == null ? 0 : nightWindowStart.hashCode) +
         (retentionYears == null ? 0 : retentionYears.hashCode) +

@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **maxPhotosPerReport** | **int** |  | 
 **maxUploadSizeMb** | **int** |  | 
 **minMobileAppVersion** | **String** |  | [optional] 
+**miniAppMapsApiKey** | **String** | Mini App Maps JavaScript API browser key; RESIDENT only | [optional] 
 **nightWindowEnd** | **String** |  | [optional] 
 **nightWindowStart** | **String** |  | [optional] 
 **retentionYears** | **int** |  | [optional] 

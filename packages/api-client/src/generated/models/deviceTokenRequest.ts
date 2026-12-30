@@ -12,7 +12,7 @@
 export interface DeviceTokenRequest {
   /**
      * Native FCM registration token
-     * @minLength 1
+     * @minLength 0
      * @maxLength 512
      */
   token: string;

@@ -52,6 +52,12 @@ void main() {
       // TODO
     });
 
+    // Mini App Maps JavaScript API browser key; RESIDENT only
+    // String miniAppMapsApiKey
+    test('to test the property `miniAppMapsApiKey`', () async {
+      // TODO
+    });
+
     // String nightWindowEnd
     test('to test the property `nightWindowEnd`', () async {
       // TODO

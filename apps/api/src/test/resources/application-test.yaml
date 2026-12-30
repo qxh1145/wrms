@@ -13,6 +13,8 @@ cfrms:
   deployment:
     source-url: https://github.com/cfrms/wrms
     signing-secret: test-only-signing-secret
+  maps:
+    mini-app-browser-key: test-mini-app-maps-key
   storage:
     root-dir: ${java.io.tmpdir}/cfrms-test-uploads
   jobs:

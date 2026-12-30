@@ -25,6 +25,11 @@ export interface ConfigProjectionResponse {
   maxUploadSizeMb: number;
   /** @nullable */
   minMobileAppVersion?: string | null;
+  /**
+     * Mini App Maps JavaScript API browser key; RESIDENT only
+     * @nullable
+     */
+  miniAppMapsApiKey?: string | null;
   /** @nullable */
   nightWindowEnd?: string | null;
   /** @nullable */

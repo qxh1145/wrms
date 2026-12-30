@@ -627,6 +627,11 @@
             "nullable" : true,
             "type" : "string"
           },
+          "miniAppMapsApiKey" : {
+            "description" : "Mini App Maps JavaScript API browser key; RESIDENT only",
+            "nullable" : true,
+            "type" : "string"
+          },
           "nightWindowEnd" : {
             "nullable" : true,
             "type" : "string"
@@ -651,6 +656,19 @@
           }
         },
         "required" : [ "boundary", "commit", "maxPhotosPerReport", "maxUploadSizeMb", "role", "sourceUrl", "timezone" ],
+        "type" : "object"
+      },
+      "DeviceTokenRequest" : {
+        "description" : "Register or reassign an FCM device token",
+        "properties" : {
+          "token" : {
+            "description" : "Native FCM registration token",
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
         "type" : "object"
       },
       "HealthResponse" : {
@@ -707,19 +725,6 @@
         "enum" : [ "SUCCEEDED", "FAILED" ],
         "type" : "string"
       },
-      "DeviceTokenRequest" : {
-        "description" : "Register or reassign an FCM device token",
-        "properties" : {
-          "token" : {
-            "description" : "Native FCM registration token",
-            "maxLength" : 512,
-            "minLength" : 1,
-            "type" : "string"
-          }
-        },
-        "required" : [ "token" ],
-        "type" : "object"
-      },
       "LoginRequest" : {
         "description" : "Username and password login request for web or mobile staff clients",
         "properties" : {
@@ -760,6 +765,7 @@
           "deviceToken" : {
             "description" : "FCM device token for this device; omit when unavailable",
             "maxLength" : 512,
+            "minLength" : 0,
             "nullable" : true,
             "type" : "string"
           }
@@ -4149,6 +4155,149 @@
         "tags" : [ "Admin Users" ]
       }
     },
+    "/api/v1/assignee/device-token" : {
+      "post" : {
+        "description" : "Registers the device FCM token for the authenticated TASK_ASSIGNEE. If the token already exists for another account, it is reassigned to this account.",
+        "operationId" : "registerDeviceToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Device token registered"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not TASK_ASSIGNEE"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Register FCM device token",
+        "tags" : [ "Assignee" ]
+      }
+    },
     "/api/v1/auth/login" : {
       "post" : {
         "description" : "Authenticates staff accounts with username and password. Web (`X-Client: web` or omitted) issues a session cookie; mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. Enforces IP rate limit and lockout.",
@@ -4310,8 +4459,7 @@
                 "$ref" : "#/components/schemas/LogoutRequest"
               }
             }
-          },
-          "required" : false
+          }
         },
         "responses" : {
           "204" : {
@@ -4440,149 +4588,6 @@
         },
         "summary" : "Logout",
         "tags" : [ "Auth" ]
-      }
-    },
-    "/api/v1/assignee/device-token" : {
-      "post" : {
-        "description" : "Registers the device FCM token for the authenticated TASK_ASSIGNEE. If the token already exists for another account, it is reassigned to this account.",
-        "operationId" : "registerDeviceToken",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DeviceTokenRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "Device token registered"
-          },
-          "400" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Validation failed"
-          },
-          "401" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Unauthenticated caller"
-          },
-          "403" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "Caller is not TASK_ASSIGNEE"
-          },
-          "404" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 404"
-          },
-          "405" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 405"
-          },
-          "406" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 406"
-          },
-          "409" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 409"
-          },
-          "413" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 413"
-          },
-          "415" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 415"
-          },
-          "426" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 426"
-          },
-          "429" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 429"
-          },
-          "500" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description" : "ApiError for HTTP 500"
-          }
-        },
-        "summary" : "Register FCM device token",
-        "tags" : [ "Assignee" ]
       }
     },
     "/api/v1/config" : {

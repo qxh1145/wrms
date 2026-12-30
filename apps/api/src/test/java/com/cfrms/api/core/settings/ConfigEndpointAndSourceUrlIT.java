@@ -80,6 +80,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.maxUploadSizeMb").value(10))
 			.andExpect(jsonPath("$.boundary.type").value("FeatureCollection"))
 			.andExpect(jsonPath("$.boundary.features", hasSize(3)))
+			.andExpect(jsonPath("$.miniAppMapsApiKey").value("test-mini-app-maps-key"))
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.duplicateRadiusMeters").doesNotExist())
@@ -95,6 +96,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"))
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
+			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
 			.andReturn();
@@ -114,6 +116,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.holidays", hasSize(greaterThan(20))))
 			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
+			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
 			.andReturn();
 
@@ -127,6 +130,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.role").value("ADMIN"))
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.defaultProcessingWorkingDays").value(10))
+			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").value(5))
 			.andReturn();
 
@@ -219,5 +223,8 @@ class ConfigEndpointAndSourceUrlIT {
 		assertThat(rawJson).doesNotContain("signingSecret");
 		assertThat(rawJson).doesNotContain("signing_secret");
 		assertThat(rawJson).doesNotContain("webhook_signing_secret");
+		assertThat(rawJson).doesNotContain("geocoding");
+		assertThat(rawJson).doesNotContain("CFRMS_GOOGLE_MAPS_GEOCODING_API_KEY");
+		assertThat(rawJson).doesNotContain("CFRMS_GOOGLE_MAPS_WEB_API_KEY");
 	}
 }
