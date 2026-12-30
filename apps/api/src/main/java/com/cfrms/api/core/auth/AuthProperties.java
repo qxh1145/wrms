@@ -13,7 +13,6 @@ public record AuthProperties(
 		String cookieName,
 		Duration webIdleTimeout,
 		Duration webMaxLifetime,
-		Duration miniAppSessionTtl,
 		Duration mobileSessionTtl,
 		Duration touchInterval,
 		List<String> trustedProxyCidrs) {
@@ -21,7 +20,6 @@ public record AuthProperties(
 	public static final String DEFAULT_COOKIE_NAME = "cfrms_session";
 	public static final Duration DEFAULT_WEB_IDLE_TIMEOUT = Duration.ofHours(8);
 	public static final Duration DEFAULT_WEB_MAX_LIFETIME = Duration.ofHours(24);
-	public static final Duration DEFAULT_MINI_APP_SESSION_TTL = Duration.ofDays(30);
 	public static final Duration DEFAULT_MOBILE_SESSION_TTL = Duration.ofDays(30);
 	public static final Duration DEFAULT_TOUCH_INTERVAL = Duration.ofMinutes(1);
 	public static final List<String> DEFAULT_TRUSTED_PROXY_CIDRS = List.of(
@@ -38,9 +36,6 @@ public record AuthProperties(
 		}
 		if (webMaxLifetime == null) {
 			webMaxLifetime = DEFAULT_WEB_MAX_LIFETIME;
-		}
-		if (miniAppSessionTtl == null) {
-			miniAppSessionTtl = DEFAULT_MINI_APP_SESSION_TTL;
 		}
 		if (mobileSessionTtl == null) {
 			mobileSessionTtl = DEFAULT_MOBILE_SESSION_TTL;
@@ -61,7 +56,6 @@ public record AuthProperties(
 				"cfrms.auth.web-max-lifetime must be >= cfrms.auth.web-idle-timeout"
 			);
 		}
-		requirePositive("cfrms.auth.mini-app-session-ttl", miniAppSessionTtl);
 		requirePositive("cfrms.auth.mobile-session-ttl", mobileSessionTtl);
 		if (touchInterval.isNegative()) {
 			throw new IllegalArgumentException("cfrms.auth.touch-interval must not be negative");
@@ -71,7 +65,9 @@ public record AuthProperties(
 	public Duration ttlFor(ClientType clientType) {
 		return switch (clientType) {
 			case WEB -> webIdleTimeout;
-			case MINI_APP -> miniAppSessionTtl;
+			case MINI_APP -> throw new UnsupportedOperationException(
+				"MINI_APP session TTL is configured via SettingKey.MINI_APP_SESSION_TTL_DAYS"
+			);
 			case MOBILE -> mobileSessionTtl;
 		};
 	}
@@ -79,7 +75,9 @@ public record AuthProperties(
 	public Duration maxLifetimeFor(ClientType clientType) {
 		return switch (clientType) {
 			case WEB -> webMaxLifetime;
-			case MINI_APP -> miniAppSessionTtl;
+			case MINI_APP -> throw new UnsupportedOperationException(
+				"MINI_APP session TTL is configured via SettingKey.MINI_APP_SESSION_TTL_DAYS"
+			);
 			case MOBILE -> mobileSessionTtl;
 		};
 	}

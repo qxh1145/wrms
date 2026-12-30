@@ -43,6 +43,15 @@ class UserEntity {
 	@Column(name = "unit_id")
 	private UUID unitId;
 
+	@Column(name = "phone")
+	private String phone;
+
+	@Column(name = "phone_verified", nullable = false)
+	private boolean phoneVerified;
+
+	@Column(name = "registered_at")
+	private Instant registeredAt;
+
 	protected UserEntity() {
 	}
 
@@ -70,6 +79,7 @@ class UserEntity {
 		this.username = username;
 		this.fullName = fullName;
 		this.unitId = unitId;
+		this.phoneVerified = false;
 	}
 
 	UUID getId() {
@@ -103,6 +113,18 @@ class UserEntity {
 	void updateStaffProfile(String fullName, UUID unitId) {
 		this.fullName = fullName;
 		this.unitId = unitId;
+	}
+
+	String getPhone() {
+		return phone;
+	}
+
+	boolean isPhoneVerified() {
+		return phoneVerified;
+	}
+
+	Instant getRegisteredAt() {
+		return registeredAt;
 	}
 
 	void lockAt(Instant lockedAt) {

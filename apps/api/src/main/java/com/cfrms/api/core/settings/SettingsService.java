@@ -63,7 +63,8 @@ public class SettingsService {
 		Map.entry(SettingKey.UNATTACHED_UPLOAD_TTL_HOURS, 720),
 		Map.entry(SettingKey.JOB_BATCH_LIMIT, 1_000),
 		Map.entry(SettingKey.RETENTION_YEARS, 20),
-		Map.entry(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE, 1_000)
+		Map.entry(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE, 1_000),
+		Map.entry(SettingKey.MINI_APP_SESSION_TTL_DAYS, 365)
 	);
 
 	private final SettingRepository settingRepository;

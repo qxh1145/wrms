@@ -72,7 +72,7 @@ void main() {
     await store.writeToken('tok');
     final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
     final adapter = _MeAdapter(
-      '{"id":"11111111-1111-1111-1111-111111111111","username":"a","fullName":"A","role":"TASK_ASSIGNEE","mustChangePassword":false}',
+      '{"id":"11111111-1111-1111-1111-111111111111","username":"a","fullName":"A","role":"TASK_ASSIGNEE","mustChangePassword":false,"registeredAt":null}',
     );
     dio.httpClientAdapter = adapter;
 
