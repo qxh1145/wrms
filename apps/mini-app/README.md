@@ -22,7 +22,7 @@ pnpm --filter @cfrms/mini-app test:local-http
 ```
 
 - Scripts local only: `build` = `vite build`; không có hook upload/deploy.
-- `test:unit` — hàng đợi retry, bản nháp S8 (chữ/vị trí/`uploadId`, không filePath/base64), lớp HTTP (fetch giả lập).
+- `test:unit` — hàng đợi retry, bản nháp S8 (chữ/vị trí/`uploadId`, không filePath/base64), lớp HTTP và đăng nhập ngầm Zalo Story 1.8 (fetch giả lập).
 - `test:local-http` — RESIDENT session, Giới thiệu `/config`, `uploadImage` (kể cả gửi lại cùng `Idempotency-Key`) trên `localhost:8080`.
 - S8: nháp khôi phục chữ và vị trí; ảnh chỉ giữ `uploadId` hoặc yêu cầu chọn lại.
 - Mở liên kết mã nguồn dùng `openOutApp` trong `src/zalo`; SDK thật chờ kiểm trên Zalo.
@@ -34,7 +34,7 @@ pnpm --filter @cfrms/mini-app test:local-http
 | Biến | Ý nghĩa |
 |---|---|
 | `VITE_API_BASE` | Địa chỉ backend. Dev (`zmp start`/`vite`) mặc định `http://localhost:8080`; `vite build` production lỗi nếu thiếu. |
-| `VITE_DEV_SESSION` | `1` mới bật phiên thử RESIDENT (`/auth/dev-session`, chỉ có trên profile `local`). Mặc định tắt; đăng nhập Zalo thật thuộc Story 1.8. |
+| `VITE_DEV_SESSION` | `1` mới bật phiên thử RESIDENT (`/auth/dev-session`, chỉ có trên profile `local`). Mặc định tắt: Mini App gọi `getAccessToken()` → `POST /api/v1/auth/zalo`, lưu token vào `nativeStorage`, tự đăng nhập lại ngầm khi gặp `401`, và hiện nút "Thử lại" khi gặp `ZALO_UNAVAILABLE`. |
 
 `build:check` (`vite build --mode check`) chỉ để CI và `check:mini-app` đo kích thước, không dùng để deploy. `X-App-Version` lấy từ `package.json#version`.
 

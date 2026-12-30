@@ -46,7 +46,7 @@ public class WebLoginUseCase {
 		this.clock = clock;
 	}
 
-	public Outcome authenticate(LoginRequest request) {
+	public Outcome authenticate(LoginRequest request, ClientType requestedClient) {
 		String trimmedUsername = request.username().trim();
 		Optional<UserEntity> maybeUser = userRepository.findByUsernameIgnoreCase(trimmedUsername);
 		if (maybeUser.isEmpty()) {
@@ -71,7 +71,7 @@ public class WebLoginUseCase {
 		}
 
 		boolean passwordMatches = credentialService.matchesPassword(request.password(), credential.passwordHash());
-		return commitUseCase.complete(user.getId(), credential.passwordHash(), passwordMatches);
+		return commitUseCase.complete(user.getId(), credential.passwordHash(), passwordMatches, requestedClient);
 	}
 
 	sealed interface Outcome {

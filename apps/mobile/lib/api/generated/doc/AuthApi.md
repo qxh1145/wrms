@@ -9,16 +9,17 @@ All URIs are relative to *http://localhost*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**login**](AuthApi.md#login) | **POST** /api/v1/auth/login | Web login
-[**logout**](AuthApi.md#logout) | **POST** /api/v1/auth/logout | Web logout
+[**login**](AuthApi.md#login) | **POST** /api/v1/auth/login | Staff login
+[**loginWithZalo**](AuthApi.md#loginwithzalo) | **POST** /api/v1/auth/zalo | Zalo Mini App login
+[**logout**](AuthApi.md#logout) | **POST** /api/v1/auth/logout | Logout
 
 
 # **login**
-> MeResponse login(loginRequest)
+> LoginResponse login(loginRequest)
 
-Web login
+Staff login
 
-Authenticates web staff accounts with username and password, enforcing IP rate limit and lockout.
+Authenticates staff accounts with username and password. Web (`X-Client: web` or omitted) issues a session cookie; mobile (`X-Client: mobile`) returns the opaque Bearer token in the body. Enforces IP rate limit and lockout.
 
 ### Example
 ```dart
@@ -43,7 +44,50 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**MeResponse**](MeResponse.md)
+[**LoginResponse**](LoginResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **loginWithZalo**
+> ZaloLoginResponse loginWithZalo(zaloLoginRequest)
+
+Zalo Mini App login
+
+Verifies a Zalo Mini App user access token against Zalo Graph /v2.0/me, provisions the RESIDENT account if absent, and issues a server-side Bearer session.
+
+### Example
+```dart
+import 'package:cfrms_api/api.dart';
+
+final api = CfrmsApi().getAuthApi();
+final ZaloLoginRequest zaloLoginRequest = ; // ZaloLoginRequest | 
+
+try {
+    final response = api.loginWithZalo(zaloLoginRequest);
+    print(response);
+} on DioException catch (e) {
+    print('Exception when calling AuthApi->loginWithZalo: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **zaloLoginRequest** | [**ZaloLoginRequest**](ZaloLoginRequest.md)|  | 
+
+### Return type
+
+[**ZaloLoginResponse**](ZaloLoginResponse.md)
 
 ### Authorization
 
@@ -57,27 +101,31 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **logout**
-> logout()
+> logout(logoutRequest)
 
-Web logout
+Logout
 
-Idempotent logout: deletes the active server-side session if present and always clears the web session cookie.
+Idempotent logout: revokes the active server-side session if present, optionally deletes this device's FCM token when still owned by the actor, and always clears the web session cookie.
 
 ### Example
 ```dart
 import 'package:cfrms_api/api.dart';
 
 final api = CfrmsApi().getAuthApi();
+final LogoutRequest logoutRequest = ; // LogoutRequest | 
 
 try {
-    api.logout();
+    api.logout(logoutRequest);
 } on DioException catch (e) {
     print('Exception when calling AuthApi->logout: $e\n');
 }
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **logoutRequest** | [**LogoutRequest**](LogoutRequest.md)|  | [optional] 
 
 ### Return type
 
@@ -89,7 +137,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -1,5 +1,6 @@
 package com.cfrms.api.modules.accounts;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import com.cfrms.api.core.auth.Role;
@@ -7,8 +8,8 @@ import com.cfrms.api.core.auth.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * Currently authenticated account profile returned by {@code GET /api/v1/me} and
- * {@code POST /api/v1/auth/login} (Story 1.3).
+ * Currently authenticated account profile returned by {@code GET /api/v1/me},
+ * {@code POST /api/v1/auth/login}, and {@code POST /api/v1/auth/zalo} (Story 1.3, Story 1.8).
  */
 @Schema(name = "MeResponse", description = "Authenticated account summary")
 public record MeResponse(
@@ -21,5 +22,7 @@ public record MeResponse(
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, enumAsRef = true)
 		Role role,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED)
-		boolean mustChangePassword) {
+		boolean mustChangePassword,
+		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true)
+		Instant registeredAt) {
 }

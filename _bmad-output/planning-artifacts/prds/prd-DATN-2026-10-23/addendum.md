@@ -19,10 +19,10 @@ Mỗi nhóm nghiệp vụ là một epic trên Jira, có một người sở h�
 | §5.3 | 3. Phân tích tự động | FR-9 đến FR-12, FR-50, FR-60 | D |
 | §5.4 | 4. Duyệt và tiếp nhận | FR-13 đến FR-18 | Leader |
 | §5.5 | 5. Xử lý của cán bộ phường | FR-19 đến FR-22 | Leader |
-| §5.6 | 6. Phân công nhiệm vụ | FR-23 đến FR-25, FR-43 | C |
+| §5.6 | 6. Phân công nhiệm vụ | FR-23, FR-25, FR-43 | C |
 | §5.7 | 7. Nhận hoặc từ chối nhiệm vụ | FR-26 đến FR-28, FR-42 | C |
-| §5.8 | 8. Nghiệm thu | FR-29, FR-30 | Leader |
-| §5.9 | 9. Theo dõi và thông báo | FR-31 đến FR-35, FR-44, FR-45, FR-61, FR-62 | A |
+| §5.8 | 8. Nghiệm thu | FR-24, FR-29, FR-30 | Leader |
+| §5.9 | 9. Theo dõi và thông báo | FR-31 đến FR-35, FR-44, FR-45, FR-61, FR-62, FR-64 | A |
 | §5.10 | 10. Bản đồ và thống kê | FR-36 đến FR-38 | D |
 | §5.11 | 11. Tác vụ tự động theo thời gian | FR-39 đến FR-41, FR-63 | C |
 | §5.12 | 12. Phân luồng, ngoài thẩm quyền, chất thải nguy hại | FR-51 đến FR-53, FR-55 đến FR-59 | B (đề xuất) |
@@ -32,6 +32,8 @@ FR-46 đến FR-49 và FR-54 đã bỏ ngày 29/10/2026.
 Từ 13/11/2026 (`../../chot-2026-10-29.md` mục 9): nhóm 4 là màn hình của Admin, nhóm 5 đến 8 là màn hình của Cán bộ phường trên các Nhóm mình phụ trách, nhóm 10 có hai phạm vi dữ liệu (toàn phường cho Admin và Lãnh đạo, phần mình phụ trách cho Cán bộ phường). Người sở hữu từng nhóm không đổi.
 
 FR-60 đến FR-63 thêm ngày 11/11/2026 theo quyết định 4, 6, 7 trong `../../chot-2026-10-29.md`; người sở hữu ghi theo nhóm nghiệp vụ, nhóm chốt lại nếu cần. Các FR này đụng nhiều nhóm: vai trò Lãnh đạo phường (FR-61; tên tiếng Anh trong PRD là Ward Leader, không phải "Leader" trưởng nhóm sinh viên ở bảng trên) cần quyền chỉ xem trên mọi API đọc mà Admin và Cán bộ phường dùng (nhóm 3 đến 10 và 12) và thêm một loại tài khoản ở nhóm 1 (B); Mốc đã đọc (FR-62) ghi ở màn hình chi tiết Nhiệm vụ của nhóm 7 (C) và hiển thị ở danh sách Nhiệm vụ của nhóm 5; FR-63 dùng chung System Timer với FR-39, FR-40.
+
+Từ 24/12/2026 (`../../chot-2026-10-29.md` mục 14): FR-24 đổi thành "Ghi Người đi cùng" và chuyển từ nhóm 6 sang nhóm 8, vì việc ghi diễn ra lúc nộp Minh chứng. FR-64 (Mốc đã báo Công ty môi trường) thêm vào nhóm 9. Người sở hữu ghi theo nhóm nghiệp vụ, nhóm chốt lại nếu cần. FR-64 đụng nhóm 7 (nút gọi và form ghi mốc trên chi tiết Nhiệm vụ của app mobile, C) và nhóm 1 (số điện thoại trong cấu hình, B).
 
 Leader sở hữu ba nhóm (4, 5, 8). B còn một nhóm sau khi bỏ nhóm Quản lý tình nguyện viên ngày 23/10; addendum của brief ghi có thể cần chia lại việc. Nhóm 12 đề xuất giao B vì B đang ít việc nhất, nhóm chốt (§14 của PRD, câu 27). Nhóm 12 đụng vào nhóm 1 (Đơn vị xử lý FR-5, của B), nhóm 3 (nhãn ảnh FR-50, của D), nhóm 4 (Hàng chờ, tiếp nhận, của Leader), nhóm 6 và 7 (giao nhiều Nhiệm vụ song song, khóa giao việc, On Hold, của C), nhóm 8 (điều kiện Completed khi đủ mọi Nhiệm vụ, FR-30, của Leader), nhóm 9 (thông báo, của A) và nhóm 10 (FR-37, FR-38, của D); cần thống nhất giao diện giữa các nhóm này trước sprint đầu. Thay đổi lớn nhất cho mô hình dữ liệu: một Nhóm có nhiều Nhiệm vụ song song, mỗi Nhiệm vụ một Đơn vị xử lý.
 

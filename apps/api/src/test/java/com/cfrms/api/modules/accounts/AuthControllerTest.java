@@ -26,6 +26,7 @@ class AuthControllerTest {
 	void logoutClearsSessionCookieEvenWhenServerSideRevocationThrows() {
 		WebLoginUseCase webLoginUseCase = mock(WebLoginUseCase.class);
 		WebLogoutUseCase webLogoutUseCase = mock(WebLogoutUseCase.class);
+		ZaloLoginUseCase zaloLoginUseCase = mock(ZaloLoginUseCase.class);
 		ClientIpResolver clientIpResolver = mock(ClientIpResolver.class);
 		LoginRateLimiter loginRateLimiter = mock(LoginRateLimiter.class);
 		SessionService sessionService = mock(SessionService.class);
@@ -43,14 +44,14 @@ class AuthControllerTest {
 		when(sessionService.buildClearedWebSessionCookie()).thenReturn(clearedCookie);
 		doThrow(new IllegalStateException("Simulated session store failure"))
 			.when(webLogoutUseCase)
-			.logout(actor);
+			.logout(actor, null);
 
 		AuthController controller = new AuthController(
-			webLoginUseCase, webLogoutUseCase, clientIpResolver, loginRateLimiter, sessionService
+			webLoginUseCase, webLogoutUseCase, zaloLoginUseCase, clientIpResolver, loginRateLimiter, sessionService
 		);
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
-		assertThatThrownBy(() -> controller.logout(actor, response))
+		assertThatThrownBy(() -> controller.logout(actor, null, response))
 			.isInstanceOf(IllegalStateException.class);
 
 		String setCookie = response.getHeader(HttpHeaders.SET_COOKIE);

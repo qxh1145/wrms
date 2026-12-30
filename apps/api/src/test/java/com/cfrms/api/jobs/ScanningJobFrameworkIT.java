@@ -21,6 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -164,6 +166,17 @@ class ScanningJobFrameworkIT {
 		assertThat(row.get("status")).isEqualTo("FAILED");
 		assertThat(row.get("processed_count")).isEqualTo(0);
 		assertThat(row.get("error_code")).isEqualTo("IllegalStateException");
+	}
+
+	@ParameterizedTest
+	@EnumSource(JobAdvisoryLock.class)
+	void everyJobAdvisoryLockCanRecordItsJobRun(JobAdvisoryLock job) {
+		scanningJobExecutor.executeLocked(job, limit -> 1);
+
+		List<String> recordedJobNames = jdbcClient.sql("SELECT job_name FROM job_run")
+			.query(String.class)
+			.list();
+		assertThat(recordedJobNames).containsExactly(job.name());
 	}
 
 	@Test

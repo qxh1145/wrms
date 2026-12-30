@@ -12,10 +12,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 import com.cfrms.api.core.db.ReadOnlyTransactionFilter;
 import com.cfrms.api.core.error.ApiAccessDeniedHandler;
 import com.cfrms.api.core.error.ApiAuthenticationEntryPoint;
+import com.cfrms.api.core.logging.RequestIdLoggingFilter;
 import com.cfrms.api.core.settings.MobileAppVersionFilter;
 
 /**
@@ -46,12 +49,15 @@ public class SecurityConfiguration {
 	@Bean
 	@Order(11) // After OpenApiDocsSecurityConfiguration (order 1) on local/test.
 	SecurityFilterChain securityFilterChain(HttpSecurity http,
+			CorsConfigurationSource corsConfigurationSource,
+			RequestIdLoggingFilter requestIdLoggingFilter,
 			ApiAuthenticationEntryPoint authenticationEntryPoint,
 			ApiAccessDeniedHandler accessDeniedHandler,
 			SessionAuthenticationFilter sessionAuthenticationFilter,
 			MobileAppVersionFilter mobileAppVersionFilter,
 			ReadOnlyTransactionFilter readOnlyTransactionFilter) throws Exception {
 		http
+			.cors(cors -> cors.configurationSource(corsConfigurationSource))
 			.csrf(AbstractHttpConfigurer::disable)
 			.httpBasic(AbstractHttpConfigurer::disable)
 			.formLogin(AbstractHttpConfigurer::disable)
@@ -89,6 +95,7 @@ public class SecurityConfiguration {
 			.exceptionHandling(ex -> ex
 				.authenticationEntryPoint(authenticationEntryPoint)
 				.accessDeniedHandler(accessDeniedHandler))
+			.addFilterBefore(requestIdLoggingFilter, CorsFilter.class)
 			.addFilterBefore(sessionAuthenticationFilter, AuthorizationFilter.class)
 			.addFilterBefore(mobileAppVersionFilter, AuthorizationFilter.class)
 			.addFilterAfter(readOnlyTransactionFilter, AuthorizationFilter.class);

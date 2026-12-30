@@ -37,4 +37,7 @@ class ShellApi {
   late final CfrmsApi api;
 
   HealthApi get health => api.getHealthApi();
+  AuthApi get auth => api.getAuthApi();
+  MeApi get me => api.getMeApi();
+  AssigneeApi get assignee => api.getAssigneeApi();
 }

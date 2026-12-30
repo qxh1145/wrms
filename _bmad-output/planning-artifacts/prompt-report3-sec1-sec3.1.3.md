@@ -17,8 +17,8 @@ Kết quả gồm ba file mới (xem "Định dạng file kết quả"). Không 
 
 ## Bối cảnh dự án
 
-- Tên trong báo cáo là **CFRMS** (Citizen Field Report Management System), đã chốt 27/11/2026. Repo và tài liệu planning vẫn dùng "WRMS". Phần tiếng Anh không được có chữ "WRMS".
-- CFRMS giúp UBND phường Hòa Xuân (Đà Nẵng) tiếp nhận, gom nhóm, phân luồng, giao việc và nghiệm thu phản ánh của người dân về môi trường sống, 5 lĩnh vực: rác, nước, không khí, tiếng ồn, thoát nước.
+- Tên trong báo cáo là **WRMS** (Citizen Waste Report Intake and Task Assignment System), chốt 24/12/2026 (quyết định 61), thay WRMS đã chốt 27/11/2026. Repo, tài liệu planning và báo cáo dùng chung WRMS.
+- WRMS giúp UBND phường Hòa Xuân (Đà Nẵng) tiếp nhận, gom nhóm, phân luồng, giao việc và nghiệm thu phản ánh rác thải của người dân. Báo cáo chỉ nêu rác thải, không liệt kê lĩnh vực khác (quyết định 62); chỉ được nói loại phản ánh nằm trong danh mục cấu hình nên có thể mở rộng.
 - Ba giao diện: Zalo Mini App (Người dân); Web React + Ant Design (Admin, Cán bộ phường, Lãnh đạo chỉ xem); app Flutter Android (Cán bộ phòng ban). Backend Spring Boot modular monolith + PostgreSQL; AI Module (FastAPI, CLIP + YOLOv8n) chạy **nội bộ**, nằm trong ranh giới hệ thống.
 - Thuật ngữ tiếng Anh dùng như Report 1, 2: Người dân = citizen, Admin = Admin, Cán bộ phường = ward officer, Cán bộ phòng ban = unit officer, Lãnh đạo = ward leader, Nhóm phản ánh = report group, Phản ánh = report, Nhiệm vụ = task, Hàng chờ = review queue, Minh chứng = evidence, Nghiệm thu = acceptance, Đơn vị xử lý = handling unit, Cờ nguy hại = hazard flag, Cảnh báo đỏ = red alert.
 
@@ -56,17 +56,17 @@ Mọi đường dẫn tính từ `_bmad-output/planning-artifacts/`.
 
 Viết 2–3 đoạn tiếng Anh, tổng 180–280 từ:
 
-1. Hệ thống là gì, cho ai, giải quyết việc gì (gom phản ánh cùng hiện trường, giao việc có hạn chót và nhắc, nghiệm thu bằng ảnh trước/sau, báo lại người dân). Nêu 5 lĩnh vực.
+1. Hệ thống là gì, cho ai, giải quyết việc gì (gom phản ánh cùng hiện trường, giao việc có hạn chót và nhắc, nghiệm thu bằng ảnh trước/sau, báo lại người dân). Chỉ nêu rác thải.
 2. Ba giao diện ứng với năm vai trò; AI chỉ gợi ý, cán bộ luôn quyết định; tiếp nhận không phụ thuộc AI (FR-12).
-3. Ranh giới: CFRMS không thay 1022 hay Góp ý Đà Nẵng, không nhận phản ánh từ kênh khác; việc vượt thẩm quyền phường và phối hợp với Công an phường diễn ra **ngoài hệ thống**. Câu dẫn vào sơ đồ: "The context diagram below shows the external entities and interfaces for release 1.0 (the `demo` deployment)". Câu hướng phát triển: Zalo OA / ZNS để đẩy thông báo tới người dân, bản `pilot` khi phường duyệt (Deferred của spine). Không hứa gì khác.
+3. Ranh giới: WRMS không thay 1022 hay Góp ý Đà Nẵng, không nhận phản ánh từ kênh khác; việc vượt thẩm quyền phường và phối hợp với Công an phường diễn ra **ngoài hệ thống**. Câu dẫn vào sơ đồ: "The context diagram below shows the external entities and interfaces for release 1.0 (the `demo` deployment)". Câu hướng phát triển: Zalo OA / ZNS để đẩy thông báo tới người dân, bản `pilot` khi phường duyệt (Deferred của spine). Không hứa gì khác.
 
 ## Việc 2: Context Diagram
 
-**Bên trong:** một khối duy nhất "CFRMS" (không vẽ backend, DB, AI Module riêng; AI Module là nội bộ). Có thể ghi dòng phụ "Mini App · Web · Android app · Server · AI Module".
+**Bên trong:** một khối duy nhất "WRMS" (không vẽ backend, DB, AI Module riêng; AI Module là nội bộ). Có thể ghi dòng phụ "Mini App · Web · Android app · Server · AI Module".
 
 **Thực thể ngoài và luồng** (mỗi mũi tên ghi nhãn ngắn, chiều theo luồng dữ liệu chính; luồng hai chiều vẽ hai mũi tên hoặc một mũi tên hai đầu có hai nhãn):
 
-| Thực thể | Vào CFRMS | Ra từ CFRMS | Nguồn |
+| Thực thể | Vào WRMS | Ra từ WRMS | Nguồn |
 |---|---|---|---|
 | Citizen (qua Zalo Mini App) | report: category, photos, location, description; consent; replies to info requests; rating | receipt, status updates, in-app notifications, after-photos | FR-1, FR-6–8, FR-21, FR-31, FR-32, FR-45 |
 | Admin | queue decisions (accept/forward, reject, out of jurisdiction, merge/split), hazard flag confirm, accounts, catalog, units, routing rules, settings | review queue, red alerts, ward-wide dashboard/map, CSV export | §5.4, FR-3–5, FR-38, FR-57 |
@@ -78,11 +78,11 @@ Viết 2–3 đoạn tiếng Anh, tổng 180–280 từ:
 | Firebase Cloud Messaging | delivery result / invalid token | minimal push payload | AD-10 |
 | Off-site encrypted backup | — | encrypted DB and photo backups (14 days) | Structural Seed |
 
-Thực thể **không** vẽ, liệt kê ở chú thích dưới sơ đồ: Công an phường và cơ quan cấp trên (phối hợp ngoài hệ thống, cán bộ chỉ ghi kết quả vào CFRMS), kênh 1022 / Góp ý Đà Nẵng. Nếu bạn thấy nên vẽ Công an bằng nét đứt không nối vào CFRMS, ghi vào "Cần nhóm chốt" thay vì tự vẽ.
+Thực thể **không** vẽ, liệt kê ở chú thích dưới sơ đồ: Công an phường và cơ quan cấp trên (phối hợp ngoài hệ thống, cán bộ chỉ ghi kết quả vào WRMS), kênh 1022 / Góp ý Đà Nẵng. Nếu bạn thấy nên vẽ Công an bằng nét đứt không nối vào WRMS, ghi vào "Cần nhóm chốt" thay vì tự vẽ.
 
 **Cách vẽ:**
 
-- Viết `draw_context_diagram.py` theo kiểu `draw_feature_tree.py` (Pillow), xuất `report3-sec1-context-diagram.png`, nền trắng, chữ tiếng Anh, khối CFRMS ở giữa, người dùng bên trái, hệ thống ngoài bên phải, backup ở dưới. Rộng ≥ 1800 px để dán vào doc không mờ. Người là hình người hoặc khối bo góc; hệ thống ngoài là khối chữ nhật; phân biệt bằng nét hoặc màu, có chú giải.
+- Viết `draw_context_diagram.py` theo kiểu `draw_feature_tree.py` (Pillow), xuất `report3-sec1-context-diagram.png`, nền trắng, chữ tiếng Anh, khối WRMS ở giữa, người dùng bên trái, hệ thống ngoài bên phải, backup ở dưới. Rộng ≥ 1800 px để dán vào doc không mờ. Người là hình người hoặc khối bo góc; hệ thống ngoài là khối chữ nhật; phân biệt bằng nét hoặc màu, có chú giải.
 - Kèm bản Mermaid `flowchart LR` trong file Markdown, để nhóm sửa nhanh.
 - Mở PNG ra xem lại: không chữ đè chữ, không nhãn mũi tên bị cắt.
 
@@ -113,7 +113,7 @@ Thực thể **không** vẽ, liệt kê ở chú thích dưới sơ đồ: Côn
 1. `_bmad-output/planning-artifacts/report3-sec1-sec3.1.3.md`, cấu trúc như `report2-sec1.3-sec3.md`:
    1. Header tiếng Việt: tiêu đề, nguồn đã dùng, ngày viết.
    2. `---`
-   3. `## 1. Product Overview`: đoạn văn, chỗ chèn hình `![Context diagram](report3-sec1-context-diagram.png)`, chú thích hình "Figure 1. CFRMS context diagram (release 1.0)", chú thích thực thể không vẽ, rồi khối Mermaid.
+   3. `## 1. Product Overview`: đoạn văn, chỗ chèn hình `![Context diagram](report3-sec1-context-diagram.png)`, chú thích hình "Figure 1. WRMS context diagram (release 1.0)", chú thích thực thể không vẽ, rồi khối Mermaid.
    4. `#### 3.1.3 Screen Authorization`: bảng và chú thích.
    5. `---`
    6. `## Truy vết (cho nhóm, không dán vào doc)`: mỗi thực thể và luồng của sơ đồ ứng với AD/FR; mỗi khối màn ứng với mục IA; mỗi dòng có `*` ứng với nguồn.
@@ -131,7 +131,7 @@ Thực thể **không** vẽ, liệt kê ở chú thích dưới sơ đồ: Côn
 
 ## Tiêu chí xong (tự kiểm trước khi báo)
 
-- [ ] Mục 1 có 180–280 từ, không có chữ "WRMS", có câu dẫn vào sơ đồ và câu hướng phát triển lấy từ Deferred.
+- [ ] Mục 1 có 180–280 từ, có câu dẫn vào sơ đồ và câu hướng phát triển lấy từ Deferred.
 - [ ] Sơ đồ có đúng một khối hệ thống, 5 vai trò, Zalo Platform, Google Maps Platform, FCM, backup; mọi mũi tên có nhãn; PNG đã mở xem, không chữ đè.
 - [ ] Bảng 3.1.3 có đủ 48 màn, 5 cột vai trò; Ward Leader không có ô ghi nào ngoài hồ sơ của mình; Unit Officer không có ô nào ở Web; Citizen không có ô nào ngoài Mini App.
 - [ ] Mỗi dòng `*` có trong "Cần nhóm chốt".

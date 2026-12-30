@@ -201,6 +201,81 @@ def original_name(file_name):
     return file_name.split(".rf.")[0] if ".rf." in file_name else Path(file_name).stem
 
 
+def frame_block(original, size):
+    """Ảnh chụp liên tiếp (tên kết thúc bằng số thứ tự): gộp mỗi `size` số liền nhau thành một ảnh gốc để chia tập."""
+    name = original.rsplit("/", 1)[-1]
+    m = re.fullmatch(r"(.*?)(\d+)", name)
+    return f"{m[1]}#{int(m[2]) // size}" if m else name
+
+
+def image_signature(path):
+    """(pHash, pHash của ảnh lật ngang, ảnh xám 16x16) để tìm ảnh gần trùng; None nếu không đọc được ảnh."""
+    import cv2  # có sẵn qua ultralytics
+    import numpy as np
+    from PIL import Image
+
+    def phash(gray):
+        d = cv2.dct(gray.astype(np.float32))[:8, :8].flatten()
+        bits = d > np.median(d[1:])
+        bits[0] = False
+        return int("".join("01"[int(b)] for b in bits), 2)
+
+    try:
+        with Image.open(path) as im:
+            im.draft("L", (96, 96))
+            gray = np.asarray(im.convert("L"))
+    except OSError:
+        return None
+    small = cv2.resize(gray, (32, 32), interpolation=cv2.INTER_AREA)
+    return phash(small), phash(small[:, ::-1].copy()), cv2.resize(gray, (16, 16), interpolation=cv2.INTER_AREA)
+
+
+def near_duplicates(queries, refs, max_distance=4, min_corr=0.9):
+    """Chỉ số các chữ ký trong `queries` có ảnh gần trùng (kể cả lật ngang) trong `refs`."""
+    import numpy as np
+
+    def unit(thumbs):
+        x = thumbs.reshape(len(thumbs), -1).astype(np.float32)
+        x -= x.mean(1, keepdims=True)
+        return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-6)
+
+    if not queries or not refs:
+        return set()
+    ref_hash = np.array([r[0] for r in refs], dtype=np.uint64)
+    ref_thumb = unit(np.stack([r[2] for r in refs]))
+    found = set()
+    for hash_i, flip in ((0, False), (1, True)):
+        q_hash = np.array([q[hash_i] for q in queries], dtype=np.uint64)
+        thumbs = np.stack([q[2] for q in queries])
+        q_thumb = unit(thumbs[:, :, ::-1] if flip else thumbs)
+        for start in range(0, len(queries), 500):
+            dist = np.bitwise_count(q_hash[start:start + 500, None] ^ ref_hash[None, :])
+            qi, ri = np.nonzero(dist <= max_distance)
+            corr = (q_thumb[start + qi] * ref_thumb[ri]).sum(1)
+            found.update((start + qi[corr >= min_corr]).tolist())
+    return found
+
+
+def drop_leaked(records):
+    """Bỏ khỏi val/test ảnh gần trùng với train, rồi bỏ khỏi val ảnh gần trùng với test, xét trên mọi dataset.
+
+    Chia theo tên ảnh gốc không bắt được ảnh đăng lại dưới tên khác, ở dataset khác, hay khung chụp liên tiếp.
+    Trả (records còn lại, số ảnh bỏ theo dataset).
+    """
+    with concurrent.futures.ProcessPoolExecutor(max_workers=4) as pool:
+        signatures = list(pool.map(image_signature, [r["image"] for r in records], chunksize=64))
+    by_split = defaultdict(list)
+    for i, r in enumerate(records):
+        if signatures[i] is not None:
+            by_split[r["split"]].append(i)
+    leaked = set()
+    for query, ref in (("val", "train"), ("test", "train"), ("val", "test")):
+        q = [i for i in by_split[query] if i not in leaked]
+        refs = [signatures[i] for i in by_split[ref] if i not in leaked]
+        leaked |= {q[k] for k in near_duplicates([signatures[i] for i in q], refs)}
+    return [r for i, r in enumerate(records) if i not in leaked], Counter(records[i]["dataset"] for i in leaked)
+
+
 def map_labels(labels, class_map, class_index, original):
     """Gộp nhãn nguồn về lớp WRMS; box (x0, y0, x1, y1) chuẩn hóa → (lớp, cx, cy, w, h)."""
     kept, dropped = [], Counter()
@@ -293,7 +368,7 @@ def prepare(data_root, work_dir, cfg):
     records, per_dataset = [], {}
     for ds_id, ds in cfg["datasets"].items():
         st = per_dataset[ds_id] = {
-            "odbl_excluded": 0, "dropped_images": 0, "background": 0,
+            "odbl_excluded": 0, "dropped_images": 0, "unlabelled": 0, "partial": 0, "leaked": 0,
             "dropped_labels": Counter(), "problems": Counter(),
         }
         root = raw_dir / ds_id
@@ -312,9 +387,21 @@ def prepare(data_root, work_dir, cfg):
             if labels and not boxes:
                 st["dropped_images"] += 1
                 continue
-            st["background"] += not labels
+            if not labels:
+                # Ảnh không nhãn của các bộ này phần lớn vẫn có pin/rác (xem tay 26/12/2026): giữ làm ảnh nền là dạy sai.
+                st["unlabelled"] += 1
+                continue
+            if dropped and ds.get("drop_partial"):
+                st["partial"] += 1
+                continue
+            if "frame_block" in ds:
+                original = frame_block(original, ds["frame_block"])
             records.append({"dataset": ds_id, "image": image, "split": split, "original": original, "boxes": boxes})
     moved, resplit = assign_splits(records, cfg["split"], cfg["seed"])
+    if cfg["drop_leaked"]:
+        records, leaked = drop_leaked(records)
+        for ds_id, n in leaked.items():
+            per_dataset[ds_id]["leaked"] = n
 
     shutil.rmtree(out, ignore_errors=True)
     per_class = {c: {s: {"images": 0, "labels": 0} for s in SPLITS} for c in classes}
@@ -385,14 +472,14 @@ def stats_markdown(stats):
         "",
         "### Theo dataset",
         "",
-        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh nền | Ảnh bỏ (hết nhãn) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
+        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh không nhãn (bỏ) | Ảnh bỏ (hết nhãn) | Ảnh bỏ (chỉ còn một phần nhãn) | Ảnh val/test gần trùng (bỏ) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
     ]
     for ds_id, st in stats["per_dataset"].items():
         images = st.get("images", {})
         lines.append(
-            f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['background']} | "
-            f"{st['dropped_images']} | {st['odbl_excluded']} | {st['moved_groups']} | {'có' if st['resplit'] else '—'} | "
+            f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['unlabelled']} | "
+            f"{st['dropped_images']} | {st['partial']} | {st['leaked']} | {st['odbl_excluded']} | {st['moved_groups']} | {'có' if st['resplit'] else '—'} | "
             f"{join(st['dropped_labels'])} | {join(st['problems'])} |"
         )
     return "\n".join(lines) + "\n"

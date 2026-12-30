@@ -21,6 +21,9 @@ __pycache__/
 !**/.env.example
 *.local
 
+# Demo AI model weights mounted into container
+deploy/models/
+
 # Java / Maven build outputs
 **/target/
 

@@ -233,7 +233,7 @@ class PasswordChangeAndGateIT {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(loginJson("change.officer", THIRD_FIXTURE)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.mustChangePassword").value(false));
+			.andExpect(jsonPath("$.user.mustChangePassword").value(false));
 	}
 
 	@Test

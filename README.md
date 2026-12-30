@@ -1,6 +1,6 @@
 # WRMS
 
-Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân. Đồ án tốt nghiệp SEP490.
+Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân. Đồ án tốt nghiệp SEP490.
 
 ## Cấu trúc monorepo
 

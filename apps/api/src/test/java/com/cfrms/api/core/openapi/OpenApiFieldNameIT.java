@@ -212,6 +212,19 @@ class OpenApiFieldNameIT {
 				updatedResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
 			);
 			assertJsonKeysMatchSchema(updatedBody, "AdminUserResponse");
+
+			MvcResult settingsResult = mockMvc.perform(get("/api/v1/admin/settings").cookie(sessionCookie))
+				.andExpect(status().isOk())
+				.andReturn();
+			JsonNode settingsBody = OpenApiJsonSupport.parse(
+				settingsResult.getResponse().getContentAsString(StandardCharsets.UTF_8)
+			);
+			assertJsonKeysMatchSchema(settingsBody, "AdminSettingsResponse");
+			assertThat(settingsBody.path("items").isArray()).isTrue();
+			assertThat(settingsBody.path("items")).isNotEmpty();
+			for (JsonNode settingItem : settingsBody.path("items")) {
+				assertJsonKeysMatchSchema(settingItem, "AdminSettingItemResponse");
+			}
 		}
 		finally {
 			authProbeSupport.cleanAuthTables();

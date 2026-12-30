@@ -20,10 +20,13 @@ public class SessionCleanupUseCase {
 	}
 
 	public int purgeExpiredSessions() {
-		JobExecutionResult result = jobExecutor.executeLocked(
+		return purgeExpiredSessionsWithResult().processedCount();
+	}
+
+	public JobExecutionResult purgeExpiredSessionsWithResult() {
+		return jobExecutor.executeLocked(
 			JobAdvisoryLock.SESSION_CLEANUP,
 			sessionService::purgeExpiredSessions
 		);
-		return result.processedCount();
 	}
 }

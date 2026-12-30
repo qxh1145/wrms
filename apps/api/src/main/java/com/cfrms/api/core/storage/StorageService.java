@@ -343,6 +343,30 @@ public class StorageService {
 			.list();
 	}
 
+	/**
+	 * Finds up to {@code limit} hidden/rejected image IDs whose {@code purge_after} deadline
+	 * has elapsed at or before {@code cutoff} (AD-15 rule 5, rule 8).
+	 */
+	public List<UUID> findExpiredPurgeAfterImageIds(Instant cutoff, int limit) {
+		Objects.requireNonNull(cutoff, "cutoff");
+		if (limit <= 0) {
+			return List.of();
+		}
+		return jdbcClient.sql("""
+			SELECT id
+			FROM image
+			WHERE cleaned_at IS NULL
+			  AND purge_after IS NOT NULL
+			  AND purge_after <= :cutoff
+			ORDER BY purge_after ASC, id ASC
+			LIMIT :limit
+			""")
+			.param("cutoff", OffsetDateTime.ofInstant(cutoff, ZoneOffset.UTC))
+			.param("limit", limit)
+			.query(UUID.class)
+			.list();
+	}
+
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void markCleaned(UUID imageId, Instant cleanedAt) {
 		Objects.requireNonNull(imageId, "imageId");

@@ -1,0 +1,25 @@
+# Activated with SPRING_PROFILES_ACTIVE=demo (deploy/compose.demo.yaml).
+# Secrets, domain, source URL, and commit SHA come strictly from runtime environment variables.
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: none
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+# AD-22 rule 2: demo CORS allows only Mini App origin https://h5.zdn.vn without credentials.
+cfrms:
+  cors:
+    allowed-origins: ${CFRMS_CORS_ALLOWED_ORIGINS:https://h5.zdn.vn}
+    allowed-headers: ${CFRMS_CORS_ALLOWED_HEADERS:Authorization,Content-Type,X-Client,X-App-Version,Idempotency-Key}
+    allow-credentials: false
+
+# AD-26 rule 4: springdoc endpoints must remain disabled outside local/test.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

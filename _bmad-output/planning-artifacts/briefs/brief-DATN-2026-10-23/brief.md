@@ -5,7 +5,7 @@ created: 2026-10-23
 updated: 2026-10-23
 ---
 
-# Product Brief: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường tại phường Hòa Xuân
+# Product Brief: WRMS – Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân
 
 ## Tóm tắt
 

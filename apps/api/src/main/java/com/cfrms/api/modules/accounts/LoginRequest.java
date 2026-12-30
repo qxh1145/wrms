@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Web username/password login payload (Story 1.3).
+ * Username/password login payload for web and mobile staff clients (Stories 1.3, 1.6).
  */
-@Schema(name = "LoginRequest", description = "Web username and password login request")
+@Schema(name = "LoginRequest", description = "Username and password login request for web or mobile staff clients")
 public record LoginRequest(
 		@NotBlank(message = "Vui lòng nhập tên đăng nhập.")
 		@Size(max = 100, message = "Tên đăng nhập tối đa 100 ký tự.")

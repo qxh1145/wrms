@@ -9,9 +9,25 @@ process.env.VITE_APP_VERSION = pkg.version;
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
-  // Bản production (dùng cho zmp deploy) không được rơi về localhost; `--mode check` chỉ để CI đo kích thước.
-  if (command === "build" && mode === "production" && !env.VITE_API_BASE?.trim()) {
-    throw new Error("Thiếu VITE_API_BASE cho bản build production của Mini App.");
+  // Bản production (dùng cho zmp deploy) không được rơi về localhost hay HTTP thường; `--mode check` chỉ để CI đo kích thước.
+  if (command === "build" && mode === "production") {
+    const apiBase = env.VITE_API_BASE?.trim();
+    if (!apiBase) {
+      throw new Error("Thiếu VITE_API_BASE cho bản build production của Mini App.");
+    }
+    let parsed;
+    try {
+      parsed = new URL(apiBase);
+    } catch {
+      throw new Error("VITE_API_BASE không phải URL hợp lệ cho bản build production của Mini App.");
+    }
+    if (parsed.protocol !== "https:") {
+      throw new Error("VITE_API_BASE phải dùng HTTPS cho bản build production của Mini App.");
+    }
+    const buildCommit = env.VITE_BUILD_COMMIT?.trim();
+    if (process.env.VITE_REQUIRE_BUILD_COMMIT === "1" && !/^[0-9a-f]{40}$/i.test(buildCommit ?? "")) {
+      throw new Error("Thiếu VITE_BUILD_COMMIT (40 ký tự SHA) khi build bản phát hành demo.");
+    }
   }
 
   return {

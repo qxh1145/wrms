@@ -36,7 +36,8 @@ class AiFixtureContractTest {
 	@Autowired
 	private AiProperties aiProperties;
 
-	private final AtomicReference<String> healthResponse = new AtomicReference<>("{\"status\":\"UP\"}");
+	private final AtomicReference<String> healthResponse = new AtomicReference<>(
+			"{\"status\":\"UP\",\"modelVersion\":null}");
 	private HttpServer server;
 	private String baseUrl;
 
@@ -123,7 +124,9 @@ class AiFixtureContractTest {
 		AiRestClient aiRestClient = new AiRestClient(outboundRestClientFactory, new AiProperties(baseUrl));
 
 		assertThat(aiRestClient.isReachable()).isTrue();
-		healthResponse.set("{\"status\":\"DOWN\"}");
+		healthResponse.set("{\"status\":\"UP\",\"modelVersion\":\"yolov8n-0123456789ab\"}");
+		assertThat(aiRestClient.isReachable()).isTrue();
+		healthResponse.set("{\"status\":\"DOWN\",\"modelVersion\":null}");
 		assertThat(aiRestClient.isReachable()).isFalse();
 		healthResponse.set(null);
 		assertThat(aiRestClient.isReachable()).isFalse();

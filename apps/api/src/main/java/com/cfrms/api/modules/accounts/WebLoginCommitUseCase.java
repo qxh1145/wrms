@@ -41,7 +41,12 @@ public class WebLoginCommitUseCase {
 	}
 
 	@Transactional
-	public WebLoginUseCase.Outcome complete(UUID userId, String verifiedPasswordHash, boolean passwordMatches) {
+	public WebLoginUseCase.Outcome complete(
+		UUID userId,
+		String verifiedPasswordHash,
+		boolean passwordMatches,
+		ClientType requestedClient
+	) {
 		Optional<CredentialSnapshot> maybeCredential = credentialService.findCredentialForUpdate(userId);
 		if (maybeCredential.isEmpty()) {
 			return new WebLoginUseCase.Outcome.InvalidCredentials();
@@ -77,18 +82,19 @@ public class WebLoginCommitUseCase {
 		if (user.getLockedAt() != null) {
 			return new WebLoginUseCase.Outcome.AccountLocked();
 		}
-		if (user.getRole().expectedClientType() != ClientType.WEB) {
+		if (user.getRole().expectedClientType() != requestedClient) {
 			return new WebLoginUseCase.Outcome.WrongPlatform(user.getRole().expectedClientType());
 		}
 
 		credentialService.resetFailedAttempts(userId);
-		CreatedSession session = sessionService.createSession(user.getId(), user.getRole(), ClientType.WEB);
+		CreatedSession session = sessionService.createSession(user.getId(), user.getRole(), requestedClient);
 		MeResponse me = new MeResponse(
 			user.getId(),
 			user.getUsername(),
 			user.getFullName(),
 			user.getRole(),
-			credential.mustChangePassword()
+			credential.mustChangePassword(),
+			user.getRegisteredAt()
 		);
 		return new WebLoginUseCase.Outcome.Authenticated(session, me);
 	}

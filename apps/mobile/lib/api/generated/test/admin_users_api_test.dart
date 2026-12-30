@@ -34,6 +34,33 @@ void main() {
       // TODO
     });
 
+    // Lock staff account
+    //
+    // Locks a staff account, revokes all active sessions and push device tokens, and records an ACCOUNT_LOCKED history event.
+    //
+    //Future<AdminUserResponse> lockAdminUser(String id) async
+    test('test lockAdminUser', () async {
+      // TODO
+    });
+
+    // Reset staff account password
+    //
+    // Stores a new Argon2id password hash, forces password change on next login, clears failed login attempts and temporary lockout, revokes all active sessions, and records an ACCOUNT_PASSWORD_RESET history event.
+    //
+    //Future<AdminUserResponse> resetAdminUserPassword(String id, AdminResetPasswordRequest adminResetPasswordRequest) async
+    test('test resetAdminUserPassword', () async {
+      // TODO
+    });
+
+    // Unlock staff account
+    //
+    // Clears lockedAt on a locked staff account so it can sign in again with its existing password, and records an ACCOUNT_UNLOCKED history event.
+    //
+    //Future<AdminUserResponse> unlockAdminUser(String id) async
+    test('test unlockAdminUser', () async {
+      // TODO
+    });
+
     // Update staff account
     //
     // Updates a staff account's fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited.

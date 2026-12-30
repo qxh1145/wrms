@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - android/**
     - lib/api/generated/**
+    - windows/**
   errors:
     # Generated / transitional Flutter 3.50 material_ui migration infos stay non-fatal
     # only when they appear outside exclude; treat infos as info.

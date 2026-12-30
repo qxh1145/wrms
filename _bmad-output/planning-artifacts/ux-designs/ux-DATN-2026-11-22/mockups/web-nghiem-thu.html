@@ -23,11 +23,16 @@ Màn: Web-7 Nghiệm thu, Cán bộ phụ trách (key-web-nghiem-thu). Khung tr�
   § Interaction Primitives/Web (Nghiệm thu; không Enter cấp màn; ←/→ lật ảnh; Esc); § Accessibility Floor/Web (một h1,
   mục h2; nhãn "(bắt buộc)"; vùng region "Trước xử lý"/"Sau xử lý"; aria-describedby của dòng hệ quả);
   § Key Flows Web UJ-5 #2–#4 (ĐỈNH: dòng hệ quả trên Duyệt) và Nhánh UJ-3 #1–#2 (Trả lại, lý do "còn sót nệm cũ ở góc bãi");
-  Mobile UJ-3 #6–#9 và mockups/mobile-minh-chung-cho-gui.html (giờ chụp lần nộp 1, Hạn chót 26/11/2026 · 08:52);
+  Mobile UJ-3 #7–#10 và mockups/mobile-minh-chung-cho-gui.html (giờ chụp lần nộp 1, Hạn chót 26/11/2026 · 08:52);
   § Copy Deck/Web (web.page.titles, web.link.back, web.btn.compare, web.compare.consequence, web.compare.distance,
-  web.modal.return, web.btn.cancel, web.btn.capture, web.sr.compare, web.status.task, web.account, web.menu.officer).
+  web.modal.return, web.btn.cancel, web.btn.capture, web.sr.compare, web.status.task, web.account, web.menu.officer;
+  mobile.label.companions cho dòng Người đi cùng).
 - Cơ sở hình: mockups/web-density-options.html khung B, áp các lệch "spine thắng" ở EXPERIENCE.md § Tham chiếu hình (Sider
   240, mục menu 44, header ghi họ tên + vai trò, vạch chọn bằng border).
+- Sửa 24/12/2026 (sprint-change-proposal-2026-12-24, chưa duyệt; FR-23, FR-24; Story 8.3, 8.8): bỏ Nhóm xử lý và
+  Trưởng nhóm, dòng phụ đầu màn ghi Người nhận. Lần nộp 1 có Người đi cùng Trần Văn Nam; lần nộp 2 anh Tuấn đi một
+  mình (UJ-5 #2), nên cột Sau ở khung A không có dòng Người đi cùng. Các lần nộp trước ghi "Người đi cùng: Trần Văn Nam"
+  (mobile.label.companions) ngay dưới dòng lần nộp, chữ meta ink-secondary [ASSUMPTION] (DESIGN.md Sổ giả định A52).
 [ASSUMPTION] của mock (spine không nêu số đo hoặc chỗ đặt; xem báo cáo):
   a. Vùng ảnh cao 320px, ảnh 4:3 vừa khung (contain), nền ink lộ hai bên; dải lật ảnh nối liền dưới vùng ảnh trong cùng khối bo 14.
   b. Nhãn Trước/Sau cách góc ảnh 8px. Chú thích căn giữa như before-after.
@@ -35,7 +40,7 @@ Màn: Web-7 Nghiệm thu, Cán bộ phụ trách (key-web-nghiem-thu). Khung tr�
   d. "Các lần nộp trước (N)" là nút gập mở ở bậc h2; mỗi lần nộp là một dòng có ảnh nhỏ 56px như web-list-row.
   e. Chân màn: dòng hệ quả căn phải ngay trên hàng nút.
   f. web-modal rộng 520px (mặc định Ant Design Modal). Ô Lý do đang có tiêu điểm (mở hộp: tiêu điểm vào ô nhập đầu tiên).
-  g. Icon menu (Lucide) và nút thu gọn Sider ở đáy Sider. Họ tên "Trần Văn Minh", "Nguyễn Văn Tuấn" là tên giữ chỗ.
+  g. Icon menu (Lucide) và nút thu gọn Sider ở đáy Sider. Họ tên "Trần Văn Minh", "Nguyễn Văn Tuấn", "Trần Văn Nam" là tên giữ chỗ.
 Ảnh và bản đồ là hình giữ chỗ vẽ bằng token. Mọi hex trong khung sản phẩm là token DESIGN.md; khung trình duyệt và nền trang ngoài khung không phải sản phẩm.
 */
 :root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
@@ -178,11 +183,11 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
 
 <div class="doc">
 <h1>Web-7 · Nghiệm thu (Cán bộ phụ trách) · 1366 px</h1>
-<p>UJ-5: Nhóm "Đổ rác, xà bần trái phép" (3 Phản ánh, chị Lan là một Người gửi), Nhiệm vụ duy nhất giao Phòng Kinh tế, Hạ tầng và Đô thị, Nhóm xử lý có Trưởng nhóm Nguyễn Văn Tuấn. Khung A: lần nộp 2, sáng 25/11/2026. Khung B: nhánh UJ-3, lần nộp 1, Trả lại kèm lý do.</p>
+<p>UJ-5: Nhóm "Đổ rác, xà bần trái phép" (3 Phản ánh, chị Lan là một Người gửi), Nhiệm vụ duy nhất giao Phòng Kinh tế, Hạ tầng và Đô thị, Người nhận Nguyễn Văn Tuấn. Lần nộp 1 có Người đi cùng Trần Văn Nam; lần nộp 2 anh Tuấn đi một mình. Khung A: lần nộp 2, sáng 25/11/2026. Khung B: nhánh UJ-3, lần nộp 1, Trả lại kèm lý do. Sửa 24/12/2026 (bỏ Nhóm xử lý, thêm Người đi cùng), chưa duyệt.</p>
 
 <!-- ============ KHUNG A ============ -->
 <p class="cap">A · web-compare, lần nộp 2, trước khi Duyệt (UJ-5 #2–#4, ĐỈNH)
-<span>Trước (5 ảnh của 3 Phản ánh) | Sau (3 ảnh Minh chứng, vị trí và thời điểm chụp, bản đồ nhỏ). Dưới hai cột: Các lần nộp trước (1) đang mở, Kiểm tra hiện trường. Chân màn: dòng hệ quả ngay trên Duyệt vì đây là Nhiệm vụ đang mở cuối cùng. Khung kéo dài hết trang để thấy phần dưới; vạch đỏ đứt là mép dưới khung nhìn 768px, nơi chân màn dính khi cuộn.</span></p>
+<span>Trước (5 ảnh của 3 Phản ánh) | Sau (3 ảnh Minh chứng, vị trí và thời điểm chụp, bản đồ nhỏ; lần nộp này không có Người đi cùng nên không có dòng đó). Dưới hai cột: Các lần nộp trước (1) đang mở, có dòng Người đi cùng của lần 1 (sửa 24/12, chưa duyệt); Kiểm tra hiện trường. Chân màn: dòng hệ quả ngay trên Duyệt vì đây là Nhiệm vụ đang mở cuối cùng. Khung kéo dài hết trang để thấy phần dưới; vạch đỏ đứt là mép dưới khung nhìn 768px, nơi chân màn dính khi cuộn.</span></p>
 <div class="browser">
   <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="tab">Nghiệm thu · WRMS</span><span class="url">…/nghiem-thu</span></div>
   <div class="vp">
@@ -209,7 +214,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
           <a class="back"><svg class="i"><use href="#i-back"/></svg>Quay lại Cần xử lý</a>
           <h1>Đổ rác, xà bần trái phép</h1>
           <span class="chip c-prog"><svg class="i i16"><use href="#i-check"/></svg>Chờ nghiệm thu</span>
-          <p class="meta">Phòng Kinh tế, Hạ tầng và Đô thị · chủ trì · Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm) · Hạn chót 26/11/2026 · 08:52 · Lần nộp 2</p>
+          <p class="meta">Phòng Kinh tế, Hạ tầng và Đô thị · chủ trì · Người nhận: Nguyễn Văn Tuấn · Hạn chót 26/11/2026 · 08:52 · Lần nộp 2</p>
         </div>
 
         <div class="cmp">
@@ -247,6 +252,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
             </div>
             <div class="tx">
               <b>Lần nộp 1 · nộp 24/11/2026 · 15:47 · 3 ảnh</b>
+              <p class="meta">Người đi cùng: Trần Văn Nam</p>
               <span><span class="chip c-warn"><svg class="i i16"><use href="#i-undo"/></svg>Bị trả lại</span> <span class="meta">· Trần Văn Minh · 25/11/2026 · 08:30</span></span>
               <p>Lý do: còn sót nệm cũ ở góc bãi</p>
             </div>
@@ -273,7 +279,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
 
 <!-- ============ KHUNG B ============ -->
 <p class="cap">B · web-modal "Trả lại Nhiệm vụ" mở trên web-compare, lần nộp 1 (nhánh UJ-3 #1–#2)
-<span>Ảnh Sau còn sót nệm cũ ở góc bãi. Hộp mở từ "Trả lại…": tiêu điểm vào ô Lý do (bắt buộc), lý do đã gõ nguyên văn; Hủy đầu hàng, Trả lại là nút chính cuối hàng (không phải thao tác phá hủy). Lớp phủ ink 40%, không làm mờ, che cả Sider và chân màn. Khung nhìn 1366 × 768.</span></p>
+<span>Ảnh Sau còn sót nệm cũ ở góc bãi. Hộp mở từ "Trả lại…": tiêu điểm vào ô Lý do (bắt buộc), lý do đã gõ nguyên văn; Hủy đầu hàng, Trả lại là nút chính cuối hàng (không phải thao tác phá hủy). Lớp phủ ink 40%, không làm mờ, che cả Sider và chân màn. Khung nhìn 1366 × 768. Lần nộp 1 có Người đi cùng Trần Văn Nam; dòng đó ở cột Sau, dưới mép khung nhìn (sửa 24/12, chưa duyệt).</span></p>
 <div class="browser">
   <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="tab">Nghiệm thu · WRMS</span><span class="url">…/nghiem-thu</span></div>
   <div class="vp fixed">
@@ -300,7 +306,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
           <a class="back"><svg class="i"><use href="#i-back"/></svg>Quay lại Cần xử lý</a>
           <h1>Đổ rác, xà bần trái phép</h1>
           <span class="chip c-prog"><svg class="i i16"><use href="#i-check"/></svg>Chờ nghiệm thu</span>
-          <p class="meta">Phòng Kinh tế, Hạ tầng và Đô thị · chủ trì · Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm) · Hạn chót 26/11/2026 · 08:52 · Lần nộp 1</p>
+          <p class="meta">Phòng Kinh tế, Hạ tầng và Đô thị · chủ trì · Người nhận: Nguyễn Văn Tuấn · Hạn chót 26/11/2026 · 08:52 · Lần nộp 1</p>
         </div>
         <div class="cmp">
           <section>

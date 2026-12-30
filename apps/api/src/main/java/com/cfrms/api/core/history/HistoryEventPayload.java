@@ -1,5 +1,6 @@
 package com.cfrms.api.core.history;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -15,8 +16,14 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.AccountActionPayload,
 	HistoryEventPayload.AccountCreatedPayload,
 	HistoryEventPayload.AccountUpdatedPayload,
+	HistoryEventPayload.AccountLockedPayload,
+	HistoryEventPayload.AccountUnlockedPayload,
+	HistoryEventPayload.AccountPasswordResetPayload,
 	HistoryEventPayload.InitialAdminCreatedPayload,
-	HistoryEventPayload.UnitConfigChangedPayload {
+	HistoryEventPayload.UnitConfigChangedPayload,
+	HistoryEventPayload.DomainConfigChangedPayload,
+	HistoryEventPayload.CategoryConfigChangedPayload,
+	HistoryEventPayload.SettingConfigChangedPayload {
 
 	HistoryEventType eventType();
 
@@ -118,6 +125,51 @@ public sealed interface HistoryEventPayload permits
 		}
 	}
 
+	record AccountLockedPayload(
+		UUID targetUserId,
+		Instant lockedAt
+	) implements HistoryEventPayload {
+
+		public AccountLockedPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+			Objects.requireNonNull(lockedAt, "lockedAt");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.ACCOUNT_LOCKED;
+		}
+	}
+
+	record AccountUnlockedPayload(
+		UUID targetUserId
+	) implements HistoryEventPayload {
+
+		public AccountUnlockedPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.ACCOUNT_UNLOCKED;
+		}
+	}
+
+	record AccountPasswordResetPayload(
+		UUID targetUserId,
+		boolean mustChangePassword
+	) implements HistoryEventPayload {
+
+		public AccountPasswordResetPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.ACCOUNT_PASSWORD_RESET;
+		}
+	}
+
 	record InitialAdminCreatedPayload(
 		UUID targetUserId,
 		String username,
@@ -147,6 +199,52 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.UNIT_CONFIG_CHANGED;
+		}
+	}
+
+	record DomainConfigChangedPayload(UUID domainId, String action) implements HistoryEventPayload {
+
+		public DomainConfigChangedPayload {
+			Objects.requireNonNull(domainId, "domainId");
+			Objects.requireNonNull(action, "action");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.DOMAIN_CONFIG_CHANGED;
+		}
+	}
+
+	record CategoryConfigChangedPayload(UUID categoryId, UUID domainId, String action) implements HistoryEventPayload {
+
+		public CategoryConfigChangedPayload {
+			Objects.requireNonNull(categoryId, "categoryId");
+			Objects.requireNonNull(domainId, "domainId");
+			Objects.requireNonNull(action, "action");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.CATEGORY_CONFIG_CHANGED;
+		}
+	}
+
+	record SettingConfigChangedPayload(
+		String key,
+		String oldValue,
+		String newValue,
+		Integer consentVersion
+	) implements HistoryEventPayload {
+
+		public SettingConfigChangedPayload {
+			Objects.requireNonNull(key, "key");
+			Objects.requireNonNull(oldValue, "oldValue");
+			Objects.requireNonNull(newValue, "newValue");
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.SETTING_CONFIG_CHANGED;
 		}
 	}
 }

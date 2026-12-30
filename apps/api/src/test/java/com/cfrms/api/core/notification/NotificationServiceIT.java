@@ -141,6 +141,13 @@ class NotificationServiceIT {
 		assertThat(paramsNode.has("message")).isFalse();
 		assertThat(paramsNode.has("title")).isFalse();
 		assertThat(paramsNode.has("body")).isFalse();
+		assertThat(paramsNode.has("reason")).isFalse();
+		assertThat(paramsNode.has("note")).isFalse();
+		assertThat(paramsNode.has("name")).isFalse();
+		assertThat(paramsNode.has("address")).isFalse();
+		assertThat(paramsNode.has("phone")).isFalse();
+		assertThat(paramsNode.has("storageKey")).isFalse();
+		assertThat(paramsNode.has("fileKey")).isFalse();
 
 		// A second command transaction inserts a fresh row for the same (recipient, type).
 		tx.executeWithoutResult(status -> notificationService.enqueue(

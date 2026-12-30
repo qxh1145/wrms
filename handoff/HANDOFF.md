@@ -6,7 +6,7 @@ Tài liệu bàn giao để một tài khoản Claude khác (Claude Code) tiếp
 
 ## 0. TL;DR
 
-- **Dự án:** WRMS — Hệ thống tiếp nhận, phân công và xử lý phản ánh hiện trường về môi trường sống tại phường Hòa Xuân (Đà Nẵng). Đồ án tốt nghiệp SEP490 (FPT), nhóm 5 sinh viên, kỳ 01/01/2027 đến 30/04/2027. Có ý định pilot thật với UBND phường.
+- **Dự án:** WRMS — Hệ thống tiếp nhận, phân công và xử lý phản ánh rác thải của người dân tại phường Hòa Xuân (Đà Nẵng). Đồ án tốt nghiệp SEP490 (FPT), nhóm 5 sinh viên, kỳ 01/01/2027 đến 30/04/2027. Có ý định pilot thật với UBND phường.
 - **Repo:** `github.com/qxh1145/wrms` (PRIVATE). Local: `/Users/quan/HocTap/FPT/DATN`.
 - **Phương pháp:** BMad Method v6.12.4 (module `core` + `bmm`), đã cài sẵn trong repo, có skill cho Claude Code / Codex / Antigravity.
 - **Ngôn ngữ:** giao tiếp và tài liệu bằng **tiếng Việt**. Chủ dự án thích câu trả lời **ngắn**.

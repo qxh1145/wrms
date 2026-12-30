@@ -36,6 +36,16 @@ export const webTheme: ThemeConfig = {
       headerHeight: 64,
       siderBg: '#FFFCF5',
     },
+    Alert: {
+      colorSuccessBg: '#EEF2E6',
+      colorSuccessBorder: '#C9D6BE',
+      colorErrorBg: '#F7E8E1',
+      colorErrorBorder: '#E3C2B6',
+      colorWarningBg: '#F7ECDF',
+      colorWarningBorder: '#E5CDB4',
+      colorInfoBg: '#EAF0EC',
+      colorInfoBorder: '#C3D5D2',
+    },
     Menu: {
       itemHeight: 44,
       itemSelectedBg: '#FBEFE6',

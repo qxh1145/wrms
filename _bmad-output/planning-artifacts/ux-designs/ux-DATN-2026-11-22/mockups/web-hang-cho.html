@@ -23,6 +23,8 @@ vạch đứt "768px" đánh dấu mép dưới khung nhìn. Spine quản:
   xong "đang phân tích" xếp như Trung bình; Ảnh bị gắn cờ; Chi tiết Nhóm theo trạng thái, Admin: Chờ tiếp nhận và
   Nhóm nguy hại Cờ Chờ xác nhận); § Accessibility Floor/Web (khung phải: tiêu đề Nhóm h2, "Việc cần làm" h2, bước h3;
   landmark dải region → header → nav → main); § Key Flows Web UJ-2 #2, #6 (khung A) và UJ-9 #1–#3 (khung B);
+  Khung C (23/12): Information Architecture Web-4 (khối, ô mức), web-split-view (chia khối), State Patterns Hàng chờ (Nhóm đã chuyển,
+  khu thu gọn), Copy Deck web.queue.section, web.label.final-priority, web.label.owner-locked.
   § Copy Deck/Web (web.menu.admin, web.account, web.panel.steps, web.band.one, web.link.view, web.hazard.tag,
   web.label.ai, web.label.flagged, web.label.suggested-priority, web.btn.*, web.lock.hazard-pending, web.ext.label, web.sr.*).
 - .memlog.md 23/11: mật độ B "Thoáng" phát triển theo HIG (16px, 44px, bo 12); dải đỏ dùng lại #A33224; Hàng chờ chia đôi,
@@ -147,6 +149,16 @@ button.acct{background:none;border:0;font:inherit;color:inherit;cursor:pointer;t
 .sortb{min-height:36px;width:100%}
 th[aria-sort] .sortb{font-weight:600;color:var(--ink)}
 button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;font:inherit;text-align:left;cursor:pointer}
+/* Update 23/12: khung C, Hàng chờ chia khối (quyết định 51-53 ngày 23/12/2026, 55 ngày 24/12; EXPERIENCE.md Web-4, web-split-view); hình tiêu đề khối: DESIGN.md web-queue-section (24/12) */
+:root{--s-rec:#256A72;--s-prog:#955800}
+.c-rec{color:var(--s-rec)}
+.gh{margin:0;font-size:14px;font-weight:600;line-height:1.2;background:var(--base);border-bottom:1px solid var(--line)}
+.gh>span,.gh>button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 16px;color:var(--ink)}
+.gh>button{background:none;border:0;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.gh .n{color:var(--ink2);font-weight:400}
+.gh.pinned>span{color:var(--s-rej)}
+.gh .tg{margin-left:auto;color:var(--ink2)}
+.flagph{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:start}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -159,6 +171,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
   <!-- Ảnh giữ chỗ, lưới 120 × 90 (4:3); ảnh nhỏ vuông lấy phần giữa -->
@@ -177,7 +190,7 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
 
 <div class="page">
 <h1>Web-4 · Hàng chờ (Admin)</h1>
-<p>Sáng 24/11/2026, tài khoản Admin của chị Hà (UJ-2). Khung A: Hàng chờ lúc bình thường, Nhóm xà bần đổ trộm đứng đầu theo Mức gợi ý và được chọn sẵn. Khung B: vài phút sau khi cô Hoa gửi, AI gắn Cờ nguy hại Chờ xác nhận (UJ-9); dải Cảnh báo đỏ hiện trên cùng và Nhóm nguy hại đứng đầu danh sách. Khung 1366 × 768 tỉ lệ 1:1, trang cao hơn khung nhìn; vạch đứt là mép dưới khung nhìn 768px.</p>
+<p>Sáng 24/11/2026, tài khoản Admin của chị Hà (UJ-2). Khung A: Hàng chờ lúc bình thường, Nhóm xà bần đổ trộm đứng đầu theo Mức gợi ý và được chọn sẵn. Khung B: vài phút sau khi cô Hoa gửi, AI gắn Cờ nguy hại Chờ xác nhận (UJ-9); dải Cảnh báo đỏ hiện trên cùng và Nhóm nguy hại đứng đầu danh sách. Khung C (thêm 23/12/2026, chưa duyệt): Hàng chờ chia khối theo quyết định 51-53, có Nhóm ghim và Nhóm đã chuyển còn việc chỉ Admin làm. Khung 1366 × 768 tỉ lệ 1:1, trang cao hơn khung nhìn; vạch đứt là mép dưới khung nhìn 768px.</p>
 
 <!-- ============ KHUNG A ============ -->
 <p class="cap">A · Hàng chờ lúc 24/11/2026 · 07:45, trước khi có Cờ Chờ xác nhận (UJ-2 #2, #6)<span>Không dải đỏ, bố cục không chừa chỗ. Dòng đầu được chọn sẵn (nền surface-selected, vạch trái 3px accent). Khung phải một cột: "Việc cần làm" đứng trên phần hiện trường; nút chính duy nhất là "Tiếp nhận và chuyển…".</span></p>
@@ -369,6 +382,84 @@ button.mi{width:100%;border-top:0;border-bottom:0;border-left:0;background:none;
      <section class="sec">
       <h2>Lịch sử</h2>
       <div class="tl"><span class="mk"><svg class="i i16"><use href="#i-send"/></svg></span><span><b>Chờ tiếp nhận</b><span class="meta">24/11/2026 · 07:52 · Hệ thống</span></span></div>
+     </section>
+    </section>
+   </main>
+  </div>
+ </div>
+ <div class="fold"><span>768px</span></div>
+</div>
+
+<!-- ============ KHUNG C (23/12/2026) ============ -->
+<p class="cap">C · Hàng chờ chia khối, 26/11/2026 · 08:15 (quyết định 51-53 ngày 23/12/2026; thêm 23/12, chưa duyệt)<span>Khối "Cờ chờ xác nhận" ghim trên cùng, ngoài mọi khu, không thu gọn. Khu Chờ tiếp nhận không thu gọn; Đã tiếp nhận mở, Đang xử lý đang thu gọn (chỉ còn tiêu đề và số). Huy hiệu 7 = số Nhóm ở Submitted, kể cả Nhóm đang ghim (quyết định 55 ngày 24/12/2026). Ô mức: Nhóm ở Submitted ghi Mức gợi ý; Nhóm đã chuyển ghi Mức cuối nếu có, không thì Mức gợi ý; Nhóm "đang phân tích" không có mức nên không ghi mức. Admin chọn một Nhóm đã chuyển còn Ảnh bị gắn cờ: khung phải chỉ có bước Ảnh bị gắn cờ và các nút của Admin cho Nhóm đã chuyển.</span></p>
+<div class="frame">
+ <div class="band" role="region" aria-label="Cảnh báo đỏ"><svg class="i"><use href="#i-tri"/></svg><p>Cảnh báo đỏ · 1 Nhóm có dấu hiệu chất thải nguy hại, chờ xác nhận · AI Module · Rác tồn đọng · Bãi rác cạnh trường mầm non, tổ 8, Khu vực Hòa Châu · 2 ngày trước</p><a aria-label="Xem Nhóm Rác tồn đọng">Xem</a></div>
+ <a class="sr" href="#main-hang-cho-3">Tới nội dung chính</a><div class="shell">
+  <header class="top"><h1>Hàng chờ</h1><button type="button" class="acct" aria-haspopup="menu" aria-expanded="false" aria-label="Tài khoản: Trần Thị Hà, Admin"><span>Trần Thị Hà<small>Admin</small></span><svg aria-hidden="true" class="i"><use href="#i-down"/></svg></button></header><div class="sider">
+   <div class="brand"><b>WRMS</b><small>Phường Hòa Xuân</small></div>
+   <nav aria-label="Menu chính"><ul>
+    <li><a class="mi on" aria-current="page"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Hàng chờ</span><span class="badge" aria-label="Hàng chờ, 7 Nhóm chờ tiếp nhận">7</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-layers"/></svg><span class="t">Tất cả Nhóm</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-tri"/></svg><span class="t">Nhóm nguy hại</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tổng quan</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-map"/></svg><span class="t">Bản đồ</span></a></li>
+    <li><a class="mi"><svg class="i"><use href="#i-settings"/></svg><span class="t">Quản trị</span><svg class="i chev"><use href="#i-down"/></svg></a></li>
+   </ul></nav>
+  </div>
+  <div class="main">
+   <main class="split" id="main-hang-cho-3">
+    <section class="list">
+     <div class="filters">
+      <div class="fl"><label>Lĩnh vực</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Loại phản ánh</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Mức ưu tiên</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+      <div class="fl"><label>Đơn vị chủ trì gợi ý</label><div class="select"><svg class="i"><use href="#i-down"/></svg></div></div>
+     </div>
+     <h2 class="gh pinned" id="gh-pin"><span><svg class="i i16" aria-hidden="true"><use href="#i-tri"/></svg>Cờ chờ xác nhận <span class="n">(1)</span></span></h2>
+     <div role="listbox" aria-labelledby="gh-pin">
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-hz"/></svg></span><span class="tx"><b>Rác tồn đọng · 1 Phản ánh</b><span class="m">Bãi rác cạnh trường mầm non, tổ 8, Khu vực Hòa Châu · 24/11/2026 · 07:52 · Mức gợi ý: Cao</span><span class="haz"><svg class="i i16"><use href="#i-tri"/></svg>Cờ nguy hại chờ xác nhận</span></span></div>
+     </div>
+     <h2 class="gh" id="gh-sub"><span>Chờ tiếp nhận <span class="n">(6)</span></span></h2>
+     <div role="listbox" aria-labelledby="gh-sub">
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 3 Phản ánh</b><span class="m">Bãi đất trống cạnh kênh, tổ 5, Khu vực Hòa Phước · 24/11/2026 · 06:40 · Mức gợi ý: Cao</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-rac"/></svg></span><span class="tx"><b>Rác tồn đọng · 2 Phản ánh</b><span class="m">Kiệt 45 Nguyễn Phước Lan, tổ 12, Khu vực Hòa Xuân · 24/11/2026 · 05:15 · Mức gợi ý: Trung bình · 1 ảnh bị gắn cờ</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-cong"/></svg></span><span class="tx"><b>Cống, mương tắc · 1 Phản ánh</b><span class="m">Hẻm 12 Lê Văn Hiến, tổ 3, Khu vực Hòa Châu · 24/11/2026 · 05:58 · Mức gợi ý: Trung bình · <span class="ai">đề xuất gom</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-ngap"/></svg></span><span class="tx"><b>Rác tồn đọng · 1 Phản ánh</b><span class="m">Miệng cống đầu kiệt 88 Trần Đại Nghĩa, tổ 9, Khu vực Hòa Xuân · 24/11/2026 · 06:20 · Mức gợi ý: Trung bình</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb2"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 1 Phản ánh</b><span class="m">Đất trống sau chợ, tổ 2, Khu vực Hòa Châu · 24/11/2026 · 08:01 · <span class="ai">đang phân tích</span></span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-tap"/></svg></span><span class="tx"><b>Điểm tập kết rác quá tải · 1 Phản ánh</b><span class="m">Điểm tập kết đường Nguyễn Phước Lan, tổ 14, Khu vực Hòa Xuân · 23/11/2026 · 17:30 · Mức gợi ý: Thấp</span></span></div>
+     </div>
+     <h2 class="gh"><button type="button" aria-expanded="true" aria-controls="lb-rec" id="gh-rec">Đã tiếp nhận <span class="n">(2)</span><svg class="i tg" aria-hidden="true"><use href="#i-down"/></svg></button></h2>
+     <div role="listbox" id="lb-rec" aria-labelledby="gh-rec">
+      <div class="row on" role="option" aria-selected="true"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-xb2"/></svg></span><span class="tx"><b>Đổ rác, xà bần trái phép · 2 Phản ánh</b><span class="m">Lô đất trống đường Hồ Sĩ Phấn, tổ 6, Khu vực Hòa Phước · 25/11/2026 · 15:10 · Mức cuối: Cao · 1 ảnh bị gắn cờ</span><span class="m">Cán bộ phụ trách: Lê Văn Minh</span></span></div>
+      <div class="row" role="option" aria-selected="false"><span class="thumb"><svg viewBox="15 0 90 90"><use href="#sc-cong"/></svg></span><span class="tx"><b>Cống, mương tắc · 1 Phản ánh</b><span class="m">Kiệt 20 Trần Đại Nghĩa, tổ 10, Khu vực Hòa Xuân · 25/11/2026 · 09:30 · Mức gợi ý: Trung bình</span><span class="m">Cán bộ phụ trách bị khóa: Phan Văn Đức</span></span></div>
+     </div>
+     <h2 class="gh"><button type="button" aria-expanded="false" aria-controls="lb-prog" id="gh-prog">Đang xử lý <span class="n">(1)</span><svg class="i tg" aria-hidden="true"><use href="#i-right"/></svg></button></h2>
+     <div role="listbox" id="lb-prog" aria-labelledby="gh-prog" hidden></div>
+    </section>
+
+    <section class="detail" aria-label="Đổ rác, xà bần trái phép">
+     <div class="dh">
+      <h2>Đổ rác, xà bần trái phép</h2>
+      <span class="chips"><span class="chip c-rec"><svg class="i i16"><use href="#i-check"/></svg>Đã tiếp nhận</span></span>
+      <p class="meta">Rác và vệ sinh môi trường · Hòa Phước · 2 Phản ánh · Cán bộ phụ trách: Lê Văn Minh · Mức cuối: Cao (Lê Văn Minh đặt, 25/11/2026 · 16:02)</p>
+     </div>
+
+     <section class="panel" aria-label="Việc cần làm">
+      <h2>Việc cần làm</h2>
+      <div class="step">
+       <h3>Ảnh bị gắn cờ</h3>
+       <div class="flagph">
+        <div class="photo"><svg viewBox="0 0 120 90" role="img" aria-label="Ảnh 1 trên 1 của Phản ánh thứ hai, 25/11/2026 · 17:45"><use href="#sc-ngap"/></svg></div>
+        <p>Lý do: lặp lại<br><span class="meta">Phản ánh gửi 25/11/2026 · 17:45 · Sàng lọc gắn cờ</span></p>
+       </div>
+       <div class="acts"><button class="btn dng">Loại ảnh</button><button class="btn pri">Giữ ảnh</button></div>
+      </div>
+      <div class="acts left tail"><button class="btn">Tách khỏi Nhóm…</button><button class="btn">Gộp vào Nhóm khác…</button><button class="btn">Chuyển lại quyền phụ trách…</button></div>
+     </section>
+
+     <section class="sec">
+      <h2>Lịch sử</h2>
+      <div class="tl"><span class="mk"><svg class="i i16"><use href="#i-check"/></svg></span><span><b>Đã tiếp nhận, chuyển cho Lê Văn Minh</b><span class="meta">25/11/2026 · 15:40 · Trần Thị Hà, Admin</span></span></div>
      </section>
     </section>
    </main>

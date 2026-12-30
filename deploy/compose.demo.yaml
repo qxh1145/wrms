@@ -1,0 +1,146 @@
+# Demo HTTPS stack for CFRMS (WRMS) (AD-22, AD-26, Story 0.16).
+# Only Caddy publishes ports 80 and 443 (port 80 redirects HTTP to HTTPS and supports HTTP-01); API, AI, PostgreSQL, and uploads storage remain internal.
+# Use deploy/deploy.sh rather than invoking this directly so origin/main and AGPL-3.0 checks run first.
+
+name: cfrms-demo
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${CFRMS_DB_NAME:?CFRMS_DB_NAME is required}
+      POSTGRES_USER: ${CFRMS_DB_USER:?CFRMS_DB_USER is required}
+      POSTGRES_PASSWORD: ${CFRMS_DB_PASSWORD:?CFRMS_DB_PASSWORD is required}
+      TZ: UTC
+      PGTZ: UTC
+    command: ["postgres", "-c", "timezone=UTC"]
+    volumes:
+      - cfrms_demo_pgdata:/var/lib/postgresql
+    networks:
+      - demo_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  ai:
+    build:
+      context: ../services/ai
+      dockerfile: Dockerfile
+    environment:
+      CFRMS_AI_YOLO_WEIGHTS: ${CFRMS_AI_YOLO_WEIGHTS:-}
+    volumes:
+      - ${CFRMS_AI_WEIGHTS_DIR:-./models}:/models:ro
+    expose:
+      - "8000"
+    networks:
+      - demo_internal
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=UTC"
+      SERVER_PORT: "8080"
+      CFRMS_DB_HOST: postgres
+      CFRMS_DB_PORT: "5432"
+      CFRMS_DB_NAME: ${CFRMS_DB_NAME:?CFRMS_DB_NAME is required}
+      CFRMS_DB_USER: ${CFRMS_DB_USER:?CFRMS_DB_USER is required}
+      CFRMS_DB_PASSWORD: ${CFRMS_DB_PASSWORD:?CFRMS_DB_PASSWORD is required}
+      CFRMS_DB_LOCK_TIMEOUT: ${CFRMS_DB_LOCK_TIMEOUT:-5s}
+      CFRMS_AI_BASE_URL: http://ai:8000
+      CFRMS_STORAGE_ROOT_DIR: /var/lib/cfrms/uploads
+      CFRMS_SOURCE_URL: ${CFRMS_SOURCE_URL:?CFRMS_SOURCE_URL is required}
+      CFRMS_COMMIT: ${CFRMS_COMMIT:?CFRMS_COMMIT is required}
+      CFRMS_SIGNING_SECRET: ${CFRMS_SIGNING_SECRET:?CFRMS_SIGNING_SECRET is required}
+      CFRMS_TRUSTED_PROXY_CIDRS: ${CFRMS_TRUSTED_PROXY_CIDRS:-172.30.10.10/32}
+      CFRMS_CORS_ALLOWED_ORIGINS: ${CFRMS_CORS_ALLOWED_ORIGINS:-https://h5.zdn.vn}
+      CFRMS_CORS_ALLOWED_HEADERS: ${CFRMS_CORS_ALLOWED_HEADERS:-Authorization,Content-Type,X-Client,X-App-Version,Idempotency-Key}
+      CFRMS_INITIAL_ADMIN_USERNAME: ${CFRMS_INITIAL_ADMIN_USERNAME:?CFRMS_INITIAL_ADMIN_USERNAME is required}
+      CFRMS_INITIAL_ADMIN_PASSWORD: ${CFRMS_INITIAL_ADMIN_PASSWORD:?CFRMS_INITIAL_ADMIN_PASSWORD is required}
+      CFRMS_INITIAL_ADMIN_FULL_NAME: ${CFRMS_INITIAL_ADMIN_FULL_NAME:-Quản trị viên hệ thống}
+      CFRMS_FCM_ENABLED: ${CFRMS_FCM_ENABLED:-false}
+      CFRMS_FCM_CREDENTIALS_JSON: ${CFRMS_FCM_CREDENTIALS_JSON:-}
+      CFRMS_FCM_PROJECT_ID: ${CFRMS_FCM_PROJECT_ID:-}
+      CFRMS_ZALO_GRAPH_BASE_URL: ${CFRMS_ZALO_GRAPH_BASE_URL:-https://graph.zalo.me}
+      CFRMS_ZALO_APP_SECRET: ${CFRMS_ZALO_APP_SECRET:?CFRMS_ZALO_APP_SECRET is required}
+    expose:
+      - "8080"
+    volumes:
+      - cfrms_demo_uploads:/var/lib/cfrms/uploads
+    networks:
+      - demo_edge
+      - demo_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/v1/health | grep -q '\"db\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CFRMS_DOMAIN: ${CFRMS_DOMAIN:?CFRMS_DOMAIN is required}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - cfrms_demo_caddy_data:/data
+      - cfrms_demo_caddy_config:/config
+    networks:
+      demo_edge:
+        ipv4_address: 172.30.10.10
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null && nc -z 127.0.0.1 443"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  demo_edge:
+    name: cfrms_demo_edge
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/28
+  demo_internal:
+    name: cfrms_demo_internal
+    driver: bridge
+    internal: true
+
+volumes:
+  cfrms_demo_pgdata:
+    name: cfrms_demo_pgdata
+  cfrms_demo_uploads:
+    name: cfrms_demo_uploads
+  cfrms_demo_caddy_data:
+    name: cfrms_demo_caddy_data
+  cfrms_demo_caddy_config:
+    name: cfrms_demo_caddy_config

@@ -20,10 +20,13 @@ public class IdempotencyCleanupUseCase {
 	}
 
 	public int purgeExpiredKeys() {
-		JobExecutionResult result = jobExecutor.executeLocked(
+		return purgeExpiredKeysWithResult().processedCount();
+	}
+
+	public JobExecutionResult purgeExpiredKeysWithResult() {
+		return jobExecutor.executeLocked(
 			JobAdvisoryLock.IDEMPOTENCY_CLEANUP,
 			idempotencyService::purgeExpiredKeys
 		);
-		return result.processedCount();
 	}
 }

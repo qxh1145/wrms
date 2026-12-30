@@ -22,7 +22,7 @@ uv run --locked pytest tests -q
 
 ## Huấn luyện YOLOv8n (Story 3.5)
 
-Dữ liệu nằm trên Google Drive (`WRMS-datasets`, xem `MODELS.md`), không commit vào repo. Huấn luyện thật chạy trên Colab GPU bằng `pipelines/train/train_colab.ipynb`. Chạy tay:
+Dữ liệu nằm trên Google Drive (`WRMS-datasets`, xem `MODELS.md`), không commit vào repo. Huấn luyện chạy trên Colab GPU bằng `pipelines/train/train_colab.ipynb`, hoặc trên máy có GPU NVIDIA (cần cài PyTorch bản CUDA, vì `uv.lock` khóa bản CPU). Trên Windows nên thêm `--workers 2`. Chạy tay:
 
 ```bash
 uv sync --locked --all-groups --extra yolo
@@ -32,7 +32,7 @@ uv run --extra yolo python -m pipelines.train.train --data <thư mục cục b�
 uv run --extra yolo python -m pipelines.train.train --data <thư mục cục bộ>/yolo/data.yaml --epochs 1 --fraction 0.01 --device cpu
 ```
 
-Train bị ngắt giữa chừng: chạy lại cùng lệnh với `--name <tên lần chạy> --resume`; có `<project>/<name>/weights/last.pt` thì Ultralytics chạy tiếp từ epoch đang dở, đã train xong thì chỉ đo lại trên tập test.
+Train bị ngắt giữa chừng: chạy lại cùng lệnh với `--name <tên lần chạy> --resume`; có `<project>/<name>/weights/last.pt` thì Ultralytics chạy tiếp từ epoch đang dở, đã train xong thì chỉ đo lại trên tập test. Lệnh chạy tiếp phải giữ nguyên `--epochs`, `--batch`, `--fraction`; khác với lần chạy cũ thì script dừng. Lần chạy thử phải dùng `--name` khác lần chạy thật.
 
 `prepare_data` dừng nếu SHA-256 zip khác `MANIFEST.csv` hoặc có lớp dưới `min_labels_per_class` nhãn. `train` ghi báo cáo vào `eval/reports/train-<ngày>.md` (chạy thử với `--fraction` < 1 ghi `-smoke.md`, không commit).
 

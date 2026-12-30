@@ -1,5 +1,17 @@
 # Việc hoãn lại
 
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: Chạy `MobileAuthLoginLogoutIT` (và regen OpenAPI từ Springdoc) khi Docker Desktop daemon sẵn sàng.
+  evidence: IT đã viết nhưng chưa chạy trên máy implement vì Docker API không kết nối được; unit test Docker-free đã phủ nhánh chính.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: Sửa generated Dart/TS AuthApi.logout khi body optional null bị `jsonEncode(null)` + Content-Type JSON; AuthSession hiện dùng Dio thô nên chưa bị.
+  evidence: Review blind/edge/verification-gap; client sinh ra vẫn lệch encode — cần fix generator template hoặc wrapper khi chuyển sang generated API.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: M6 — khi phiên hết hạn/bị thu hồi (401), `AuthSession._clearToLogin()` chỉ xóa token local; bản ghi `device_token` của máy vẫn gắn tài khoản cũ trên server và `PushService.backendRegisteredToken` chưa được reset. Cần hủy liên kết FCM token (gọi `deleteToken()` của Firebase và/hoặc endpoint unregister không cần phiên, hoặc để lần đăng nhập sau gắn lại) khi tích hợp Firebase thật.
+  evidence: Review Story 1.6 (`auth_session.dart` `_clearToLogin`). Story 1.6 chưa có Firebase: mặc định `FakeDeviceTokenRegistrar` nên chưa có token thật nào lên backend; hiện chỉ logout chủ động gửi `deviceToken` (khi registrar là backend). Không implement Firebase trong Story 1.6.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-6-dang-nhap-dang-xuat-app-mobile.md`
+  summary: M6 — đổi mặc định `ShellScope` sang `HttpDeviceTokenRegistrar(api.dio)` cùng lúc thay `FakePushTokenSource` bằng nguồn FCM thật.
+  evidence: Review Story 1.6: `FakePushTokenSource` luôn trả `fake-fcm-token`, nên registrar HTTP mặc định sẽ ghi token giả vào `device_token`. Endpoint `POST /api/v1/assignee/device-token` và `HttpDeviceTokenRegistrar` đã sẵn sàng và có test.
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-1-kiem-chung-dang-nhap-zalo.md`
   summary: Thêm kiểm tra trong `--selftest` rằng ba request S4 đặt proof đúng chỗ theo nhãn (`header-proof` có header, `query-proof` có tham số query, `no-proof` không có).
   evidence: Selftest chỉ kiểm HMAC; nếu proof gắn nhầm builder thì mọi lệnh Verification vẫn qua nhưng S4 ghi sai. Cần tách việc dựng request ra khỏi `callGraph`.
@@ -20,7 +32,7 @@
   evidence: Chưa kiểm (maybe-false, nếu đúng là medium). Bộ spike chỉ đặt Mini App cạnh gói React 19, không import gói nào ngoài `mini-app/`; cần thêm một gói `workspace:*` vào Mini App rồi build và deploy để biết Vite `fs.allow` và zmp-cli có xử lý symlink không.
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-3-kiem-chung-ban-do-workspace-ban-nhap.md`
   summary: Phương án dự phòng S6 "Leaflet 1.9.4 với lớp raster" chưa nêu nguồn tile, điều khoản và chi phí.
-  evidence: Có từ kiến trúc (ARCHITECTURE-SPINE, rủi ro S6), không do Story 0.3. Máy chủ tile công khai của OSM không cho lưu lượng app chính thức, nên phương án chưa dùng được như đang ghi.
+  evidence: Có từ kiến trúc (ARCHITECTURE-SPINE, rủi ro S6), không do Story 0.3. Máy chủ tile công khai của OSM không cho lưu lượng app chính thức, nên phương án chưa dùng được như đang ghi. **Đã đóng 29/12/2026:** phương án dự phòng đọc file PMTiles tự host của dự án (AD-21, S6; `sprint-change-proposal-2026-12-29.md`).
 - source_spec: `_bmad-output/implementation-artifacts/spec-0-13-vo-zalo-mini-app-s7.md`
   summary: Pin `zmp-cli@4.0.7` làm dependency workspace để chứng minh CLI nằm trong pnpm, không chỉ Vite build.
   evidence: S7 local đã PASS với `vite build` + `workspace:*`; spike và đợt này dùng CLI toàn cục. Deploy và kiểm trên điện thoại vẫn Chưa kiểm.

@@ -26,6 +26,10 @@ trang vẽ đủ chiều cao cuộn (khung nhìn thiết kế 1366 x 768). Spine
   web.lock.accept-first, web.lock.open-tasks, web.sr.*).
 - .memlog.md 23/11: Chi tiết Nhóm hai cột (hiện trường trái, Việc cần làm phải: Mức cuối → Phân luồng → Giao, rồi
   Nhiệm vụ); mật độ B "Thoáng" theo HIG (16px, 44px, bo 12); tiêu đề web-header cỡ h2 ở trang chi tiết.
+- Sửa 24/12/2026 (sprint-change-proposal-2026-12-24, chưa duyệt; FR-23, FR-24, FR-64; Story 9.16): bỏ Nhóm xử lý và
+  Trưởng nhóm, mỗi Nhiệm vụ đúng một Người nhận; khung A thêm mục Đã báo Công ty môi trường (web.label.env-notice) sau
+  Mốc đã xử lý, chưa báo thì "—"; khung B: ô "Người nhận", hai dòng phối hợp bỏ chọn vì Công ty môi trường dọn (UJ-2
+  #10). Lần nộp mới nhất của khung A không có Người đi cùng (UJ-5 #2), nên không có dòng đó.
 Ảnh hiện trường và nền bản đồ là hình giữ chỗ vẽ bằng token màu. Mọi hex là token DESIGN.md. Họ tên là ví dụ.
 */
 :root{--accent:#B4481F;--on-accent:#FFFFFF;--base:#FFFCF5;--card:#FFFFFF;--sel:#FBEFE6;--ink:#271C14;--ink2:#6B5C4C;
@@ -189,7 +193,7 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
 
 <!-- ===================== KHUNG A ===================== -->
 <p class="cap">A · Đang xử lý (chuẩn) — 26/11/2026 · 07:30
-<span>Hiện trường bên trái; Việc cần làm bên phải với hai bước đã xong thu thành dòng kết quả, rồi danh sách Nhiệm vụ: Nhiệm vụ chủ trì của Nguyễn Văn Tuấn ở Chờ nghiệm thu (Nghiệm thu… là nút chính duy nhất của khung; Thu hồi… khóa "Phải Nghiệm thu trước"), Nhiệm vụ phối hợp của Lê Văn Hùng quá hạn và quá hạn đọc (UJ-5 #1, UJ-7 #2). Đóng Ngoài thẩm quyền… khóa vì còn Nhiệm vụ đang mở.</span></p>
+<span>Hiện trường bên trái; Việc cần làm bên phải với hai bước đã xong thu thành dòng kết quả, rồi danh sách Nhiệm vụ: Nhiệm vụ chủ trì của Nguyễn Văn Tuấn ở Chờ nghiệm thu (Nghiệm thu… là nút chính duy nhất của khung; Thu hồi… khóa "Phải Nghiệm thu trước"), Nhiệm vụ phối hợp của Lê Văn Hùng quá hạn và quá hạn đọc (UJ-5 #1, UJ-7 #2). Nhóm dọn rác nên mỗi Nhiệm vụ có mục Đã báo Công ty môi trường: Nhiệm vụ chủ trì đã báo, Nhiệm vụ phối hợp chưa báo ("—"). Đóng Ngoài thẩm quyền… khóa vì còn Nhiệm vụ đang mở.</span></p>
 <div class="br">
  <div class="chrome"><span class="tab">Đổ rác, xà bần trái phép · Hòa Phước · WRMS</span><span class="url">wrms.local/nhom/2418</span></div>
  <a class="sr" href="#main-chi-tiet-nhom-1">Tới nội dung chính</a><div class="shell">
@@ -269,11 +273,12 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
        <h3>Nhiệm vụ (2)</h3>
        <div class="task">
         <b>Phòng Kinh tế, Hạ tầng và Đô thị</b>
-        <span class="meta">chủ trì · Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm), Phạm Thị Thu</span>
+        <span class="meta">chủ trì · Người nhận: Nguyễn Văn Tuấn</span>
         <span class="chip c-prog"><svg class="i i16"><use href="#i-clipcheck"/></svg>Chờ nghiệm thu</span>
         <div class="ms">
          <div><span class="k">Mốc đã đọc</span><span class="v">24/11/2026 · 09:05</span></div>
          <div><span class="k">Mốc đã xử lý</span><span class="v">26/11/2026 · 07:05</span></div>
+         <div class="full"><span class="k">Đã báo Công ty môi trường</span><span class="v">25/11/2026 · 15:10 · gọi điện</span></div>
          <div class="full"><span class="k">Hạn chót</span><span class="v">26/11/2026 · 08:52</span></div>
         </div>
         <div class="acts end">
@@ -288,6 +293,7 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
         <div class="ms">
          <div><span class="k">Mốc đã đọc</span><span class="v m">chưa đọc</span><span class="chip c-warn" style="margin-top:4px"><svg class="i i16"><use href="#i-clockalert"/></svg>quá hạn đọc</span></div>
          <div><span class="k">Mốc đã xử lý</span><span class="v m">chưa xử lý</span></div>
+         <div class="full"><span class="k">Đã báo Công ty môi trường</span><span class="v m">—</span></div>
          <div class="full"><span class="k">Hạn chót</span><span class="v">25/11/2026 · 17:00 <span class="chip c-warn" style="margin-left:8px;vertical-align:-2px"><svg class="i i16"><use href="#i-clockalert"/></svg>quá hạn</span></span></div>
         </div>
         <div class="acts end"><span class="btn">Đổi Hạn chót…</span><span class="btn">Thu hồi…</span></div>
@@ -307,7 +313,7 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
 
 <!-- ===================== KHUNG B ===================== -->
 <p class="cap">B · Đã tiếp nhận, bước Phân luồng và giao đang mở — 24/11/2026 · 08:41
-<span>Ngay sau Lưu Mức cuối (UJ-2 #10): Mức cuối thu thành dòng kết quả, bước 3 mở sẵn với Gợi ý phân luồng. Dòng chủ trì Phòng Kinh tế, Hạ tầng và Đô thị giao cho Nhóm xử lý (Trưởng nhóm Nguyễn Văn Tuấn), Hạn chót sửa thành 26/11/2026 08:52; hai dòng phối hợp đã bỏ chọn nhưng giữ màu chữ; nút chính "Giao 1 Nhiệm vụ". Bảng dựng ở dạng khối xếp dọc vì khung chỉ rộng 352px (xem ghi chú).</span></p>
+<span>Ngay sau Lưu Mức cuối (UJ-2 #10): Mức cuối thu thành dòng kết quả, bước 3 mở sẵn với Gợi ý phân luồng. Dòng chủ trì Phòng Kinh tế, Hạ tầng và Đô thị giao cho Người nhận Nguyễn Văn Tuấn, cán bộ phụ trách cố định địa bàn, Hạn chót sửa thành 26/11/2026 08:52; hai dòng phối hợp đã bỏ chọn vì Công ty môi trường dọn, nhưng giữ màu chữ; nút chính "Giao 1 Nhiệm vụ". Bảng dựng ở dạng khối xếp dọc vì khung chỉ rộng 352px (xem ghi chú).</span></p>
 <div class="br">
  <div class="chrome"><span class="tab">Đổ rác, xà bần trái phép · Hòa Phước · WRMS</span><span class="url">wrms.local/nhom/2418</span></div>
  <a class="sr" href="#main-chi-tiet-nhom-2">Tới nội dung chính</a><div class="shell">
@@ -385,7 +391,7 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
           <div class="tx"><b>Phòng Kinh tế, Hạ tầng và Đô thị</b><span class="meta">chủ trì</span></div></div>
          <label class="rad"><i class="on" aria-hidden="true"></i>Chủ trì</label>
          <span class="meta">loại: Đổ rác, xà bần trái phép</span>
-         <div class="fld"><label>Người nhận hoặc Nhóm xử lý</label><span class="inp" aria-label="Người nhận cho Phòng Kinh tế, Hạ tầng và Đô thị"><span>Nhóm xử lý: Nguyễn Văn Tuấn (Trưởng nhóm), Phạm Thị Thu</span><svg class="i"><use href="#i-down"/></svg></span></div>
+         <div class="fld"><label>Người nhận</label><span class="inp" aria-label="Người nhận cho Phòng Kinh tế, Hạ tầng và Đô thị"><span>Nguyễn Văn Tuấn</span><svg class="i"><use href="#i-down"/></svg></span></div>
          <div class="fld"><label>Hạn chót</label><span class="inp" aria-label="Hạn chót cho Phòng Kinh tế, Hạ tầng và Đô thị"><span>26/11/2026 08:52</span><svg class="i"><use href="#i-cal"/></svg></span></div>
         </div>
         <div class="unit u-off">
@@ -393,7 +399,7 @@ button.bell{background:none;border:0;padding:0;font:inherit;cursor:pointer}butto
           <div class="tx"><b>Trung tâm Cung ứng dịch vụ sự nghiệp công</b><span class="meta">phối hợp</span></div></div>
          <label class="rad"><i aria-hidden="true"></i>Chủ trì</label>
          <span class="meta">lĩnh vực: Rác và vệ sinh môi trường</span>
-         <div class="fld"><label>Người nhận hoặc Nhóm xử lý</label><span class="inp" aria-label="Người nhận cho Trung tâm Cung ứng dịch vụ sự nghiệp công"><span class="ph-t"></span><svg class="i"><use href="#i-down"/></svg></span></div>
+         <div class="fld"><label>Người nhận</label><span class="inp" aria-label="Người nhận cho Trung tâm Cung ứng dịch vụ sự nghiệp công"><span class="ph-t"></span><svg class="i"><use href="#i-down"/></svg></span></div>
          <div class="fld"><label>Hạn chót</label><span class="inp" aria-label="Hạn chót cho Trung tâm Cung ứng dịch vụ sự nghiệp công"><span>25/11/2026 08:41</span><svg class="i"><use href="#i-cal"/></svg></span></div>
         </div>
         <div class="unit u-off">

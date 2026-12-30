@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.cfrms.api.core.auth.ClientType;
 import com.cfrms.api.core.auth.CredentialService;
 import com.cfrms.api.core.auth.CredentialSnapshot;
 import com.cfrms.api.core.auth.Role;
@@ -32,7 +33,7 @@ class WebLoginUseCaseTest {
 	void authenticateRunsOutsideTransactionAndEqualizesTimingOnLockedBranch() throws Exception {
 		assertThat(WebLoginUseCase.class.isAnnotationPresent(Transactional.class)).isFalse();
 		assertThat(
-			WebLoginUseCase.class.getMethod("authenticate", LoginRequest.class)
+			WebLoginUseCase.class.getMethod("authenticate", LoginRequest.class, ClientType.class)
 				.isAnnotationPresent(Transactional.class)
 		).isFalse();
 
@@ -53,13 +54,14 @@ class WebLoginUseCaseTest {
 		);
 
 		WebLoginUseCase.Outcome outcome = useCase.authenticate(
-			new LoginRequest("locked.officer", "test-only-wrong-fixture")
+			new LoginRequest("locked.officer", "test-only-wrong-fixture"),
+			ClientType.WEB
 		);
 
 		assertThat(outcome).isInstanceOf(WebLoginUseCase.Outcome.LoginLocked.class);
 		verify(credentialService).verifyDummyPassword("test-only-wrong-fixture");
 		verify(credentialService, never()).matchesPassword(any(), any());
-		verify(commitUseCase, never()).complete(any(), any(), anyBoolean());
+		verify(commitUseCase, never()).complete(any(), any(), anyBoolean(), any());
 	}
 
 	@Test
@@ -78,9 +80,9 @@ class WebLoginUseCaseTest {
 			userRepository, credentialService, sessionService, FIXED_CLOCK
 		);
 
-		assertThat(commitUseCase.complete(userId, "$argon2id$old-hash", true))
+		assertThat(commitUseCase.complete(userId, "$argon2id$old-hash", true, ClientType.WEB))
 			.isInstanceOf(WebLoginUseCase.Outcome.InvalidCredentials.class);
-		assertThat(commitUseCase.complete(userId, "$argon2id$old-hash", false))
+		assertThat(commitUseCase.complete(userId, "$argon2id$old-hash", false, ClientType.WEB))
 			.isInstanceOf(WebLoginUseCase.Outcome.InvalidCredentials.class);
 
 		verify(credentialService, never()).recordFailedAttemptAtomic(any(), anyInt(), any());

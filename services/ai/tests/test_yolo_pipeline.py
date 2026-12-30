@@ -161,6 +161,8 @@ def fake_data(tmp_path):
     cfg["datasets"] = {k: cfg["datasets"][k] for k in ("taco", "codd", "battery-automotive")}
     cfg["min_labels_per_class"] = 0
     cfg["max_image_size"] = 0  # ảnh giả không phải JPEG thật
+    cfg["drop_leaked"] = False
+    del cfg["datasets"]["codd"]["drop_partial"]
     rows = ["id,ten,sha256"]
     for ds_id, ds in cfg["datasets"].items():
         ds["sha256"] = pd.sha256(root / f"raw/{ds_id}/{ds_id}.zip")
@@ -178,7 +180,7 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert data["names"] == dict(enumerate(cfg["classes"]))
 
     taco = stats["per_dataset"]["taco"]
-    assert taco["odbl_excluded"] == 1 and taco["background"] == 1
+    assert taco["odbl_excluded"] == 1 and taco["unlabelled"] == 1
     assert not list(out.glob("images/*/taco__original_batch_1_000001.jpg"))
     codd = stats["per_dataset"]["codd"]
     assert codd["dropped_images"] == 2 and codd["dropped_labels"] == {"plastic": 2, "brick (không có box)": 1}
@@ -186,7 +188,7 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert stats["per_dataset"]["battery-automotive"]["moved_groups"] == 1
 
     labels = {p.stem: (p.parent.name, p.read_text()) for p in out.glob("labels/*/*.txt")}
-    assert labels["taco__original_batch_1_000009"][1] == ""
+    assert "taco__original_batch_1_000009" not in labels  # ảnh không nhãn bị bỏ, không thành ảnh nền
     assert labels["taco__original_batch_1_000000"][1] == "3 0.200000 0.200000 0.200000 0.200000\n"
     assert labels["codd__CODD_JPEGImages_x1"][1] == "1 0.200000 0.300000 0.200000 0.400000\n"
     assert labels["battery-automotive__test_images_p3_jpg.rf.eee"] == ("test", "4 0.300000 0.350000 0.400000 0.500000\n")
@@ -199,6 +201,46 @@ def test_prepare_builds_yolo_dataset(fake_data):
     assert splits_by_original == {"p1_jpg": {"train"}, "p2_jpg": {"val"}, "p3_jpg": {"test"}}
     assert all(p.is_file() and not p.is_symlink() for p in out.glob("images/*/*"))
     assert "| `car_battery` | hazardous |" in (out / "stats.md").read_text(encoding="utf-8")
+
+
+def test_drop_partial_removes_images_with_dropped_labels(fake_data):
+    root, work, cfg = fake_data
+    cfg["datasets"]["codd"]["drop_partial"] = True
+    with pytest.raises(SystemExit, match="dataset codd"):  # x1 là ảnh CODD duy nhất còn nhãn, và có nhãn plastic bị loại
+        pd.prepare(root, work, cfg)
+    assert json.loads((work / "yolo/stats.json").read_text(encoding="utf-8"))["per_dataset"]["codd"]["partial"] == 1
+
+
+def test_frame_block_groups_consecutive_frames():
+    assert pd.frame_block("CODD/training/foam-2736", 50) == pd.frame_block("CODD/testing/foam-2749", 50)
+    assert pd.frame_block("training/foam-2749", 50) != pd.frame_block("training/foam-2750", 50)
+    assert pd.frame_block("training/foam-10", 50) != pd.frame_block("training/w-10", 50)
+    assert pd.frame_block("training/abc", 50) == "abc"
+
+
+def test_drop_leaked_finds_reencoded_and_flipped_copies(tmp_path):
+    pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    Image = pytest.importorskip("PIL.Image")
+
+    def picture(seed):
+        small = np.random.default_rng(seed).integers(0, 255, (6, 6, 3), dtype=np.uint8)
+        return Image.fromarray(small).resize((320, 320), Image.Resampling.BICUBIC)
+
+    a, b, c = picture(1), picture(2), picture(3)
+    files = {
+        "a_train": a, "a_val": a.resize((200, 200)), "a_test": a.transpose(Image.Transpose.FLIP_LEFT_RIGHT),
+        "b_val": b, "b_test": b.resize((250, 250)), "c_test": c,
+    }
+    records = []
+    for name, im in files.items():
+        im.save(tmp_path / f"{name}.jpg", quality=80)
+        records.append({"dataset": name[0], "image": tmp_path / f"{name}.jpg", "split": name.split("_")[1]})
+    (tmp_path / "broken.jpg").write_bytes(b"jpg")
+    records.append({"dataset": "broken", "image": tmp_path / "broken.jpg", "split": "val"})
+    kept, leaked = pd.drop_leaked(records)
+    assert [r["image"].stem for r in kept] == ["a_train", "b_test", "c_test", "broken"]
+    assert leaked == {"a": 2, "b": 1}
 
 
 def test_write_image_shrinks_large_images_and_applies_exif(tmp_path):
