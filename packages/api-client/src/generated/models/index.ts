@@ -67,6 +67,8 @@ export * from './pageResultOfficerAccountEventResponse';
 export * from './residentCategoriesResponse';
 export * from './residentCategoryItem';
 export * from './residentDomainItem';
+export * from './residentPhoneRequest';
+export * from './residentPhoneResponse';
 export * from './role';
 export * from './settingValueType';
 export * from './unitMode';

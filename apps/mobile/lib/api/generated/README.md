@@ -104,6 +104,7 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
 [*OfficerAccountEventsApi*](doc/OfficerAccountEventsApi.md) | [**listOfficerAccountEvents**](doc/OfficerAccountEventsApi.md#listofficeraccountevents) | **GET** /api/v1/officer/account-events | List account history events (officer/leader)
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
+[*ResidentPhoneApi*](doc/ResidentPhoneApi.md) | [**registerResidentPhone**](doc/ResidentPhoneApi.md#registerresidentphone) | **POST** /api/v1/resident/phone | Register resident phone
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
@@ -159,6 +160,8 @@ Class | Method | HTTP request | Description
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
+ - [ResidentPhoneRequest](doc/ResidentPhoneRequest.md)
+ - [ResidentPhoneResponse](doc/ResidentPhoneResponse.md)
  - [Role](doc/Role.md)
  - [SettingValueType](doc/SettingValueType.md)
  - [UnitMode](doc/UnitMode.md)

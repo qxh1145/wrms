@@ -85,6 +85,7 @@ cfrms:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
     signing-secret: ${CFRMS_SIGNING_SECRET:}
+    resident-phone-source: ${CFRMS_RESIDENT_PHONE_SOURCE:ZALO}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

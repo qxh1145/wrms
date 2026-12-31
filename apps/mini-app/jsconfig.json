@@ -12,6 +12,6 @@
     "resolveJsonModule": true,
     "maxNodeModuleJsDepth": 0
   },
-  "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.mjs"],
+  "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.mjs", "src/**/*.d.ts"],
   "exclude": ["www", "node_modules", "src/**/*.test.mjs", "src/**/*.local.test.mjs"]
 }

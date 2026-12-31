@@ -22,6 +22,7 @@ export 'package:cfrms_api/src/api/health_api.dart';
 export 'package:cfrms_api/src/api/me_api.dart';
 export 'package:cfrms_api/src/api/officer_account_events_api.dart';
 export 'package:cfrms_api/src/api/resident_catalog_api.dart';
+export 'package:cfrms_api/src/api/resident_phone_api.dart';
 export 'package:cfrms_api/src/api/uploads_api.dart';
 
 export 'package:cfrms_api/src/model/admin_account_event_response.dart';
@@ -74,6 +75,8 @@ export 'package:cfrms_api/src/model/page_result_officer_account_event_response.d
 export 'package:cfrms_api/src/model/resident_categories_response.dart';
 export 'package:cfrms_api/src/model/resident_category_item.dart';
 export 'package:cfrms_api/src/model/resident_domain_item.dart';
+export 'package:cfrms_api/src/model/resident_phone_request.dart';
+export 'package:cfrms_api/src/model/resident_phone_response.dart';
 export 'package:cfrms_api/src/model/role.dart';
 export 'package:cfrms_api/src/model/setting_value_type.dart';
 export 'package:cfrms_api/src/model/unit_mode.dart';

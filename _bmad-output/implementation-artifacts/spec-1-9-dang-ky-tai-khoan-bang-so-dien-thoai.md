@@ -2,8 +2,8 @@
 title: 'Story 1.9: Người dân đăng ký tài khoản bằng số điện thoại'
 type: 'feature'
 created: '2026-12-19'
-status: 'draft'
-baseline_commit: 'af45424f07483dfca82a41324855bec2b17f1964'
+status: 'in-review'
+baseline_commit: '293255bb0af11555e4f3933d173c9e7c843d05f7'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -18,296 +18,390 @@ context:
 
 **Problem:** Người dân đã vào Mini App ngầm bằng Zalo (Story 1.8) nhưng tài khoản ở trạng thái chưa đăng ký (`registeredAt` rỗng); chưa có cách cung cấp số điện thoại, nên Cán bộ phường không liên hệ được và Story 2.4 sẽ không cho gửi phản ánh.
 
-**Approach:** Thêm `POST /api/v1/resident/phone` ở `modules/accounts` cho **đăng ký lần đầu**: nguồn `ZALO` (mặc định) đổi token `getPhoneNumber` qua Zalo Graph `/v2.0/me/info` và lưu `phoneVerified = true`; nguồn `SELF_ENTRY` nhận số tự nhập, lưu `phoneVerified = false`; cả hai ghi `registeredAt` đúng một lần. Mini App thêm nút "Gửi phản ánh" mở bước đăng ký 2a khi `GET /me` trả `registeredAt` rỗng, đọc nguồn số qua `GET /config`, đăng ký xong thì sang màn giữ chỗ của Epic 2.
+**Approach:** Thêm `POST /api/v1/resident/phone` ở `modules/accounts` cho **đăng ký lần đầu** theo phương án đã chốt `ZALO`: Mini App gọi `getPhoneNumber`, backend kiểm access token cùng `zaloId` với phiên, đổi token qua Zalo Graph `/v2.0/me/info`, lưu `phoneVerified = true` và ghi `registeredAt` đúng một lần. Mini App thêm nút "Gửi phản ánh" trên vỏ hiện tại; chưa đăng ký thì mở bước 2a; đăng ký xong hoặc đã đăng ký bấm "Gửi phản ánh" thì đi qua một điểm điều hướng tách riêng, tạm thời về tab Trang chủ hiện tại. Không tạo màn giữ chỗ. Phạm vi implementation đợt này là `ZALO`. `SELF_ENTRY` **deferred**: giữ nguyên trên PRD, Architecture và Acceptance Criteria; không implement, không đánh dấu PASS, không xóa.
 
-**Trạng thái phụ thuộc (19/12/2026):** Story 1.8 (`origin/feat/1-8-zalo-resident-login`, commit `2386cc7`, PR #33) đang review, chưa vào `develop`. Nhánh `feat/1-9-resident-phone-registration` trùng `develop` (`af45424`). Task **[BLOCKED-1.8]** chỉ làm sau khi 1.8 merge và đã chạy mục "Đối chiếu lại sau khi 1.8 merge".
+**Trạng thái phụ thuộc (31/12/2026):**
+- Nhánh `feat/1-9-resident-phone-registration` tại `293255b` đã merge `origin/develop` (`93a5a9a`, gồm PR #33 Story 1.8). Working tree chưa có implementation 1.9.
+- Story 1.8 **đã merge vào `develop`**. `sprint-status.yaml` vẫn ghi `1-8: review`; điều đó không chặn code 1.9 vì cột, `GET /me.registeredAt`, Graph client và Mini App login đã có trên nhánh này.
+- Không còn đánh dấu **[BLOCKED-1.8]**. Cột `phone` / `phone_verified` / `registered_at` do migration `V202612292310`.
+- Story 0.13 vỏ Mini App: `done` trên `sprint-status.yaml`, nhưng `apps/mini-app/src/main.jsx` vẫn là vỏ thăm dò (tab Trang chủ / Giới thiệu, nháp S8), chưa có nút "Gửi phản ánh", router, hay màn Epic 2.
+- Epic 2 (`2-1`, `2-2`, `2-4`): `backlog`. Không có màn gửi để tái sử dụng; Story 1.9 không làm nghiệp vụ gửi.
 
-**Quyết định (19/12/2026, người dùng):**
-- Q1–Q9 theo phương án A của bản draft, kèm các điều chỉnh dưới đây.
-- Q3: chuẩn hóa về `0XXXXXXXXX`. `SELF_ENTRY` chấp nhận khoảng trắng giữa các chữ số. Backend và Mini App dùng cùng một quy tắc và cùng một bảng ca test.
-- Q5: đăng ký hoàn tất ở 2a, `registeredAt` ghi khi lưu số thành công. Trạng thái đăng ký (`registeredAt`) tách khỏi trạng thái đồng ý xử lý dữ liệu (bảng `consent`, Story 2.1). Ghi quyết định và nội dung xin số điện thoại vào EXPERIENCE.md.
-- Q6: bắt buộc kiểm access token Zalo thuộc cùng `zaloId` với tài khoản của phiên; có test từ chối token của tài khoản khác.
-- Q7: chỉ làm điểm vào đăng ký và màn giữ chỗ tối thiểu; không làm nghiệp vụ Epic 2.
-- Q9: dùng lại `LoginRateLimiter` có sẵn, có test vượt giới hạn.
-- Story 1.9 chỉ đăng ký lần đầu. `POST /resident/phone` không ghi đè `phone`, `phoneVerified`, `registeredAt` của tài khoản đã đăng ký; request hợp lệ của tài khoản đã đăng ký trả đăng ký hiện tại, không đổi dữ liệu. Đổi số thuộc Story 1.10.
-- Phạm vi chuẩn là Description, AC và ràng buộc chính thức của Story 1.9; đề xuất khác chỉ áp dụng khi cần cho AC, kiến trúc, bảo mật hoặc toàn vẹn dữ liệu.
+**Quyết định còn hiệu lực:**
+- Q1, Q2, Q4–Q6, Q8, Q9 theo phương án A đã chốt 19/12/2026.
+- Q3: chuẩn hóa `ZALO` về `0XXXXXXXXX`. Quy tắc khoảng trắng/`+84` của `SELF_ENTRY` thuộc nhóm deferred.
+- Q5: đăng ký hoàn tất ở 2a khi lưu số thành công. `registeredAt` tách khỏi đồng ý Story 2.1.
+- Q6: bắt buộc kiểm access token Zalo cùng `zaloId` với tài khoản phiên.
+- Q7: điểm vào tối thiểu trên vỏ hiện tại; không tạo màn giữ chỗ Epic 2 và không làm nghiệp vụ gửi.
+- Q9: dùng lại `LoginRateLimiter`.
+- Chỉ đăng ký lần đầu; không ghi đè `phone` / `phoneVerified` / `registeredAt` (Story 1.10).
+- Q10 (31/12/2026): sau đăng ký thành công, và khi tài khoản đã đăng ký bấm "Gửi phản ánh", tạm thời điều hướng về Trang chủ hiện tại. Điểm điều hướng tách riêng để Epic 2 gắn màn gửi sau. Không tạo màn giữ chỗ.
+- Q11 (31/12/2026): hoãn `SELF_ENTRY`. Giữ phương án này trên PRD, Architecture và Acceptance Criteria. Đợt này chỉ implement `ZALO`. Task và AC `SELF_ENTRY` đánh dấu **deferred**; không PASS, không xóa.
+- Q12 (31/12/2026): nhận diện lỗi SDK theo hướng bảo thủ. Lỗi chưa xác định dùng thông báo lỗi chung và cho phép thử lại. Mã lỗi được xác minh lại khi test trên thiết bị Zalo thật.
+- Review 24/12 và 31/12: `ZALO` đã chốt.
 
 ## Phân loại yêu cầu
 
-**1. Bắt buộc từ Story 1.9 (AC và ràng buộc):**
-- R1 — Chưa đăng ký bấm "Gửi phản ánh" lần đầu → mở bước đăng ký; có lời xác nhận dùng tài khoản Zalo và lời giải thích mục đích (Cán bộ phường liên hệ khi cần); chỉ có số điện thoại, không mật khẩu, không mã SMS.
-- R2 — `ZALO`: `getPhoneNumber` → token tới `POST /api/v1/resident/phone` → đổi qua Graph `/v2.0/me/info` → lưu `phoneVerified = true`, ghi `registeredAt`; gửi thẳng số thay token → 400.
+**1. Bắt buộc từ Story 1.9 (AC trên `epics.md`; phần `SELF_ENTRY` giữ nguyên văn bản, trạng thái deferred):**
+- R1 — Chưa đăng ký bấm "Gửi phản ánh" lần đầu → mở bước đăng ký; lời xác nhận dùng tài khoản Zalo và mục đích (Cán bộ phường liên hệ khi cần); chỉ số điện thoại, không mật khẩu, không mã SMS. Hành vi màn gửi thuộc Epic 2.
+- R2 — `ZALO` (mặc định): `getPhoneNumber` → token tới `POST /api/v1/resident/phone` → Graph `/v2.0/me/info` → `phoneVerified = true`, ghi `registeredAt`; gửi thẳng số thay token → 400.
 - R3 — `ZALO`, từ chối chia sẻ: vẫn chưa đăng ký, ở lại bước đăng ký, giải thích cần số để gửi phản ánh, cho thử lại.
-- R4 — `SELF_ENTRY`: lưu `phoneVerified = false`, ghi `registeredAt`, không xác minh; số sai dạng → 400 kèm lỗi theo trường; không nhập số thì không đăng ký được; gửi token thay số → 400.
+- R4 — `SELF_ENTRY`: **deferred** (Q11). AC vẫn còn trên `epics.md`. Không nghiệm thu, không đánh dấu PASS trong đợt này.
 - R5 — Token hết hạn hoặc Graph lỗi: backend trả lỗi, vẫn chưa đăng ký, Mini App cho thử lại.
-- R6 — Đăng ký xong: `GET /me` trả đã đăng ký, vai trò vẫn `RESIDENT`; Mini App thoát bước đăng ký; lần sau bấm "Gửi phản ánh" không hiện bước đăng ký.
-- R7 — Tài khoản không phải `RESIDENT` gọi route → 403; số điện thoại không xuất hiện trong log.
-- R8 — Ghi đúng ba cột do Story 1.8 tạo; nguồn số do cấu hình triển khai quyết định; `demo` dùng `ZALO`; quy tắc dạng số theo mục "Cần chốt" (đã chốt ở Q3).
+- R6 — Đăng ký xong: `GET /me` đã đăng ký, vai trò `RESIDENT`; Mini App thoát bước đăng ký; lần sau bấm "Gửi phản ánh" không hiện bước đăng ký. Đích sau khi thoát 2a và đích khi đã đăng ký là Trang chủ hiện tại (Q10), đi qua điểm điều hướng tách riêng.
+- R7 — Không phải `RESIDENT` → 403; số điện thoại không xuất hiện trong log.
+- R8 — Ghi ba cột Story 1.8; cấu hình triển khai chọn phương án (AD-6 quy tắc 4); `demo` dùng `ZALO`. Phần bật `SELF_ENTRY` của R8: **deferred**. Đợt này backend chỉ chạy khi nguồn là `ZALO` (hoặc không đặt).
 
-**2. Bắt buộc từ Architecture (đã đối chiếu `ARCHITECTURE-SPINE.md`):**
-- AD-1 quy tắc 1: client kiểm sớm, backend luôn kiểm lại. Quy tắc 3, 4: DTO, enum, mã lỗi khai ở backend; `openapi.json` và hai client sinh lại, không sửa tay. Quy tắc 6: client coi enum lạ là `UNKNOWN`.
-- AD-2 quy tắc 3: guard toàn cục theo tiền tố (đã có, cho 403). Quy tắc 4: route dưới `/resident` trả DTO riêng của tiền tố, không trả `MeResponse` hay entity.
-- AD-5 quy tắc 1: phiên phía server; tài khoản khóa hoặc phiên hết → 401 (đã có ở bộ lọc phiên).
-- AD-6 quy tắc 2, 3: không tin danh tính client gửi; token số điện thoại chỉ đổi ở backend qua `/v2.0/me/info`; app secret chỉ ở backend. Quy tắc 4: chưa/đã đăng ký theo `registeredAt`; tự nhập lưu `phoneVerified = false`; nguồn `ZALO`/`SELF_ENTRY`, mặc định `ZALO`; chỉ nhận dạng của phương án đang bật, dạng kia 400.
-- AD-16 quy tắc 4: nguồn số là cấu hình triển khai, không sửa qua UI. Quy tắc 7: client lấy cấu hình qua `/config`, phép chiếu theo vai trò.
-- AD-22 quy tắc 1: giới hạn tần suất tính theo tài khoản. Quy tắc 4: log không ghi số điện thoại, token.
-- AD-24 quy tắc 1, 2: Graph chỉ trong `integrations/zalo`; `zmp-sdk` chỉ trong `apps/mini-app/src/zalo`; `POST /resident/phone` là một trong bốn endpoint được biết tới Zalo.
-- AD-25 quy tắc 1: một use case một giao dịch.
-- AD-27 quy tắc 6: lỗi nghiệp vụ là exception không kiểm. Quy tắc 8: client gọi Zalo dùng mapper nới lỏng; API dùng mapper chặt (trường lạ → 400). Quy tắc 10: chỉ `core/error` viết thân lỗi. Quy tắc 11: client gọi ra ngoài có thời hạn kết nối và đọc.
-- Không áp dụng: AD-19 (chỉ bốn lệnh mang `Idempotency-Key`, lệnh này không thuộc), AD-8 quy tắc 1 (chỉ liệt kê chỉ mục duy nhất, không có bất biến nào về `phone`).
+**2. Bắt buộc từ Architecture (`ARCHITECTURE-SPINE.md`, bản sau sửa 24/12 và 29/12):**
+- AD-1 quy tắc 1, 3, 4, 6.
+- AD-2 quy tắc 3 (guard `/resident` đã có), quy tắc 4 (DTO riêng tiền tố `/resident`).
+- AD-5 quy tắc 1.
+- AD-6 quy tắc 2, 3, 4 (`ZALO` hoặc `SELF_ENTRY`, mặc định `ZALO`; dạng kia 400). Văn bản kiến trúc giữ `SELF_ENTRY`; đợt này chỉ hiện thực nhánh `ZALO`.
+- AD-16 quy tắc 4 (nguồn số là cấu hình triển khai; AD-16 đã thêm `mapStyleUrl` và khóa VietMap ngày 29/12) và quy tắc 7 (`/config`).
+- AD-22 quy tắc 1 (giới hạn theo tài khoản) và quy tắc 4 (log). AD-22 ngày 29/12 đổi Geocoding Google thành VietMap; Zalo Graph vẫn là một trong ba đích gọi ra.
+- AD-24 quy tắc 1, 2.
+- AD-25 quy tắc 1. AD-27 quy tắc 6, 8, 10, 11.
+- Không áp dụng: AD-19, AD-8 quy tắc 1, AD-21/VietMap (không thuộc 1.9).
 
-**3. Quyết định kỹ thuật phục vụ implementation (đã chốt):**
-- D1 (Q1) — Một DTO `ResidentPhoneRequest {accessToken?, phoneToken?, phone?}`; response `ResidentPhoneResponse {phone, phoneVerified, registeredAt}`, 200. Graph `/v2.0/me/info` cần cả access token người dùng nên body `ZALO` có `accessToken`.
-- D2 (Q2) — Mã mới `ZALO_PHONE_TOKEN_INVALID` (400) cho token sai/hết hạn và token của tài khoản khác; lỗi tạm thời dùng lại `ZALO_UNAVAILABLE` (503) của 1.8. Không dùng 401 vì adapter Mini App coi 401 là hết phiên.
-- D3 (Q3) — Bỏ mọi khoảng trắng, rồi phải khớp `^0\d{9}$` hoặc `^\+84\d{9}$`; lưu `0` + 9 chữ số. Số từ Graph phải khớp `^(\+?84|0)\d{9}$`, chuyển về cùng dạng. Không chấp nhận dấu chấm, gạch nối.
-- D4 (Q4) — Thêm trường `residentPhoneSource` vào `DeploymentConfigProperties` (`cfrms.deployment.resident-phone-source`, biến `CFRMS_RESIDENT_PHONE_SOURCE`); `GET /config` trả `residentPhoneSource` chỉ cho `RESIDENT`.
-- D5 (Q5) — Đổi token ngay ở 2a; Story 2.1 sau này chèn 2b giữa 2a và B1 bằng `GET /resident/consent`, không đụng `registeredAt`.
-- D6 (Q6) — Trước khi đổi số, gọi `fetchUserId(accessToken)` của 1.8, so với `zalo_id` của tài khoản phiên; khác → 400 `ZALO_PHONE_TOKEN_INVALID`, không gọi `/v2.0/me/info`.
-- D7 (Q7) — Nút hero "Gửi phản ánh" ở Trang chủ của vỏ hiện tại và màn giữ chỗ một dòng + Về Trang chủ.
-- D8 (Q8) — Câu chữ mới ghi `[ASSUMPTION]` chờ duyệt (xem Tasks, mục Tài liệu).
-- D9 (Q9) — `LoginRateLimiter.consumeOrThrow("resident-phone:" + userId)`, dùng setting có sẵn `login_rate_limit_per_minute` (mặc định 20/phút), không thêm khóa setting; vượt → 429 `TOO_MANY_REQUESTS`; kiểm trước mọi lời gọi Graph.
-- D10 — Chỉ đăng ký lần đầu: `UPDATE … WHERE registered_at IS NULL`; tài khoản đã đăng ký (kể cả do request đồng thời vừa ghi) nhận đăng ký hiện tại, 200, không đổi dữ liệu.
-- D11 — Mini App: POST thành công mà `GET /me` lỗi thì chỉ thử lại `GET /me`, không xin lại token số; nút chính khóa trong lúc gửi.
+**3. Quyết định kỹ thuật đã chốt, dùng cho `ZALO`:**
+- D1 — Một DTO `ResidentPhoneRequest {accessToken?, phoneToken?, phone?}`. `phone` giữ trên DTO để nhánh `ZALO` trả 400 khi gửi thẳng số (R2).
+- D2 — `ZALO_PHONE_TOKEN_INVALID` (400); lỗi tạm thời `ZALO_UNAVAILABLE` (503). Không 401.
+- D3-ZALO — Số Graph khớp `^(\+?84|0)\d{9}$` sau khi bỏ khoảng trắng; lưu `0` + 9 chữ số. Chuẩn hóa nằm ở `modules/accounts`, không ở `integrations/zalo`.
+- D4 — `residentPhoneSource` trên cấu hình triển khai; `/config` chỉ trả cho `RESIDENT`.
+- D5 — Đổi token ngay ở 2a.
+- D6 — `fetchUserId(accessToken)` so `zalo_id` phiên trước `/v2.0/me/info`.
+- D7 — Điểm điều hướng tách riêng (Q10). Tạm thời: thoát 2a → tab Trang chủ hiện tại; đã đăng ký bấm "Gửi phản ánh" → cùng điểm điều hướng, về Trang chủ. Epic 2 sau này chỉ đổi điểm này sang màn gửi. Không tạo màn giữ chỗ.
+- D8 — Câu chữ `[ASSUMPTION]` chờ duyệt; câu chỉ dùng cho `SELF_ENTRY` thuộc nhóm deferred. Lỗi SDK chưa xác định dùng thông báo chung (Q12), không dùng `err.phone-denied`.
+- D9 — `LoginRateLimiter.consumeOrThrow("resident-phone:" + userId)`, setting `login_rate_limit_per_minute`.
+- D10 — `UPDATE … WHERE registered_at IS NULL`; đã đăng ký thì trả đăng ký hiện tại.
+- D11 — POST thành công mà `GET /me` lỗi: chỉ thử lại `GET /me`. Nút chính khóa khi đang gửi.
+- D12 — Phân loại lỗi `getPhoneNumber` (Q12): chỉ từ chối quyền mới là `denied`. Mạng, SDK chưa sẵn, không lấy được token, và mã chưa xác định là nhánh khác; nhánh chưa xác định dùng thông báo chung + Thử lại.
 
-**4. Cải tiến tùy chọn, để sau (ghi vào `deferred-work.md` khi implement):**
-- O1 — `CHECK (registered_at IS NULL OR phone IS NOT NULL)` trên `user`. Không cần cho 1.9: lệnh `UPDATE` duy nhất ghi cả hai cột cùng lúc, và AD-8 không đòi bất biến này. Dữ liệu hiện có tương thích (mọi dòng có `registered_at` rỗng sau migration của 1.8), nên thêm sau được nếu Story 1.10 hoặc review yêu cầu.
-- O2 — Đổi tên `LoginRateLimiter` thành bộ giới hạn chung, hoặc setting riêng cho `/resident/phone`.
-- O3 — Lưu cờ đã đăng ký trong `nativeStorage` để mở luồng gửi khi ngoại tuyến (thuộc Story 2.8).
-- O4 — Ghi mã lỗi Graph thật của `/v2.0/me/info` (token hết hạn, quyền chưa duyệt) vào `spikes/zalo-login/KET-QUA.md` sau khi kiểm trên thiết bị.
+**4. Tùy chọn, để sau:**
+- O1 — CHECK `registered_at` kéo theo `phone`.
+- O2 — Đổi tên `LoginRateLimiter` / setting riêng.
+- O3 — Cờ đã đăng ký offline (Story 2.8).
+- O4 — Ghi mã Graph thật vào `KET-QUA.md` sau khi kiểm thiết bị.
+- O5 — Đưa rate limit lên trước bước đọc JSON (hiện malformed body 400 trước 429). Không cần cho AC.
 
 ## Boundaries & Constraints
 
 **Always:**
-- Trạng thái đăng ký chỉ suy từ `registeredAt` (`null` = chưa đăng ký). `phoneVerified` chỉ ghi nguồn số, không dùng để quyết định đã đăng ký. Trạng thái đồng ý (Story 2.1) không ảnh hưởng `registeredAt`.
-- Mỗi môi trường đúng một nguồn số; `demo` dùng `ZALO`.
-- Kiểm dạng request theo nguồn đang bật trước mọi việc khác (kể cả với tài khoản đã đăng ký); dạng của nguồn kia → 400.
-- Tài khoản đã đăng ký không bị ghi đè; lệnh ghi có điều kiện `registered_at IS NULL`; không ghi được vì đã đăng ký thì trả đăng ký hiện tại, không phải lỗi.
-- Với tài khoản đã đăng ký, không gọi Graph (không tiêu token, không tốn hạn mức).
-- Lời gọi Graph chạy ngoài giao dịch DB, theo mẫu `ZaloLoginUseCase` → `ZaloLoginCommitUseCase` của 1.8; phần ghi là một giao dịch.
-- Số điện thoại, `phoneToken`, `accessToken` và thân response Graph không xuất hiện trong log, message lỗi, message exception, `toString()` của request/response/kết quả Graph, và console của Mini App. Lỗi parse thân Graph chỉ log tên lớp exception.
-- Backend chỉ đọc `error` và `data.number` từ thân `/v2.0/me/info`; `number` khác dạng thì coi là lỗi Graph, không lưu, không log giá trị.
-- Mini App và backend dùng cùng quy tắc dạng số (D3) và cùng bảng ca test.
+- Đã/chưa đăng ký chỉ theo `registeredAt`. `phoneVerified` không dùng để quyết định đã đăng ký.
+- Mỗi môi trường đúng một nguồn. Đợt này nguồn chạy được là `ZALO`; `demo` dùng `ZALO`.
+- Thứ tự xử lý `POST /resident/phone` (sau 401/403 của filter/guard):
+  1. Đọc body JSON. Trường lạ / JSON hỏng → 400 `MALFORMED_REQUEST` (xảy ra trước controller).
+  2. Rate limit theo `userId` → 429. Request đã xác thực nhưng sai dạng vẫn tính hạn mức; Graph chưa bị gọi.
+  3. Kiểm dạng theo nguồn đang bật → 400 kèm `fields` (kể cả tài khoản đã đăng ký). Nhánh `ZALO`: cấm `phone`; bắt buộc `accessToken` và `phoneToken`.
+  4. Đọc tài khoản. Đã đăng ký → 200 đăng ký hiện tại; không gọi Graph; không chuẩn hóa số mới.
+  5. `ZALO`: D6 → `/v2.0/me/info` → chuẩn hóa ở `PhoneNumbers.normalizeFromZalo` → ghi có điều kiện.
+- Tài khoản đã đăng ký không bị ghi đè.
+- Graph ngoài giao dịch DB; phần ghi một giao dịch.
+- Số, `phoneToken`, `accessToken`, thân Graph không vào log, message, `toString()`, console.
+- Graph client chỉ đọc `error` và `data.number`; trả số thô; không log giá trị.
+- `getPhoneNumber`: `denied` chỉ khi mã thuộc danh sách từ chối bảo thủ (`-201`, `-202`, `-2002`) hoặc mã/message đã ghi nhận trên thiết bị thật. Lỗi khác không dùng copy `err.phone-denied`. Lỗi chưa xác định dùng thông báo chung và Thử lại.
+- Điểm vào "Gửi phản ánh" và điểm thoát 2a gọi cùng một hàm điều hướng đích (D7).
 
 **Never:**
-- Không làm lại `POST /auth/zalo`, tạo tài khoản, phiên, lưu token phiên, xử lý 401 của Story 1.8; chỉ gọi lại.
-- Không mật khẩu, OTP, SMS, không trường nào ngoài số điện thoại.
-- Không đổi số cho tài khoản đã đăng ký (Story 1.10); không thêm `phone` vào `MeResponse` (Story 1.10).
-- Không làm bước đồng ý 2b, `/resident/consent` (Story 2.1), màn B1–B4 (Epic 2), chặn gửi phản ánh khi chưa đăng ký (Story 2.4).
-- Không thêm migration, chỉ mục duy nhất hay CHECK trên `phone` ở story này (O1).
-- Không lưu access token hay token số điện thoại ở backend; Mini App không tái dùng token số khi thử lại sau lỗi từ backend.
-- Không sửa code trong `C:\FPT_University\DATN\wrms-story-1-8`; không merge nhánh 1.8 vào nhánh 1.9.
-- Không code, commit, push, `zmp deploy`, `zmp start -D` khi chưa được yêu cầu.
+- Không làm lại login/phiên/401 của Story 1.8.
+- Không mật khẩu, OTP, SMS, họ tên.
+- Không đổi số (1.10); không thêm `phone` vào `MeResponse`.
+- Không làm 2b/`consent` (2.1), B1–B4 hay lệnh gửi (Epic 2 / 2.4).
+- Không tạo màn giữ chỗ giả Epic 2.
+- Không implement `SELF_ENTRY` trong đợt này; không xóa AC, PRD hay Architecture của `SELF_ENTRY`; không đánh dấu AC/task `SELF_ENTRY` là PASS.
+- Không migration mới; không sửa spike 0.2.
+- Không code, commit, push, deploy khi chưa được yêu cầu.
 
 ## I/O & Edge-Case Matrix
 
-Request: `ResidentPhoneRequest { accessToken?: string, phoneToken?: string, phone?: string }`. Response 200: `ResidentPhoneResponse { phone, phoneVerified, registeredAt }`. Thứ tự xử lý: giới hạn tần suất → kiểm dạng theo nguồn → đọc tài khoản (đã đăng ký thì trả luôn) → (`ZALO`) kiểm `zaloId` → đổi số → chuẩn hóa → ghi có điều kiện.
+Phạm vi implementation đợt này: nguồn `ZALO`. Hàng `SELF_ENTRY` giữ để đối chiếu AC; trạng thái **deferred**, không chạy test nghiệm thu.
+
+Request: `ResidentPhoneRequest { accessToken?, phoneToken?, phone? }`. Response 200: `ResidentPhoneResponse { phone, phoneVerified, registeredAt }`.
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| ZALO, lần đầu | Chưa đăng ký; `{accessToken, phoneToken}`; `/v2.0/me` trả `id` = `zalo_id` của phiên; `/v2.0/me/info` trả `{"data":{"number":"84912345678"},"error":0}` | 200 `{phone:"0912345678", phoneVerified:true, registeredAt}`; DB ghi ba cột; `GET /me` có `registeredAt`, `role = RESIDENT` | N/A |
-| ZALO, gửi số | `{phone}`, có hoặc không kèm token | 400 `VALIDATION_FAILED`, `fields[phone]`; DB không đổi; Graph 0 lần | — |
-| ZALO, thiếu token | thiếu/rỗng `accessToken` hoặc `phoneToken` | 400 `VALIDATION_FAILED`, `fields` theo trường; Graph 0 lần | — |
-| ZALO, token của tài khoản khác | `/v2.0/me` trả `id` khác `zalo_id` của phiên | 400 `ZALO_PHONE_TOKEN_INVALID`; DB của cả hai tài khoản không đổi; `/v2.0/me/info` 0 lần | Mini App về 2a, Chia sẻ lại |
-| ZALO, token sai/hết hạn | `/v2.0/me` trả mã token sai (452, -216, -124), hoặc `/v2.0/me/info` trả mã token (114–119, -201, -202, -2002) | 400 `ZALO_PHONE_TOKEN_INVALID`; DB không đổi | Mini App `err.phone-expired`, Chia sẻ lại gọi `getPhoneNumber` mới |
-| ZALO, Graph lỗi | timeout, 5xx, 408, 429, mã -1403, -1401, -203, mã không biết, thân không đọc được, thiếu `number`, `number` khác dạng (vd. `"+84 912…"`) | 503 `ZALO_UNAVAILABLE`; DB không đổi; log chỉ mã/trạng thái HTTP | Mini App `err.zalo` + Thử lại (token mới) |
-| SELF_ENTRY, hợp lệ | `"0912345678"`, `"+84912345678"`, `" 0912 345 678 "` | 200 `{phone:"0912345678", phoneVerified:false, registeredAt}`; Graph 0 lần | N/A |
-| SELF_ENTRY, sai dạng | `"912345678"`, `"09123456789"`, `"+8491234567"`, `"84912345678"`, `"0912.345.678"`, `"abc"` | 400 `VALIDATION_FAILED`, `fields[phone]` = `err.phone-format`; DB không đổi | Lỗi dưới ô |
-| SELF_ENTRY, trống | thiếu `phone`, `""`, chỉ khoảng trắng | 400 `VALIDATION_FAILED`, `fields[phone]` = `err.phone-required` | Mini App không gửi khi ô trống |
-| SELF_ENTRY, gửi token | có `accessToken` hoặc `phoneToken` | 400 `VALIDATION_FAILED`, `fields[phoneToken]` hoặc `fields[accessToken]` | — |
-| Đã đăng ký, request hợp lệ | `registered_at` đã có; payload đúng dạng nguồn đang bật (số khác hoặc token mới) | 200 với đăng ký **hiện tại**; DB không đổi; Graph 0 lần | — |
-| Đã đăng ký, request sai dạng | như các dòng 400 ở trên | Cùng 400 như tài khoản chưa đăng ký | — |
-| Hai request đồng thời lần đầu | cùng tài khoản, hai số khác nhau (`SELF_ENTRY`) hoặc hai token (`ZALO`) | Đúng một `UPDATE` ghi; request kia đọc lại và nhận 200 với đăng ký đã ghi; `registered_at` một giá trị | Không trả 500 |
-| Vượt giới hạn | > `login_rate_limit_per_minute` request/phút của cùng tài khoản | 429 `TOO_MANY_REQUESTS`; Graph 0 lần cho request bị chặn | Mini App hiện `message` + Thử lại |
-| Sai vai trò | phiên `WARD_OFFICER`, `WARD_LEADER`, `ADMIN`, `TASK_ASSIGNEE` | 403 `FORBIDDEN`; DB không đổi; Graph 0 lần | — |
-| Chưa đăng nhập / phiên hết / tài khoản khóa | không Bearer, token hết hạn, `locked_at` có | 401 `UNAUTHENTICATED` | Adapter 1.8 đăng nhập lại ngầm, gửi lại đúng một lần cùng body; D6 chặn nếu phiên mới thuộc tài khoản khác |
-| Trường lạ | `{phone, zaloId}` | 400 `MALFORMED_REQUEST` | — |
+| ZALO, lần đầu | Chưa đăng ký; `{accessToken, phoneToken}`; `/v2.0/me` cùng `zalo_id`; `/v2.0/me/info` `number` dạng `84…` hoặc `0…` | 200, `phone` dạng `0XXXXXXXXX`, `phoneVerified: true`; DB ghi ba cột | N/A |
+| ZALO, gửi số | `{phone}` có hoặc không kèm token | 400 `VALIDATION_FAILED`, `fields[phone]`; Graph 0 lần | — |
+| ZALO, thiếu token | thiếu/rỗng `accessToken` hoặc `phoneToken` | 400 `fields` theo trường; Graph 0 lần | — |
+| ZALO, token tài khoản khác | `/v2.0/me` trả `id` khác phiên | 400 `ZALO_PHONE_TOKEN_INVALID`; `/v2.0/me/info` 0 lần | Ở lại 2a, Thử lại / Chia sẻ lại với token mới |
+| ZALO, token sai/hết hạn | Graph token 452/-216/-124 hoặc 114–119 | 400 `ZALO_PHONE_TOKEN_INVALID` | `err.phone-expired` nếu hết hạn/token số; 401 phiên thì adapter 1.8 xử lý riêng |
+| ZALO, Graph lỗi | timeout, 5xx, 408, 429, -1403, -1401, -203, mã lạ, thân hỏng, thiếu/sai dạng `number` | 503 `ZALO_UNAVAILABLE`; chưa đăng ký | `err.zalo` + Thử lại |
+| Mini App, từ chối quyền | `getPhoneNumber` fail với mã bảo thủ (-201, -202, -2002) **hoặc** mã/message quan sát được trên thiết bị và được ghi vào Implementation Notes | Không gọi API; `registeredAt` vẫn rỗng; ở lại 2a; `err.phone-denied`; Thử lại | Không map mã khác sang `denied` |
+| Mini App, SDK chưa sẵn / không chạy trong Zalo | `getPhoneNumber` chưa bind, hoặc SDK reject vì không phải Mini App (`mp web` / ngoài Zalo) | Không gọi API; ở lại 2a; thông báo lỗi chung; Thử lại | `PHONE_SDK_UNAVAILABLE`; không dùng `err.phone-denied` |
+| Mini App, không lấy được token | Promise resolve nhưng `token` thiếu/rỗng (kể cả `mp web` trả `{number:""}`) | Không gọi API; ở lại 2a; thông báo lỗi chung; Thử lại | `PHONE_TOKEN_EMPTY` |
+| Mini App, lỗi SDK chưa xác định | fail không thuộc danh sách từ chối; mã lạ; object lỗi không đọc được | Không gọi API; ở lại 2a; thông báo lỗi chung; Thử lại | `PHONE_SDK_ERROR` |
+| Mini App, mất mạng phía SDK | nhận diện được mất mạng / timeout mạng khi gọi SDK | Không gọi API; ở lại 2a; thông báo lỗi mạng hoặc lỗi chung nếu không chắc; Thử lại | `NETWORK_ERROR` khi nhận diện được; còn lại `PHONE_SDK_ERROR` |
+| Mini App, mất mạng khi POST | `fetch` ném lỗi mạng | Ở lại 2a; Thử lại với token **mới** | `NETWORK_ERROR` |
+| Đã đăng ký, payload đúng dạng ZALO | `registered_at` có | 200 đăng ký hiện tại; DB không đổi; Graph 0 lần | — |
+| Đã đăng ký, payload sai dạng | như các dòng 400 | Cùng 400 | — |
+| Hai request đồng thời lần đầu | hai token, cùng tài khoản | Một `UPDATE` ghi; request kia 200 với đăng ký đã ghi | Không 500 |
+| Vượt giới hạn | > `login_rate_limit_per_minute` / phút / tài khoản | 429; Graph 0 lần | `message` + Thử lại |
+| Sai vai trò | cán bộ | 403; Graph 0 lần | — |
+| Chưa đăng nhập / phiên hết | 401 | Adapter 1.8 mint lại, gửi lại một lần cùng body; D6 chặn nếu phiên mới là tài khoản khác | — |
+| Trường lạ | `{phoneToken, zaloId}` | 400 `MALFORMED_REQUEST` | — |
+| Đăng ký xong / đã đăng ký bấm Gửi phản ánh | `registeredAt` có sau GET `/me` | Thoát 2a nếu đang ở 2a; gọi điểm điều hướng D7; tạm thời về tab Trang chủ. Không mở màn gửi, không mở màn giữ chỗ | — |
+| SELF_ENTRY (deferred) | cấu hình hoặc UI tự nhập | Không implement đợt này. AC giữ nguyên trên `epics.md`. Không đánh dấu PASS | Nếu process nhận `SELF_ENTRY` lúc khởi động: không lên, thông báo phương án đang hoãn |
 
 </frozen-after-approval>
 
+## Open Questions
+
+Không còn câu hỏi mở cho phạm vi `ZALO`. Q10, Q11, Q12 đã chốt ngày 31/12/2026.
+
 ## Code Map
 
-**Đã có trên `develop` (dùng lại):**
-- `apps/api/.../core/auth/SecurityConfiguration.java` -- `/api/v1/resident/**` → `hasRole(RESIDENT)`; không sửa.
-- `apps/api/.../core/auth/LoginRateLimiter.java` -- bucket4j theo khóa chuỗi, giới hạn từ `SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE`, có `clear()` cho test; 1.8 đã dùng với khóa `zalo:<ip>`.
-- `apps/api/.../core/settings/DeploymentConfigProperties.java` -- record `cfrms.deployment.*` (cấu hình triển khai); thêm một trường. Nơi khởi tạo trực tiếp: `SignedFileUrlServiceTest`.
-- `apps/api/.../core/settings/{ConfigController,ConfigProjectionResponse}.java` -- phép chiếu `/config` theo vai trò, `@JsonInclude(NON_NULL)`.
-- `apps/api/.../core/error/{ApiErrorCode,ApiErrorMessages,GlobalExceptionHandler,BusinessException,ApiErrorField}.java` -- `BusinessException(code, message, fields)` như `ChangePasswordUseCase`; lỗi đọc JSON → `MALFORMED_REQUEST`, không log.
-- `apps/api/.../core/http/OutboundRestClientFactory.java` -- `lenientExternalBuilder()`, timeout 5 s / 10 s (`cfrms.http.*`).
-- `apps/api/src/main/resources/application.yaml` -- không có cấu hình `logging.*`, không có bộ lọc ghi log request/response trong code (đã tìm, không có).
-- `apps/api/src/test/.../core/auth/{RoutePrefixAuditIT,SecurityRoutePrefixTest}.java`, `architecture/ArchitectureTest.java`, `core/openapi/OpenApiContractIT.java` -- tự bao route mới.
-- `packages/api-client` (orval; hàm sinh trả `{status, data}`, không ném khi 4xx/5xx), `scripts/contracts/generate-dart-client.mjs`.
-- `apps/mini-app/src/about/AboutPanel.jsx` -- mẫu gọi `getConfig()`.
+**Đã có trên nhánh hiện tại sau merge `develop` (`293255b`), dùng lại:**
+- `apps/api/.../core/auth/SecurityConfiguration.java` — `/api/v1/resident/**` → `RESIDENT`.
+- `apps/api/.../core/auth/AuthenticatedActor.java` — `userId`, `role`.
+- `apps/api/.../core/auth/LoginRateLimiter.java` — `consumeOrThrow(String)`; `AuthController` đã dùng khóa `zalo:<ip>`.
+- `apps/api/.../core/settings/DeploymentConfigProperties.java` — record `sourceUrl`, `commit`, `signingSecret`. Khởi tạo trực tiếp: `SignedFileUrlServiceTest`. Thêm field nguồn số (D4). Không tạo `ResidentAccountProperties`.
+- `apps/api/.../core/settings/{ConfigController,ConfigProjectionResponse}.java` — `/config` theo vai trò; chưa có `residentPhoneSource`.
+- `apps/api/.../core/error/{ApiErrorCode,ApiErrorMessages,BusinessException}.java` — đã có `ZALO_UNAVAILABLE`; chưa có `ZALO_PHONE_TOKEN_INVALID`. `PILOT_DOMAIN_PROTECTED` đã có từ story danh mục, không đụng.
+- `apps/api/.../core/http/OutboundRestClientFactory.java` — timeout 5 s / 10 s.
+- `apps/api/src/main/resources/application.yaml` — `cfrms.zalo.graph-base-url`, `cfrms.zalo.app-secret`. Chưa có `resident-phone-source`.
+- `deploy/.env.example`, `deploy/secrets.example`, `deploy/compose.local.yaml`, `deploy/compose.local.fresh-verify.yaml`, `deploy/compose.demo.yaml` — đã có biến Zalo; thêm `CFRMS_RESIDENT_PHONE_SOURCE`.
+- `contracts/openapi.json` — có `/api/v1/auth/zalo`, `/api/v1/config`; **không** có `/api/v1/resident/phone`.
+- `packages/api-client` — `getMe`, `getConfig`; chưa có hàm đăng ký số.
+- `apps/mini-app/src/about/AboutPanel.jsx` — mẫu `getConfig()`.
+- `apps/mini-app/scripts/check-zmp-sdk-imports.mjs` — import `zmp-sdk` chỉ trong `src/zalo/`.
+- `apps/mini-app/src/main.jsx` — `ShellHome` đang giữ tab Trang chủ / Giới thiệu bằng state `tab`; đây là vỏ sẽ gắn nút "Gửi phản ánh" và 2a.
 
-**Do Story 1.8 cung cấp, chưa merge (đọc tại `wrms-story-1-8`, `2386cc7`) — đủ cho 1.9, không cần migration mới:**
-- `db/migration/V202612111635__add_user_resident_registration_columns.sql` -- `phone text NULL CHECK (phone IS NULL OR btrim(phone) <> '')`, `phone_verified boolean NOT NULL DEFAULT false`, `registered_at timestamptz NULL`.
-- `modules/accounts/UserEntity.java` -- getter `getPhone/isPhoneVerified/getRegisteredAt`, chưa có hàm ghi; `UserRepository.findByZaloId`.
-- `modules/accounts/{ZaloLoginUseCase,ZaloLoginCommitUseCase}.java` -- mẫu Graph ngoài giao dịch → commit `@Transactional` bằng `JdbcClient`.
-- `modules/accounts/{MeResponse,MeQueryUseCase}.java` -- `registeredAt` trong `GET /me`: đủ cho R6, không sửa.
-- `integrations/zalo/{ZaloGraphClient,ZaloGraphRestClient,ZaloIdentityResult,ZaloProperties,ZaloClientConfiguration}.java` -- `fetchUserId` (`/v2.0/me?fields=id`, header `access_token` + `appsecret_proof`); bảng mã lỗi token 452/-216/-124 và mã tạm thời; log chỉ mã/tên lớp; `appSecret` bắt buộc ngoài `local`.
-- `core/error/ApiErrorCode.ZALO_UNAVAILABLE` (503).
-- `apps/mini-app/src/zalo/{auth.js,bind-sdk.js}` -- `requestZaloAccessToken()`; điểm import `zmp-sdk` duy nhất.
-- `apps/mini-app/src/http/adapter.js` -- `authenticatedShellFetch`: 401 → xóa token nếu còn là token vừa bị từ chối → mint phiên mới qua `getAccessToken` → gửi lại đúng một lần cùng `init`.
-- `apps/mini-app/src/session/{bootstrap.js,store.js}`, `src/main.jsx` -- `sessionState.me.registeredAt`; vỏ thăm dò tab Trang chủ/Giới thiệu, chưa có nút Gửi phản ánh, chưa có router.
-- `apps/mini-app/src/session/zalo-login.test.mjs`, `apps/api/src/test/.../accounts/ZaloLoginIT.java` -- mẫu test `fetch` giả và stub Graph bằng `HttpServer` + `@DynamicPropertySource`.
+**Story 1.8 đã có trên nhánh này (đối chiếu 31/12):**
+- `db/migration/V202612292310__add_user_resident_registration_columns.sql` — `phone`, `phone_verified`, `registered_at`. Không CHECK O1, không unique `phone`.
+- `modules/accounts/UserEntity.java` — getter phone/`phoneVerified`/`registeredAt`/`zaloId`; chưa có hàm ghi đăng ký.
+- `modules/accounts/UserRepository.java` — `findByZaloId`, `findByIdForUpdate`.
+- `modules/accounts/{ZaloLoginUseCase,ZaloLoginCommitUseCase,AuthController}.java` — mẫu Graph ngoài giao dịch; rate limit `zalo:`.
+- `modules/accounts/{MeResponse,MeQueryUseCase}.java` — `registeredAt` trên `GET /me`. Đủ R6.
+- `integrations/zalo/{ZaloGraphClient,ZaloGraphRestClient,ZaloIdentityResult,ZaloProperties,ZaloClientConfiguration}.java` — chỉ `fetchUserId`; **chưa** có `/v2.0/me/info`.
+- Mini App `src/zalo/{auth.js,bind-sdk.js}` — `requestZaloAccessToken`; bind `getAccessToken`, `chooseImage`, `nativeStorage`, `openOutApp`. Chưa `getPhoneNumber`.
+- `src/http/adapter.js` — 401 → mint lại → gửi lại một lần cùng `init`.
+- `src/session/bootstrap.js`, `src/main.jsx` — `sessionState.me.registeredAt`; chưa nút Gửi phản ánh, chưa router.
+- `src/session/zalo-login.test.mjs`, `ZaloLoginIT.java` — mẫu `fetch` giả và stub `HttpServer` `/v2.0/me`. IT 1.9 thêm context `/v2.0/me/info`.
 
-**Đối chiếu Graph với Spike 0.2 (`spec-0-2`, `spikes/zalo-login/KET-QUA.md` S2, `ZaloLoginSpike.callInfo`):**
+**Chưa có, Story 1.9 tạo (nhánh `ZALO`):** Graph `fetchPhoneNumber`; route/use case/commit; `PhoneNumbers.normalizeFromZalo`; Mini App 2a + `src/zalo/phone.js`; điểm điều hướng D7; sinh lại hợp đồng.
+
+**Đối chiếu Graph với Spike 0.2:**
 
 | Điểm | Spike 0.2 | 1.9 dùng | Đã kiểm trên thiết bị thật? |
 | --- | --- | --- | --- |
-| Phương thức, URL | `GET https://graph.zalo.me/v2.0/me/info` | Như spike, base URL từ `cfrms.zalo.graph-base-url` của 1.8 | Có (S2, tài khoản Developer, iPhone) |
-| Header | `access_token`, `code`, `secret_key` | Như spike; `code` = `phoneToken` | Có (S2) |
-| Thân thành công | `{"data":{"number":"…870"},"error":0,"message":"Success"}`, `number` là chuỗi chữ số (đã che) | Chỉ đọc `error`, `data.number` | Có dạng thân; **tiền tố `84` chưa thấy trực tiếp** (spike che, chỉ giữ 3 số cuối) — vì vậy 1.9 nhận `^(\+?84|0)\d{9}$` |
-| Timeout | 5 s kết nối, 10 s đọc | `OutboundRestClientFactory` (cùng giá trị) | Không áp dụng |
-| Token hết hạn (2 phút), dùng lại token | Không thử | Ánh xạ nhóm 114–119 → `ZALO_PHONE_TOKEN_INVALID` | **Chưa kiểm** (mã lấy từ tài liệu Zalo) |
-| -201, -202, -2002 (từ chối), -1403 (chưa xin quyền), -1401, -203 | Chỉ liệt kê từ tài liệu | Theo I/O Matrix | **Chưa kiểm** |
-| Người dân thật (không có vai trò trên Mini App) | Không chạy được (quyền chưa duyệt, M14) | — | **Chưa kiểm**; `pilot` cần `SELF_ENTRY` tới khi được duyệt |
-| `/v2.0/me` + `appsecret_proof` (dùng cho D6) | S0, S4 đạt | `fetchUserId` của 1.8 | Có (S0, S4) |
+| `GET /v2.0/me/info`, header `access_token`, `code`, `secret_key` | Có | Như spike | Có (S2, Developer, iPhone) |
+| Thân thành công `data.number` chuỗi chữ số | Có, đã che 3 số cuối | Chỉ đọc `error`, `data.number` | Dạng thân có; **tiền tố `84` chưa thấy trực tiếp** |
+| Token hết hạn 2 phút, dùng lại token | Không thử | 114–119 → `ZALO_PHONE_TOKEN_INVALID` | **Chưa kiểm** |
+| Graph -201/-202/-2002/-1403/-1401/-203 | Chỉ từ tài liệu đổi token | 503 hoặc 400 theo I/O Matrix | **Chưa kiểm** |
+| SDK `getPhoneNumber` khi từ chối hộp quyền | Spike in `code`/`message` nguyên văn; S2 chỉ chạy ca đồng ý | D12, Q12 bảo thủ | **Chưa kiểm** — buổi thiết bị ghi mã thật rồi mới siết danh sách |
+| Người dân thật | Không chạy được (M14) | — | **Chưa kiểm** |
+| `/v2.0/me` + `appsecret_proof` (D6) | S0, S4 đạt | `fetchUserId` | Có |
+
+**zmp-sdk 2.53.4 `getPhoneNumber` (đọc source SDK, chưa phải kết quả thiết bị):**
+- Trong Mini App: gọi native `MP_GET_NUMBER`; success chỉ resolve khi có `token`; thiếu token → `clientNotSupport`.
+- Ngoài Mini App (`mp web`): resolve `{number: ""}` — không có token.
+- API không tồn tại: reject.
+- `fail`: reject object lỗi native (`code`, `message`, `api`).
+- iOS: delay 400 ms trước khi gọi native.
+- Typings: `token` dùng một lần, hạn 2 phút; `number` deprecated.
 
 ## Tasks & Acceptance
 
-**Execution:**
+**Execution — nhánh `ZALO` (phạm vi implement đợt này; không còn BLOCKED-1.8):**
 
-*Backend — cấu hình nguồn số (không phụ thuộc 1.8)*
-- [ ] `apps/api/.../core/settings/ResidentPhoneSource.java` (mới) -- enum `ZALO`, `SELF_ENTRY`, `@Schema(enumAsRef = true)` -- `core` cần thấy kiểu này cho `/config`; R8, AD-6 quy tắc 4.
-- [ ] `apps/api/.../core/settings/DeploymentConfigProperties.java` -- thêm `ResidentPhoneSource residentPhoneSource`; `null` → `ZALO`; sửa nơi khởi tạo trong `SignedFileUrlServiceTest` -- AD-16 quy tắc 4.
-- [ ] `apps/api/src/main/resources/application.yaml` -- `cfrms.deployment.resident-phone-source: ${CFRMS_RESIDENT_PHONE_SOURCE:ZALO}`.
-- [ ] `deploy/.env.example`, `deploy/compose.local.yaml`, `deploy/compose.local.fresh-verify.yaml` -- `CFRMS_RESIDENT_PHONE_SOURCE: ${CFRMS_RESIDENT_PHONE_SOURCE:-ZALO}`, chú thích "`ZALO` | `SELF_ENTRY`; `demo` dùng `ZALO`".
-- [ ] `apps/api/.../core/settings/{ConfigController,ConfigProjectionResponse}.java` -- trường `residentPhoneSource` (nullable), chỉ khác `null` khi vai trò `RESIDENT` -- AD-16 quy tắc 7.
+*Cấu hình*
+- [x] `ResidentPhoneSource.java` — enum nhận `ZALO` và `SELF_ENTRY` để khớp AD-6 / R8. Giá trị `SELF_ENTRY` lúc khởi động: không lên process, thông báo phương án đang hoãn (Q11). Không xóa tên `SELF_ENTRY` khỏi enum.
+- [x] `DeploymentConfigProperties.java` — thêm nguồn số; `null`/blank → `ZALO`; sửa `SignedFileUrlServiceTest`.
+- [x] `application.yaml` — `cfrms.deployment.resident-phone-source: ${CFRMS_RESIDENT_PHONE_SOURCE:ZALO}`.
+- [x] `deploy/.env.example`, `deploy/secrets.example`, `deploy/compose.local.yaml`, `deploy/compose.local.fresh-verify.yaml`, `deploy/compose.demo.yaml` — biến nguồn số, mặc định `ZALO`. Không đặt `demo` sang `SELF_ENTRY`.
+- [x] `ConfigController` / `ConfigProjectionResponse` — `residentPhoneSource` chỉ cho `RESIDENT`. Process chỉ lên khi nguồn là `ZALO`, nên `/config` đợt này trả `ZALO`.
 
-Hành vi biến môi trường (Spring nới lỏng khi đổi chuỗi sang enum):
+Hành vi `CFRMS_RESIDENT_PHONE_SOURCE` đợt này:
 
-| Giá trị `CFRMS_RESIDENT_PHONE_SOURCE` | Kết quả |
+| Giá trị | Kết quả |
 | --- | --- |
-| Không đặt | `ZALO` (giá trị mặc định của placeholder) |
-| Chuỗi rỗng hoặc chỉ khoảng trắng | `ZALO` (Spring đổi chuỗi rỗng thành `null`, record đặt `ZALO`; Compose cũng thay rỗng bằng `ZALO`) |
-| `ZALO`, `SELF_ENTRY` (không phân biệt hoa thường, ví dụ `self_entry`) | Giá trị tương ứng |
-| Giá trị khác (`SMS`, `OTP`, `ZALO1`) | Backend không khởi động; lỗi bind nêu khóa `cfrms.deployment.resident-phone-source` |
+| Không đặt / rỗng / khoảng trắng | `ZALO` |
+| `ZALO` (không phân biệt hoa thường) | `ZALO` |
+| `SELF_ENTRY` | Không khởi động; thông báo `SELF_ENTRY` đang hoãn, chưa implement |
+| Giá trị khác | Không khởi động; lỗi nêu khóa cấu hình |
 
-*Backend — quy tắc dạng số (không phụ thuộc 1.8)*
-- [ ] `apps/api/.../modules/accounts/PhoneNumbers.java` (mới, package-private, hàm tĩnh) -- `normalizeSelfEntry(String)` và `normalizeFromZalo(String)` trả `Optional<String>` theo D3; không log, không đưa giá trị vào exception.
-- [ ] `apps/api/src/test/resources/phone-format-cases.json` (mới) -- bảng ca đúng/sai/chuẩn hóa dùng chung; `PhoneNumbersTest` đọc file này. Mini App có bản sao ở `src/registration/phone-format-cases.json`; test hai bên khẳng định cùng kết quả. Khi sửa một bản phải sửa bản kia (ghi trong README hai app).
+*Chuẩn hóa số ZALO*
+- [x] `PhoneNumbers.normalizeFromZalo` trong `modules/accounts` — D3-ZALO. `integrations/zalo` không chuẩn hóa và không import `modules`.
+- [x] `PhoneNumbersTest` cho ca Graph `84…`, `+84…`, `0…`, dạng lạ.
 
-*Backend — Zalo Graph `/v2.0/me/info` [BLOCKED-1.8]*
-- [ ] `apps/api/.../integrations/zalo/ZaloGraphClient.java` -- thêm `ZaloPhoneResult fetchPhoneNumber(String accessToken, String phoneToken)`.
-- [ ] `apps/api/.../integrations/zalo/ZaloPhoneResult.java` (mới) -- sealed `Verified(String number)`, `InvalidToken()`, `Unavailable()`; `Verified.toString()` không in số.
-- [ ] `apps/api/.../integrations/zalo/ZaloGraphRestClient.java` -- gọi theo bảng đối chiếu Spike 0.2; record payload chỉ `error` + `data.number`; ánh xạ mã theo I/O Matrix; log chỉ mã/trạng thái; kiểm `number` theo D3 trước khi trả `Verified`.
+*Graph `/v2.0/me/info`*
+- [x] `ZaloGraphClient.fetchPhoneNumber` + `ZaloPhoneResult` (`Verified` giữ số thô, `toString` không in số).
+- [x] `ZaloGraphRestClient` — header spike; map mã theo I/O Matrix; log chỉ mã/trạng thái.
 
-*Backend — use case và route [BLOCKED-1.8]*
-- [ ] `apps/api/.../modules/accounts/ResidentPhoneRequest.java` (mới) -- record ba trường nullable; `toString()` chỉ in trường nào có mặt, không in giá trị.
-- [ ] `apps/api/.../modules/accounts/ResidentPhoneResponse.java` (mới) -- `phone`, `phoneVerified`, `registeredAt` (`Instant`); `toString()` không in `phone`.
-- [ ] `apps/api/.../modules/accounts/ResidentPhoneUseCase.java` (mới, không giao dịch) -- theo thứ tự ở I/O Matrix: kiểm dạng theo nguồn (lỗi → `BusinessException(VALIDATION_FAILED, …, fields)`); đọc tài khoản phiên, đã đăng ký → trả hiện tại; `ZALO`: `fetchUserId` → so `zalo_id` → `fetchPhoneNumber` → `normalizeFromZalo`; `SELF_ENTRY`: `normalizeSelfEntry`; gọi commit.
-- [ ] `apps/api/.../modules/accounts/ResidentPhoneCommitUseCase.java` (mới, `@Transactional`) -- `UPDATE` có điều kiện ở Design Notes; 0 dòng → đọc lại trong cùng giao dịch và trả đăng ký hiện tại; chỉ khi đọc lại vẫn thấy `registered_at` rỗng mới là lỗi nội bộ.
-- [ ] `apps/api/.../modules/accounts/ResidentPhoneController.java` (mới) -- `POST /api/v1/resident/phone`, `operationId = registerResidentPhone`, `@ApiResponses` 200/400/401/403/429/503; gọi `LoginRateLimiter` đầu hàm (D9).
-- [ ] `apps/api/.../core/error/{ApiErrorCode,ApiErrorMessages}.java` -- `ZALO_PHONE_TOKEN_INVALID` (400), câu "Phiên chia sẻ số điện thoại đã hết hạn. Chia sẻ lại để tiếp tục." (trùng `err.phone-expired`). App mobile không gọi route này nên không tăng phiên bản tối thiểu (AD-1 quy tắc 6).
+*Use case và route*
+- [x] `ResidentPhoneRequest` / `ResidentPhoneResponse` — `toString` không in giá trị nhạy cảm.
+- [x] `ResidentPhoneUseCase` — đúng thứ tự Always; D6; `normalizeFromZalo`. Chỉ nhánh `ZALO`.
+- [x] `ResidentPhoneCommitUseCase` — SQL Design Notes.
+- [x] `ResidentPhoneController` — rate limit sau khi đã có actor, trước use case; `@ApiResponses` 200/400/401/403/429/503.
+- [x] `ZALO_PHONE_TOKEN_INVALID`.
 
-*Hợp đồng [BLOCKED-1.8 vì `openapi.json` của 1.8 chưa vào develop]*
-- [ ] `contracts/openapi.json` -- sinh lại bằng `OpenApiContractIT`.
-- [ ] `packages/api-client/src/generated/**`, `apps/mobile/lib/api/generated/**` -- `pnpm generate:clients`.
+*Hợp đồng*
+- [x] Sinh lại `contracts/openapi.json`, `packages/api-client`, client Dart.
 
-*Mini App [BLOCKED-1.8]*
-- [ ] `apps/mini-app/src/zalo/phone.js` (mới) -- `bindGetPhoneNumber(fn)`, `requestPhoneToken()` trả `token` hoặc ném `PHONE_DENIED` (mọi lỗi SDK của `getPhoneNumber`) / `PHONE_TOKEN_EMPTY`; không log.
-- [ ] `apps/mini-app/src/zalo/bind-sdk.js` -- thêm `getPhoneNumber` vào import `zmp-sdk` duy nhất.
-- [ ] `apps/mini-app/src/registration/phone-format.js` (mới) -- cùng quy tắc D3, dùng `phone-format-cases.json`.
-- [ ] `apps/mini-app/src/registration/registration-flow.js` (mới, logic thuần) -- `submitZaloPhone()`: `requestPhoneToken()` → `requestZaloAccessToken()` → `registerResidentPhone`; `submitSelfEntryPhone(phone)`: kiểm sớm bằng `phone-format.js` rồi gọi API; `syncAfterRegistration()`: `getMe()`. Một cờ đang gửi: gọi lần hai khi lần một chưa xong trả lại cùng promise. Ánh xạ kết quả: `denied | expired | unavailable | field-error | rate-limited | network | registered-unsynced | done`. Thử lại sau lỗi luôn lấy token mới; thử lại ở `registered-unsynced` chỉ gọi `getMe()`.
-- [ ] `apps/mini-app/src/registration/RegistrationStep.jsx` (mới) -- màn 2a: `reg.2a.title`, `reg.2a.zalo-account`, `reg.2a.body`; `ZALO`: nút Chia sẻ số điện thoại qua Zalo → Thử lại / Chia sẻ lại theo bảng Phân vai nút; `SELF_ENTRY`: ô số (bàn phím số, lỗi dưới ô khi rời ô hoặc khi chạm nút), nút Tiếp tục; nút chính khóa và đổi nhãn `btn.sending` khi đang gửi; `inline-message` `role="alert"`; Quay lại về Trang chủ, không gửi gì.
-- [ ] `apps/mini-app/src/registration/SubmitPlaceholder.jsx` (mới) -- một dòng "Màn gửi phản ánh sẽ có ở Epic 2." và nút Về Trang chủ; không thêm gì khác (D7).
-- [ ] `apps/mini-app/src/main.jsx` -- nút "Gửi phản ánh" ở tab Trang chủ: `me` chưa tải → phụ đề `home.hero-connecting`, mở màn đích khi bootstrap xong; bootstrap lỗi → `message` + Thử lại; `me.registeredAt == null` → 2a; ngược lại → màn giữ chỗ. Mở 2a thì gọi `getConfig()` lấy `residentPhoneSource` (lỗi → `err.zalo` + Thử lại; giá trị lạ → coi như lỗi cấu hình, không đoán). Xong → cập nhật `sessionState.me` từ `getMe()` → màn giữ chỗ.
-- [ ] `apps/mini-app/src/registration/{registration-flow,phone-format}.test.mjs` (mới), `apps/mini-app/package.json` (`test:unit`).
-- [ ] `apps/mini-app/README.md` -- mục đăng ký: `residentPhoneSource`, cách thử `SELF_ENTRY` local, hai bản `phone-format-cases.json`.
+*Mini App*
+- [x] `src/zalo/phone.js` — `requestPhoneToken()` phân loại D12/Q12; không log token. Chỉ mã từ chối bảo thủ mới trả `denied`. Mã chưa xác định trả `sdk-error`.
+- [x] `src/zalo/bind-sdk.js` — bind `getPhoneNumber`.
+- [x] `src/registration/registration-flow.js` — `denied | sdk-unavailable | token-empty | sdk-error | network | expired | unavailable | rate-limited | registered-unsynced | done`.
+- [x] `src/registration/RegistrationStep.jsx` — 2a `ZALO`: câu Zalo + mục đích; nút chia sẻ; `err.phone-denied` chỉ khi `denied`; lỗi SDK chưa xác định / SDK chưa sẵn / token rỗng dùng thông báo chung; khóa nút khi đang gửi; luôn có Thử lại.
+- [x] `src/registration/submit-destination.js` (D7) — một hàm đích sau đăng ký và khi đã đăng ký bấm "Gửi phản ánh". Đợt này hàm đó đưa về tab Trang chủ hiện tại. Comment rõ Epic 2 sẽ đổi thân hàm sang màn gửi. Không tạo `SubmitPlaceholder.jsx`.
+- [x] `src/main.jsx` — nút "Gửi phản ánh" trên tab Trang chủ hiện có; `registeredAt == null` → 2a; đăng ký xong và đã đăng ký bấm nút → gọi D7. Không thêm router mới nếu state view trong `ShellHome` đủ. Không sửa nháp S8 / tab Giới thiệu ngoài việc gắn cổng đăng ký.
+- [x] Test unit + README.
 
-*Tài liệu (làm cùng lượt implement)*
-- [ ] `_bmad-output/planning-artifacts/ux-designs/ux-DATN-2026-11-22/EXPERIENCE.md` -- OQ8: ghi quyết định D5 (đổi token ở 2a, đăng ký hoàn tất ở 2a; 2b chỉ là đồng ý của Story 2.1); sửa câu "Tôi đồng ý … hoàn tất đăng ký" ở `consent-block` thành "hoàn tất bước đồng ý"; Copy Deck thêm `reg.2a.zalo-account` "Bạn đăng ký WRMS bằng tài khoản Zalo đang dùng, không cần mật khẩu.", nhãn ô "Số điện thoại", gợi ý "Ví dụ: 0912345678", `err.phone-format` "Số điện thoại không đúng dạng. Nhập 10 chữ số bắt đầu bằng 0, hoặc +84 kèm 9 chữ số.", `err.phone-required` "Nhập số điện thoại.", `reg.2a.sync-failed` "Đã lưu số điện thoại nhưng chưa cập nhật được trạng thái. Thử lại." — đều `[ASSUMPTION]` chờ duyệt.
-- [ ] `_bmad-output/implementation-artifacts/deferred-work.md` -- thêm O1–O4; ghi mục `maskInfo` đã xử lý cho code thật (danh sách cho phép `error` + `data.number`, không log thân Graph); spike giữ nguyên.
+*Tài liệu khi implement*
+- [x] EXPERIENCE.md OQ8 / D5; Copy Deck câu ZALO, gồm thông báo lỗi chung cho mã SDK chưa xác định. Không sửa nhánh `SELF_ENTRY` của UX (deferred).
+- [x] `deferred-work.md` O1–O5; ghi `SELF_ENTRY` là deferred của Story 1.9 (Q11); `maskInfo` xử lý cho code thật.
+
+**Execution — nhóm `SELF_ENTRY` (deferred, Q11). Giữ AC/PRD/Architecture. Không implement, không PASS, không xóa:**
+- [deferred] `PhoneNumbers.normalizeSelfEntry` + khoảng trắng; Mini App `phone-format.js` cùng bảng ca.
+- [deferred] Nhánh use case nhận `phone`, `phoneVerified = false`; gửi token → 400.
+- [deferred] UI 2a ô số + Tiếp tục; lỗi theo trường.
+- [deferred] `ResidentPhoneSelfEntryIT` và kiểm local/thiết bị `SELF_ENTRY`.
+- [deferred] Câu chữ ô số / `err.phone-format` / `err.phone-required`.
+- [deferred] Cho process khởi động khi `CFRMS_RESIDENT_PHONE_SOURCE=SELF_ENTRY` và phục vụ đúng dạng request đó.
 
 **Test plan:**
 
-| Yêu cầu | Test | Loại |
-| --- | --- | --- |
-| R1 | `registration-flow.test.mjs`: `registeredAt = null` → đích 2a; `registeredAt` có → màn giữ chỗ. Kiểm tay 2a: có câu Zalo + câu mục đích, chỉ nút Zalo hoặc một ô số | unit Mini App + kiểm tay |
-| R2 thành công | `ResidentPhoneZaloIT` (stub Graph): 200, DB ba cột, `phone = 0912345678`; stub nhận đủ `access_token`, `code`, `secret_key`; `/v2.0/me` gọi trước `/v2.0/me/info` | Testcontainers IT |
-| R2 gửi số → 400 | `ResidentPhoneZaloIT`: `{phone}`, `{phone, accessToken, phoneToken}` → 400 `fields[phone]`, Graph 0 lần | IT |
-| R3 | `registration-flow.test.mjs`: SDK ném lỗi → `denied`, không gọi API; Thử lại gọi SDK lần nữa | unit Mini App |
-| R4 | `ResidentPhoneSelfEntryIT` (`cfrms.deployment.resident-phone-source=SELF_ENTRY`): ca hợp lệ, sai dạng, trống, gửi token; Graph 0 lần; `PhoneNumbersTest` + `phone-format.test.mjs` chạy cùng `phone-format-cases.json` | IT + unit hai phía |
-| R5 | `ResidentPhoneZaloIT` bảng mã: token sai/hết hạn → 400 `ZALO_PHONE_TOKEN_INVALID`; timeout (`cfrms.http.read-timeout=400ms`), 500, 429, -1403, -203, mã lạ, thân hỏng, thiếu `number`, `number` khác dạng → 503; mỗi ca `registered_at IS NULL`. `ZaloGraphRestClientTest` thêm cùng bảng ở mức client. Mini App: `expired`/`unavailable`, Thử lại lấy token mới | IT + unit |
-| R6 | IT: sau POST, `GET /me` → `registeredAt` khác null, `role = RESIDENT`. Mini App: `done` → gọi `getMe` → lần bấm kế tiếp vào màn giữ chỗ | IT + unit |
-| R6 — GET /me lỗi sau POST | Mini App: POST 200, `getMe` lỗi → `registered-unsynced`; Thử lại gọi `getMe` lần nữa, **không** gọi `getPhoneNumber`/POST | unit Mini App |
-| R7 — 403 | `ResidentPhoneAccessIT`: bốn vai trò cán bộ → 403, DB không đổi, Graph 0 lần; không Bearer → 401 | IT |
-| R7 — không lộ số/token | (a) Unit: `toString()` của `ResidentPhoneRequest`, `ResidentPhoneResponse`, `ZaloPhoneResult.Verified` không chứa số/token thử. (b) IT với `OutputCaptureExtension`, bật `logging.level.org.springframework.web=DEBUG` và `logging.level.com.cfrms=DEBUG`, chạy các ca R2–R7: output không chứa số thử (cả dạng `0…`, `84…`, `+84…`), `phoneToken`, `accessToken` thử; thân lỗi 4xx/5xx không chứa chúng. (c) Mini App: spy `console.*` trong các test flow, không có số/token | unit + IT + unit Mini App |
-| D6 — token tài khoản khác | `ResidentPhoneZaloIT`: phiên của A, `/v2.0/me` trả `id` của B → 400 `ZALO_PHONE_TOKEN_INVALID`; dòng A và B không đổi; `/v2.0/me/info` 0 lần | IT |
-| 401 → đăng nhập lại → gửi lại | Mini App: chuỗi `fetch` giả [POST 401, `/auth/zalo` 200 (token mới), POST 200] → POST gửi đúng hai lần, lần hai mang Bearer mới, cùng body; không có lần ba. Backend phía sau được D6 bảo vệ (dòng trên) | unit Mini App |
-| D9 — vượt giới hạn | `ResidentPhoneSelfEntryIT`: đặt `login_rate_limit_per_minute = 2`, request thứ 3 → 429, request bị chặn không đổi DB; `ZALO`: request bị chặn không gọi Graph | IT |
-| D10 — đã đăng ký | IT: đăng ký xong, POST lại với số khác (`SELF_ENTRY`) hoặc token mới (`ZALO`) → 200 với đăng ký cũ, DB không đổi, Graph 0 lần; POST sai dạng → 400 | IT |
-| D10 — đồng thời | IT: hai luồng POST cùng tài khoản qua `CountDownLatch` (mẫu `ZaloLoginIT`) → cả hai 200, cùng `phone` và `registeredAt` trong response, DB đúng một giá trị, không 500 | IT |
-| D11 — bấm liên tục | Mini App: gọi `submitZaloPhone()` hai lần liền → `getPhoneNumber` 1 lần, POST 1 lần; nút khóa khi đang gửi (kiểm tay) | unit + kiểm tay |
-| Cấu hình | Unit: không đặt / rỗng / `self_entry` / `SMS` theo bảng hành vi biến môi trường (lỗi bind khi khởi động); IT `/config`: `RESIDENT` thấy `residentPhoneSource`, vai trò khác không có trường | unit + IT |
-| Hợp đồng, kiến trúc | `OpenApiContractIT`, `RoutePrefixAuditIT`, `ArchitectureTest`, `pnpm check:clients`, `check:zmp-imports` | sẵn có |
+| Yêu cầu | Test | Loại | Trạng thái |
+| --- | --- | --- | --- |
+| R1 | Unit: chưa đăng ký → 2a. Kiểm tay: câu Zalo + mục đích, không mật khẩu/SMS | unit + kiểm tay | unit PASS; kiểm trình duyệt 2a xong; thiết bị Zalo chờ |
+| R2 | `ResidentPhoneZaloIT`: 200, DB, stub `/v2.0/me` rồi `/v2.0/me/info`; gửi `phone` → 400, Graph 0 | IT | PASS (IT + local `{phone}` → 400) |
+| R3 | SDK fail mã bảo thủ → `denied`, không gọi API, hiện `err.phone-denied`, Thử lại gọi SDK lại | unit Mini App | unit PASS; mã SDK thiết bị chờ |
+| D12 / Q12 | Tách test: chưa bind SDK → `sdk-unavailable`; resolve không `token` / `{number:""}` → `token-empty`; fail mã lạ → `sdk-error` + thông báo chung + Thử lại; **không** hiện `err.phone-denied` | unit Mini App | unit PASS; trình duyệt ngoài Zalo hiện lỗi chung + Thử lại |
+| R4 | `ResidentPhoneSelfEntryIT`, UI tự nhập, 400 theo trường | IT + unit | **deferred** — không chạy, không PASS |
+| R5 | IT bảng mã Graph; Mini App `expired`/`unavailable`; Thử lại lấy token mới | IT + unit | PASS automated; Graph/thiết bị thật chờ |
+| R6 | `GET /me` sau POST; thoát 2a qua D7 về Trang chủ; lần bấm "Gửi phản ánh" sau không vào 2a và cũng qua D7 về Trang chủ | IT + unit | PASS automated; thiết bị chờ |
+| R6 GET /me lỗi | `registered-unsynced`; Thử lại chỉ `getMe` | unit | PASS |
+| D7 | Một hàm đích được gọi từ cả thoát 2a và nút đã đăng ký; không có `SubmitPlaceholder` | unit | PASS |
+| R7 | 403 bốn vai trò; 401 không Bearer; output/log/`toString`/console không chứa số/token thử | IT + unit | PASS |
+| D6 | Token tài khoản khác → 400, `/v2.0/me/info` 0 | IT | PASS |
+| 401 retry | POST hai lần, Bearer mới, cùng body | unit Mini App | PASS |
+| D9 | Hạn mức 2, request 3 → 429, Graph 0; ca `ZALO` | IT | PASS |
+| D10 | POST lại sau khi đã đăng ký → 200 dữ liệu cũ, Graph 0 | IT | PASS |
+| D10 đồng thời | Hai luồng, cả hai 200, một `registered_at` | IT | PASS |
+| D11 | Hai lần gọi `submitZaloPhone` → một `getPhoneNumber`, một POST | unit | PASS |
+| Cấu hình | blank → `ZALO`; `SELF_ENTRY` không lên process; giá trị lạ không lên; `/config` chỉ `RESIDENT` và trả `ZALO` | unit + IT | PASS; bật `SELF_ENTRY` **deferred** |
+| Hợp đồng | `OpenApiContractIT`, route prefix, architecture, `check:clients`, `check:zmp-imports` | sẵn có | PASS |
 
-**Acceptance Criteria (hệ thống, ngoài I/O Matrix):**
-- Given bản build Mini App, when chạy `check:zmp-imports`, then `getPhoneNumber` chỉ được import trong `src/zalo/bind-sdk.js`.
-- Given backend không đặt `CFRMS_RESIDENT_PHONE_SOURCE`, when `RESIDENT` gọi `GET /config`, then `residentPhoneSource = "ZALO"`.
-- Given toàn bộ test 1.9 đã chạy, when tìm số và token thử trong output backend và console test Mini App, then không thấy.
+**Acceptance Criteria hệ thống:**
+- `getPhoneNumber` chỉ import trong `src/zalo/bind-sdk.js`.
+- Không đặt biến nguồn số → `GET /config` của `RESIDENT` trả `ZALO`.
+- Sau test 1.9, không thấy số/token thử trong output.
+- AC `SELF_ENTRY` trên `epics.md` giữ nguyên; kết quả đợt này: **deferred**, không PASS.
 
-## Đối chiếu lại sau khi 1.8 merge (bắt buộc trước task BLOCKED-1.8)
+**Mapping AC `epics.md` → phạm vi đợt này:**
 
-- `git diff 2386cc7 origin/develop -- apps/api apps/mini-app contracts`; đọc lại **toàn bộ** Code Map mục "Do Story 1.8 cung cấp" và bảng đối chiếu Spike 0.2.
-- Tên, kiểu, ràng buộc của `phone`, `phone_verified`, `registered_at`; 1.8 có thêm CHECK/unique nào không (nếu có CHECK tương đương O1 thì gỡ O1).
-- `UserEntity` có thêm hàm ghi không (nếu có, cân nhắc dùng, vẫn giữ điều kiện `registered_at IS NULL`).
-- `ZaloGraphClient`, `ZaloIdentityResult`, bảng mã lỗi; `ZALO_UNAVAILABLE` còn 503; `LoginRateLimiter` còn chữ ký `consumeOrThrow(String)`.
-- `MeResponse.registeredAt` còn nullable-bắt buộc.
-- Mini App: `bind-sdk.js`, `requestZaloAccessToken`, cơ chế 401 của `authenticatedShellFetch`, `sessionState` trong `main.jsx`/`bootstrap.js`; phần vỏ 0.13 đã thêm Trang chủ/nút hero chưa.
-- Rebase nhánh 1.9 lên `develop` mới; chạy lại `OpenApiContractIT`, `pnpm generate:clients` (không gộp tay `openapi.json`).
-- Ghi khác biệt vào Implementation Notes và sửa Code Map trước khi code.
+| AC (Given / When) | Kết quả đợt này |
+| --- | --- |
+| Chưa đăng ký, bấm Gửi phản ánh lần đầu | Implement R1 trên vỏ hiện tại |
+| `ZALO`, đồng ý cho số | Implement R2 |
+| `ZALO`, từ chối cho số | Implement R3 + D12/Q12 |
+| `SELF_ENTRY`, tự nhập số | **deferred** (R4) |
+| Token hết hạn hoặc Graph lỗi | Implement R5 |
+| Đăng ký vừa hoàn tất; lần sau bấm Gửi phản ánh | Implement R6; đích tạm thời Trang chủ qua D7 (Q10). "Tiếp tục gửi" đầy đủ thuộc Epic 2 |
+| Không phải `RESIDENT` | Implement R7 |
 
 ## Implementation Notes
 
+Ngày 31/12/2026. Phạm vi implement: `ZALO`. `SELF_ENTRY` giữ deferred, không PASS. Spec chuyển `in-review`; Story 1.9 chưa `done` vì còn AC deferred và nghiệm thu thiết bị Zalo.
+
+**Đã làm**
+- Backend: `POST /api/v1/resident/phone`, Graph `/v2.0/me` rồi `/v2.0/me/info`, D6, chuẩn hóa `0XXXXXXXXX`, ghi một lần khi `registered_at IS NULL`, rate limit `resident-phone:{userId}`, `ZALO_PHONE_TOKEN_INVALID` (400) / `ZALO_UNAVAILABLE` (503).
+- Cấu hình: `CFRMS_RESIDENT_PHONE_SOURCE` mặc định `ZALO`; `SELF_ENTRY` làm process không khởi động; `GET /config.residentPhoneSource` chỉ cho `RESIDENT`.
+- Mini App: nút Gửi phản ánh, bước 2a ZALO, phân loại SDK bảo thủ, D7 về Trang chủ. `getPhoneNumber` chỉ import trong `src/zalo/bind-sdk.js`.
+- Hợp đồng: OpenAPI + client TS/Dart đã sinh lại; `pnpm check:clients` khớp.
+- Mini App đọc `import.meta.env` (không còn `(import.meta).env`) để Vite nạp `VITE_*` khi chạy local.
+
+**Kết quả automated / local (không ghi số điện thoại, token, hay thân Graph)**
+- `apps/api`: `.\mvnw.cmd -B verify` với JDK 25 — BUILD SUCCESS. Surefire unit của lần verify: 191/191. Failsafe 260/260. `ResidentPhoneZaloIT` 9/9. `ConfigEndpointAndSourceUrlIT` 6/6. `OpenApiContractIT` 1/1. `PhoneNumbersTest` 2/2. `ResidentPhoneSourceTest` 2/2. `ZaloGraphRestClientTest` 5/5. `ArchitectureTest` 16/16.
+- `pnpm check:clients` — OK (chạy lại sau verify, khớp Orval và Dart).
+- `pnpm check:mini-app` — lint, typecheck, zmp-imports (35 file), 48/48 unit, build:check, size 0.38 MB. Chạy lại sau khi sửa `import.meta.env` và `vite-env.d.ts`.
+- Local API tạm cổng 18080 (không rebuild Compose 8080): gửi `{phone}` → 400 `VALIDATION_FAILED`; token giả → 503 `ZALO_UNAVAILABLE` vì máy local chưa có App Secret; `GET /me` vẫn chưa đăng ký; không Bearer → 401; `/config` RESIDENT trả `ZALO`. Log local không chứa giá trị thăm dò.
+- Log/output IT không chứa số/token thử của `ResidentPhoneZaloIT`.
+- Trình duyệt Vite + phiên thử: chưa đăng ký thấy nút Gửi phản ánh; mở 2a với câu Zalo, không mật khẩu/SMS; ngoài Zalo bấm chia sẻ → thông báo chung + Thử lại, không dùng `err.phone-denied`; tab Giới thiệu vẫn tải được.
+- Lần chạy API local đã áp dụng migration còn thiếu trên DB Compose local (`202612292310`). Image API Compose cổng 8080 vẫn là bản cũ, chưa có route 1.9.
+
+**SDK / Graph**
+- Chưa có mã `code`/`message` nguyên văn từ thiết bị Zalo thật. Danh sách từ chối vẫn là `-201`, `-202`, `-2002`.
+- Chưa ghi mã Graph thật từ `/v2.0/me/info` trên môi trường có App Secret.
+
+**Kết quả AC đợt này**
+
+| AC | Kết quả |
+| --- | --- |
+| Chưa đăng ký, bấm Gửi phản ánh lần đầu | Implement + unit + kiểm trình duyệt 2a. Nghiệm thu Zalo thật: chờ |
+| `ZALO`, đồng ý cho số | IT PASS. Thiết bị thật / Graph thật: chờ |
+| `ZALO`, từ chối cho số | Unit D12/Q12 PASS. Mã SDK thật: chờ thiết bị |
+| `SELF_ENTRY`, tự nhập số | **deferred** — không implement, không PASS |
+| Token hết hạn hoặc Graph lỗi | IT + unit PASS. Thiết bị: chờ |
+| Đăng ký vừa hoàn tất; lần sau bấm Gửi phản ánh | IT + unit D7 PASS. Đích tạm Trang chủ. Thiết bị: chờ |
+| Không phải `RESIDENT` | IT 403/401 PASS |
+
+**Chưa nghiệm thu / rủi ro**
+- Quyền `getPhoneNumber` cho Người dân thật (M14); `demo` dùng tài khoản Developer.
+- Câu chữ `[ASSUMPTION]` chờ duyệt.
+- Image Compose local cổng 8080 chưa chứa code 1.9; cần rebuild khi người vận hành muốn kiểm Mini App với stack Compose. Agent không deploy.
+- Không commit, không push.
+
 ## Spec Change Log
 
-- 19/12/2026 — Review lần 1 của người dùng. Sửa: chốt Q1–Q9 (Intent, Phân loại yêu cầu); đổi D10 từ "ghi đè số, giữ `registeredAt`" sang "chỉ đăng ký lần đầu, không ghi đè"; bỏ migration CHECK (chuyển O1); bỏ lớp property riêng, dùng `DeploymentConfigProperties`; thêm ca GET /me lỗi sau POST, chặn bấm liên tục, an toàn khi 401 rồi gửi lại, kiểm `toString`/log DEBUG/console, hành vi biến môi trường, bảng đối chiếu Spike 0.2; sửa tham chiếu AD (bỏ AD-25 quy tắc 4 — quy tắc này nói về giao dịch có khóa Nhóm; việc gọi Graph ngoài giao dịch là theo mẫu của 1.8). Tránh: 1.9 lấn sang đổi số của Story 1.10. KEEP: I/O Matrix theo nguồn số, bảng mã lỗi Graph, ánh xạ test theo AC.
+- 19/12/2026 — Review lần 1: chốt Q1–Q9; chỉ đăng ký lần đầu; bỏ CHECK; dùng `DeploymentConfigProperties`.
+- 31/12/2026 — Đối chiếu nhánh sau merge `develop`. Baseline `293255b`. Gỡ BLOCKED-1.8. Migration thực tế `V202612292310`. Tách `SELF_ENTRY` thành nhóm điều kiện (Q11). Bỏ màn giữ chỗ; đích sau 2a là Q10. Phân loại lỗi `getPhoneNumber` (D12, Q12). Chuẩn hóa số chuyển hẳn sang `modules/accounts`. Ghi thứ tự JSON → rate limit → dạng request → Graph. Cập nhật AD-16/AD-22 sau 29/12 (không đổi phạm vi 1.9). KEEP: D1–D6, D8–D11, D10 không ghi đè, bảng đối chiếu spike.
+- 31/12/2026 — Chốt Q10/Q11/Q12. D7: điểm điều hướng tách riêng, tạm thời về Trang chủ; không màn giữ chỗ. `SELF_ENTRY` deferred: giữ PRD/Architecture/AC; task và AC đánh dấu deferred, không PASS, không xóa; process không khởi động nếu cấu hình `SELF_ENTRY`. Q12: nhận diện bảo thủ; lỗi chưa xác định dùng thông báo chung + Thử lại; xác minh mã trên thiết bị thật.
+- 31/12/2026 — Implement phạm vi `ZALO`. Ghi Implementation Notes, kết quả test và AC. Spec `in-review`. Không đánh dấu Story `done`. `SELF_ENTRY` vẫn deferred.
 
 ## Review Triage Log
 
 ## Design Notes
 
-**Kiểm dạng ở use case, không ở Bean Validation:** cùng trường `phone` hợp lệ ở `SELF_ENTRY` nhưng bị cấm ở `ZALO`, nên use case dựng `List<ApiErrorField>` và ném `BusinessException(VALIDATION_FAILED, …, fields)` như `ChangePasswordUseCase`.
+**Kiểm dạng ở use case:** nhánh `ZALO` cấm `phone` và ném `BusinessException(VALIDATION_FAILED, …, fields)`. Nhánh nhận `phone` thuộc `SELF_ENTRY` deferred; đợt này không thêm nhánh đó.
 
-**Ghi một lần, không ghi đè:**
+**Ghi một lần:**
 
 ```sql
 UPDATE "user"
    SET phone = :phone, phone_verified = :verified, registered_at = :now
  WHERE id = :id AND role = 'RESIDENT' AND registered_at IS NULL
 RETURNING phone, phone_verified, registered_at;
--- 0 dòng: SELECT phone, phone_verified, registered_at FROM "user" WHERE id = :id
---   registered_at có → trả như kết quả thường (request đồng thời hoặc đã đăng ký)
---   registered_at rỗng → lỗi nội bộ (không xảy ra khi phiên còn hiệu lực)
+-- 0 dòng: đọc lại; registered_at có → 200 đăng ký hiện tại
 ```
 
-Với hai request đồng thời, PostgreSQL khóa dòng ở `UPDATE` thứ nhất; `UPDATE` thứ hai chờ, rồi đánh giá lại điều kiện `registered_at IS NULL` trên dòng mới và không ghi. Không cần `SELECT … FOR UPDATE` riêng.
+**Rate limit so với validation:** `@RequestBody` chạy trước method controller, nên JSON hỏng không bị 429. Mọi request vào được controller đều bị rate limit trước khi gọi Graph. Đủ cho AD-22 với route này.
 
-**Story 1.10 sau này:** đổi số sẽ là một nhánh khác của route này hoặc một lệnh riêng; khi đó Story 1.10 sửa D10, không phải 1.9.
+**Điểm điều hướng D7:** `main.jsx` không tự `setTab("home")` rải rác sau 2a hoặc trên nút đã đăng ký. Cả hai lối gọi `submit-destination.js`. Epic 2 chỉ sửa file đó.
 
-**Rủi ro còn lại:**
-- Quyền `getPhoneNumber` cho Người dân thật chưa được Zalo duyệt (M14): `ZALO` chỉ chạy với tài khoản có vai trò trên Mini App; `pilot` cần `SELF_ENTRY` tới khi được duyệt.
-- Các mã lỗi Graph đánh dấu "Chưa kiểm" ở bảng đối chiếu Spike 0.2 có thể khác thực tế; ca không biết rơi vào `ZALO_UNAVAILABLE` (Thử lại), không làm hỏng dữ liệu.
-- Bấm Gửi phản ánh khi mất mạng mà `me` chưa tải: 1.9 chỉ báo lỗi + Thử lại (O3).
+**Lỗi SDK chưa xác định (Q12):** copy chung kiểu "Không lấy được số điện thoại lúc này." `[ASSUMPTION]` chờ duyệt, kèm Thử lại. Không dùng `err.phone-denied` trừ khi `denied`.
+
+**Rủi ro:**
+- Quyền `getPhoneNumber` cho Người dân thật chưa duyệt (M14); `demo` dùng tài khoản Developer.
+- Mã Graph và mã SDK từ chối đánh dấu chưa kiểm; danh sách bảo thủ có thể bỏ sót mã từ chối thật, khi đó Mini App hiện lỗi chung và vẫn cho thử lại.
+- `sprint-status.yaml` 1.8 vẫn `review` dù code đã merge — không chặn 1.9.
+- `SELF_ENTRY` còn trên tài liệu quy hoạch; môi trường không được đặt nguồn đó cho đến khi nhóm deferred được mở lại.
 
 ## Verification
 
 **Commands:**
-- `cd apps/api; .\mvnw.cmd -B verify` -- expected: mọi test qua, gồm `ResidentPhone*IT`, `PhoneNumbersTest`, `ZaloGraphRestClientTest`, `OpenApiContractIT`, `RoutePrefixAuditIT`, `ArchitectureTest`; `contracts/openapi.json` không đổi ở lần chạy thứ hai.
-- `pnpm check:clients` -- expected: client TS và Dart khớp `contracts/openapi.json`.
-- `pnpm check:mini-app` -- expected: lint, typecheck, `check:zmp-imports`, unit (gồm `registration-flow`, `phone-format`), `build:check`, size đều qua.
-- Local `SELF_ENTRY`: đặt `CFRMS_RESIDENT_PHONE_SOURCE=SELF_ENTRY` trong `deploy/.env`, `docker compose --env-file deploy/.env -f deploy/compose.local.yaml up -d --build`; lấy phiên `RESIDENT` qua `/auth/dev-session`; `curl.exe -X POST http://localhost:8080/api/v1/resident/phone -H "Authorization: Bearer <t>" -H "X-Client: mini_app" -H "Content-Type: application/json" -d "{\"phone\":\"0912 345 678\"}"` -- expected: 200 `phone=0912345678`, `phoneVerified=false`; gửi lại với `0987654321` -- expected: 200 vẫn `0912345678`; `GET /api/v1/me` có `registeredAt`; `docker compose … logs api` không có `0912345678`, `912345678`, `0987654321`.
-- Local `ZALO` (mặc định), tài khoản mới: `-d "{\"phone\":\"0912345678\"}"` -- expected: 400 `fields[phone]`; `-d "{\"accessToken\":\"x\",\"phoneToken\":\"y\"}"` -- expected: 400 `ZALO_PHONE_TOKEN_INVALID` hoặc 503 `ZALO_UNAVAILABLE`; `GET /me` vẫn `registeredAt = null`.
-- Đặt `CFRMS_RESIDENT_PHONE_SOURCE=SMS` rồi khởi động -- expected: api không lên, log nêu khóa `cfrms.deployment.resident-phone-source`.
+- `cd apps/api; .\mvnw.cmd -B verify` — gồm `ResidentPhoneZaloIT`, `PhoneNumbersTest`, `ZaloGraphRestClientTest`, hợp đồng, route, architecture.
+- `pnpm check:clients`
+- `pnpm check:mini-app` — gồm unit `registration-flow` và `submit-destination`.
+- Local `ZALO`: gửi `{phone}` → 400; token giả → 400 hoặc 503; `GET /me` vẫn chưa đăng ký; log không có số thử.
+- `SELF_ENTRY` local/IT: **không chạy** đợt này (deferred).
 
-**Manual checks (thiết bị Zalo thật; người vận hành tự deploy bản Development, agent không deploy):**
-- Tài khoản Developer/Tester, `ZALO`, tài khoản WRMS mới: Trang chủ → Gửi phản ánh → 2a có câu xác nhận tài khoản Zalo và câu mục đích, chỉ nút Chia sẻ số điện thoại qua Zalo.
-- Chạm nút → Từ chối → ở lại 2a, `err.phone-denied`, Thử lại; `GET /me` vẫn `registeredAt = null`.
-- Thử lại → Cho phép → màn giữ chỗ; DB `phone_verified = true`, `registered_at` có, số khớp số Zalo dạng `0…`; log backend không có số. Ghi lại dạng `number` thật (có `84` hay không) vào Implementation Notes — chỉ ghi 3 số cuối.
-- Chạm nút chính nhiều lần liên tục → chỉ một hộp quyền, một request.
-- Đóng, mở lại Mini App → Gửi phản ánh → vào thẳng màn giữ chỗ.
-- Token hết hạn: chờ > 2 phút giữa lúc có token và lúc gửi (bản debug trên máy thử) → `err.phone-expired` + Chia sẻ lại; ghi mã lỗi Graph quan sát được (O4).
-- Mất mạng khi chạm Chia sẻ → lỗi + Thử lại, không treo.
-- Backend `SELF_ENTRY`: 2a là ô số + Tiếp tục; `912345678` → lỗi dưới ô; `0912 345 678` → màn giữ chỗ; DB `phone_verified = false`.
-- iOS và Android nếu có (S5 mới kiểm iOS).
+**Manual checks (thiết bị Zalo, người vận hành deploy; agent không deploy):**
+- Developer, `ZALO`, tài khoản mới: Gửi phản ánh → 2a.
+- Từ chối hộp quyền → ở lại 2a; ghi **nguyên văn** `code`/`message` SDK vào Implementation Notes; chỉ khi khớp danh sách bảo thủ hoặc mã đã ghi nhận mới hiện `err.phone-denied`. Mã khác → thông báo chung + Thử lại.
+- Tắt mạng hoặc gọi ngoài Zalo (nếu tái hiện được) → không hiện `err.phone-denied`.
+- Cho phép → thoát 2a qua D7 về Trang chủ; DB `phone_verified = true`; log không có số; ghi 3 số cuối để xác nhận tiền tố Graph.
+- Bấm liên tục → một hộp quyền, một POST.
+- Mở lại app, đã đăng ký: Gửi phản ánh không mở 2a; về/ở Trang chủ qua D7.
+- Token hết hạn / Graph lỗi → thử lại được.
+- iOS và Android nếu có.
+
+## Điều kiện implementation (31/12/2026, sau khi chốt Q10–Q12)
+
+**Phạm vi `ZALO` đủ điều kiện bắt đầu implementation** trên nhánh `feat/1-9-resident-phone-registration` tại baseline `293255b`, sau khi người dùng xác nhận bắt đầu code.
+
+- Dependency code Story 1.8 đã có trên nhánh.
+- Q10, Q11, Q12 đã chốt; không còn câu hỏi mở chặn phạm vi `ZALO`.
+- `SELF_ENTRY` deferred: không nằm trong đợt implement này; không chặn `ZALO`.
+- Việc còn lại ngoài code: duyệt câu chữ `[ASSUMPTION]`; quyền `getPhoneNumber` cho Người dân thật (M14); xác minh mã SDK/Graph trên thiết bị khi có bản deploy. Các mục này không chặn bắt đầu code `ZALO` với tài khoản Developer.
+- Spec giữ `draft` cho đến khi người dùng xác nhận bắt đầu implementation. Implementation `ZALO` đã chạy ngày 31/12/2026; chờ review. Chưa commit, chưa push, chưa deploy.

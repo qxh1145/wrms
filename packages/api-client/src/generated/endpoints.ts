@@ -40,6 +40,8 @@ import type {
   PageResultAdminUserResponse,
   PageResultOfficerAccountEventResponse,
   ResidentCategoriesResponse,
+  ResidentPhoneRequest,
+  ResidentPhoneResponse,
   UploadBody,
   UploadParams,
   UploadResponse,
@@ -3950,6 +3952,124 @@ export const getCategories = async ( options?: Parameters<typeof customInstance>
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type registerResidentPhoneResponse200 = {
+  data: ResidentPhoneResponse
+  status: 200
+}
+
+export type registerResidentPhoneResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type registerResidentPhoneResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type registerResidentPhoneResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type registerResidentPhoneResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type registerResidentPhoneResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type registerResidentPhoneResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type registerResidentPhoneResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type registerResidentPhoneResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type registerResidentPhoneResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type registerResidentPhoneResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type registerResidentPhoneResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type registerResidentPhoneResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type registerResidentPhoneResponse503 = {
+  data: ApiError
+  status: 503
+}
+
+export type registerResidentPhoneResponseSuccess = (registerResidentPhoneResponse200) & {
+  headers: Headers;
+};
+export type registerResidentPhoneResponseError = (registerResidentPhoneResponse400 | registerResidentPhoneResponse401 | registerResidentPhoneResponse403 | registerResidentPhoneResponse404 | registerResidentPhoneResponse405 | registerResidentPhoneResponse406 | registerResidentPhoneResponse409 | registerResidentPhoneResponse413 | registerResidentPhoneResponse415 | registerResidentPhoneResponse426 | registerResidentPhoneResponse429 | registerResidentPhoneResponse500 | registerResidentPhoneResponse503) & {
+  headers: Headers;
+};
+
+export type registerResidentPhoneResponse = (registerResidentPhoneResponseSuccess | registerResidentPhoneResponseError)
+
+export const getRegisterResidentPhoneUrl = () => {
+
+
+
+
+  return `/api/v1/resident/phone`
+}
+
+/**
+ * Completes first-time resident registration with a Zalo phone token. Does not overwrite an existing registration.
+ * @summary Register resident phone
+ */
+export const registerResidentPhone = async (residentPhoneRequest: ResidentPhoneRequest, options?: Parameters<typeof customInstance>[1]): Promise<registerResidentPhoneResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<registerResidentPhoneResponse>(getRegisterResidentPhoneUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(residentPhoneRequest)
   }
 );}
 

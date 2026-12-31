@@ -22,10 +22,11 @@ pnpm --filter @cfrms/mini-app test:local-http
 ```
 
 - Scripts local only: `build` = `vite build`; không có hook upload/deploy.
-- `test:unit` — hàng đợi retry, bản nháp S8 (chữ/vị trí/`uploadId`, không filePath/base64), lớp HTTP và đăng nhập ngầm Zalo Story 1.8 (fetch giả lập).
+- `test:unit` — hàng đợi retry, bản nháp S8 (chữ/vị trí/`uploadId`, không filePath/base64), lớp HTTP, đăng nhập ngầm Zalo Story 1.8 và đăng ký số điện thoại ZALO Story 1.9 (fetch giả lập).
 - `test:local-http` — RESIDENT session, Giới thiệu `/config`, `uploadImage` (kể cả gửi lại cùng `Idempotency-Key`) trên `localhost:8080`.
 - S8: nháp khôi phục chữ và vị trí; ảnh chỉ giữ `uploadId` hoặc yêu cầu chọn lại.
 - Mở liên kết mã nguồn dùng `openOutApp` trong `src/zalo`; SDK thật chờ kiểm trên Zalo.
+- Story 1.9: nút "Gửi phản ánh" trên Trang chủ; chưa đăng ký mở bước 2a ZALO (`getPhoneNumber` chỉ bind trong `src/zalo`). Đăng ký xong và lần sau đã đăng ký đi `resolveSubmitDestination()` — hiện về Trang chủ, Epic 2 sẽ đổi hàm đó. `SELF_ENTRY` chưa làm.
 - `start` cần `zmp-cli` 4 trên PATH.
 - CI: `.github/workflows/mini-app-ci.yml` (không deploy).
 

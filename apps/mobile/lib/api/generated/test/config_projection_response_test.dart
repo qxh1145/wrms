@@ -62,6 +62,11 @@ void main() {
       // TODO
     });
 
+    // String residentPhoneSource
+    test('to test the property `residentPhoneSource`', () async {
+      // TODO
+    });
+
     // int retentionYears
     test('to test the property `retentionYears`', () async {
       // TODO

@@ -39,3 +39,12 @@
 - source_spec: `_bmad-output/planning-artifacts/epics.md` (Story 1.3 — `SCRUM-31`)
   summary: Khóa đăng nhập tạm 15 phút (`429 LOGIN_LOCKED`) sau 5 lần sai mật khẩu có thể cho phép phân biệt username tồn tại đã bị khóa với username không tồn tại (`401 UNAUTHENTICATED`).
   evidence: Chấp nhận đánh đổi theo đúng AC 3 của Story 1.3 (bắt buộc báo rõ tài khoản tạm khóa 15 phút sau 5 lần sai mật khẩu). Đã cân bằng thời gian xử lý bằng `verifyDummyPassword` (Argon2id giả) ở nhánh đang bị khóa và giới hạn tần suất theo IP (`/64` cho IPv6) qua `LoginRateLimiter`. Nếu về sau yêu cầu bảo mật đổi sang không lộ trạng thái khóa, hợp nhất phản hồi khóa về `401` cùng thông báo chung.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-9-dang-ky-tai-khoan-bang-so-dien-thoai.md`
+  summary: SELF_ENTRY của Story 1.9 vẫn deferred: giữ AC/PRD/Architecture, chưa implement UI tự nhập, chuẩn hóa số tự nhập, hay cho process chạy khi `CFRMS_RESIDENT_PHONE_SOURCE=SELF_ENTRY`.
+  evidence: Q11 ngày 31/12/2026. Đợt này chỉ ZALO; cấu hình SELF_ENTRY làm startup fail.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-9-dang-ky-tai-khoan-bang-so-dien-thoai.md`
+  summary: O1 CHECK `registered_at` kéo theo `phone`; O2 đổi tên LoginRateLimiter; O3 cờ đã đăng ký offline (Story 2.8); O4 ghi mã Graph thật vào KET-QUA.md sau kiểm thiết bị; O5 đưa rate limit lên trước bước đọc JSON.
+  evidence: Các mục tùy chọn trong spec 1.9, không cần cho AC đợt ZALO.
+- source_spec: `_bmad-output/implementation-artifacts/spec-0-2-kiem-chung-anh-sdt-vi-tri-exif.md`
+  summary: `maskInfo` của spike vẫn chỉ dùng cho spike; code thật Story 1.9 không log số điện thoại, token hay thân Graph.
+  evidence: Spec 1.9 yêu cầu xử lý maskInfo cho code thật — production Graph client chỉ log mã/trạng thái. Spike 0.2 không sửa.
