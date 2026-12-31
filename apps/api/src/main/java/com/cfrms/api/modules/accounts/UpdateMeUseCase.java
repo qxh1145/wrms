@@ -62,6 +62,9 @@ public class UpdateMeUseCase {
 		Objects.requireNonNull(actor, "actor");
 		UserEntity user = userRepository.findByIdForUpdate(actor.userId())
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED));
+		if (user.getLockedAt() != null) {
+			throw new BusinessException(ApiErrorCode.UNAUTHENTICATED, ApiErrorMessages.UNAUTHENTICATED);
+		}
 
 		List<ApiErrorField> errors = new ArrayList<>();
 		String fullName = AdminUserSupport.validateFullName(request.getFullName(), errors);

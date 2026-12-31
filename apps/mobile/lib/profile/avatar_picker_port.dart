@@ -18,11 +18,19 @@ class ImagePickerAvatarPort implements AvatarPickerPort {
   ImagePickerAvatarPort({ImagePicker? picker})
       : _picker = picker ?? ImagePicker();
 
+  static const double maxAvatarDimension = 1024;
+  static const int avatarImageQuality = 85;
+
   final ImagePicker _picker;
 
   @override
   Future<PickedAvatarFile?> pickFromGallery() async {
-    final file = await _picker.pickImage(source: ImageSource.gallery);
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: maxAvatarDimension,
+      maxHeight: maxAvatarDimension,
+      imageQuality: avatarImageQuality,
+    );
     if (file == null) {
       return null;
     }
@@ -31,7 +39,12 @@ class ImagePickerAvatarPort implements AvatarPickerPort {
 
   @override
   Future<PickedAvatarFile?> takePhoto() async {
-    final file = await _picker.pickImage(source: ImageSource.camera);
+    final file = await _picker.pickImage(
+      source: ImageSource.camera,
+      maxWidth: maxAvatarDimension,
+      maxHeight: maxAvatarDimension,
+      imageQuality: avatarImageQuality,
+    );
     if (file == null) {
       return null;
     }

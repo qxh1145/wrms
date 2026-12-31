@@ -798,8 +798,11 @@ void main() {
 
     final updateFailure = await session.updateProfile(
       fullName: 'Nguyễn Văn Mới',
+      includeYearOfBirth: true,
       yearOfBirth: 1991,
+      includePhone: true,
       phone: null,
+      includeEmail: true,
       email: 'moi@hoaxuan.gov.vn',
     );
     expect(updateFailure, isNull);
@@ -930,6 +933,120 @@ void main() {
     expect(await pendingRefresh, isNull);
     expect(session.me, isNull);
     expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  test('updateProfile omits unedited optional fields and sends explicit nulls when included',
+      () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final sentPayloads = <Object?>[];
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (options) {
+        sentPayloads.add(options.data);
+        return _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Tên Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': 1990,
+          'phone': '0909999999',
+          'email': 'a@hoaxuan.gov.vn',
+          'avatarUrl': null,
+          'registeredAt': null,
+        }, 200);
+      },
+      (options) {
+        sentPayloads.add(options.data);
+        return _json({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Tên Mới',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': 1990,
+          'phone': null,
+          'email': 'a@hoaxuan.gov.vn',
+          'avatarUrl': null,
+          'registeredAt': null,
+        }, 200);
+      },
+    ]);
+    final session = _buildSession(store: store, dio: dio)
+      ..debugMarkAuthenticated();
+
+    expect(await session.updateProfile(fullName: 'Tên Mới'), isNull);
+    expect(sentPayloads[0], {'fullName': 'Tên Mới'});
+
+    expect(
+      await session.updateProfile(
+        fullName: 'Tên Mới',
+        includePhone: true,
+        phone: null,
+      ),
+      isNull,
+    );
+    expect(sentPayloads[1], {'fullName': 'Tên Mới', 'phone': null});
+  });
+
+  test('updateProfile, uploadAvatar, and deleteAvatar return sessionEnded on 401',
+      () async {
+    final tempFile = javaTempMockFile();
+    addTearDown(() {
+      if (tempFile.existsSync()) {
+        try {
+          tempFile.deleteSync();
+        } on PathAccessException {
+          // Best-effort cleanup on Windows if Dio leaves stream closing.
+        }
+      }
+    });
+
+    for (final action in ['patch', 'upload', 'delete']) {
+      final store = MemorySessionStore();
+      await store.writeToken('tok');
+      final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+      dio.httpClientAdapter = _ScriptedAdapter([
+        (_) => _json({'code': 'UNAUTHENTICATED', 'message': 'Expired'}, 401),
+      ]);
+      late final AuthSession session;
+      final api = ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        onUnauthenticated: () => session.onUnauthenticated(),
+        dio: dio,
+      );
+      session = AuthSession(
+        sessionStore: store,
+        api: api,
+        pushService: PushService(
+          tokenSource: FakePushTokenSource(null),
+          registrar: FakeDeviceTokenRegistrar(),
+          router: NotificationRouter(),
+        ),
+      )..debugMarkAuthenticated();
+
+      final ProfileFailure? failure = switch (action) {
+        'patch' => await session.updateProfile(fullName: 'Tên Mới'),
+        'upload' => await session.uploadAvatar(filePath: tempFile.path, fileName: 'a.png'),
+        _ => await session.deleteAvatar(),
+      };
+      await Future<void>.delayed(Duration.zero);
+
+      expect(failure, isNotNull, reason: 'Expected sessionEnded for $action');
+      expect(failure!.sessionEnded, isTrue, reason: 'Expected sessionEnded for $action');
+      expect(session.status, AuthStatus.unauthenticated);
+    }
   });
 }
 

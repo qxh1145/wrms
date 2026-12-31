@@ -111,6 +111,24 @@ public class StorageService {
 			Double lat,
 			Double lng,
 			String idempotencyKey) {
+		return upload(actor, file, source, capturedAt, lat, lng, idempotencyKey, null);
+	}
+
+	/**
+	 * Uploads one image. When {@code idempotencyKey} is non-null, a retry with the same key and
+	 * the same bytes/metadata returns the original {@code uploadId} without storing a new file or
+	 * consuming rate limit/quota (AD-19). When {@code maxDimension} is non-null, images exceeding
+	 * it on either side are downscaled to fit while preserving aspect ratio (never upscaled).
+	 */
+	public UploadResponse upload(
+			AuthenticatedActor actor,
+			MultipartFile file,
+			ImageSource source,
+			Instant capturedAt,
+			Double lat,
+			Double lng,
+			String idempotencyKey,
+			Integer maxDimension) {
 		Objects.requireNonNull(actor, "actor");
 		Objects.requireNonNull(source, "source");
 		String validKey = idempotencyKey == null ? null : IdempotencyHeaders.requireValidKey(idempotencyKey);
@@ -129,7 +147,7 @@ public class StorageService {
 
 		Map<String, Object> idempotencyPayload = validKey == null
 			? null
-			: uploadIdempotencyPayload(rawBytes, source, capturedAt, lat, lng);
+			: uploadIdempotencyPayload(rawBytes, source, capturedAt, lat, lng, maxDimension);
 		if (validKey != null) {
 			Optional<UUID> replayed = writeTx.execute(status ->
 				idempotencyService.findReplay(actor.userId(), UPLOAD_COMMAND, validKey, idempotencyPayload));
@@ -155,7 +173,9 @@ public class StorageService {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
 		}
 
-		ImageProcessor.ProcessedImage processed = imageProcessor.process(rawBytes, maxUploadBytes, maxImagePixels);
+		ImageProcessor.ProcessedImage processed = imageProcessor.process(
+			rawBytes, maxUploadBytes, maxImagePixels, maxDimension
+		);
 		if (todayBytes + processed.bytes().length > dailyQuotaBytes) {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
 		}
@@ -228,7 +248,8 @@ public class StorageService {
 			ImageSource source,
 			Instant capturedAt,
 			Double lat,
-			Double lng) {
+			Double lng,
+			Integer maxDimension) {
 		String fileSha256;
 		try {
 			fileSha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(rawBytes));
@@ -242,6 +263,9 @@ public class StorageService {
 		payload.put("capturedAt", capturedAt == null ? null : capturedAt.toString());
 		payload.put("lat", lat);
 		payload.put("lng", lng);
+		if (maxDimension != null) {
+			payload.put("maxDimension", maxDimension);
+		}
 		return payload;
 	}
 

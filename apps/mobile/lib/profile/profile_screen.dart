@@ -14,11 +14,13 @@ class ProfileScreen extends StatefulWidget {
     required this.authSession,
     this.baseUrl,
     this.avatarPicker,
+    this.isActive = true,
   });
 
   final AuthSession authSession;
   final String? baseUrl;
   final AvatarPickerPort? avatarPicker;
+  final bool isActive;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -39,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
 
-  bool _dirty = false;
+  final Set<String> _editedFields = <String>{};
   bool _loadingProfile = false;
   String? _profileLoadError;
   bool _savingProfile = false;
@@ -47,6 +49,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loggingOut = false;
   String? _profileError;
   String? _avatarError;
+  String? _avatarRefreshAttemptedUrl;
   Map<String, String> _fieldErrors = const {};
   MeProfile? _lastSynced;
 
@@ -57,19 +60,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     widget.authSession.addListener(_onAuthChanged);
     _syncControllers(widget.authSession.me, force: true);
-    if (widget.authSession.me == null) {
-      _loadProfile();
+    if (widget.isActive) {
+      _loadProfile(isInit: true);
     }
   }
 
-  Future<void> _loadProfile() async {
+  Future<void> _loadProfile({bool isInit = false}) async {
     if (_loadingProfile) {
       return;
     }
-    setState(() {
+    if (isInit) {
       _loadingProfile = true;
       _profileLoadError = null;
-    });
+    } else {
+      setState(() {
+        _loadingProfile = true;
+        _profileLoadError = null;
+      });
+    }
     final loaded = await widget.authSession.refreshProfile();
     if (!mounted) {
       return;
@@ -77,7 +85,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _loadingProfile = false;
       _profileLoadError =
-          loaded == null && widget.authSession.me == null
+          loaded == null &&
+                  widget.authSession.me == null &&
+                  widget.authSession.status == AuthStatus.authenticated
               ? AuthCopy.bootstrapFailed
               : null;
     });
@@ -86,10 +96,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void didUpdateWidget(covariant ProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.authSession != widget.authSession) {
+    final authChanged = oldWidget.authSession != widget.authSession;
+    if (authChanged) {
       oldWidget.authSession.removeListener(_onAuthChanged);
       widget.authSession.addListener(_onAuthChanged);
+      _avatarRefreshAttemptedUrl = null;
       _syncControllers(widget.authSession.me, force: true);
+    }
+    final becameActive = !oldWidget.isActive && widget.isActive;
+    if (becameActive || (authChanged && widget.isActive)) {
+      _loadProfile();
     }
   }
 
@@ -115,15 +131,50 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (me == null) {
       return;
     }
-    if (!force && (_dirty || identical(_lastSynced, me))) {
+    final resolvedAvatar = _resolveAvatarUrl(me.avatarUrl);
+    if (resolvedAvatar != _avatarRefreshAttemptedUrl) {
+      _avatarRefreshAttemptedUrl = null;
+    }
+    if (!force && identical(_lastSynced, me)) {
       return;
     }
     _lastSynced = me;
-    _fullNameController.text = me.fullName ?? '';
-    _yearController.text = me.yearOfBirth?.toString() ?? '';
-    _phoneController.text = me.phone ?? '';
-    _emailController.text = me.email ?? '';
-    _dirty = false;
+    if (force) {
+      _editedFields.clear();
+    }
+    _setControllerIfUnedited(_fullNameField, _fullNameController, me.fullName ?? '', force: force);
+    _setControllerIfUnedited(
+      _yearField,
+      _yearController,
+      me.yearOfBirth?.toString() ?? '',
+      force: force,
+    );
+    _setControllerIfUnedited(_phoneField, _phoneController, me.phone ?? '', force: force);
+    _setControllerIfUnedited(_emailField, _emailController, me.email ?? '', force: force);
+  }
+
+  void _setControllerIfUnedited(
+    String field,
+    TextEditingController controller,
+    String value, {
+    required bool force,
+  }) {
+    if ((force || !_editedFields.contains(field)) && controller.text != value) {
+      controller.text = value;
+    }
+  }
+
+  void _handleAvatarLoadError(String failedUrl) {
+    if (!mounted || _loadingProfile || _avatarRefreshAttemptedUrl == failedUrl) {
+      return;
+    }
+    _avatarRefreshAttemptedUrl = failedUrl;
+    Future<void>.microtask(() {
+      if (!mounted) {
+        return;
+      }
+      _loadProfile();
+    });
   }
 
   String _roleLabel(Role role) {
@@ -231,8 +282,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     final failure = await widget.authSession.updateProfile(
       fullName: fullName,
+      includeYearOfBirth: _editedFields.contains(_yearField),
       yearOfBirth: rawYear.isEmpty ? null : int.parse(rawYear),
+      includePhone: _editedFields.contains(_phoneField),
       phone: rawPhone.isEmpty ? null : rawPhone,
+      includeEmail: _editedFields.contains(_emailField),
       email: rawEmail.isEmpty ? null : rawEmail,
     );
 
@@ -247,6 +301,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ..showSnackBar(
           const SnackBar(content: Text(AuthCopy.profileSaved)),
         );
+      return;
+    }
+    if (failure.sessionEnded) {
+      setState(() => _savingProfile = false);
       return;
     }
     setState(() {
@@ -313,6 +371,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) {
       return;
     }
+    if (failure != null && failure.sessionEnded) {
+      setState(() => _avatarBusy = false);
+      return;
+    }
     setState(() {
       _avatarBusy = false;
       _avatarError = failure?.message ??
@@ -321,6 +383,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
+      _avatarRefreshAttemptedUrl = null;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -341,6 +404,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) {
       return;
     }
+    if (failure != null && failure.sessionEnded) {
+      setState(() => _avatarBusy = false);
+      return;
+    }
     setState(() {
       _avatarBusy = false;
       _avatarError = failure?.message ??
@@ -349,6 +416,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
+      _avatarRefreshAttemptedUrl = null;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -391,7 +459,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _onFieldEdited(String field) {
-    _dirty = true;
+    _editedFields.add(field);
     if (_fieldErrors.containsKey(field)) {
       setState(() {
         _fieldErrors = Map.of(_fieldErrors)..remove(field);
@@ -472,7 +540,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   foregroundImage:
                       avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   onForegroundImageError:
-                      avatarUrl != null ? (_, _) {} : null,
+                      avatarUrl != null
+                          ? (_, _) => _handleAvatarLoadError(avatarUrl)
+                          : null,
                   child: Text(
                     _initials(me),
                     style: const TextStyle(

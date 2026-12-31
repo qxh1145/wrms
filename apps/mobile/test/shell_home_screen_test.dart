@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wrms/auth/auth_copy.dart';
 import 'package:wrms/auth/auth_session.dart';
 import 'package:wrms/shell/config/app_config.dart';
 import 'package:wrms/shell/http/force_update_controller.dart';
@@ -274,7 +276,41 @@ void main() {
       (tester) async {
     final store = MemorySessionStore();
     await store.writeToken('session-token');
-    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = _ProfileAdapter([
+        (_) => _jsonBody({
+              'id': '11111111-1111-1111-1111-111111111111',
+              'username': 'cb.ktht',
+              'fullName': 'Tên Ban Đầu',
+              'role': 'TASK_ASSIGNEE',
+              'mustChangePassword': false,
+              'unitId': null,
+              'unitCode': null,
+              'unitName': null,
+              'position': null,
+              'yearOfBirth': null,
+              'phone': null,
+              'email': null,
+              'avatarUrl': null,
+              'registeredAt': null,
+            }),
+        (_) => _jsonBody({
+              'id': '11111111-1111-1111-1111-111111111111',
+              'username': 'cb.ktht',
+              'fullName': 'Tên Ban Đầu',
+              'role': 'TASK_ASSIGNEE',
+              'mustChangePassword': false,
+              'unitId': null,
+              'unitCode': null,
+              'unitName': null,
+              'position': null,
+              'yearOfBirth': null,
+              'phone': null,
+              'email': null,
+              'avatarUrl': null,
+              'registeredAt': null,
+            }),
+      ]);
     final auth = AuthSession(
       sessionStore: store,
       api: ShellApi(
@@ -327,4 +363,142 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chưa Lưu'), findsOneWidget);
   });
+
+  testWidgets('opening Profile tab refreshes GET /me and saves only edited fields',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('session-token');
+    var getCalls = 0;
+    Map<String, dynamic>? patchBody;
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = _ProfileAdapter([
+        (options) {
+          getCalls++;
+          expect(options.method, 'GET');
+          expect(options.path, '/api/v1/me');
+          return _jsonBody({
+            'id': '11111111-1111-1111-1111-111111111111',
+            'username': 'cb.ktht',
+            'fullName': 'Tên Ban Đầu',
+            'role': 'TASK_ASSIGNEE',
+            'mustChangePassword': false,
+            'unitId': null,
+            'unitCode': null,
+            'unitName': null,
+            'position': null,
+            'yearOfBirth': 1990,
+            'phone': '0909999999',
+            'email': 'web@hoaxuan.gov.vn',
+            'avatarUrl': null,
+            'registeredAt': null,
+          });
+        },
+        (options) {
+          expect(options.method, 'PATCH');
+          expect(options.path, '/api/v1/me');
+          patchBody = Map<String, dynamic>.from(options.data as Map);
+          return _jsonBody({
+            'id': '11111111-1111-1111-1111-111111111111',
+            'username': 'cb.ktht',
+            'fullName': 'Tên Đã Sửa',
+            'role': 'TASK_ASSIGNEE',
+            'mustChangePassword': false,
+            'unitId': null,
+            'unitCode': null,
+            'unitName': null,
+            'position': null,
+            'yearOfBirth': 1990,
+            'phone': '0909999999',
+            'email': 'web@hoaxuan.gov.vn',
+            'avatarUrl': null,
+            'registeredAt': null,
+          });
+        },
+      ]);
+    final auth = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Tên Ban Đầu',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': 1990,
+          'phone': '0901111111',
+          'email': 'old@hoaxuan.gov.vn',
+          'avatarUrl': null,
+          'registeredAt': null,
+        }),
+      );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ShellHomeScreen(
+          configSource: _OkConfigSource(),
+          sessionStore: store,
+          authSession: auth,
+          initialIndex: 0,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(getCalls, 0);
+
+    await tester.tap(find.text('Hồ sơ'));
+    await tester.pumpAndSettle();
+    expect(getCalls, 1);
+    expect(find.text('0909999999'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'Tên Đã Sửa');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+
+    expect(patchBody, {'fullName': 'Tên Đã Sửa'});
+    expect(auth.me?.phone, '0909999999');
+  });
+}
+
+ResponseBody _jsonBody(Map<String, dynamic> body) => ResponseBody.fromString(
+      jsonEncode(body),
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+
+class _ProfileAdapter implements HttpClientAdapter {
+  _ProfileAdapter(this.handlers);
+
+  final List<ResponseBody Function(RequestOptions)> handlers;
+  int calls = 0;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return handlers[calls++](options);
+  }
 }

@@ -232,4 +232,31 @@ class UpdateMeUseCaseTest {
 			new HistoryEventPayload.AccountProfileUpdatedPayload(userId, List.of("fullName"))
 		);
 	}
+
+	@Test
+	void lockedUserAfterRowLockIsRejectedWithoutSaving() {
+		UserRepository userRepository = mock(UserRepository.class);
+		CredentialService credentialService = mock(CredentialService.class);
+		StaffUnitLookupReader unitLookupReader = mock(StaffUnitLookupReader.class);
+		StorageService storageService = mock(StorageService.class);
+		HistoryService historyService = mock(HistoryService.class);
+
+		UUID userId = UUID.randomUUID();
+		UserEntity lockedUser = new UserEntity(userId, Role.WARD_OFFICER, null, null, "officer", "Cán bộ");
+		lockedUser.lockAt(Instant.parse("2026-12-25T13:59:00Z"));
+		when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(lockedUser));
+
+		AuthenticatedActor actor = new AuthenticatedActor(userId, Role.WARD_OFFICER, ClientType.WEB, UUID.randomUUID());
+		UpdateMeUseCase useCase = new UpdateMeUseCase(
+			userRepository, credentialService, unitLookupReader, storageService, historyService, FIXED_CLOCK
+		);
+
+		assertThatThrownBy(() -> useCase.updateMe(actor, UpdateMeRequest.withFullNameOnly("Tên Mới")))
+			.isInstanceOf(BusinessException.class)
+			.extracting(ex -> ((BusinessException) ex).getCode())
+			.isEqualTo(ApiErrorCode.UNAUTHENTICATED);
+
+		verify(userRepository, never()).saveAndFlush(any());
+		verifyNoInteractions(historyService);
+	}
 }

@@ -58,7 +58,9 @@ class UpdateMyAvatarUseCaseTest {
 
 		AuthenticatedActor leader = new AuthenticatedActor(UUID.randomUUID(), Role.WARD_LEADER, ClientType.WEB, UUID.randomUUID());
 		UUID uploadId = UUID.randomUUID();
-		when(storageService.upload(leader, file, ImageSource.LIBRARY, null, null, null))
+		when(storageService.upload(
+			leader, file, ImageSource.LIBRARY, null, null, null, null, UpdateMyAvatarUseCase.AVATAR_MAX_DIMENSION
+		))
 			.thenReturn(new UploadResponse(uploadId));
 		MeResponse expected = new MeResponse(
 			leader.userId(), "leader", "Lãnh đạo", Role.WARD_LEADER, false,
@@ -67,6 +69,9 @@ class UpdateMyAvatarUseCaseTest {
 		when(commitUseCase.attachAvatar(leader, uploadId)).thenReturn(expected);
 
 		assertThat(useCase.uploadAvatar(leader, file)).isEqualTo(expected);
+		verify(storageService).upload(
+			leader, file, ImageSource.LIBRARY, null, null, null, null, UpdateMyAvatarUseCase.AVATAR_MAX_DIMENSION
+		);
 	}
 
 	@Test

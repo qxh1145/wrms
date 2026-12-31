@@ -79,10 +79,14 @@ class ProfileAndAvatarIT {
 	}
 
 	private byte[] samplePng() throws Exception {
-		BufferedImage img = new BufferedImage(32, 32, BufferedImage.TYPE_INT_RGB);
+		return samplePng(32, 32);
+	}
+
+	private byte[] samplePng(int width, int height) throws Exception {
+		BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		Graphics2D g = img.createGraphics();
 		g.setColor(Color.BLUE);
-		g.fillRect(0, 0, 32, 32);
+		g.fillRect(0, 0, width, height);
 		g.dispose();
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		ImageIO.write(img, "png", out);
@@ -227,10 +231,17 @@ class ProfileAndAvatarIT {
 		UUID firstImageId = jdbcTemplate.queryForObject(
 			"SELECT avatar_image_id FROM \"user\" WHERE id = ?", UUID.class, leaderId
 		);
+		// Small 32x32 avatar is not upscaled.
+		assertThat(jdbcTemplate.queryForMap("SELECT width, height FROM image WHERE id = ?", firstImageId))
+			.containsEntry("width", 32)
+			.containsEntry("height", 32);
 
-		// Replacing avatar swaps avatar_image_id and leaves the old image detached.
+		// Replacing with a large 800x400 avatar downscales to fit within 512px while keeping aspect ratio.
+		MockMultipartFile largeAvatarFile = new MockMultipartFile(
+			"file", "large-avatar.png", "image/png", samplePng(800, 400)
+		);
 		MvcResult replaced = mockMvc.perform(multipart("/api/v1/me/avatar")
-				.file(avatarFile)
+				.file(largeAvatarFile)
 				.cookie(cookie)
 				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web"))
 			.andExpect(status().isOk())
@@ -241,6 +252,9 @@ class ProfileAndAvatarIT {
 			"SELECT avatar_image_id FROM \"user\" WHERE id = ?", UUID.class, leaderId
 		);
 		assertThat(secondImageId).isNotEqualTo(firstImageId);
+		assertThat(jdbcTemplate.queryForMap("SELECT width, height FROM image WHERE id = ?", secondImageId))
+			.containsEntry("width", 512)
+			.containsEntry("height", 256);
 
 		mockMvc.perform(delete("/api/v1/me/avatar")
 				.cookie(cookie)

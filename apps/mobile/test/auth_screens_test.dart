@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wrms/auth/auth_copy.dart';
+import 'package:wrms/auth/auth_gate.dart';
 import 'package:wrms/auth/auth_session.dart';
 import 'package:wrms/auth/auth_ui.dart';
 import 'package:wrms/auth/change_password_screen.dart';
@@ -12,12 +14,14 @@ import 'package:wrms/auth/force_password_change_screen.dart';
 import 'package:wrms/auth/login_screen.dart';
 import 'package:wrms/profile/avatar_picker_port.dart';
 import 'package:wrms/profile/profile_screen.dart';
+import 'package:wrms/shell/config/app_config.dart';
 import 'package:wrms/shell/http/force_update_controller.dart';
 import 'package:wrms/shell/http/shell_api.dart';
 import 'package:wrms/shell/push/device_token_registrar.dart';
 import 'package:wrms/shell/push/notification_router.dart';
 import 'package:wrms/shell/push/push_service.dart';
 import 'package:wrms/shell/session/memory_session_store.dart';
+import 'package:wrms/shell/shell_scope.dart';
 
 class _JsonAdapter implements HttpClientAdapter {
   _JsonAdapter(this.status, this.body);
@@ -306,7 +310,31 @@ void main() {
     await store.writeToken('tok');
     final adapter = _SequentialProfileAdapter([
       (options) {
+        expect(options.method, 'GET');
+        expect(options.path, '/api/v1/me');
+        return _jsonResponse({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'cb.ktht',
+          'fullName': 'Nguyễn Văn Cũ',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': '22222222-2222-2222-2222-222222222222',
+          'unitCode': 'KTHTDT',
+          'unitName': 'Phòng KTHTDT',
+          'position': 'Chuyên viên',
+          'yearOfBirth': 1990,
+          'phone': '0901234567',
+          'email': 'cb@hoaxuan.gov.vn',
+          'avatarUrl': null,
+          'registeredAt': null,
+        }, 200);
+      },
+      (options) {
         expect(options.method, 'PATCH');
+        final data = Map<String, dynamic>.from(options.data as Map);
+        expect(data['fullName'], 'Nguyễn Văn Mới');
+        expect(data.containsKey('yearOfBirth'), isFalse);
+        expect(data.containsKey('phone'), isFalse);
         return _jsonResponse({
           'id': '11111111-1111-1111-1111-111111111111',
           'username': 'cb.ktht',
@@ -425,7 +453,7 @@ void main() {
     await tester.tap(find.text(AuthCopy.saveProfileButton));
     await tester.pumpAndSettle();
     expect(find.text(AuthCopy.emailInvalid), findsOneWidget);
-    expect(adapter.calls, 0);
+    expect(adapter.calls, 1);
 
     await tester.enterText(find.byType(TextField).at(3), 'cb@hoaxuan.gov.vn');
     await tester.enterText(find.byType(TextField).at(0), 'Nguyễn Văn Mới');
@@ -449,7 +477,7 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(adapter.calls, 2, reason: 'uploadAvatar should have called adapter');
+    expect(adapter.calls, 3, reason: 'uploadAvatar should have called adapter');
     expect(find.text(AuthCopy.avatarUpdated), findsOneWidget);
     expect(session.me?.avatarUrl, '/api/v1/files/a2?sig=ok');
 
@@ -465,6 +493,223 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AuthCopy.passwordHint), findsOneWidget);
   });
+
+  testWidgets('ProfileScreen does not show success snackbar when PATCH /me returns 401',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final adapter = _SequentialProfileAdapter([
+      (_) => _jsonResponse(_sampleMeJson(fullName: 'Cán bộ A'), 200),
+      (_) => _jsonResponse({'code': 'UNAUTHENTICATED', 'message': 'Expired'}, 401),
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    late final AuthSession session;
+    final api = ShellApi(
+      baseUrl: 'http://example.test',
+      sessionStore: store,
+      forceUpdate: ForceUpdateController(),
+      onUnauthenticated: () => session.onUnauthenticated(),
+      dio: dio,
+    );
+    session = AuthSession(
+      sessionStore: store,
+      api: api,
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(me: MeProfile.fromJson(_sampleMeJson(fullName: 'Cán bộ A')));
+
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: session))));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Cán bộ B');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AuthCopy.profileSaved), findsNothing);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  testWidgets('ProfileScreen refreshes GET /me once per failing avatar URL',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    var getCalls = 0;
+    final adapter = _SequentialProfileAdapter([
+      (options) {
+        getCalls++;
+        expect(options.method, 'GET');
+        return _jsonResponse(
+          _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=expired'),
+          200,
+        );
+      },
+      (options) {
+        getCalls++;
+        expect(options.method, 'GET');
+        return _jsonResponse(
+          _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=expired'),
+          200,
+        );
+      },
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    final session = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson(
+          _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=expired'),
+        ),
+      );
+
+    await tester.pumpWidget(
+      _host(
+        Scaffold(
+          body: ProfileScreen(
+            authSession: session,
+            baseUrl: 'http://example.test',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Initial GET /me plus one automatic retry triggered by the failing test HttpClient (400).
+    expect(getCalls, 2);
+
+    // Repeating error for the exact same failed URL must not loop.
+    final avatarAgain = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
+    avatarAgain.onForegroundImageError?.call(Exception('403'), StackTrace.empty);
+    await tester.pumpAndSettle();
+    expect(getCalls, 2);
+  });
+
+  testWidgets('AuthGate pops pushed ChangePasswordScreen back to LoginScreen on 401',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final adapter = _SequentialProfileAdapter([
+      (_) => _jsonResponse(_sampleMeJson(), 200),
+      (_) => _jsonResponse({'code': 'UNAUTHENTICATED', 'message': 'Expired'}, 401),
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    late final AuthSession session;
+    final scope = ShellScope.create(
+      baseUrl: 'http://example.test',
+      sessionStore: store,
+      dio: dio,
+      configSource: _StubConfigSource(),
+      onUnauthenticated: () => session.onUnauthenticated(),
+    );
+    session = AuthSession(
+      sessionStore: store,
+      api: scope.api,
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(me: MeProfile.fromJson(_sampleMeJson()));
+
+    await tester.pumpWidget(
+      MaterialApp(home: AuthGate(scope: scope, authSession: session)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AuthCopy.profileTab));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(AuthCopy.changePasswordButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.changePasswordButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChangePasswordScreen), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(0), 'test-only-old');
+    await tester.enterText(find.byType(TextField).at(1), 'test-only-new1');
+    await tester.enterText(find.byType(TextField).at(2), 'test-only-new1');
+    await tester.tap(_submitButton);
+    await tester.pumpAndSettle();
+
+    expect(session.status, AuthStatus.unauthenticated);
+    expect(find.byType(ChangePasswordScreen), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  test('ImagePickerAvatarPort constrains image dimensions and quality', () async {
+    final fakePicker = _RecordingImagePicker();
+    final port = ImagePickerAvatarPort(picker: fakePicker);
+
+    await port.pickFromGallery();
+    await port.takePhoto();
+
+    expect(fakePicker.calls, [
+      (ImageSource.gallery, 1024.0, 1024.0, 85),
+      (ImageSource.camera, 1024.0, 1024.0, 85),
+    ]);
+  });
+}
+
+Map<String, dynamic> _sampleMeJson({
+  String fullName = 'Nguyễn Văn Cũ',
+  String? avatarUrl,
+}) =>
+    {
+      'id': '11111111-1111-1111-1111-111111111111',
+      'username': 'cb.ktht',
+      'fullName': fullName,
+      'role': 'TASK_ASSIGNEE',
+      'mustChangePassword': false,
+      'unitId': '22222222-2222-2222-2222-222222222222',
+      'unitCode': 'KTHTDT',
+      'unitName': 'Phòng KTHTDT',
+      'position': 'Chuyên viên',
+      'yearOfBirth': 1990,
+      'phone': '0901234567',
+      'email': 'cb@hoaxuan.gov.vn',
+      'avatarUrl': avatarUrl,
+      'registeredAt': null,
+    };
+
+class _StubConfigSource implements AppConfigSource {
+  @override
+  Future<AppConfig> load() async => const AppConfig(
+        sourceUrl: 'https://git.example/wrms',
+        commit: 'abc1234',
+      );
+}
+
+class _RecordingImagePicker extends ImagePicker {
+  final List<(ImageSource, double?, double?, int?)> calls = [];
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    calls.add((source, maxWidth, maxHeight, imageQuality));
+    return XFile('/tmp/avatar.jpg', name: 'avatar.jpg');
+  }
 }
 
 class _FakeAvatarPicker implements AvatarPickerPort {

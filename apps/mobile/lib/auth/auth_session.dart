@@ -98,14 +98,23 @@ class ChangePasswordFailure {
 }
 
 /// Failed `PATCH /me` or `/me/avatar`: per-field validation errors and/or form [message].
+/// When [sessionEnded] is true, the active session changed or returned 401 before
+/// the operation completed, so callers must not report success or show a form error.
 class ProfileFailure {
   const ProfileFailure({
     this.message,
     this.fieldErrors = const {},
+    this.sessionEnded = false,
   });
+
+  const ProfileFailure.sessionEnded()
+      : message = null,
+        fieldErrors = const {},
+        sessionEnded = true;
 
   final String? message;
   final Map<String, String> fieldErrors;
+  final bool sessionEnded;
 }
 
 /// Owns mobile auth bootstrap, login, profile updates, avatar upload/delete,
@@ -320,25 +329,35 @@ class AuthSession extends ChangeNotifier {
   }
 
   /// Self-service profile update (`PATCH /api/v1/me`). Returns null on success.
+  /// Optional fields are only included in the JSON body when their matching
+  /// `include*` flag is true so untouched fields never overwrite newer server data.
   Future<ProfileFailure?> updateProfile({
     required String fullName,
+    bool includeYearOfBirth = false,
     int? yearOfBirth,
+    bool includePhone = false,
     String? phone,
+    bool includeEmail = false,
     String? email,
   }) async {
     final epoch = _sessionEpoch;
+    final payload = <String, dynamic>{'fullName': fullName};
+    if (includeYearOfBirth) {
+      payload['yearOfBirth'] = yearOfBirth;
+    }
+    if (includePhone) {
+      payload['phone'] = phone;
+    }
+    if (includeEmail) {
+      payload['email'] = email;
+    }
     try {
       final response = await _dio.patch<Map<String, dynamic>>(
         '/api/v1/me',
-        data: <String, dynamic>{
-          'fullName': fullName,
-          'yearOfBirth': yearOfBirth,
-          'phone': phone,
-          'email': email,
-        },
+        data: payload,
       );
       if (epoch != _sessionEpoch) {
-        return null;
+        return const ProfileFailure.sessionEnded();
       }
       final data = response.data;
       if (data == null) {
@@ -348,8 +367,8 @@ class AuthSession extends ChangeNotifier {
       _safeNotify();
       return null;
     } on DioException catch (error) {
-      if (epoch != _sessionEpoch) {
-        return null;
+      if (epoch != _sessionEpoch || error.response?.statusCode == 401) {
+        return const ProfileFailure.sessionEnded();
       }
       return _profileFailureFromDio(error, AuthCopy.profileUpdateFailed);
     } catch (error, stackTrace) {
@@ -379,7 +398,7 @@ class AuthSession extends ChangeNotifier {
         options: Options(contentType: 'multipart/form-data'),
       );
       if (epoch != _sessionEpoch) {
-        return null;
+        return const ProfileFailure.sessionEnded();
       }
       final data = response.data;
       if (data == null) {
@@ -389,8 +408,8 @@ class AuthSession extends ChangeNotifier {
       _safeNotify();
       return null;
     } on DioException catch (error) {
-      if (epoch != _sessionEpoch) {
-        return null;
+      if (epoch != _sessionEpoch || error.response?.statusCode == 401) {
+        return const ProfileFailure.sessionEnded();
       }
       return _profileFailureFromDio(error, AuthCopy.avatarUpdateFailed);
     } catch (error, stackTrace) {
@@ -407,7 +426,7 @@ class AuthSession extends ChangeNotifier {
         '/api/v1/me/avatar',
       );
       if (epoch != _sessionEpoch) {
-        return null;
+        return const ProfileFailure.sessionEnded();
       }
       final data = response.data;
       if (data == null) {
@@ -417,8 +436,8 @@ class AuthSession extends ChangeNotifier {
       _safeNotify();
       return null;
     } on DioException catch (error) {
-      if (epoch != _sessionEpoch) {
-        return null;
+      if (epoch != _sessionEpoch || error.response?.statusCode == 401) {
+        return const ProfileFailure.sessionEnded();
       }
       return _profileFailureFromDio(error, AuthCopy.avatarUpdateFailed);
     } catch (error, stackTrace) {

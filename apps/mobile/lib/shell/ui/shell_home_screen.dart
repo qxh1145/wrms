@@ -142,6 +142,7 @@ class _ShellHomeScreenState extends State<ShellHomeScreen> {
         authSession: widget.authSession!,
         baseUrl: widget.baseUrl,
         avatarPicker: widget.avatarPicker,
+        isActive: _selectedIndex == 3,
       );
     }
     return const Center(

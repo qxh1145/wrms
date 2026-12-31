@@ -23,6 +23,8 @@ import com.cfrms.api.core.storage.UploadResponse;
 @Service
 public class UpdateMyAvatarUseCase {
 
+	static final int AVATAR_MAX_DIMENSION = 512;
+
 	private final StorageService storageService;
 	private final UpdateMyAvatarCommitUseCase commitUseCase;
 
@@ -36,7 +38,9 @@ public class UpdateMyAvatarUseCase {
 		if (actor.role() == Role.RESIDENT) {
 			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
 		}
-		UploadResponse uploaded = storageService.upload(actor, file, ImageSource.LIBRARY, null, null, null);
+		UploadResponse uploaded = storageService.upload(
+			actor, file, ImageSource.LIBRARY, null, null, null, null, AVATAR_MAX_DIMENSION
+		);
 		return commitUseCase.attachAvatar(actor, uploaded.uploadId());
 	}
 
