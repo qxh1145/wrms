@@ -19,6 +19,12 @@ void main() {
       // TODO
     });
 
+    // Optional staff job title / position
+    // String position
+    test('to test the property `position`', () async {
+      // TODO
+    });
+
     // Role role
     test('to test the property `role`', () async {
       // TODO

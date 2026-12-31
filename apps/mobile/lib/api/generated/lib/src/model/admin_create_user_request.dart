@@ -25,6 +25,8 @@ class AdminCreateUserRequest {
 
     required  this.initialPassword,
 
+     this.position,
+
     required  this.role,
 
      this.unitId,
@@ -55,6 +57,19 @@ class AdminCreateUserRequest {
 
 
   final String initialPassword;
+
+
+
+      /// Optional staff job title / position
+  @JsonKey(
+    
+    name: r'position',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? position;
 
 
 
@@ -103,6 +118,7 @@ class AdminCreateUserRequest {
     bool operator ==(Object other) => identical(this, other) || other is AdminCreateUserRequest &&
       other.fullName == fullName &&
       other.initialPassword == initialPassword &&
+      other.position == position &&
       other.role == role &&
       other.unitId == unitId &&
       other.username == username;
@@ -111,6 +127,7 @@ class AdminCreateUserRequest {
     int get hashCode =>
         fullName.hashCode +
         initialPassword.hashCode +
+        (position == null ? 0 : position.hashCode) +
         role.hashCode +
         (unitId == null ? 0 : unitId.hashCode) +
         username.hashCode;

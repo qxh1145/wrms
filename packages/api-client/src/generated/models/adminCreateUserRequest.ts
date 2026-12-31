@@ -23,6 +23,12 @@ export interface AdminCreateUserRequest {
      * @maxLength 256
      */
   initialPassword: string;
+  /**
+     * Optional staff job title / position
+     * @maxLength 120
+     * @nullable
+     */
+  position?: string | null;
   role: Role;
   /**
      * Processing unit ID (required for TASK_ASSIGNEE, must be null for other roles)

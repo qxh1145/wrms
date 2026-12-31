@@ -21,6 +21,10 @@ class AdminUserResponse {
   /// Returns a new [AdminUserResponse] instance.
   AdminUserResponse({
 
+    required  this.avatarUrl,
+
+    required  this.email,
+
     required  this.fullName,
 
     required  this.id,
@@ -31,6 +35,10 @@ class AdminUserResponse {
 
     required  this.mustChangePassword,
 
+    required  this.phone,
+
+    required  this.position,
+
     required  this.role,
 
     required  this.unitCode,
@@ -40,7 +48,33 @@ class AdminUserResponse {
     required  this.unitName,
 
     required  this.username,
+
+    required  this.yearOfBirth,
   });
+
+  @JsonKey(
+    
+    name: r'avatarUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? avatarUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'email',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? email;
+
+
 
   @JsonKey(
     
@@ -99,6 +133,30 @@ class AdminUserResponse {
 
 
   final bool mustChangePassword;
+
+
+
+  @JsonKey(
+    
+    name: r'phone',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phone;
+
+
+
+  @JsonKey(
+    
+    name: r'position',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? position;
 
 
 
@@ -163,33 +221,55 @@ class AdminUserResponse {
 
 
 
+  @JsonKey(
+    
+    name: r'yearOfBirth',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? yearOfBirth;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is AdminUserResponse &&
+      other.avatarUrl == avatarUrl &&
+      other.email == email &&
       other.fullName == fullName &&
       other.id == id &&
       other.locked == locked &&
       other.lockedAt == lockedAt &&
       other.mustChangePassword == mustChangePassword &&
+      other.phone == phone &&
+      other.position == position &&
       other.role == role &&
       other.unitCode == unitCode &&
       other.unitId == unitId &&
       other.unitName == unitName &&
-      other.username == username;
+      other.username == username &&
+      other.yearOfBirth == yearOfBirth;
 
     @override
     int get hashCode =>
+        (avatarUrl == null ? 0 : avatarUrl.hashCode) +
+        (email == null ? 0 : email.hashCode) +
         (fullName == null ? 0 : fullName.hashCode) +
         id.hashCode +
         locked.hashCode +
         (lockedAt == null ? 0 : lockedAt.hashCode) +
         mustChangePassword.hashCode +
+        (phone == null ? 0 : phone.hashCode) +
+        (position == null ? 0 : position.hashCode) +
         role.hashCode +
         (unitCode == null ? 0 : unitCode.hashCode) +
         (unitId == null ? 0 : unitId.hashCode) +
         (unitName == null ? 0 : unitName.hashCode) +
-        (username == null ? 0 : username.hashCode);
+        (username == null ? 0 : username.hashCode) +
+        (yearOfBirth == null ? 0 : yearOfBirth.hashCode);
 
   factory AdminUserResponse.fromJson(Map<String, dynamic> json) => _$AdminUserResponseFromJson(json);
 

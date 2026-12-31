@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **fullName** | **String** | Staff display full name | 
 **initialPassword** | **String** | Initial password (minimum 8 characters); user must change it on first login | 
+**position** | **String** | Optional staff job title / position | [optional] 
 **role** | [**Role**](Role.md) |  | 
 **unitId** | **String** | Processing unit ID (required for TASK_ASSIGNEE, must be null for other roles) | [optional] 
 **username** | **String** | Unique staff username (3-50 chars: letters, digits, ., _, -) | 

@@ -144,6 +144,12 @@
             "minLength" : 8,
             "type" : "string"
           },
+          "position" : {
+            "description" : "Optional staff job title / position",
+            "maxLength" : 120,
+            "nullable" : true,
+            "type" : "string"
+          },
           "role" : {
             "$ref" : "#/components/schemas/Role"
           },
@@ -460,12 +466,18 @@
         "type" : "object"
       },
       "AdminUpdateUserRequest" : {
-        "description" : "Payload for editing a staff account's full name and processing unit",
+        "description" : "Payload for editing a staff account's full name, processing unit, and position",
         "properties" : {
           "fullName" : {
             "description" : "Updated staff display full name",
             "maxLength" : 120,
             "minLength" : 1,
+            "type" : "string"
+          },
+          "position" : {
+            "description" : "Updated staff job title / position",
+            "maxLength" : 120,
+            "nullable" : true,
             "type" : "string"
           },
           "unitId" : {
@@ -481,6 +493,14 @@
       "AdminUserResponse" : {
         "description" : "Staff account details",
         "properties" : {
+          "avatarUrl" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "email" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "fullName" : {
             "nullable" : true,
             "type" : "string"
@@ -499,6 +519,14 @@
           },
           "mustChangePassword" : {
             "type" : "boolean"
+          },
+          "phone" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "position" : {
+            "nullable" : true,
+            "type" : "string"
           },
           "role" : {
             "$ref" : "#/components/schemas/Role"
@@ -519,9 +547,14 @@
           "username" : {
             "nullable" : true,
             "type" : "string"
+          },
+          "yearOfBirth" : {
+            "format" : "int32",
+            "nullable" : true,
+            "type" : "integer"
           }
         },
-        "required" : [ "fullName", "id", "locked", "lockedAt", "mustChangePassword", "role", "unitCode", "unitId", "unitName", "username" ],
+        "required" : [ "avatarUrl", "email", "fullName", "id", "locked", "lockedAt", "mustChangePassword", "phone", "position", "role", "unitCode", "unitId", "unitName", "username", "yearOfBirth" ],
         "type" : "object"
       },
       "ApiError" : {
@@ -769,7 +802,7 @@
       },
       "HistoryEventType" : {
         "description" : "Domain history event type",
-        "enum" : [ "GROUP_CREATED", "GROUP_STATE_CHANGED", "CONFIG_SEEDED", "ACCOUNT_ACTION", "ACCOUNT_CREATED", "ACCOUNT_UPDATED", "ACCOUNT_LOCKED", "ACCOUNT_UNLOCKED", "ACCOUNT_PASSWORD_RESET", "INITIAL_ADMIN_CREATED", "UNIT_CONFIG_CHANGED", "DOMAIN_CONFIG_CHANGED", "CATEGORY_CONFIG_CHANGED", "SETTING_CONFIG_CHANGED" ],
+        "enum" : [ "GROUP_CREATED", "GROUP_STATE_CHANGED", "CONFIG_SEEDED", "ACCOUNT_ACTION", "ACCOUNT_CREATED", "ACCOUNT_UPDATED", "ACCOUNT_LOCKED", "ACCOUNT_UNLOCKED", "ACCOUNT_PASSWORD_RESET", "ACCOUNT_PROFILE_UPDATED", "INITIAL_ADMIN_CREATED", "UNIT_CONFIG_CHANGED", "DOMAIN_CONFIG_CHANGED", "CATEGORY_CONFIG_CHANGED", "SETTING_CONFIG_CHANGED" ],
         "type" : "string"
       },
       "JobHealthSummary" : {
@@ -848,6 +881,14 @@
       "MeResponse" : {
         "description" : "Authenticated account summary",
         "properties" : {
+          "avatarUrl" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "email" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "fullName" : {
             "nullable" : true,
             "type" : "string"
@@ -859,6 +900,14 @@
           "mustChangePassword" : {
             "type" : "boolean"
           },
+          "phone" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "position" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "registeredAt" : {
             "format" : "date-time",
             "nullable" : true,
@@ -867,12 +916,30 @@
           "role" : {
             "$ref" : "#/components/schemas/Role"
           },
+          "unitCode" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "unitId" : {
+            "format" : "uuid",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "unitName" : {
+            "nullable" : true,
+            "type" : "string"
+          },
           "username" : {
             "nullable" : true,
             "type" : "string"
+          },
+          "yearOfBirth" : {
+            "format" : "int32",
+            "nullable" : true,
+            "type" : "integer"
           }
         },
-        "required" : [ "fullName", "id", "mustChangePassword", "registeredAt", "role", "username" ],
+        "required" : [ "avatarUrl", "email", "fullName", "id", "mustChangePassword", "phone", "position", "registeredAt", "role", "unitCode", "unitId", "unitName", "username", "yearOfBirth" ],
         "type" : "object"
       },
       "OfficerAccountEventResponse" : {
@@ -1101,6 +1168,38 @@
         "description" : "Classification of processing units",
         "enum" : [ "SPECIALIZED_DEPARTMENT", "PUBLIC_SERVICE_UNIT", "EXTERNAL_AGENCY" ],
         "type" : "string"
+      },
+      "UpdateMeRequest" : {
+        "description" : "Self-service profile update payload",
+        "properties" : {
+          "email" : {
+            "description" : "Contact email address (staff only; rejected for RESIDENT)",
+            "maxLength" : 254,
+            "nullable" : true,
+            "type" : "string"
+          },
+          "fullName" : {
+            "description" : "Display full name",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "Contact phone number (staff only; rejected for RESIDENT)",
+            "maxLength" : 20,
+            "nullable" : true,
+            "type" : "string"
+          },
+          "yearOfBirth" : {
+            "description" : "Year of birth (staff only; rejected for RESIDENT)",
+            "format" : "int32",
+            "minimum" : 1900,
+            "nullable" : true,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "fullName" ],
+        "type" : "object"
       },
       "UploadResponse" : {
         "description" : "Identifier of the validated and stored image upload",
@@ -4387,7 +4486,7 @@
         "tags" : [ "Admin Users" ]
       },
       "patch" : {
-        "description" : "Updates a staff account's fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited.",
+        "description" : "Updates a staff account's fullName, position, and (for TASK_ASSIGNEE) unitId. Username, role, and self-service profile fields cannot be edited.",
         "operationId" : "updateAdminUser",
         "parameters" : [ {
           "in" : "path",
@@ -6197,6 +6296,448 @@
           }
         },
         "summary" : "Get current account",
+        "tags" : [ "Me" ]
+      },
+      "patch" : {
+        "description" : "Updates editable profile fields for the active session. Staff may update fullName, yearOfBirth, phone, and email; RESIDENT may only update fullName.",
+        "operationId" : "updateMe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateMeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "Updated account profile"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed or disallowed fields sent"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden or password change required"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Update current account profile",
+        "tags" : [ "Me" ]
+      }
+    },
+    "/api/v1/me/avatar" : {
+      "delete" : {
+        "description" : "Detaches the current avatar for staff roles so the unattached image can expire and be cleaned up.",
+        "operationId" : "deleteMyAvatar",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "Avatar removed"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 400"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden role (RESIDENT) or password change required"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 429"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Remove current account avatar",
+        "tags" : [ "Me" ]
+      },
+      "post" : {
+        "description" : "Validates, strips metadata, stores, and attaches an avatar image for staff roles.",
+        "operationId" : "uploadMyAvatar",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description" : "Avatar updated"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Invalid image file"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Forbidden role (RESIDENT) or password change required"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Image exceeds maximum upload size"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unsupported image media type"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Rate limit or daily quota exceeded"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          }
+        },
+        "summary" : "Upload current account avatar",
         "tags" : [ "Me" ]
       }
     },

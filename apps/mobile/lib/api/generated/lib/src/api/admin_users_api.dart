@@ -512,7 +512,7 @@ _responseData = rawData == null ? null : deserialize<AdminUserResponse, AdminUse
   }
 
   /// Update staff account
-  /// Updates a staff account&#39;s fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited.
+  /// Updates a staff account&#39;s fullName, position, and (for TASK_ASSIGNEE) unitId. Username, role, and self-service profile fields cannot be edited.
   ///
   /// Parameters:
   /// * [id] 

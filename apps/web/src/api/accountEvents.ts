@@ -38,6 +38,7 @@ export const ACCOUNT_EVENT_TYPE_LABELS: Partial<Record<HistoryEventType, string>
   ACCOUNT_LOCKED: 'Khóa tài khoản',
   ACCOUNT_UNLOCKED: 'Mở khóa tài khoản',
   ACCOUNT_PASSWORD_RESET: 'Đặt lại mật khẩu',
+  ACCOUNT_PROFILE_UPDATED: 'Cập nhật hồ sơ cá nhân',
   ACCOUNT_ACTION: 'Thao tác tài khoản',
 };
 

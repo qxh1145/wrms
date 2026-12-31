@@ -26,10 +26,10 @@ const SAMPLE_ME: MeProfile = {
   unitName: null,
   position: 'Phó Chủ tịch',
   yearOfBirth: 1985,
-  dateOfBirth: '1985-08-15',
   phone: '0901234567',
   email: 'ld@hoaxuan.gov.vn',
   avatarUrl: '/api/v1/files/a1?sig=1',
+  registeredAt: null,
 };
 
 describe('auth profile & avatar api wrappers', () => {
@@ -51,7 +51,7 @@ describe('auth profile & avatar api wrappers', () => {
 
     const payload = {
       fullName: 'Lê Thị Mới',
-      dateOfBirth: '1986-03-20',
+      yearOfBirth: 1986,
       phone: null,
       email: 'moi@hoaxuan.gov.vn',
     };

@@ -7,7 +7,7 @@
  */
 
 /**
- * Payload for editing a staff account's full name and processing unit
+ * Payload for editing a staff account's full name, processing unit, and position
  */
 export interface AdminUpdateUserRequest {
   /**
@@ -16,6 +16,12 @@ export interface AdminUpdateUserRequest {
      * @maxLength 120
      */
   fullName: string;
+  /**
+     * Updated staff job title / position
+     * @maxLength 120
+     * @nullable
+     */
+  position?: string | null;
   /**
      * Updated processing unit ID (required for TASK_ASSIGNEE, must be null for other roles)
      * @nullable

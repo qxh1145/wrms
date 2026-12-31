@@ -14,36 +14,13 @@ import { ApiRequestError, isApiErrorInfo, isRecordValue, unwrapApiResponse } fro
 import { parseResponseBody } from './http';
 
 /**
- * Extended profile type covering Story 1.7 fields while remaining compatible
- * both before and after regenerating `@cfrms/api-client` from OpenAPI.
+ * Profile type generated from `contracts/openapi.json` via `@cfrms/api-client`.
  */
-export type MeProfile = Omit<
-  MeResponse,
-  | 'unitId'
-  | 'unitCode'
-  | 'unitName'
-  | 'position'
-  | 'yearOfBirth'
-  | 'dateOfBirth'
-  | 'phone'
-  | 'email'
-  | 'avatarUrl'
-> & {
-  unitId?: string | null;
-  unitCode?: string | null;
-  unitName?: string | null;
-  position?: string | null;
-  yearOfBirth?: number | null;
-  dateOfBirth?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  avatarUrl?: string | null;
-};
+export type MeProfile = MeResponse;
 
 export interface UpdateMePayload {
   fullName: string;
-  dateOfBirth?: string | null;
-  yearOfBirth?: number | null;
+  yearOfBirth: number | null;
   phone: string | null;
   email: string | null;
 }
@@ -59,7 +36,7 @@ async function parseMeResponse(response: Response): Promise<MeProfile> {
   if (!isRecordValue(payload) || typeof payload.id !== 'string') {
     throw new ApiRequestError(response.status);
   }
-  return payload as MeProfile;
+  return payload as unknown as MeProfile;
 }
 
 export async function loginWeb(payload: LoginRequest): Promise<MeProfile> {

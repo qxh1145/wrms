@@ -2,6 +2,7 @@ package com.cfrms.api.modules.accounts;
 
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonSetter;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,6 +29,7 @@ public final class AdminUpdateUserRequest {
 	private String position;
 	private boolean positionPresent;
 
+	@JsonCreator
 	public AdminUpdateUserRequest() {
 	}
 

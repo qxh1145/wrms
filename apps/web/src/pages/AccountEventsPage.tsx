@@ -25,6 +25,7 @@ const EVENT_TAG_COLORS: Partial<Record<HistoryEventType, string>> = {
   ACCOUNT_LOCKED: 'red',
   ACCOUNT_UNLOCKED: 'cyan',
   ACCOUNT_PASSWORD_RESET: 'orange',
+  ACCOUNT_PROFILE_UPDATED: 'geekblue',
   ACCOUNT_ACTION: 'default',
 };
 

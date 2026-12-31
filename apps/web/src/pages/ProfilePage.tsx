@@ -4,16 +4,12 @@ import {
   Alert,
   Avatar,
   Button,
-  DatePicker,
   Form,
   Input,
   Space,
   Spin,
   Typography,
 } from 'antd';
-import dayjs, { type Dayjs } from 'dayjs';
-import 'dayjs/locale/vi';
-import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import { STAFF_ROLE_LABELS } from '../api/adminUsers';
 import {
@@ -22,19 +18,15 @@ import {
   updateMe,
   uploadMyAvatar,
   type MeProfile,
-  type UpdateMePayload,
 } from '../api/auth';
 import { ApiNetworkError, ApiRequestError } from '../api/errors';
 import { ApiErrorPanel } from '../components/ApiErrorPanel';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
 import { initialsOf } from '../utils/initials';
 
-dayjs.extend(customParseFormat);
-dayjs.locale('vi');
-
 interface ProfileFormValues {
   fullName: string;
-  dateOfBirth?: Dayjs | null;
+  yearOfBirth?: string;
   phone?: string;
   email?: string;
 }
@@ -42,30 +34,19 @@ interface ProfileFormValues {
 type ProfileFormField = keyof ProfileFormValues;
 
 const MIN_YEAR_OF_BIRTH = 1900;
-const MIN_DATE_OF_BIRTH = dayjs(`${MIN_YEAR_OF_BIRTH}-01-01`, 'YYYY-MM-DD', true);
 const MAX_PHONE_LENGTH = 20;
 const MAX_EMAIL_LENGTH = 254;
 const PHONE_PATTERN = /^\+?[0-9][0-9\s\-().]*$/;
 const EMAIL_PATTERN =
   /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
-function todayInHoChiMinh(): Dayjs {
+function currentYearInHoChiMinh(): number {
   const formatted = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
   }).format(new Date());
-  const parsed = dayjs(formatted, 'YYYY-MM-DD', true);
-  return parsed.isValid() ? parsed.startOf('day') : dayjs().startOf('day');
-}
-
-function parseDateOfBirth(value: string | null | undefined): Dayjs | null {
-  if (!value) {
-    return null;
-  }
-  const parsed = dayjs(value, 'YYYY-MM-DD', true);
-  return parsed.isValid() ? parsed : null;
+  const parsed = Number.parseInt(formatted, 10);
+  return Number.isFinite(parsed) ? parsed : new Date().getUTCFullYear();
 }
 
 function resolveErrorMessage(error: unknown, fallback: string): string {
@@ -108,7 +89,7 @@ export function ProfilePage() {
     }
     form.setFieldsValue({
       fullName: me.fullName ?? '',
-      dateOfBirth: parseDateOfBirth(me.dateOfBirth),
+      yearOfBirth: me.yearOfBirth != null ? String(me.yearOfBirth) : '',
       phone: me.phone ?? '',
       email: me.email ?? '',
     });
@@ -126,28 +107,22 @@ export function ProfilePage() {
     setProfileError(null);
     setProfileSuccess(null);
 
-    const formattedDate = values.dateOfBirth ? values.dateOfBirth.format('YYYY-MM-DD') : null;
+    const rawYear = (values.yearOfBirth ?? '').trim();
     const rawPhone = (values.phone ?? '').trim();
     const rawEmail = (values.email ?? '').trim();
 
-    const payload: UpdateMePayload = {
-      fullName: values.fullName.trim(),
-      phone: rawPhone || null,
-      email: rawEmail || null,
-    };
-    if (formattedDate !== null) {
-      payload.dateOfBirth = formattedDate;
-    } else if (me?.dateOfBirth != null) {
-      payload.dateOfBirth = null;
-    }
-
     try {
-      const updated = await updateMe(payload);
+      const updated = await updateMe({
+        fullName: values.fullName.trim(),
+        yearOfBirth: rawYear ? Number.parseInt(rawYear, 10) : null,
+        phone: rawPhone || null,
+        email: rawEmail || null,
+      });
       isDirtyRef.current = false;
       syncMe(updated);
       form.setFieldsValue({
         fullName: updated.fullName ?? '',
-        dateOfBirth: parseDateOfBirth(updated.dateOfBirth),
+        yearOfBirth: updated.yearOfBirth != null ? String(updated.yearOfBirth) : '',
         phone: updated.phone ?? '',
         email: updated.email ?? '',
       });
@@ -156,18 +131,16 @@ export function ProfilePage() {
       if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
         const knownFields = new Set<ProfileFormField>([
           'fullName',
-          'dateOfBirth',
+          'yearOfBirth',
           'phone',
           'email',
         ]);
         const mapped: Array<{ name: ProfileFormField; errors: string[] }> = [];
         const extras: string[] = [];
         for (const item of error.apiError.fields) {
-          const targetField =
-            item.field === 'yearOfBirth' ? 'dateOfBirth' : item.field;
-          if (knownFields.has(targetField as ProfileFormField)) {
+          if (knownFields.has(item.field as ProfileFormField)) {
             mapped.push({
-              name: targetField as ProfileFormField,
+              name: item.field as ProfileFormField,
               errors: [item.message],
             });
           } else {
@@ -264,11 +237,7 @@ export function ProfilePage() {
     );
   }
 
-  const today = todayInHoChiMinh();
-  const legacyBirthYearHint =
-    !me.dateOfBirth && me.yearOfBirth != null
-      ? `Năm sinh hiện tại: ${me.yearOfBirth}. Chọn ngày/tháng/năm để cập nhật.`
-      : undefined;
+  const currentYear = currentYearInHoChiMinh();
 
   return (
     <div className="profile-page">
@@ -406,23 +375,27 @@ export function ProfilePage() {
           </Form.Item>
 
           <Form.Item
-            name="dateOfBirth"
-            label="Ngày sinh"
-            extra={legacyBirthYearHint}
+            name="yearOfBirth"
+            label="Năm sinh"
             rules={[
               {
-                validator: (_, value: Dayjs | null | undefined) => {
-                  if (!value) {
+                validator: (_, value: string | undefined) => {
+                  const trimmed = (value ?? '').trim();
+                  if (!trimmed) {
                     return Promise.resolve();
                   }
-                  if (
-                    !value.isValid() ||
-                    value.isBefore(MIN_DATE_OF_BIRTH, 'day') ||
-                    value.isAfter(today, 'day')
-                  ) {
+                  if (!/^\d{4}$/.test(trimmed)) {
                     return Promise.reject(
                       new Error(
-                        `Ngày sinh phải từ 01/01/${MIN_YEAR_OF_BIRTH} đến ${today.format('DD/MM/YYYY')}.`,
+                        `Năm sinh phải là số nguyên từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
+                      ),
+                    );
+                  }
+                  const parsed = Number.parseInt(trimmed, 10);
+                  if (parsed < MIN_YEAR_OF_BIRTH || parsed > currentYear) {
+                    return Promise.reject(
+                      new Error(
+                        `Năm sinh phải từ ${MIN_YEAR_OF_BIRTH} đến ${currentYear}.`,
                       ),
                     );
                   }
@@ -431,15 +404,7 @@ export function ProfilePage() {
               },
             ]}
           >
-            <DatePicker
-              format="DD/MM/YYYY"
-              allowClear
-              placeholder="Chọn ngày/tháng/năm"
-              style={{ width: '100%' }}
-              disabledDate={(date) =>
-                date.isBefore(MIN_DATE_OF_BIRTH, 'day') || date.isAfter(today, 'day')
-              }
-            />
+            <Input inputMode="numeric" maxLength={4} placeholder="Ví dụ: 1990" />
           </Form.Item>
 
           <Form.Item

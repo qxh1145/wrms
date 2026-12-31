@@ -21,31 +21,15 @@ import {
 import { unwrapApiResponse } from './errors';
 
 /**
- * Story 1.7 extensions kept compatible both before and after regenerating
- * `@cfrms/api-client` from `contracts/openapi.json`.
+ * Staff account types generated from `contracts/openapi.json` via `@cfrms/api-client`.
  */
-export type AdminUserProfile = Omit<
-  AdminUserResponse,
-  'position' | 'yearOfBirth' | 'phone' | 'email' | 'avatarUrl'
-> & {
-  position?: string | null;
-  yearOfBirth?: number | null;
-  phone?: string | null;
-  email?: string | null;
-  avatarUrl?: string | null;
-};
+export type AdminUserProfile = AdminUserResponse;
 
-export type AdminCreateUserPayload = Omit<AdminCreateUserRequest, 'position'> & {
-  position?: string | null;
-};
+export type AdminCreateUserPayload = AdminCreateUserRequest;
 
-export type AdminUpdateUserPayload = Omit<AdminUpdateUserRequest, 'position'> & {
-  position?: string | null;
-};
+export type AdminUpdateUserPayload = AdminUpdateUserRequest;
 
-export type AdminUsersPageResult = Omit<PageResultAdminUserResponse, 'items'> & {
-  items: AdminUserProfile[];
-};
+export type AdminUsersPageResult = PageResultAdminUserResponse;
 
 export type {
   AdminCreateUserRequest,

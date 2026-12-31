@@ -21,18 +21,58 @@ class MeResponse {
   /// Returns a new [MeResponse] instance.
   MeResponse({
 
+    required  this.avatarUrl,
+
+    required  this.email,
+
     required  this.fullName,
 
     required  this.id,
 
     required  this.mustChangePassword,
 
+    required  this.phone,
+
+    required  this.position,
+
     required  this.registeredAt,
 
     required  this.role,
 
+    required  this.unitCode,
+
+    required  this.unitId,
+
+    required  this.unitName,
+
     required  this.username,
+
+    required  this.yearOfBirth,
   });
+
+  @JsonKey(
+    
+    name: r'avatarUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? avatarUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'email',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? email;
+
+
 
   @JsonKey(
     
@@ -72,6 +112,30 @@ class MeResponse {
 
   @JsonKey(
     
+    name: r'phone',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? phone;
+
+
+
+  @JsonKey(
+    
+    name: r'position',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? position;
+
+
+
+  @JsonKey(
+    
     name: r'registeredAt',
     required: true,
     includeIfNull: true,
@@ -97,6 +161,42 @@ class MeResponse {
 
   @JsonKey(
     
+    name: r'unitCode',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? unitCode;
+
+
+
+  @JsonKey(
+    
+    name: r'unitId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? unitId;
+
+
+
+  @JsonKey(
+    
+    name: r'unitName',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? unitName;
+
+
+
+  @JsonKey(
+    
     name: r'username',
     required: true,
     includeIfNull: true,
@@ -107,25 +207,53 @@ class MeResponse {
 
 
 
+  @JsonKey(
+    
+    name: r'yearOfBirth',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? yearOfBirth;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is MeResponse &&
+      other.avatarUrl == avatarUrl &&
+      other.email == email &&
       other.fullName == fullName &&
       other.id == id &&
       other.mustChangePassword == mustChangePassword &&
+      other.phone == phone &&
+      other.position == position &&
       other.registeredAt == registeredAt &&
       other.role == role &&
-      other.username == username;
+      other.unitCode == unitCode &&
+      other.unitId == unitId &&
+      other.unitName == unitName &&
+      other.username == username &&
+      other.yearOfBirth == yearOfBirth;
 
     @override
     int get hashCode =>
+        (avatarUrl == null ? 0 : avatarUrl.hashCode) +
+        (email == null ? 0 : email.hashCode) +
         (fullName == null ? 0 : fullName.hashCode) +
         id.hashCode +
         mustChangePassword.hashCode +
+        (phone == null ? 0 : phone.hashCode) +
+        (position == null ? 0 : position.hashCode) +
         (registeredAt == null ? 0 : registeredAt.hashCode) +
         role.hashCode +
-        (username == null ? 0 : username.hashCode);
+        (unitCode == null ? 0 : unitCode.hashCode) +
+        (unitId == null ? 0 : unitId.hashCode) +
+        (unitName == null ? 0 : unitName.hashCode) +
+        (username == null ? 0 : username.hashCode) +
+        (yearOfBirth == null ? 0 : yearOfBirth.hashCode);
 
   factory MeResponse.fromJson(Map<String, dynamic> json) => _$MeResponseFromJson(json);
 

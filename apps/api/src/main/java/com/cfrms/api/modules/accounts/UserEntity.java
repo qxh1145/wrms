@@ -1,7 +1,6 @@
 package com.cfrms.api.modules.accounts;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 import com.cfrms.api.core.auth.Role;
@@ -43,9 +42,6 @@ class UserEntity {
 
 	@Column(name = "unit_id")
 	private UUID unitId;
-
-	@Column(name = "date_of_birth")
-	private LocalDate dateOfBirth;
 
 	@Column(name = "phone")
 	private String phone;
@@ -144,10 +140,6 @@ class UserEntity {
 		return yearOfBirth;
 	}
 
-	LocalDate getDateOfBirth() {
-		return dateOfBirth;
-	}
-
 	String getPhone() {
 		return phone;
 	}
@@ -170,10 +162,9 @@ class UserEntity {
 		this.position = position;
 	}
 
-	void updateOwnProfile(String fullName, Integer yearOfBirth, LocalDate dateOfBirth, String phone, String email) {
+	void updateOwnProfile(String fullName, Integer yearOfBirth, String phone, String email) {
 		this.fullName = fullName;
 		this.yearOfBirth = yearOfBirth;
-		this.dateOfBirth = dateOfBirth;
 		this.phone = phone;
 		this.email = email;
 	}

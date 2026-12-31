@@ -459,7 +459,15 @@ describe('role route registry', () => {
       fullName: 'Trần Văn Phường',
       role: 'WARD_OFFICER',
       mustChangePassword: false,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
       avatarUrl: '/api/v1/files/officer?sig=1',
+      registeredAt: null,
     });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },

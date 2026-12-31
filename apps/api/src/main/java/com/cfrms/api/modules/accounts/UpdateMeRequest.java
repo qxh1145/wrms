@@ -1,7 +1,6 @@
 package com.cfrms.api.modules.accounts;
 
-import java.time.LocalDate;
-
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonSetter;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,10 +23,6 @@ public final class UpdateMeRequest {
 	private Integer yearOfBirth;
 	private boolean yearOfBirthPresent;
 
-	@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true, description = "Date of birth in YYYY-MM-DD format (staff only; rejected for RESIDENT)")
-	private LocalDate dateOfBirth;
-	private boolean dateOfBirthPresent;
-
 	@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true, maxLength = 20, description = "Contact phone number (staff only; rejected for RESIDENT)")
 	private String phone;
 	private boolean phonePresent;
@@ -36,6 +31,7 @@ public final class UpdateMeRequest {
 	private String email;
 	private boolean emailPresent;
 
+	@JsonCreator
 	public UpdateMeRequest() {
 	}
 
@@ -49,33 +45,9 @@ public final class UpdateMeRequest {
 		this.emailPresent = true;
 	}
 
-	public UpdateMeRequest(String fullName, LocalDate dateOfBirth, Integer yearOfBirth, String phone, String email) {
-		this.fullName = fullName;
-		this.dateOfBirth = dateOfBirth;
-		this.dateOfBirthPresent = true;
-		this.yearOfBirth = yearOfBirth;
-		this.yearOfBirthPresent = true;
-		this.phone = phone;
-		this.phonePresent = true;
-		this.email = email;
-		this.emailPresent = true;
-	}
-
 	static UpdateMeRequest withFullNameOnly(String fullName) {
 		UpdateMeRequest req = new UpdateMeRequest();
 		req.fullName = fullName;
-		return req;
-	}
-
-	static UpdateMeRequest withDateOfBirth(String fullName, LocalDate dateOfBirth, String phone, String email) {
-		UpdateMeRequest req = new UpdateMeRequest();
-		req.fullName = fullName;
-		req.dateOfBirth = dateOfBirth;
-		req.dateOfBirthPresent = true;
-		req.phone = phone;
-		req.phonePresent = true;
-		req.email = email;
-		req.emailPresent = true;
 		return req;
 	}
 
@@ -100,20 +72,6 @@ public final class UpdateMeRequest {
 
 	boolean hasYearOfBirth() {
 		return yearOfBirthPresent;
-	}
-
-	public LocalDate getDateOfBirth() {
-		return dateOfBirth;
-	}
-
-	@JsonSetter("dateOfBirth")
-	public void setDateOfBirth(LocalDate dateOfBirth) {
-		this.dateOfBirth = dateOfBirth;
-		this.dateOfBirthPresent = true;
-	}
-
-	boolean hasDateOfBirth() {
-		return dateOfBirthPresent;
 	}
 
 	public String getPhone() {
@@ -146,9 +104,7 @@ public final class UpdateMeRequest {
 
 	@Override
 	public String toString() {
-		return "UpdateMeRequest[fullName=[REDACTED], dateOfBirth="
-			+ (!dateOfBirthPresent ? "<omitted>" : (dateOfBirth == null ? "null" : "[REDACTED]"))
-			+ ", yearOfBirth="
+		return "UpdateMeRequest[fullName=[REDACTED], yearOfBirth="
 			+ (!yearOfBirthPresent ? "<omitted>" : (yearOfBirth == null ? "null" : "[REDACTED]"))
 			+ ", phone=" + (!phonePresent ? "<omitted>" : (phone == null ? "null" : "[REDACTED]"))
 			+ ", email=" + (!emailPresent ? "<omitted>" : (email == null ? "null" : "[REDACTED]")) + "]";

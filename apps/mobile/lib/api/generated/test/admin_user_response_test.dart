@@ -7,6 +7,16 @@ void main() {
   // TODO add properties to the entity
 
   group(AdminUserResponse, () {
+    // String avatarUrl
+    test('to test the property `avatarUrl`', () async {
+      // TODO
+    });
+
+    // String email
+    test('to test the property `email`', () async {
+      // TODO
+    });
+
     // String fullName
     test('to test the property `fullName`', () async {
       // TODO
@@ -32,6 +42,16 @@ void main() {
       // TODO
     });
 
+    // String phone
+    test('to test the property `phone`', () async {
+      // TODO
+    });
+
+    // String position
+    test('to test the property `position`', () async {
+      // TODO
+    });
+
     // Role role
     test('to test the property `role`', () async {
       // TODO
@@ -54,6 +74,11 @@ void main() {
 
     // String username
     test('to test the property `username`', () async {
+      // TODO
+    });
+
+    // int yearOfBirth
+    test('to test the property `yearOfBirth`', () async {
       // TODO
     });
 

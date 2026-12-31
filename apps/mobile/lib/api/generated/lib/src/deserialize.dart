@@ -43,6 +43,7 @@ import 'package:cfrms_api/src/model/page_result_officer_account_event_response.d
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
+import 'package:cfrms_api/src/model/update_me_request.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
 import 'package:cfrms_api/src/model/zalo_login_request.dart';
 import 'package:cfrms_api/src/model/zalo_login_response.dart';
@@ -182,6 +183,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'UnitType':
           
           
+        case 'UpdateMeRequest':
+          return UpdateMeRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UploadResponse':
           return UploadResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ZaloLoginRequest':

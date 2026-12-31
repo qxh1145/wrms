@@ -1,7 +1,6 @@
 package com.cfrms.api.modules.accounts;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.UUID;
 
 import com.cfrms.api.core.auth.Role;
@@ -23,7 +22,6 @@ public record AdminUserResponse(
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) String unitName,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) String position,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) Integer yearOfBirth,
-		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true, description = "Date of birth (YYYY-MM-DD)") LocalDate dateOfBirth,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) String phone,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) String email,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, nullable = true) String avatarUrl,

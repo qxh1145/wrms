@@ -171,7 +171,7 @@ class AdminCreateUserUseCaseTest {
 
 		AdminUserResponse expected = new AdminUserResponse(
 			UUID.randomUUID(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE,
-			unitId, "KTHTDT", "Phòng KTHTDT", "Chuyên viên", null, null, null, null, null, false, null, true
+			unitId, "KTHTDT", "Phòng KTHTDT", "Chuyên viên", null, null, null, null, false, null, true
 		);
 		when(commitUseCase.commitCreate(
 			ADMIN_ACTOR.userId(), "assignee.1", "Cán bộ A", Role.TASK_ASSIGNEE, unitId, "Chuyên viên", "$argon2id$encoded"

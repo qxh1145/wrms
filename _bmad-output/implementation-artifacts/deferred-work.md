@@ -40,9 +40,6 @@
   summary: Khóa đăng nhập tạm 15 phút (`429 LOGIN_LOCKED`) sau 5 lần sai mật khẩu có thể cho phép phân biệt username tồn tại đã bị khóa với username không tồn tại (`401 UNAUTHENTICATED`).
   evidence: Chấp nhận đánh đổi theo đúng AC 3 của Story 1.3 (bắt buộc báo rõ tài khoản tạm khóa 15 phút sau 5 lần sai mật khẩu). Đã cân bằng thời gian xử lý bằng `verifyDummyPassword` (Argon2id giả) ở nhánh đang bị khóa và giới hạn tần suất theo IP (`/64` cho IPv6) qua `LoginRateLimiter`. Nếu về sau yêu cầu bảo mật đổi sang không lộ trạng thái khóa, hợp nhất phản hồi khóa về `401` cùng thông báo chung.
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
-  summary: Sinh lại `contracts/openapi.json`, `@cfrms/api-client`, và Dart client cho Story 1.7 (gồm cập nhật fixture `RoleAwareApp.test.tsx` theo `MeResponse` mới).
-  evidence: Docker Desktop đang dừng và `pnpm`/`flutter` chưa có trên môi trường hiện tại nên không chạy được `scripts/contracts/generate-openapi.ps1` và codegen.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
   summary: Cập nhật `apps/mobile/pubspec.lock` sau khi thêm `image_picker: ^1.1.2`.
   evidence: Máy hiện tại không có `flutter` CLI để chạy `flutter pub get` (không sửa tay lockfile).
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`

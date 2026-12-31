@@ -111,7 +111,6 @@ class ProfileAndAvatarIT {
 			.andExpect(jsonPath("$.unitCode").value("KTHTDT"))
 			.andExpect(jsonPath("$.position").value("Chuyên viên hiện trường"))
 			.andExpect(jsonPath("$.yearOfBirth").value(Matchers.nullValue()))
-			.andExpect(jsonPath("$.dateOfBirth").value(Matchers.nullValue()))
 			.andExpect(jsonPath("$.phone").value(Matchers.nullValue()))
 			.andExpect(jsonPath("$.email").value(Matchers.nullValue()))
 			.andExpect(jsonPath("$.avatarUrl").value(Matchers.nullValue()));
@@ -121,12 +120,11 @@ class ProfileAndAvatarIT {
 				.header("X-App-Version", appVersion)
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
-					{"fullName":"Trần Văn Mới","dateOfBirth":"1992-08-15","phone":"0901234567","email":"tran@hoaxuan.gov.vn"}
+					{"fullName":"Trần Văn Mới","yearOfBirth":1992,"phone":"0901234567","email":"tran@hoaxuan.gov.vn"}
 					"""))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.fullName").value("Trần Văn Mới"))
 			.andExpect(jsonPath("$.yearOfBirth").value(1992))
-			.andExpect(jsonPath("$.dateOfBirth").value("1992-08-15"))
 			.andExpect(jsonPath("$.phone").value("0901234567"))
 			.andExpect(jsonPath("$.email").value("tran@hoaxuan.gov.vn"))
 			.andExpect(jsonPath("$.unitId").value(kthtdtId.toString()))
@@ -145,12 +143,11 @@ class ProfileAndAvatarIT {
 		assertThat(historyPayload)
 			.doesNotContain("0901234567")
 			.doesNotContain("tran@hoaxuan.gov.vn")
-			.doesNotContain("1992-08-15")
 			.doesNotContain("1992")
 			.doesNotContain("Trần Văn Mới");
 		JsonNode payloadNode = jsonMapper.readTree(historyPayload);
 		assertThat(payloadNode.path("changedFields").toString())
-			.contains("fullName", "dateOfBirth", "yearOfBirth", "phone", "email");
+			.contains("fullName", "yearOfBirth", "phone", "email");
 
 		// Omitted optional fields preserve existing DB values.
 		mockMvc.perform(patch("/api/v1/me")
@@ -161,7 +158,6 @@ class ProfileAndAvatarIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.fullName").value("Trần Văn Giữ Nguyên"))
 			.andExpect(jsonPath("$.yearOfBirth").value(1992))
-			.andExpect(jsonPath("$.dateOfBirth").value("1992-08-15"))
 			.andExpect(jsonPath("$.phone").value("0901234567"))
 			.andExpect(jsonPath("$.email").value("tran@hoaxuan.gov.vn"));
 
@@ -283,11 +279,11 @@ class ProfileAndAvatarIT {
 		mockMvc.perform(patch("/api/v1/me")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + residentSession.rawToken())
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"fullName\":\"Cư dân\",\"dateOfBirth\":null,\"yearOfBirth\":null,\"phone\":\"\",\"email\":null}"))
+				.content("{\"fullName\":\"Cư dân\",\"yearOfBirth\":null,\"phone\":\"\",\"email\":null}"))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
 			.andExpect(jsonPath("$.fields[*].field", Matchers.containsInAnyOrder(
-				"dateOfBirth", "yearOfBirth", "phone", "email"
+				"yearOfBirth", "phone", "email"
 			)));
 
 		mockMvc.perform(multipart("/api/v1/me/avatar")

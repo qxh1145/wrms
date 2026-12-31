@@ -81,6 +81,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: true,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     };
     const updatedAdmin = { ...initialAdmin, mustChangePassword: false };
@@ -126,6 +134,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN',
       mustChangePassword: true,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     });
     mockedLogoutWeb.mockResolvedValueOnce(undefined);
@@ -155,6 +171,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Lãnh đạo Phường',
       role: 'WARD_LEADER',
       mustChangePassword: false,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     });
     mockedFetchClientConfig.mockResolvedValueOnce(
@@ -198,6 +222,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: false,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     };
 
@@ -239,6 +271,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN',
       mustChangePassword: false,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     });
     mockedFetchClientConfig.mockRejectedValueOnce(
@@ -267,6 +307,14 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: false,
+      unitId: null,
+      unitCode: null,
+      unitName: null,
+      position: null,
+      yearOfBirth: null,
+      phone: null,
+      email: null,
+      avatarUrl: null,
       registeredAt: null,
     };
 

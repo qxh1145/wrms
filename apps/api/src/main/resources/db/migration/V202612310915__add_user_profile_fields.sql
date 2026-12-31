@@ -1,7 +1,8 @@
 -- Story 1.7: Add staff profile fields and avatar reference to "user".
+-- Column "phone" is created by V202612292310__add_user_resident_registration_columns.sql;
+-- only add the stricter length/content constraint here.
 ALTER TABLE "user"
 	ADD COLUMN year_of_birth integer NULL,
-	ADD COLUMN phone text NULL,
 	ADD COLUMN email text NULL,
 	ADD COLUMN avatar_image_id uuid NULL REFERENCES image (id) ON DELETE RESTRICT,
 	ADD COLUMN position text NULL;
