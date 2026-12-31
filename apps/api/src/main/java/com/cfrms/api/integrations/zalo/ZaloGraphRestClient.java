@@ -27,6 +27,15 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 	private static final String HMAC_ALGORITHM = "HmacSHA256";
 	private static final HexFormat HEX = HexFormat.of();
 	private static final String GRAPH_ME_PATH = "/v2.0/me?fields=id";
+	private static final String GRAPH_ME_INFO_PATH = "/v2.0/me/info";
+	/**
+	 * Documented / observed phone-token rejection codes for {@code /v2.0/me/info}:
+	 * 114–119 (code or secret invalid per Zalo token-exchange docs), plus the
+	 * access-token codes already used for {@code /v2.0/me}.
+	 */
+	private static final Set<Integer> INVALID_PHONE_TOKEN_GRAPH_ERROR_CODES = Set.of(
+		452, -216, -124, 114, 115, 116, 117, 118, 119
+	);
 	/**
 	 * Documented Zalo token-rejection codes:
 	 * 452 ("Session key invalid", observed in Story 0.1 spike S0/S4),
@@ -130,6 +139,86 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 		return new ZaloIdentityResult.Verified(payload.id().trim());
 	}
 
+	@Override
+	public ZaloPhoneResult fetchPhoneNumber(String accessToken, String phoneToken) {
+		if (accessToken == null || accessToken.isBlank() || phoneToken == null || phoneToken.isBlank()) {
+			return new ZaloPhoneResult.InvalidToken();
+		}
+		if (properties.appSecret().isBlank()) {
+			log.warn("Zalo App Secret (cfrms.zalo.app-secret / CFRMS_ZALO_APP_SECRET) is not configured.");
+			return new ZaloPhoneResult.Unavailable();
+		}
+
+		try {
+			return restClient.get()
+				.uri(GRAPH_ME_INFO_PATH)
+				.header("access_token", accessToken)
+				.header("code", phoneToken)
+				.header("secret_key", properties.appSecret())
+				.exchange((request, response) -> mapPhoneResponse(response.getStatusCode(), response));
+		}
+		catch (RestClientException ex) {
+			log.warn("Zalo Graph /v2.0/me/info request failed: {}", ex.getClass().getSimpleName());
+			return new ZaloPhoneResult.Unavailable();
+		}
+	}
+
+	private ZaloPhoneResult mapPhoneResponse(
+		HttpStatusCode status,
+		RestClient.RequestHeadersSpec.ConvertibleClientHttpResponse response
+	) {
+		if (status.is5xxServerError() || status.value() == 408 || status.value() == 429) {
+			log.warn("Zalo Graph /v2.0/me/info returned transient status {}", status.value());
+			return new ZaloPhoneResult.Unavailable();
+		}
+		if (status.value() == 401 || status.value() == 403) {
+			log.info("Zalo Graph /v2.0/me/info rejected token with status {}", status.value());
+			return new ZaloPhoneResult.InvalidToken();
+		}
+		if (status.is4xxClientError()) {
+			log.warn("Zalo Graph /v2.0/me/info returned non-auth 4xx status {}", status.value());
+			return new ZaloPhoneResult.Unavailable();
+		}
+		if (!status.is2xxSuccessful()) {
+			log.warn("Zalo Graph /v2.0/me/info returned unexpected status {}", status.value());
+			return new ZaloPhoneResult.Unavailable();
+		}
+
+		GraphInfoPayload payload;
+		try {
+			payload = response.bodyTo(GraphInfoPayload.class);
+		}
+		catch (RuntimeException ex) {
+			log.warn("Zalo Graph /v2.0/me/info returned unreadable body: {}", ex.getClass().getSimpleName());
+			return new ZaloPhoneResult.Unavailable();
+		}
+
+		if (payload == null) {
+			log.warn("Zalo Graph /v2.0/me/info returned empty body");
+			return new ZaloPhoneResult.Unavailable();
+		}
+		if (payload.error() != null && payload.error() != 0) {
+			if (INVALID_PHONE_TOKEN_GRAPH_ERROR_CODES.contains(payload.error())) {
+				log.info("Zalo Graph /v2.0/me/info rejected token with error code {}", payload.error());
+				return new ZaloPhoneResult.InvalidToken();
+			}
+			if (TRANSIENT_GRAPH_ERROR_CODES.contains(payload.error())
+				|| payload.error() == -1403
+				|| payload.error() == -1401
+				|| payload.error() == -203) {
+				log.warn("Zalo Graph /v2.0/me/info returned transient/quota error code {}", payload.error());
+				return new ZaloPhoneResult.Unavailable();
+			}
+			log.warn("Zalo Graph /v2.0/me/info returned unrecognized error code {}; treating as unavailable", payload.error());
+			return new ZaloPhoneResult.Unavailable();
+		}
+		if (payload.data() == null || payload.data().number() == null || payload.data().number().isBlank()) {
+			log.warn("Zalo Graph /v2.0/me/info succeeded without number field");
+			return new ZaloPhoneResult.Unavailable();
+		}
+		return new ZaloPhoneResult.Verified(payload.data().number().trim());
+	}
+
 	static String computeAppSecretProof(String accessToken, String appSecret) {
 		try {
 			Mac mac = Mac.getInstance(HMAC_ALGORITHM);
@@ -143,5 +232,11 @@ public class ZaloGraphRestClient implements ZaloGraphClient {
 	}
 
 	private record GraphMePayload(Integer error, String id) {
+	}
+
+	private record GraphInfoPayload(Integer error, GraphInfoData data) {
+	}
+
+	private record GraphInfoData(String number) {
 	}
 }

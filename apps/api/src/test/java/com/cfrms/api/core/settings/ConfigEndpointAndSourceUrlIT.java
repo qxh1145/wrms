@@ -84,6 +84,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.duplicateRadiusMeters").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.residentPhoneSource").value("ZALO"))
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -97,6 +98,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.residentPhoneSource").doesNotExist())
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -115,6 +117,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andExpect(jsonPath("$.residentPhoneSource").doesNotExist())
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -128,6 +131,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.defaultProcessingWorkingDays").value(10))
 			.andExpect(jsonPath("$.retentionYears").value(5))
+			.andExpect(jsonPath("$.residentPhoneSource").doesNotExist())
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());

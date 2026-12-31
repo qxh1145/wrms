@@ -149,6 +149,68 @@ class ZaloGraphRestClientTest {
 	}
 
 	@Test
+	void fetchPhoneNumberSendsSpikeHeadersAndReturnsRawNumberWithoutNormalizing() throws Exception {
+		AtomicReference<String> seenUri = new AtomicReference<>();
+		AtomicReference<String> seenAccessToken = new AtomicReference<>();
+		AtomicReference<String> seenCode = new AtomicReference<>();
+		AtomicReference<String> seenSecret = new AtomicReference<>();
+
+		String baseUrl = startServer(exchange -> {
+			seenUri.set(exchange.getRequestURI().toString());
+			seenAccessToken.set(exchange.getRequestHeaders().getFirst("access_token"));
+			seenCode.set(exchange.getRequestHeaders().getFirst("code"));
+			seenSecret.set(exchange.getRequestHeaders().getFirst("secret_key"));
+			writeJson(exchange, 200, "{\"error\":0,\"message\":\"Success\",\"data\":{\"number\":\"84900000111\"}}");
+		});
+
+		ZaloGraphRestClient client = new ZaloGraphRestClient(
+			createFactory(Duration.ofSeconds(2)),
+			new ZaloProperties(baseUrl, "app-secret-abc")
+		);
+		ZaloPhoneResult result = client.fetchPhoneNumber("zalo-user-token-001", "phone-code-001");
+
+		assertThat(result).isInstanceOf(ZaloPhoneResult.Verified.class);
+		assertThat(((ZaloPhoneResult.Verified) result).rawNumber()).isEqualTo("84900000111");
+		assertThat(result.toString()).doesNotContain("84900000111");
+		assertThat(seenUri.get()).isEqualTo("/v2.0/me/info");
+		assertThat(seenAccessToken.get()).isEqualTo("zalo-user-token-001");
+		assertThat(seenCode.get()).isEqualTo("phone-code-001");
+		assertThat(seenSecret.get()).isEqualTo("app-secret-abc");
+	}
+
+	@Test
+	void fetchPhoneNumberMapsTokenAndTransientGraphErrors() throws Exception {
+		AtomicReference<String> mode = new AtomicReference<>("error-114");
+		String baseUrl = startServer(exchange -> {
+			switch (mode.get()) {
+				case "error-114" -> writeJson(exchange, 200, "{\"error\":114,\"message\":\"Code invalid\"}");
+				case "error-452" -> writeJson(exchange, 200, "{\"error\":452,\"message\":\"Session key invalid\"}");
+				case "error-minus-1403" -> writeJson(exchange, 200, "{\"error\":-1403,\"message\":\"API permission\"}");
+				case "error-minus-203" -> writeJson(exchange, 200, "{\"error\":-203,\"message\":\"Rate limited\"}");
+				case "missing-number" -> writeJson(exchange, 200, "{\"error\":0,\"data\":{}}");
+				case "http-503" -> writeJson(exchange, 503, "{\"error\":-1}");
+				default -> writeJson(exchange, 200, "{\"error\":0,\"data\":{\"number\":\"0900000111\"}}");
+			}
+		});
+		ZaloGraphRestClient client = new ZaloGraphRestClient(
+			createFactory(Duration.ofSeconds(2)),
+			new ZaloProperties(baseUrl, "secret-xyz")
+		);
+
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.InvalidToken.class);
+		mode.set("error-452");
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.InvalidToken.class);
+		mode.set("error-minus-1403");
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.Unavailable.class);
+		mode.set("error-minus-203");
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.Unavailable.class);
+		mode.set("missing-number");
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.Unavailable.class);
+		mode.set("http-503");
+		assertThat(client.fetchPhoneNumber("access", "phone")).isInstanceOf(ZaloPhoneResult.Unavailable.class);
+	}
+
+	@Test
 	void returnsUnavailableWhenAppSecretIsMissingAndInvalidWhenTokenIsBlank() {
 		ZaloGraphRestClient client = new ZaloGraphRestClient(
 			createFactory(Duration.ofSeconds(1)),

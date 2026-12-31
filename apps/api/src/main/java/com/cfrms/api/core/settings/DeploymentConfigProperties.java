@@ -10,11 +10,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record DeploymentConfigProperties(
 		String sourceUrl,
 		String commit,
-		String signingSecret) {
+		String signingSecret,
+		String residentPhoneSource) {
 
 	public DeploymentConfigProperties {
 		sourceUrl = sourceUrl == null ? "" : sourceUrl.trim();
 		commit = commit == null ? "" : commit.trim();
 		signingSecret = signingSecret == null ? "" : signingSecret.trim();
+		residentPhoneSource = ResidentPhoneSource.parse(residentPhoneSource).name();
+	}
+
+	public ResidentPhoneSource resolvedResidentPhoneSource() {
+		return ResidentPhoneSource.parse(residentPhoneSource);
 	}
 }

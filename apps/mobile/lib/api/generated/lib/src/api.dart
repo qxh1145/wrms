@@ -20,6 +20,7 @@ import 'package:cfrms_api/src/api/health_api.dart';
 import 'package:cfrms_api/src/api/me_api.dart';
 import 'package:cfrms_api/src/api/officer_account_events_api.dart';
 import 'package:cfrms_api/src/api/resident_catalog_api.dart';
+import 'package:cfrms_api/src/api/resident_phone_api.dart';
 import 'package:cfrms_api/src/api/uploads_api.dart';
 
 class CfrmsApi {
@@ -189,6 +190,12 @@ class CfrmsApi {
   /// by doing that all interceptors will not be executed
   ResidentCatalogApi getResidentCatalogApi() {
     return ResidentCatalogApi(dio);
+  }
+
+  /// Get ResidentPhoneApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ResidentPhoneApi getResidentPhoneApi() {
+    return ResidentPhoneApi(dio);
   }
 
   /// Get UploadsApi instance, base route and serializer can be overridden by a given but be careful,

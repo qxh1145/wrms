@@ -1,0 +1,15 @@
+export const shellTheme = {
+  bg: "#FDF9F3",
+  ink: "#2B2118",
+  muted: "#7A6A5C",
+  tabMuted: "#7D6E63",
+  border: "#EFE6D8",
+  inputBorder: "#D8CFC4",
+  segmentBorder: "#C5BBB0",
+  terracotta: "#B44B25",
+  terracottaSoft: "#F7E6DD",
+  error: "#A93B2B",
+  skeleton: "#EAE0D0",
+  white: "#FFFFFF",
+  font: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+};

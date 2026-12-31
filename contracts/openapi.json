@@ -547,7 +547,7 @@
       },
       "ApiErrorCode" : {
         "description" : "Technical API error code",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "UNIT_HAS_ASSIGNEES", "PILOT_DOMAIN_PROTECTED", "INVALID_STATE", "CANNOT_LOCK_SELF", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "ZALO_UNAVAILABLE", "INTERNAL_ERROR" ],
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "CLIENT_ERROR", "UNAUTHENTICATED", "FORBIDDEN", "WRONG_PLATFORM", "ACCOUNT_LOCKED", "PASSWORD_CHANGE_REQUIRED", "NOT_FOUND", "METHOD_NOT_ALLOWED", "NOT_ACCEPTABLE", "CONFLICT", "ALREADY_EXISTS", "UNIT_HAS_ASSIGNEES", "PILOT_DOMAIN_PROTECTED", "INVALID_STATE", "CANNOT_LOCK_SELF", "GROUP_MERGED", "IDEMPOTENCY_KEY_REUSED", "UPLOAD_EXPIRED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "APP_VERSION_TOO_OLD", "LOGIN_LOCKED", "TOO_MANY_REQUESTS", "ZALO_PHONE_TOKEN_INVALID", "ZALO_UNAVAILABLE", "INTERNAL_ERROR" ],
         "type" : "string"
       },
       "ApiErrorField" : {
@@ -700,6 +700,10 @@
             "type" : "string"
           },
           "nightWindowStart" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "residentPhoneSource" : {
             "nullable" : true,
             "type" : "string"
           },
@@ -1080,6 +1084,41 @@
           }
         },
         "required" : [ "categories", "code", "id", "name", "pilot" ],
+        "type" : "object"
+      },
+      "ResidentPhoneRequest" : {
+        "description" : "Resident first-time phone registration request",
+        "properties" : {
+          "accessToken" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "phone" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "phoneToken" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResidentPhoneResponse" : {
+        "description" : "Resident registration phone snapshot",
+        "properties" : {
+          "phone" : {
+            "type" : "string"
+          },
+          "phoneVerified" : {
+            "type" : "boolean"
+          },
+          "registeredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "phone", "phoneVerified", "registeredAt" ],
         "type" : "object"
       },
       "Role" : {
@@ -6645,6 +6684,166 @@
         },
         "summary" : "List active domains and categories",
         "tags" : [ "Resident Catalog" ]
+      }
+    },
+    "/api/v1/resident/phone" : {
+      "post" : {
+        "description" : "Completes first-time resident registration with a Zalo phone token. Does not overwrite an existing registration.",
+        "operationId" : "registerResidentPhone",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResidentPhoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResidentPhoneResponse"
+                }
+              }
+            },
+            "description" : "Registration completed or already registered"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Validation failed or phone token invalid"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Unauthenticated caller"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Caller is not a resident"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 404"
+          },
+          "405" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 405"
+          },
+          "406" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 406"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 409"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 413"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 415"
+          },
+          "426" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 426"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Rate limit exceeded"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "ApiError for HTTP 500"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "Zalo Graph API unavailable"
+          }
+        },
+        "summary" : "Register resident phone",
+        "tags" : [ "Resident Phone" ]
       }
     },
     "/api/v1/uploads" : {

@@ -5,7 +5,7 @@
 
 /** @returns {Record<string, unknown>|undefined} */
 function metaEnv() {
-  return /** @type {any} */ (import.meta).env;
+  return /** @type {any} */ (import.meta.env);
 }
 
 /**

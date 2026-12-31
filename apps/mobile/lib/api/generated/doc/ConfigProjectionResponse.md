@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **minMobileAppVersion** | **String** |  | [optional] 
 **nightWindowEnd** | **String** |  | [optional] 
 **nightWindowStart** | **String** |  | [optional] 
+**residentPhoneSource** | **String** |  | [optional] 
 **retentionYears** | **int** |  | [optional] 
 **role** | **String** |  | 
 **sourceUrl** | **String** |  | 

@@ -4,15 +4,14 @@ import { App } from "zmp-ui";
 import "zmp-ui/zaui.css";
 
 import { AboutPanel } from "./about/AboutPanel.jsx";
-import {
-  canSubmitDraft,
-  imagesNeedingRepick,
-  loadDraft,
-  saveDraft,
-} from "./draft/draft-store.js";
+import { HomePanel } from "./home/HomePanel.jsx";
+import { shouldOpenRegistrationStep, shouldOpenSubmitDestination } from "./registration/registration-gate.js";
+import { RegistrationStep } from "./registration/RegistrationStep.jsx";
+import { resolveSubmitDestination } from "./registration/submit-destination.js";
 import { installMiniAppHttpAdapter } from "./http/adapter.js";
 import { getUpdateRequired, subscribeUpdateRequired } from "./http/update-gate.js";
-import { createZaloKvStore } from "./queue/kv-store.js";
+import { ProfilePanel } from "./profile/ProfilePanel.jsx";
+import { applyTextSize, readStoredTextSize, storeTextSize } from "./profile/text-size.js";
 import {
   bootstrapResidentSession,
   createInitialSessionState,
@@ -20,30 +19,42 @@ import {
   sessionErrorHeading,
 } from "./session/bootstrap.js";
 import { readToken } from "./session/store.js";
+import { BottomNav } from "./shell/BottomNav.jsx";
+import { shellTheme } from "./shell/theme.js";
 import { bindZaloSdk } from "./zalo/bind-sdk.js";
-import * as zaloStorage from "./zalo/storage.js";
 
 bindZaloSdk();
 
 /** @type {string|null} */
-let apiBaseUrl = null;
-/** @type {string|null} */
 let configError = null;
 try {
-  apiBaseUrl = installMiniAppHttpAdapter().baseUrl;
+  installMiniAppHttpAdapter();
 } catch (error) {
   configError = error instanceof Error ? error.message : String(error);
 }
 
-const draftKv = createZaloKvStore(zaloStorage);
+if (typeof document !== "undefined") {
+  document.body.style.margin = "0";
+  document.body.style.background = shellTheme.bg;
+}
 
+/** @type {import("react").CSSProperties} */
 const shellStyle = {
   minHeight: "100vh",
-  margin: 0,
-  padding: "24px 20px",
-  background: "#FFFCF5",
-  color: "#271C14",
-  fontFamily: '-apple-system, "SF Pro Text", Roboto, "Segoe UI", sans-serif',
+  margin: "0 auto",
+  maxWidth: 448,
+  padding: "24px 20px 88px",
+  background: shellTheme.bg,
+  color: shellTheme.ink,
+  fontFamily: shellTheme.font,
+  boxSizing: "border-box",
+};
+
+/** @type {import("react").CSSProperties} */
+const registrationShellStyle = {
+  ...shellStyle,
+  padding: 0,
+  maxWidth: 430,
 };
 
 function useUpdateRequired() {
@@ -62,10 +73,14 @@ function ShellHome() {
     }),
   );
   const [tab, setTab] = useState("home");
-  const [draftText, setDraftText] = useState("");
-  const [draftLocation, setDraftLocation] = useState(null);
-  const [draftImages, setDraftImages] = useState([]);
-  const [draftNote, setDraftNote] = useState("Đang khôi phục nháp…");
+  const [view, setView] = useState("shell");
+  const [registrationFrom, setRegistrationFrom] = useState("home");
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [textSize, setTextSize] = useState(() => readStoredTextSize());
+
+  useEffect(() => {
+    applyTextSize(textSize);
+  }, [textSize]);
 
   useEffect(() => {
     if (configError) {
@@ -77,12 +92,16 @@ function ShellHome() {
       if (cancelled) {
         return;
       }
-      setSessionState((prev) =>
-        resolveSessionStateAfterBootstrap(outcome, {
+      setSessionState((prev) => {
+        const next = resolveSessionStateAfterBootstrap(outcome, {
           hasStoredToken: Boolean(readToken()),
           prevMe: prev.me,
-        }),
-      );
+        });
+        if (next.me && prev.me?.phone && next.me.phone == null) {
+          return { ...next, me: { ...next.me, phone: prev.me.phone } };
+        }
+        return next;
+      });
     })();
     return () => {
       cancelled = true;
@@ -103,51 +122,6 @@ function ShellHome() {
     );
     setBootstrapAttempt((attempt) => attempt + 1);
   }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const draft = await loadDraft(draftKv);
-      if (cancelled) {
-        return;
-      }
-      if (!draft) {
-        setDraftNote("Chưa có bản nháp.");
-        return;
-      }
-      setDraftText(draft.text);
-      setDraftLocation(draft.location);
-      setDraftImages(draft.images);
-      const pending = imagesNeedingRepick(draft);
-      if (pending.length > 0) {
-        setDraftNote(
-          `Đã khôi phục chữ/vị trí. ${pending.length} ảnh chưa có uploadId — chọn lại trước khi gửi.`,
-        );
-      } else if (canSubmitDraft(draft) && draft.images.length > 0) {
-        setDraftNote(
-          `Đã khôi phục chữ/vị trí và ${draft.images.length} uploadId.`,
-        );
-      } else {
-        setDraftNote("Đã khôi phục chữ/vị trí.");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Màn thăm dò S8: chỉ sửa chữ; vị trí và ảnh giữ nguyên từ nháp đã khôi phục
-  // cho tới khi có màn chọn vị trí/ảnh của luồng gửi phản ánh.
-  async function onSaveDraftProbe() {
-    const saved = await saveDraft(draftKv, {
-      text: draftText,
-      location: draftLocation,
-      images: draftImages,
-    });
-    setDraftLocation(saved.location);
-    setDraftImages(saved.images);
-    setDraftNote("Đã lưu nháp (chữ, vị trí, uploadId; không lưu ảnh thô).");
-  }
 
   if (configError) {
     return (
@@ -170,8 +144,8 @@ function ShellHome() {
   if (sessionState.status === "loading") {
     return (
       <main style={shellStyle}>
-        <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>WRMS Mini App</h1>
-        <p style={{ margin: 0 }}>Đang kết nối tài khoản Zalo…</p>
+        <HomePanel connecting canSend={false} onSend={() => {}} />
+        <BottomNav tab="home" onChange={() => {}} />
       </main>
     );
   }
@@ -194,25 +168,66 @@ function ShellHome() {
     );
   }
 
-  const registrationLabel = sessionState.me
-    ? sessionState.me.registeredAt
-      ? "Đã đăng ký"
-      : "Chưa đăng ký thông tin"
-    : sessionState.syncing
-      ? "Đang đồng bộ tài khoản…"
-      : "Chế độ ngoại tuyến (đang dùng phiên đã lưu)";
+  function applySubmitDestination() {
+    const destination = resolveSubmitDestination();
+    setView("shell");
+    setTab(destination);
+  }
+
+  function openRegistration(from) {
+    setRegistrationFrom(from);
+    setView("registration");
+  }
+
+  function onSendReport() {
+    if (shouldOpenRegistrationStep(sessionState.me)) {
+      openRegistration("home");
+      return;
+    }
+    if (shouldOpenSubmitDestination(sessionState.me)) {
+      applySubmitDestination();
+    }
+  }
+
+  function onRegistered(me) {
+    setSessionState((prev) => ({ ...prev, me, syncing: false, error: null }));
+    if (registrationFrom === "profile") {
+      setView("shell");
+      setTab("profile");
+      return;
+    }
+    applySubmitDestination();
+  }
+
+  function onSaveName(fullName) {
+    setSessionState((prev) => ({
+      ...prev,
+      me: prev.me ? { ...prev.me, fullName } : prev.me,
+    }));
+    return true;
+  }
+
+  function onTextSize(next) {
+    storeTextSize(next);
+    setTextSize(next);
+  }
+
+  if (view === "registration") {
+    return (
+      <main style={registrationShellStyle}>
+        <RegistrationStep
+          onRegistered={onRegistered}
+          onBack={() => {
+            setView("shell");
+            setTab(registrationFrom === "profile" ? "profile" : "home");
+          }}
+        />
+      </main>
+    );
+  }
 
   return (
     <main style={shellStyle}>
-      <h1 style={{ fontSize: 22, fontWeight: 600, margin: "0 0 16px" }}>
-        WRMS Mini App
-      </h1>
-      <p style={{ margin: "0 0 8px" }}>
-        React {React.version} · API {apiBaseUrl}
-      </p>
-      <p style={{ margin: "0 0 12px" }}>
-        Trạng thái: {registrationLabel}
-      </p>
       {sessionState.error ? (
         <div
           role="status"
@@ -236,40 +251,49 @@ function ShellHome() {
           ) : null}
         </div>
       ) : null}
-      <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        <button type="button" onClick={() => setTab("home")}>
-          Trang chủ
-        </button>
-        <button type="button" onClick={() => setTab("about")}>
-          Giới thiệu
-        </button>
-      </nav>
-      {tab === "about" ? (
-        <AboutPanel />
+
+      {tab === "profile" ? (
+        <ProfilePanel
+          me={sessionState.me}
+          textSize={textSize}
+          onTextSize={onTextSize}
+          onRegister={() => openRegistration("profile")}
+          onChangePhone={() => openRegistration("profile")}
+          onSaveName={onSaveName}
+          aboutOpen={aboutOpen}
+          onToggleAbout={() => setAboutOpen((open) => !open)}
+          aboutPanel={<AboutPanel />}
+        />
+      ) : tab === "reports" ? (
+        <PlaceholderTab title="Phản ánh" />
+      ) : tab === "notifications" ? (
+        <PlaceholderTab title="Thông báo" />
       ) : (
-        <section aria-label="Nháp">
-          <p style={{ margin: "0 0 8px" }}>{draftNote}</p>
-          <label style={{ display: "block", marginBottom: 8 }}>
-            Chữ nháp
-            <textarea
-              value={draftText}
-              onChange={(event) => setDraftText(event.target.value)}
-              rows={3}
-              style={{ display: "block", width: "100%", marginTop: 4 }}
-            />
-          </label>
-          <p style={{ margin: "0 0 8px" }}>
-            Vị trí:{" "}
-            {draftLocation
-              ? `${draftLocation.lat}, ${draftLocation.lng}`
-              : "(chưa có)"}
-          </p>
-          <button type="button" onClick={onSaveDraftProbe}>
-            Lưu nháp
-          </button>
-        </section>
+        <HomePanel
+          connecting={sessionState.syncing || !sessionState.me}
+          canSend={Boolean(sessionState.me)}
+          onSend={onSendReport}
+        />
       )}
+
+      <BottomNav
+        tab={tab}
+        onChange={(next) => {
+          setTab(next);
+          setView("shell");
+        }}
+      />
     </main>
+  );
+}
+
+/** @param {{ title: string }} props */
+function PlaceholderTab({ title }) {
+  return (
+    <section>
+      <h1 style={{ fontSize: 22, fontWeight: 700, margin: "8px 0 12px" }}>{title}</h1>
+      <p style={{ margin: 0, color: shellTheme.muted }}>Màn này chưa dựng trong đợt giao diện Hồ sơ.</p>
+    </section>
   );
 }
 

@@ -30,6 +30,8 @@ export interface ConfigProjectionResponse {
   /** @nullable */
   nightWindowStart?: string | null;
   /** @nullable */
+  residentPhoneSource?: string | null;
+  /** @nullable */
   retentionYears?: number | null;
   role: string;
   sourceUrl: string;

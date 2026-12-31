@@ -40,16 +40,19 @@ public class ConfigController {
 	private final BoundaryService boundaryService;
 	private final DeploymentMetadataService deploymentMetadataService;
 	private final WorkingDayCalendar workingDayCalendar;
+	private final DeploymentConfigProperties deploymentConfigProperties;
 
 	public ConfigController(
 			SettingsService settingsService,
 			BoundaryService boundaryService,
 			DeploymentMetadataService deploymentMetadataService,
-			WorkingDayCalendar workingDayCalendar) {
+			WorkingDayCalendar workingDayCalendar,
+			DeploymentConfigProperties deploymentConfigProperties) {
 		this.settingsService = settingsService;
 		this.boundaryService = boundaryService;
 		this.deploymentMetadataService = deploymentMetadataService;
 		this.workingDayCalendar = workingDayCalendar;
+		this.deploymentConfigProperties = deploymentConfigProperties;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -93,6 +96,9 @@ public class ConfigController {
 		Integer retentionYears = role == Role.ADMIN
 			? Integer.parseInt(requireValue(settings, SettingKey.RETENTION_YEARS))
 			: null;
+		String residentPhoneSource = role == Role.RESIDENT
+			? deploymentConfigProperties.resolvedResidentPhoneSource().name()
+			: null;
 
 		return new ConfigProjectionResponse(
 			role.name(),
@@ -109,7 +115,8 @@ public class ConfigController {
 			holidays,
 			compensatoryWorkdays,
 			retentionYears,
-			boundaryService.boundaryGeoJson()
+			boundaryService.boundaryGeoJson(),
+			residentPhoneSource
 		);
 	}
 

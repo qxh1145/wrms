@@ -43,6 +43,8 @@ class ConfigProjectionResponse {
 
      this.nightWindowStart,
 
+     this.residentPhoneSource,
+
      this.retentionYears,
 
     required  this.role,
@@ -186,6 +188,18 @@ class ConfigProjectionResponse {
 
   @JsonKey(
     
+    name: r'residentPhoneSource',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? residentPhoneSource;
+
+
+
+  @JsonKey(
+    
     name: r'retentionYears',
     required: false,
     includeIfNull: false,
@@ -247,6 +261,7 @@ class ConfigProjectionResponse {
       other.minMobileAppVersion == minMobileAppVersion &&
       other.nightWindowEnd == nightWindowEnd &&
       other.nightWindowStart == nightWindowStart &&
+      other.residentPhoneSource == residentPhoneSource &&
       other.retentionYears == retentionYears &&
       other.role == role &&
       other.sourceUrl == sourceUrl &&
@@ -265,6 +280,7 @@ class ConfigProjectionResponse {
         (minMobileAppVersion == null ? 0 : minMobileAppVersion.hashCode) +
         (nightWindowEnd == null ? 0 : nightWindowEnd.hashCode) +
         (nightWindowStart == null ? 0 : nightWindowStart.hashCode) +
+        (residentPhoneSource == null ? 0 : residentPhoneSource.hashCode) +
         (retentionYears == null ? 0 : retentionYears.hashCode) +
         role.hashCode +
         sourceUrl.hashCode +

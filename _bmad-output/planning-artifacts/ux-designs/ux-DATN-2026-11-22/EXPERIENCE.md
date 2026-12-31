@@ -618,11 +618,11 @@ Hành vi. Hình ở `DESIGN.md` § Components, cùng tên. Bảng nêu quy tắc
 
 `consent-block`
 - Hành vi:
-  - 2a: chạm nút chính mở hộp hỏi quyền của Zalo; Zalo cho phép thì sang 2b, vì lần chạm đó là hành động đi tiếp. Nguồn số điện thoại theo cấu hình: `ZALO` (mặc định, `demo` dùng) hoặc `SELF_ENTRY` (tự nhập, không xác minh, lưu `phoneVerified=false`). Với `SELF_ENTRY`, 2a là ô nhập số (10 chữ số bắt đầu bằng 0, hoặc +84 kèm 9 chữ số; lỗi theo trường) và nút Tiếp tục (`ARCHITECTURE-SPINE.md` AD-6 quy tắc 4; Story 1.9).
+  - 2a: chạm nút chính mở hộp hỏi quyền của Zalo. Story 1.9 đợt `ZALO` đổi token ngay khi Zalo trả về (D5) và hoàn tất đăng ký khi lưu số thành công (Q5); 2b/`consent` thuộc Story 2.1, chưa làm. Đích sau 2a tạm thời về Trang chủ qua một hàm điều hướng tách riêng (Q10); Epic 2 sẽ đổi hàm đó sang màn gửi. Nguồn số điện thoại theo cấu hình: `ZALO` (mặc định, `demo` dùng) hoặc `SELF_ENTRY` (tự nhập, không xác minh, lưu `phoneVerified=false`). Với `SELF_ENTRY`, 2a là ô nhập số (10 chữ số bắt đầu bằng 0, hoặc +84 kèm 9 chữ số; lỗi theo trường) và nút Tiếp tục (`ARCHITECTURE-SPINE.md` AD-6 quy tắc 4; Story 1.9). Nhánh `SELF_ENTRY` vẫn deferred, chưa implement.
   - 2b: dòng số đã nhận chỉ hiện khi Mini App đã có số (backend đã đổi token, hoặc `SELF_ENTRY`; Open Questions 8). Nội dung đồng ý do backend cấp theo phiên bản (`GET /resident/consent`), Mini App không viết cứng; phạm vi theo FR-8, §8.1 và Story 2.1. Đầu màn là tóm tắt ba dòng `reg.2b.sum`; chi tiết nằm sau dòng gập mở `reg.2b.toggle`, đóng sẵn, mỗi mục một tiêu đề nhỏ và câu ngắn, cuộn trong màn. Nút Tôi đồng ý là hành động rõ ràng, hoàn tất đăng ký; không có ô đánh dấu sẵn.
   - Xong: vào B1 (khi tới từ Gửi phản ánh), về Hồ sơ (khi tới từ Hồ sơ), hoặc về B4 và gửi tiếp (khi hỏi lại vì đổi phiên bản). Quay lại bằng thanh đầu trang: 2b về 2a, 2a về màn đã mở cổng; không gửi gì. Không đồng ý thì không gửi được; quay lại màn trước, giữ nội dung đã nhập (Story 2.1).
   - Hỏi lại khi nội dung đồng ý đổi phiên bản: chạm Gửi ở B4 mở 2b, đồng ý xong về B4 và gửi tiếp `[ASSUMPTION]`. Lý do: chờ xác nhận (Open Questions 7). Backend trả `CONSENT_REQUIRED` lúc gửi cũng mở 2b.
-- Trạng thái: token số điện thoại hết hạn (token của `getPhoneNumber` sống 2 phút) thì Mini App giữ việc đã đồng ý trong phiên đăng ký, về 2a với `err.phone-expired`; chia sẻ lại xong thì hoàn tất đăng ký, không bắt đọc và đồng ý lại. Thời điểm backend đổi token chưa chốt (Open Questions 8).
+- Trạng thái: token số điện thoại hết hạn (token của `getPhoneNumber` sống 2 phút) thì Mini App về 2a với `err.phone-expired` và cho chia sẻ lại. Story 1.9 đợt `ZALO` đổi token ngay ở 2a (Open Questions 8 đã chốt D5). Lỗi SDK chưa xác định dùng `err.phone-generic`, không dùng `err.phone-denied`.
 - Đọc: dòng gập mở là nút có `aria-expanded`, không phải nút phụ.
 - Ràng buộc: không có mục rút đồng ý hay xóa tài khoản ở v1; quy tắc chưa có (Open Questions 16).
 
@@ -1056,8 +1056,9 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | Trang chủ | Bản nháp · F03 | Dòng `home.draft`, đứng trên dòng thông báo chưa đọc. |
 | Trang chủ | Có thông báo chưa đọc | Dòng `home.unread` mở tab Thông báo; huy hiệu số trên tab. |
 | 2a | Bình thường | `reg.2a.title`, `reg.2a.body`, nút chính Chia sẻ số điện thoại qua Zalo. |
-| 2a | Từ chối chia sẻ số / Zalo lỗi / mất mạng | `inline-message` lỗi (`err.phone-denied`, `err.zalo`) và lời giải thích; nút chính Thử lại; ở lại 2a. |
-| 2a | Token số điện thoại hết hạn (trở về từ 2b) | `inline-message` `err.phone-expired`; nút chính Chia sẻ lại. Việc đã đồng ý ở 2b được giữ: chia sẻ lại xong thì hoàn tất đăng ký luôn, không mở lại 2b. |
+| 2a | Từ chối chia sẻ số / Zalo lỗi / mất mạng | `inline-message` lỗi (`err.phone-denied` chỉ khi từ chối quyền; `err.zalo` khi Graph/mạng) và lời giải thích; nút chính Thử lại; ở lại 2a. |
+| 2a | Lỗi SDK chưa xác định / SDK chưa sẵn / không lấy được token | `err.phone-generic`; nút chính Thử lại; ở lại 2a. Không dùng `err.phone-denied`. |
+| 2a | Token số điện thoại hết hạn | `inline-message` `err.phone-expired`; nút chính Chia sẻ lại / Thử lại; ở lại 2a. Story 1.9 đổi token ngay ở 2a nên không chờ 2b. |
 | 2a | `SELF_ENTRY` | Ô nhập số + Tiếp tục; lỗi định dạng theo trường dưới ô. |
 | 2b | Đang tải nội dung đồng ý | `skeleton` ở tóm tắt; Tôi đồng ý khóa. |
 | 2b | Bình thường | Số đã nhận (khi đã có), tóm tắt ba dòng, dòng gập mở (đóng sẵn), Tôi đồng ý. |
@@ -2213,6 +2214,7 @@ Nguồn duy nhất của chuỗi giao diện. Mục khác chỉ ghi id (`home.ti
 | `err.map-has-loc` | Bản đồ lỗi, đã có GPS hoặc EXIF | "Bản đồ không hiển thị được. Vị trí lấy từ định vị điện thoại." (hoặc "từ vị trí trong ảnh") | Tiếp | chờ duyệt `[ASSUMPTION]` |
 | `err.zalo` | Đăng nhập Zalo lỗi (`ZALO_UNAVAILABLE`) | "Chưa kết nối được với Zalo." | Thử lại (Story 1.8) | chờ duyệt `[ASSUMPTION]` |
 | `err.phone-denied` | Từ chối chia sẻ số điện thoại | "Cần số điện thoại để gửi phản ánh." + câu giải thích mục đích bên dưới | Thử lại | diễn đạt lại (Story 1.9) |
+| `err.phone-generic` | Lỗi SDK/`getPhoneNumber` chưa xác định, SDK chưa sẵn, hoặc không lấy được token | "Không lấy được số điện thoại lúc này." | Thử lại | chờ duyệt `[ASSUMPTION]` (Story 1.9 / Q12) |
 | `err.phone-expired` | Token số điện thoại hết hạn | "Phiên chia sẻ số điện thoại đã hết hạn. Chia sẻ lại để tiếp tục." | Chia sẻ lại | chờ duyệt `[ASSUMPTION]` |
 | `err.rating` | Gửi đánh giá lỗi | "Chưa gửi được đánh giá." / mất mạng: "Không có kết nối mạng." | Thử lại | chờ duyệt `[ASSUMPTION]` |
 | `err.detail-photo` | Ảnh ở Chi tiết không tải được | "Ảnh chưa tải được." | Thử lại | chờ duyệt `[ASSUMPTION]` |
@@ -2735,7 +2737,7 @@ Không câu nào chặn việc dựng Figma (memlog 23/11). Cột # giữ số c
 | 5 | Độ dài tối đa của mô tả (đặt trong setting) là bao nhiêu? | PRD | `text-input`; State B4 (backend từ chối) |
 | 6, 16 | Hai việc chưa có quy tắc. (6) Mini App chưa phát hành, phường chưa có Zalo OA, nguồn không nêu kênh nào: Người dân tìm thấy Mini App bằng cách nào (mã QR, đường dẫn, Zalo OA)? (16) Hồ sơ không có mục này ở v1: quy tắc rút đồng ý, xóa tài khoản và thời hạn lưu phản ánh (đang tạm 24 tháng) là gì? | 6: PRD/đội dự án (triển khai); 16: PRD | 6: ngoài Mini App; 16: `consent-block`, Hồ sơ |
 | 7 | Memlog ghi `(assumption)` "hiện lại lúc vào màn gửi kế tiếp", rồi `(override)` chuyển sang B4; wireframe ghi "chờ xác nhận". Hỏi lại đồng ý khi nội dung đổi phiên bản đặt ở B4 (chạm Gửi mở 2b), đúng không? | PRD (FR-8) | `consent-block`; State B4 |
-| 8 | Token `getPhoneNumber` sống 2 phút. Nếu backend chỉ đổi token khi Người dân chạm Tôi đồng ý ở 2b, người đọc chậm sẽ gặp token hết hạn (spine đã có `err.phone-expired` và giữ việc đã đồng ý). Đổi ngay ở 2a tránh lỗi, nhưng số điện thoại tới backend trước bước đồng ý; đây đúng là điều Story 2.1 đã nêu ở mục "Cần chốt", điểm 5. Backend có đổi token `getPhoneNumber` ngay khi Zalo trả về không? | Kiến trúc (AD-6), cùng PRD (FR-8) | `consent-block` (dòng số đã nhận); State 2a |
+| 8 | **Đã chốt cho Story 1.9 (D5):** backend đổi token `getPhoneNumber` ngay ở 2a khi Zalo trả về. Số điện thoại tới backend trước bước đồng ý Story 2.1, đúng như Story 2.1 mục "Cần chốt" điểm 5. | Kiến trúc (AD-6), cùng PRD (FR-8) | `consent-block` (dòng số đã nhận); State 2a |
 | 9 | Người không dùng được bản đồ (trình đọc màn hình, run tay) đặt ghim không chính xác dù có Dịch ghim. Đề xuất: khi quyền vị trí bị từ chối và không có vị trí trong ảnh, cho chọn Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) làm vị trí thô. Đây là đổi nghiệp vụ của FR-7 (hiện bắt buộc tọa độ); spine chưa áp. Có cho chọn Khu vực thô khi không có GPS ở B3 không? | PRD (FR-7) | State B3; Xin quyền Zalo (vị trí) |
 | 10 | Các câu chờ duyệt (đầu § Copy Deck) có được chủ dự án duyệt sau thử với Người dân không? | Chủ dự án, sau thử với Người dân | Copy Deck |
 | 11 | Nguồn chỉ có ý "không tự tiếp xúc, không tự thu dọn", chưa có câu nguyên văn. Câu của thông báo đính chính khi gỡ Cờ Đã xác nhận và câu lời khuyên an toàn đầy đủ ở khối nguy hại là gì? | PRD | Copy Deck (`hazard.advice`); An toàn chất thải nguy hại |

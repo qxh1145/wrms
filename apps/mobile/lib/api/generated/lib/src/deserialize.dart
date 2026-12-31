@@ -43,6 +43,8 @@ import 'package:cfrms_api/src/model/page_result_officer_account_event_response.d
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
+import 'package:cfrms_api/src/model/resident_phone_request.dart';
+import 'package:cfrms_api/src/model/resident_phone_response.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
 import 'package:cfrms_api/src/model/zalo_login_request.dart';
 import 'package:cfrms_api/src/model/zalo_login_response.dart';
@@ -170,6 +172,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ResidentCategoryItem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentDomainItem':
           return ResidentDomainItem.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ResidentPhoneRequest':
+          return ResidentPhoneRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ResidentPhoneResponse':
+          return ResidentPhoneResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'Role':
           
           

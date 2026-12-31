@@ -17,7 +17,7 @@ class SignedFileUrlServiceTest {
 	private static final Instant NOW = Instant.parse("2026-12-06T12:00:00Z");
 
 	private final SignedFileUrlService service = new SignedFileUrlService(
-		new DeploymentConfigProperties("https://example.com", "abc123", "unit-test-hmac-secret"),
+		new DeploymentConfigProperties("https://example.com", "abc123", "unit-test-hmac-secret", "ZALO"),
 		Clock.fixed(NOW, ZoneOffset.UTC)
 	);
 

@@ -31,6 +31,7 @@ public final class ApiErrorMessages {
 	public static final String APP_VERSION_TOO_OLD = "Phiên bản ứng dụng đã cũ. Vui lòng cập nhật.";
 	public static final String LOGIN_LOCKED = "Đăng nhập sai 5 lần liên tiếp. Thử lại sau 15 phút.";
 	public static final String TOO_MANY_REQUESTS = "Quá nhiều yêu cầu. Vui lòng thử lại sau.";
+	public static final String ZALO_PHONE_TOKEN_INVALID = "Phiên chia sẻ số điện thoại đã hết hạn. Chia sẻ lại để tiếp tục.";
 	public static final String ZALO_UNAVAILABLE = "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau.";
 	public static final String INTERNAL_ERROR = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.";
 	public static final String MISSING_PARAMETER = "Thiếu tham số bắt buộc.";
@@ -67,6 +68,7 @@ public final class ApiErrorMessages {
 			case APP_VERSION_TOO_OLD -> APP_VERSION_TOO_OLD;
 			case LOGIN_LOCKED -> LOGIN_LOCKED;
 			case TOO_MANY_REQUESTS -> TOO_MANY_REQUESTS;
+			case ZALO_PHONE_TOKEN_INVALID -> ZALO_PHONE_TOKEN_INVALID;
 			case ZALO_UNAVAILABLE -> ZALO_UNAVAILABLE;
 			case CLIENT_ERROR -> CLIENT_ERROR;
 			case INTERNAL_ERROR -> INTERNAL_ERROR;
