@@ -292,9 +292,13 @@ void main() {
       (tester) async {
     final tempAvatar = File('${Directory.systemTemp.path}/wrms_screen_avatar_${DateTime.now().microsecondsSinceEpoch}.png')
       ..writeAsBytesSync(const [1, 2, 3]);
-    addTearDown(() {
+    addTearDown(() async {
       if (tempAvatar.existsSync()) {
-        tempAvatar.deleteSync();
+        try {
+          tempAvatar.deleteSync();
+        } on PathAccessException {
+          // Best-effort cleanup on Windows if Dio's mock adapter left the read stream closing.
+        }
       }
     });
 
@@ -317,6 +321,7 @@ void main() {
           'phone': '0901234567',
           'email': 'cb@hoaxuan.gov.vn',
           'avatarUrl': null,
+          'registeredAt': null,
         }, 200);
       },
       (options) {
@@ -336,6 +341,7 @@ void main() {
           'phone': '0901234567',
           'email': 'cb@hoaxuan.gov.vn',
           'avatarUrl': '/api/v1/files/a2?sig=ok',
+          'registeredAt': null,
         }, 200);
       },
       (options) {
@@ -355,6 +361,7 @@ void main() {
           'phone': '0901234567',
           'email': 'cb@hoaxuan.gov.vn',
           'avatarUrl': null,
+          'registeredAt': null,
         }, 200);
       },
     ]);
@@ -389,6 +396,7 @@ void main() {
         'phone': '0901234567',
         'email': 'cb@hoaxuan.gov.vn',
         'avatarUrl': null,
+        'registeredAt': null,
       }),
     );
 
@@ -412,6 +420,8 @@ void main() {
 
     // Client validation catches invalid email before hitting API.
     await tester.enterText(find.byType(TextField).at(3), 'bad-email');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.saveProfileButton));
     await tester.pumpAndSettle();
     expect(find.text(AuthCopy.emailInvalid), findsOneWidget);
@@ -419,25 +429,38 @@ void main() {
 
     await tester.enterText(find.byType(TextField).at(3), 'cb@hoaxuan.gov.vn');
     await tester.enterText(find.byType(TextField).at(0), 'Nguyễn Văn Mới');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.saveProfileButton));
     await tester.pumpAndSettle();
     expect(find.text(AuthCopy.profileSaved), findsOneWidget);
     expect(session.me?.fullName, 'Nguyễn Văn Mới');
 
     // Pick & upload avatar via gallery sheet, then delete.
+    await tester.ensureVisible(find.text(AuthCopy.changeAvatarButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.changeAvatarButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.pickFromGallery));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    for (var i = 0; i < 30 && session.me?.avatarUrl == null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(adapter.calls, 2, reason: 'uploadAvatar should have called adapter');
     expect(find.text(AuthCopy.avatarUpdated), findsOneWidget);
     expect(session.me?.avatarUrl, '/api/v1/files/a2?sig=ok');
 
     // Empty baseUrl returns null avatarUrl so remove button is hidden unless baseUrl is set; test direct deleteAvatar state update too.
-    expect(await session.deleteAvatar(), isNull);
+    expect(await tester.runAsync(() => session.deleteAvatar()), isNull);
     await tester.pumpAndSettle();
     expect(session.me?.avatarUrl, isNull);
 
     // Opens voluntary ChangePasswordScreen.
+    await tester.ensureVisible(find.text(AuthCopy.changePasswordButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.changePasswordButton));
     await tester.pumpAndSettle();
     expect(find.text(AuthCopy.passwordHint), findsOneWidget);

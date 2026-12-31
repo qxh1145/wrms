@@ -43,6 +43,14 @@ Map<String, dynamic> _loginBody({required bool mustChangePassword}) => {
         'fullName': 'A',
         'role': 'TASK_ASSIGNEE',
         'mustChangePassword': mustChangePassword,
+        'unitId': null,
+        'unitCode': null,
+        'unitName': null,
+        'position': null,
+        'yearOfBirth': null,
+        'phone': null,
+        'email': null,
+        'avatarUrl': null,
         'registeredAt': null,
       },
     };
@@ -104,6 +112,14 @@ void main() {
               'fullName': 'A',
               'role': 'TASK_ASSIGNEE',
               'mustChangePassword': true,
+              'unitId': null,
+              'unitCode': null,
+              'unitName': null,
+              'position': null,
+              'yearOfBirth': null,
+              'phone': null,
+              'email': null,
+              'avatarUrl': null,
               'registeredAt': null,
             }),
             200,
@@ -706,6 +722,7 @@ void main() {
             'phone': '0901234567',
             'email': 'cb@hoaxuan.gov.vn',
             'avatarUrl': '/api/v1/files/a1?sig=1',
+            'registeredAt': null,
           }, 200),
       (options) {
         expect(options.path, '/api/v1/me/password');
@@ -734,6 +751,7 @@ void main() {
           'phone': null,
           'email': 'moi@hoaxuan.gov.vn',
           'avatarUrl': '/api/v1/files/a1?sig=1',
+          'registeredAt': null,
         }, 200);
       },
       (options) {
@@ -753,6 +771,7 @@ void main() {
           'phone': null,
           'email': 'moi@hoaxuan.gov.vn',
           'avatarUrl': null,
+          'registeredAt': null,
         }, 200);
       },
     ]);
@@ -806,9 +825,15 @@ void main() {
             'fullName': 'Refreshed Name',
             'role': 'TASK_ASSIGNEE',
             'mustChangePassword': false,
+            'unitId': null,
+            'unitCode': null,
+            'unitName': null,
             'position': 'Tổ trưởng',
-            'yearOfBirth': 'not-an-int',
-            'phone': 12345,
+            'yearOfBirth': null,
+            'phone': null,
+            'email': null,
+            'avatarUrl': null,
+            'registeredAt': null,
           }, 200),
       (options) {
         expect(options.method, 'POST');
@@ -820,7 +845,15 @@ void main() {
           'fullName': 'Refreshed Name',
           'role': 'TASK_ASSIGNEE',
           'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': null,
+          'phone': null,
+          'email': null,
           'avatarUrl': '/api/v1/files/new-avatar?sig=2',
+          'registeredAt': null,
         }, 200);
       },
       (_) => ResponseBody.fromString('', 204),
@@ -863,6 +896,15 @@ void main() {
           'fullName': 'Old',
           'role': 'TASK_ASSIGNEE',
           'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': null,
+          'phone': null,
+          'email': null,
+          'avatarUrl': null,
+          'registeredAt': null,
         }),
       );
 
@@ -875,6 +917,15 @@ void main() {
       'fullName': 'Stale',
       'role': 'TASK_ASSIGNEE',
       'mustChangePassword': false,
+      'unitId': null,
+      'unitCode': null,
+      'unitName': null,
+      'position': null,
+      'yearOfBirth': null,
+      'phone': null,
+      'email': null,
+      'avatarUrl': null,
+      'registeredAt': null,
     }, 200));
     expect(await pendingRefresh, isNull);
     expect(session.me, isNull);

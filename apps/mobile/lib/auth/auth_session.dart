@@ -21,9 +21,7 @@ enum AuthStatus {
 
 enum LoginField { username, password }
 
-/// Authenticated account profile including Story 1.7 fields.
-/// Parses core identity via generated [MeResponse] so it stays compatible
-/// both before and after regenerating `cfrms_api`.
+/// Authenticated account profile mapped from generated [MeResponse] (Story 1.7).
 class MeProfile {
   const MeProfile({
     required this.id,
@@ -43,22 +41,20 @@ class MeProfile {
 
   factory MeProfile.fromJson(Map<String, dynamic> json) {
     final base = MeResponse.fromJson(json);
-    String? optString(Object? value) => value is String ? value : null;
-    final rawYear = json['yearOfBirth'];
     return MeProfile(
       id: base.id,
       username: base.username,
       fullName: base.fullName,
       role: base.role,
       mustChangePassword: base.mustChangePassword,
-      unitId: optString(json['unitId']),
-      unitCode: optString(json['unitCode']),
-      unitName: optString(json['unitName']),
-      position: optString(json['position']),
-      yearOfBirth: rawYear is int ? rawYear : null,
-      phone: optString(json['phone']),
-      email: optString(json['email']),
-      avatarUrl: optString(json['avatarUrl']),
+      unitId: base.unitId,
+      unitCode: base.unitCode,
+      unitName: base.unitName,
+      position: base.position,
+      yearOfBirth: base.yearOfBirth,
+      phone: base.phone,
+      email: base.email,
+      avatarUrl: base.avatarUrl,
     );
   }
 

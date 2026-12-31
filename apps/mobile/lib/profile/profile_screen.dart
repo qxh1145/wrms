@@ -242,9 +242,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (failure == null) {
       _syncControllers(widget.authSession.me, force: true);
       setState(() => _savingProfile = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AuthCopy.profileSaved)),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(AuthCopy.profileSaved)),
+        );
       return;
     }
     setState(() {
@@ -319,9 +321,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AuthCopy.avatarUpdated)),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(AuthCopy.avatarUpdated)),
+        );
     }
   }
 
@@ -345,9 +349,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AuthCopy.avatarRemoved)),
-      );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text(AuthCopy.avatarRemoved)),
+        );
     }
   }
 
@@ -466,7 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   foregroundImage:
                       avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   onForegroundImageError:
-                      avatarUrl != null ? (_, __) {} : null,
+                      avatarUrl != null ? (_, _) {} : null,
                   child: Text(
                     _initials(me),
                     style: const TextStyle(

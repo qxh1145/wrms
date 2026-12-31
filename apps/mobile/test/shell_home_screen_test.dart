@@ -295,6 +295,15 @@ void main() {
           'fullName': 'Tên Ban Đầu',
           'role': 'TASK_ASSIGNEE',
           'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': null,
+          'phone': null,
+          'email': null,
+          'avatarUrl': null,
+          'registeredAt': null,
         }),
       );
 
