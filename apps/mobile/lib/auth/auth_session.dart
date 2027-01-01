@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
 
@@ -166,6 +167,7 @@ class AuthSession extends ChangeNotifier {
   bool _handlingUnauthenticated = false;
   bool _disposed = false;
   Future<void>? _bootstrapInFlight;
+  Future<void> _tokenMutationTail = Future<void>.value();
 
   AuthStatus get status => _status;
   String? get bootstrapError => _bootstrapError;
@@ -303,8 +305,18 @@ class AuthSession extends ChangeNotifier {
         return const LoginFailure.sessionEnded();
       }
       final loginEpoch = ++_sessionEpoch;
-      await _sessionStore.writeToken(token);
-      if (loginEpoch != _sessionEpoch) {
+      final wroteToken = await _serializeTokenOp(() async {
+        if (loginEpoch != _sessionEpoch) {
+          return false;
+        }
+        await _sessionStore.writeToken(token);
+        if (loginEpoch != _sessionEpoch) {
+          await _sessionStore.clear();
+          return false;
+        }
+        return true;
+      });
+      if (!wroteToken || loginEpoch != _sessionEpoch) {
         return const LoginFailure.sessionEnded();
       }
       _me = profile;
@@ -605,13 +617,30 @@ class AuthSession extends ChangeNotifier {
   /// [serverUnlinked] is true only after a successful logout call, which already
   /// removed this device's token on the server.
   Future<void> _clearToLogin({bool serverUnlinked = false}) async {
-    _sessionEpoch++;
-    await _sessionStore.clear();
+    final clearEpoch = ++_sessionEpoch;
+    await _serializeTokenOp(_sessionStore.clear);
+    if (clearEpoch != _sessionEpoch) {
+      return;
+    }
     _me = null;
     _status = AuthStatus.unauthenticated;
     _bootstrapError = null;
     _safeNotify();
     await _pushService.endSession(serverUnlinked: serverUnlinked);
+  }
+
+  /// Serializes token writes and clears so a cancelled login's write cannot
+  /// outlive a later clear, and its compensating clear cannot wipe a newer login.
+  Future<T> _serializeTokenOp<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _tokenMutationTail = _tokenMutationTail.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
   }
 
   void _safeNotify() {

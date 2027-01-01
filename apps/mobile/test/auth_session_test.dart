@@ -1074,7 +1074,7 @@ void main() {
     expect(session.status, AuthStatus.unauthenticated);
   });
 
-  test('login returns sessionEnded without restoring authenticated state when cleared during writeToken',
+  test('login returns sessionEnded and clears token without restoring state when cleared during writeToken',
       () async {
     final store = _BlockingWriteSessionStore();
     final registrar = FakeDeviceTokenRegistrar();
@@ -1103,16 +1103,82 @@ void main() {
 
     session.onUnauthenticated();
     await Future<void>.delayed(Duration.zero);
-    expect(store.cleared, isTrue);
+    // Clear waits behind the in-flight writeToken rather than racing ahead of it.
+    expect(store.cleared, isFalse);
 
     store.releaseWrite.complete();
     final failure = await pendingLogin;
+    expect(await store.readToken(), isNull);
+    expect(store.cleared, isTrue);
 
+    await Future<void>.delayed(Duration.zero);
     expect(failure, isNotNull);
     expect(failure!.sessionEnded, isTrue);
+    expect(await store.readToken(), isNull);
     expect(session.me, isNull);
     expect(session.status, AuthStatus.unauthenticated);
     expect(registrar.registeredTokens, isEmpty);
+  });
+
+  test('cancelled login compensating clear does not wipe a newer queued login token',
+      () async {
+    final store = _BlockingWriteSessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json(_loginBody(mustChangePassword: false), 200),
+      (_) => _json({
+            'token': 'session-tok-2',
+            'user': {
+              'id': '22222222-2222-2222-2222-222222222222',
+              'username': 'second',
+              'fullName': 'Second User',
+              'role': 'TASK_ASSIGNEE',
+              'mustChangePassword': false,
+              'unitId': null,
+              'unitCode': null,
+              'unitName': null,
+              'position': null,
+              'yearOfBirth': null,
+              'phone': null,
+              'email': null,
+              'avatarUrl': null,
+              'registeredAt': null,
+            },
+          }, 200),
+    ]);
+    final api = ShellApi(
+      baseUrl: 'http://example.test',
+      sessionStore: store,
+      forceUpdate: ForceUpdateController(),
+      dio: dio,
+    );
+    final session = AuthSession(
+      sessionStore: store,
+      api: api,
+      pushService: PushService(
+        tokenSource: FakePushTokenSource('fcm-2'),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    );
+
+    final firstLogin = session.login(username: 'assignee', password: 'pw');
+    await store.writeStarted.future;
+
+    session.onUnauthenticated();
+    await Future<void>.delayed(Duration.zero);
+    final secondLogin = session.login(username: 'second', password: 'pw');
+    await Future<void>.delayed(Duration.zero);
+
+    store.releaseWrite.complete();
+    final firstFailure = await firstLogin;
+    final secondFailure = await secondLogin;
+
+    expect(firstFailure?.sessionEnded, isTrue);
+    expect(secondFailure, isNull);
+    expect(await store.readToken(), 'session-tok-2');
+    expect(session.status, AuthStatus.authenticated);
+    expect(session.me?.username, 'second');
   });
 
   test('forced changePassword clears cached me.mustChangePassword flag', () async {
