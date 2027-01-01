@@ -87,7 +87,7 @@ cfrms:
     commit: ${CFRMS_COMMIT:}
     signing-secret: ${CFRMS_SIGNING_SECRET:}
   maps:
-    mini-app-browser-key: ${CFRMS_GOOGLE_MAPS_MINI_APP_API_KEY:}
+    map-style-url: ${CFRMS_MAP_STYLE_URL:}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

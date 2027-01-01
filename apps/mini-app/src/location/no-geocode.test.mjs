@@ -22,11 +22,16 @@ function walk(dir, out = []) {
 test("AC12: Mini App không gọi geocode và không đóng gói boundary.geojson", () => {
   const files = walk(srcRoot);
   const forbidden = [
-    /maps\.googleapis\.com\/maps\/api\/geocode/i,
+    /maps\.googleapis\.com/i,
     /Geocoder/,
     /places\.Autocomplete/,
     /reverse.?geocod/i,
     /boundary\.geojson/,
+    /protomaps\.github\.io/i,
+    /build\.protomaps\.com/i,
+    /tile\.openstreetmap\.org/i,
+    /unpkg\.com\/maplibre/i,
+    /@googlemaps\/js-api-loader/,
   ];
   for (const file of files) {
     if (file.endsWith(".test.mjs") || file.endsWith(".local.test.mjs")) {
@@ -39,5 +44,7 @@ test("AC12: Mini App không gọi geocode và không đóng gói boundary.geojso
   }
   const pkg = readFileSync(join(miniAppRoot, "package.json"), "utf8");
   assert.equal(pkg.includes("leaflet"), false);
-  assert.equal(pkg.includes("@googlemaps/js-api-loader"), true);
+  assert.equal(pkg.includes("@googlemaps/js-api-loader"), false);
+  assert.equal(pkg.includes("maplibre-gl"), true);
+  assert.equal(pkg.includes("pmtiles"), true);
 });

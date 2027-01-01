@@ -21,15 +21,15 @@ export interface ConfigProjectionResponse {
   duplicateRadiusMeters?: number | null;
   /** @nullable */
   holidays?: (string | null)[] | null;
+  /**
+     * MapLibre style URL served by the project /map/ host; all roles
+     * @nullable
+     */
+  mapStyleUrl?: string | null;
   maxPhotosPerReport: number;
   maxUploadSizeMb: number;
   /** @nullable */
   minMobileAppVersion?: string | null;
-  /**
-     * Mini App Maps JavaScript API browser key; RESIDENT only
-     * @nullable
-     */
-  miniAppMapsApiKey?: string | null;
   /** @nullable */
   nightWindowEnd?: string | null;
   /** @nullable */

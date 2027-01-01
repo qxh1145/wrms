@@ -29,6 +29,6 @@ public record ConfigProjectionResponse(
 		@Schema(nullable = true) List<LocalDate> compensatoryWorkdays,
 		@Schema(nullable = true) Integer retentionYears,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED) BoundaryFeatureCollection boundary,
-		@Schema(nullable = true, description = "Mini App Maps JavaScript API browser key; RESIDENT only")
-		String miniAppMapsApiKey) {
+		@Schema(nullable = true, description = "MapLibre style URL served by the project /map/ host; all roles")
+		String mapStyleUrl) {
 }

@@ -37,6 +37,12 @@ void main() {
       // TODO
     });
 
+    // MapLibre style URL served by the project /map/ host; all roles
+    // String mapStyleUrl
+    test('to test the property `mapStyleUrl`', () async {
+      // TODO
+    });
+
     // int maxPhotosPerReport
     test('to test the property `maxPhotosPerReport`', () async {
       // TODO
@@ -49,12 +55,6 @@ void main() {
 
     // String minMobileAppVersion
     test('to test the property `minMobileAppVersion`', () async {
-      // TODO
-    });
-
-    // Mini App Maps JavaScript API browser key; RESIDENT only
-    // String miniAppMapsApiKey
-    test('to test the property `miniAppMapsApiKey`', () async {
       // TODO
     });
 

@@ -29,4 +29,5 @@ export const COPY = {
   back: "Quay lại",
   loadingConfig: "Đang tải cấu hình bản đồ…",
   loadingMap: "Đang tải bản đồ…",
+  attribution: "© OpenStreetMap, Protomaps",
 };

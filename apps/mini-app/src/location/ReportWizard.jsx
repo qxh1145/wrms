@@ -32,7 +32,7 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
   const [configState, setConfigState] = useState({
     status: "loading",
     boundary: null,
-    mapsApiKey: null,
+    mapStyleUrl: null,
     error: null,
   });
   const [mapError, setMapError] = useState(null);
@@ -45,23 +45,22 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
       setConfigState({
         status: "error",
         boundary: null,
-        mapsApiKey: null,
+        mapStyleUrl: null,
         error: COPY.configError,
       });
       return;
     }
-    const mapsApiKey =
-      typeof result.data?.miniAppMapsApiKey === "string" &&
-      result.data.miniAppMapsApiKey.trim() !== ""
-        ? result.data.miniAppMapsApiKey.trim()
+    const mapStyleUrl =
+      typeof result.data?.mapStyleUrl === "string" && result.data.mapStyleUrl.trim() !== ""
+        ? result.data.mapStyleUrl.trim()
         : null;
     setConfigState({
       status: "ready",
       boundary: result.data?.boundary ?? null,
-      mapsApiKey,
+      mapStyleUrl,
       error: null,
     });
-    setMapError(mapsApiKey ? null : COPY.mapError);
+    setMapError(mapStyleUrl ? null : COPY.mapError);
   }, []);
 
   const loadConfig = useCallback(async (isCancelled = () => false) => {
@@ -76,7 +75,7 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
         setConfigState({
           status: "error",
           boundary: null,
-          mapsApiKey: null,
+          mapStyleUrl: null,
           error: COPY.configError,
         });
       }
@@ -97,7 +96,7 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
           setConfigState({
             status: "error",
             boundary: null,
-            mapsApiKey: null,
+            mapStyleUrl: null,
             error: COPY.configError,
           });
         }
@@ -115,13 +114,13 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
   }, [loadConfig]);
 
   const retryMap = useCallback(() => {
-    if (!configState.mapsApiKey) {
+    if (!configState.mapStyleUrl) {
       retryConfig();
       return;
     }
     setMapError(null);
     setMapRetryToken((value) => value + 1);
-  }, [configState.mapsApiKey, retryConfig]);
+  }, [configState.mapStyleUrl, retryConfig]);
 
   if (step === "review") {
     return (
@@ -181,7 +180,7 @@ export function ReportWizard({ initialForm, initialAutoLocation = null, onExit }
     <LocationStep
       location={wizard.location}
       boundary={configState.boundary}
-      mapsApiKey={configState.mapsApiKey}
+      mapStyleUrl={configState.mapStyleUrl}
       configError={configState.status === "error" ? configState.error : null}
       mapError={mapError}
       continueError={continueError}

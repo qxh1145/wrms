@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 import { COPY } from "./copy.js";
-import { GoogleMapCanvas } from "./GoogleMapCanvas.jsx";
+import { MapLibreCanvas } from "./MapLibreCanvas.jsx";
 import {
   applyPin,
   applyText,
@@ -63,7 +63,7 @@ function AlertIcon() {
  * @param {{
  *   location: import('./location-state.js').LocationState,
  *   boundary: object | null,
- *   mapsApiKey: string | null,
+ *   mapStyleUrl: string | null,
  *   configError: string | null,
  *   mapError: string | null,
  *   continueError: string | null,
@@ -82,7 +82,7 @@ function AlertIcon() {
 export function LocationStep({
   location,
   boundary,
-  mapsApiKey,
+  mapStyleUrl,
   configError,
   mapError,
   continueError,
@@ -101,10 +101,10 @@ export function LocationStep({
   const pin = hasCoordinates(location)
     ? { lat: location.lat, lng: location.lng }
     : null;
-  const missingMapsKey = Boolean(boundary) && !mapsApiKey && !configError;
-  const mapUnavailable = Boolean(mapError || missingMapsKey);
-  const showMap = Boolean(mapsApiKey && boundary && !mapError && !configError);
-  const retryLoadsConfig = Boolean(configError || missingMapsKey);
+  const missingMapStyle = Boolean(boundary) && !mapStyleUrl && !configError;
+  const mapUnavailable = Boolean(mapError || missingMapStyle);
+  const showMap = Boolean(mapStyleUrl && boundary && !mapError && !configError);
+  const retryLoadsConfig = Boolean(configError || missingMapStyle);
   const continueCheck = evaluateContinue(location, boundary, { mapFailed: mapUnavailable });
   const canContinue = continueCheck.ok === true;
   const [mapApi, setMapApi] = useState(null);
@@ -156,8 +156,8 @@ export function LocationStep({
 
         {showMap ? (
           <div className="loc-map-wrap">
-            <GoogleMapCanvas
-              apiKey={mapsApiKey}
+            <MapLibreCanvas
+              styleUrl={mapStyleUrl}
               boundary={boundary}
               pin={pin}
               retryToken={mapRetryToken}
@@ -197,6 +197,8 @@ export function LocationStep({
             <div className="loc-toast is-pill">{COPY.loadingMap}</div>
           </div>
         )}
+
+        {showMap ? <p className="loc-attribution">{COPY.attribution}</p> : null}
 
         {showMap ? (
           <button

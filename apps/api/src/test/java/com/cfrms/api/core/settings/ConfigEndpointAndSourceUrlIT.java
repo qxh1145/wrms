@@ -80,7 +80,8 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.maxUploadSizeMb").value(10))
 			.andExpect(jsonPath("$.boundary.type").value("FeatureCollection"))
 			.andExpect(jsonPath("$.boundary.features", hasSize(3)))
-			.andExpect(jsonPath("$.miniAppMapsApiKey").value("test-mini-app-maps-key"))
+			.andExpect(jsonPath("$.mapStyleUrl").value("https://maps.example.test/map/style.json"))
+			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.duplicateRadiusMeters").doesNotExist())
@@ -96,9 +97,22 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.role").value("TASK_ASSIGNEE"))
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
+			.andExpect(jsonPath("$.mapStyleUrl").value("https://maps.example.test/map/style.json"))
 			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.nightWindowStart").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
+			.andReturn();
+
+		assertNoSecretsLeaked(result.getResponse().getContentAsString());
+	}
+
+	@Test
+	void wardLeaderProjectionIncludesMapStyleUrlWithoutMiniAppMapsKey() throws Exception {
+		MvcResult result = mockMvc.perform(authenticatedGet(Role.WARD_LEADER))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.role").value("WARD_LEADER"))
+			.andExpect(jsonPath("$.mapStyleUrl").value("https://maps.example.test/map/style.json"))
+			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andReturn();
 
 		assertNoSecretsLeaked(result.getResponse().getContentAsString());
@@ -116,6 +130,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.holidays", hasSize(greaterThan(20))))
 			.andExpect(jsonPath("$.compensatoryWorkdays", hasSize(1)))
 			.andExpect(jsonPath("$.minMobileAppVersion").doesNotExist())
+			.andExpect(jsonPath("$.mapStyleUrl").value("https://maps.example.test/map/style.json"))
 			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").doesNotExist())
 			.andReturn();
@@ -130,6 +145,7 @@ class ConfigEndpointAndSourceUrlIT {
 			.andExpect(jsonPath("$.role").value("ADMIN"))
 			.andExpect(jsonPath("$.minMobileAppVersion").value("0.1.0"))
 			.andExpect(jsonPath("$.defaultProcessingWorkingDays").value(10))
+			.andExpect(jsonPath("$.mapStyleUrl").value("https://maps.example.test/map/style.json"))
 			.andExpect(jsonPath("$.miniAppMapsApiKey").doesNotExist())
 			.andExpect(jsonPath("$.retentionYears").value(5))
 			.andReturn();

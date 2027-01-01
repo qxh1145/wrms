@@ -12,8 +12,9 @@ Services:
 | --- | --- |
 | `api` | Spring Boot backend (profile `local`, non-root user in image) |
 | `postgres` | PostgreSQL **18** |
+| `map` | Caddy phục vụ `/map/` (PMTiles, style, font, sprite) trên `127.0.0.1:${CFRMS_MAP_PORT:-8088}` |
 
-AI, Caddy, demo and pilot stacks are **not** part of Story 0.4.
+Demo Caddy phục vụ cùng cây `/map/`. File PMTiles không commit; tạo bằng script trước khi start.
 
 ### Prerequisites
 
@@ -43,10 +44,30 @@ cp deploy/.env.example deploy/.env
 | `CFRMS_DB_HOST_PORT` | `5432` | Published on **127.0.0.1 only** for host tools |
 | `CFRMS_DB_LOCK_TIMEOUT` | `5s` | PostgreSQL `lock_timeout` on each JDBC connection |
 | `CFRMS_TRUSTED_PROXY_CIDRS` | `127.0.0.1/32,::1/128` | Comma-separated CIDRs trusted to supply `X-Forwarded-For` for login rate limiting |
+| `CFRMS_MAP_PORT` | `8088` | Host port for local `/map/` |
+| `CFRMS_MAP_STYLE_URL` | `http://127.0.0.1:8088/map/style.json` | Public MapLibre style URL returned by `/config` |
+| `CFRMS_MAP_DATA_DIR` | `./map-data` | Host directory mounted at `/srv/map` |
 
 The API reaches PostgreSQL at hostname `postgres` (Compose DNS), not `localhost`.
 
 > **Reverse proxy note:** `CFRMS_TRUSTED_PROXY_CIDRS` defaults to loopback only (`127.0.0.1/32,::1/128`). When the API runs behind Caddy, Nginx, or another reverse proxy container on a Docker Compose network, `remoteAddr` is the proxy container's IP. Configure only the reverse proxy's specific `/32` IP or a dedicated narrow proxy-only Docker subnet (avoid broad ranges such as `172.16.0.0/12`, and keep the API port bound to loopback or internal-only rather than `0.0.0.0`) so `X-Forwarded-For` resolves the real client IP safely without allowing header spoofing. Set an empty value to disable forwarding-header trust completely.
+
+### Map assets for local `/map/` (Story 2.3)
+
+From the repository root, generate PMTiles clipped to `config/boundary.geojson`, plus style, fonts, and sprites. Output stays in `deploy/map-data/` and is gitignored.
+
+```powershell
+node deploy/prepare-map.mjs --public-base http://127.0.0.1:8088/map
+```
+
+Then start Compose (includes the `map` service) and verify Range with a real GET:
+
+```powershell
+docker compose --env-file deploy/.env -f deploy/compose.local.yaml up -d --build
+node deploy/verify-map-http.mjs --base http://127.0.0.1:8088
+```
+
+`GET /map/hoa-xuan.pmtiles` with header `Range: bytes=0-1` must return **206**. Mini App origin `https://h5.zdn.vn` must receive matching `Access-Control-Allow-Origin`. `style.json` must not point at any host other than the project map server.
 
 ### Start from a fresh clone
 
@@ -118,7 +139,7 @@ Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.loca
 
 | Service | Network | Public Ports | Notes |
 | --- | --- | --- | --- |
-| `caddy` | `demo_edge` (`172.30.10.10`) | `80:80`, `443:443` | Serves `@cfrms/web` SPA `/` and proxies `/api/*` to `api:8080`. Port 80 redirects HTTP → HTTPS and supports HTTP-01 certificate challenges. Never mounts or serves storage. |
+| `caddy` | `demo_edge` (`172.30.10.10`) | `80:80`, `443:443` | Serves `@cfrms/web` SPA `/`, `/map/` static map assets, and proxies `/api/*` to `api:8080`. Port 80 redirects HTTP → HTTPS and supports HTTP-01 certificate challenges. Never mounts or serves storage. `/map/` is not compressed so Range GET can return 206. |
 | `api` | `demo_edge`, `demo_internal` | None | Spring Boot `demo` profile, JSON stdout logs with `requestId`, CORS `https://h5.zdn.vn` only (no credentials), springdoc disabled, trusts `X-Forwarded-For` only from Caddy `172.30.10.10/32`, uploads stored in `cfrms_demo_uploads`. |
 | `ai` | `demo_internal` (`internal: true`) | None | FastAPI AI Module on internal network only. Mounts `${CFRMS_AI_WEIGHTS_DIR:-./models}` read-only at `/models`. |
 | `postgres` | `demo_internal` (`internal: true`) | None | PostgreSQL 18 on internal network only (`cfrms_demo_pgdata`). |
@@ -127,7 +148,7 @@ Compose file: `deploy/compose.demo.yaml` (completely separate from `compose.loca
 
 1. Copy `deploy/secrets.example` to an external location (or gitignored `deploy/.env.demo`):
    - Mandatory domain & off-host restic repo: `CFRMS_DOMAIN`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` (no defaults or placeholders in Git).
-   - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, Google Maps, FCM).
+   - Mandatory deployment metadata & secrets: `CFRMS_SOURCE_URL`, `CFRMS_SIGNING_SECRET`, DB credentials, initial Admin credentials, and platform keys (Zalo, FCM). Set `CFRMS_MAP_STYLE_URL` to `https://$CFRMS_DOMAIN/map/style.json` after generating map assets into `CFRMS_MAP_DATA_DIR`.
 2. Review `deploy/demo-accounts.md` for platform account roles (AD-26), GCP budget/alert status, and backup key holder designation.
 
 ### Optional: install YOLOv8n model weights

@@ -34,6 +34,12 @@ export default defineConfig(({ command, mode }) => {
     // zmp-vite-plugin + @vitejs/plugin-react transpile luôn cả `workspace:*`
     // `@cfrms/api-client` (exports trỏ tới `.ts` trong packages/api-client).
     plugins: [zaloMiniApp(), react()],
+    optimizeDeps: {
+      include: ["maplibre-gl", "pmtiles"],
+    },
+    build: {
+      target: "es2020",
+    },
     server: {
       fs: {
         // Cho phép Vite đọc nguồn workspace `@cfrms/api-client` ngoài apps/mini-app.

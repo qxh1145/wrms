@@ -14,10 +14,10 @@ Name | Type | Description | Notes
 **defaultProcessingWorkingDays** | **int** |  | [optional] 
 **duplicateRadiusMeters** | **int** |  | [optional] 
 **holidays** | [**List&lt;DateTime?&gt;**](DateTime.md) |  | [optional] 
+**mapStyleUrl** | **String** | MapLibre style URL served by the project /map/ host; all roles | [optional] 
 **maxPhotosPerReport** | **int** |  | 
 **maxUploadSizeMb** | **int** |  | 
 **minMobileAppVersion** | **String** |  | [optional] 
-**miniAppMapsApiKey** | **String** | Mini App Maps JavaScript API browser key; RESIDENT only | [optional] 
 **nightWindowEnd** | **String** |  | [optional] 
 **nightWindowStart** | **String** |  | [optional] 
 **retentionYears** | **int** |  | [optional] 

@@ -33,13 +33,13 @@ class ConfigProjectionResponse {
 
      this.holidays,
 
+     this.mapStyleUrl,
+
     required  this.maxPhotosPerReport,
 
     required  this.maxUploadSizeMb,
 
      this.minMobileAppVersion,
-
-     this.miniAppMapsApiKey,
 
      this.nightWindowEnd,
 
@@ -126,6 +126,19 @@ class ConfigProjectionResponse {
 
 
 
+      /// MapLibre style URL served by the project /map/ host; all roles
+  @JsonKey(
+    
+    name: r'mapStyleUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? mapStyleUrl;
+
+
+
   @JsonKey(
     
     name: r'maxPhotosPerReport',
@@ -159,19 +172,6 @@ class ConfigProjectionResponse {
 
 
   final String? minMobileAppVersion;
-
-
-
-      /// Mini App Maps JavaScript API browser key; RESIDENT only
-  @JsonKey(
-    
-    name: r'miniAppMapsApiKey',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? miniAppMapsApiKey;
 
 
 
@@ -257,10 +257,10 @@ class ConfigProjectionResponse {
       other.defaultProcessingWorkingDays == defaultProcessingWorkingDays &&
       other.duplicateRadiusMeters == duplicateRadiusMeters &&
       other.holidays == holidays &&
+      other.mapStyleUrl == mapStyleUrl &&
       other.maxPhotosPerReport == maxPhotosPerReport &&
       other.maxUploadSizeMb == maxUploadSizeMb &&
       other.minMobileAppVersion == minMobileAppVersion &&
-      other.miniAppMapsApiKey == miniAppMapsApiKey &&
       other.nightWindowEnd == nightWindowEnd &&
       other.nightWindowStart == nightWindowStart &&
       other.retentionYears == retentionYears &&
@@ -276,10 +276,10 @@ class ConfigProjectionResponse {
         (defaultProcessingWorkingDays == null ? 0 : defaultProcessingWorkingDays.hashCode) +
         (duplicateRadiusMeters == null ? 0 : duplicateRadiusMeters.hashCode) +
         (holidays == null ? 0 : holidays.hashCode) +
+        (mapStyleUrl == null ? 0 : mapStyleUrl.hashCode) +
         maxPhotosPerReport.hashCode +
         maxUploadSizeMb.hashCode +
         (minMobileAppVersion == null ? 0 : minMobileAppVersion.hashCode) +
-        (miniAppMapsApiKey == null ? 0 : miniAppMapsApiKey.hashCode) +
         (nightWindowEnd == null ? 0 : nightWindowEnd.hashCode) +
         (nightWindowStart == null ? 0 : nightWindowStart.hashCode) +
         (retentionYears == null ? 0 : retentionYears.hashCode) +

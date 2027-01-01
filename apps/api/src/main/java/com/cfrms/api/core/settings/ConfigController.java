@@ -40,19 +40,19 @@ public class ConfigController {
 	private final BoundaryService boundaryService;
 	private final DeploymentMetadataService deploymentMetadataService;
 	private final WorkingDayCalendar workingDayCalendar;
-	private final MapsClientProperties mapsClientProperties;
+	private final MapStyleProperties mapStyleProperties;
 
 	public ConfigController(
 			SettingsService settingsService,
 			BoundaryService boundaryService,
 			DeploymentMetadataService deploymentMetadataService,
 			WorkingDayCalendar workingDayCalendar,
-			MapsClientProperties mapsClientProperties) {
+			MapStyleProperties mapStyleProperties) {
 		this.settingsService = settingsService;
 		this.boundaryService = boundaryService;
 		this.deploymentMetadataService = deploymentMetadataService;
 		this.workingDayCalendar = workingDayCalendar;
-		this.mapsClientProperties = mapsClientProperties;
+		this.mapStyleProperties = mapStyleProperties;
 	}
 
 	@GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
@@ -113,7 +113,7 @@ public class ConfigController {
 			compensatoryWorkdays,
 			retentionYears,
 			boundaryService.boundaryGeoJson(),
-			role == Role.RESIDENT ? mapsClientProperties.miniAppBrowserKeyOrNull() : null
+			mapStyleProperties.mapStyleUrlOrNull()
 		);
 	}
 
