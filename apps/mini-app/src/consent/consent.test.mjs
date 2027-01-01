@@ -260,3 +260,89 @@ test("hàng đợi gặp 409 CONSENT_REQUIRED nhưng từ chối đồng ý → 
   assert.equal(kept?.idempotencyKey, "idem-consent-decline");
   assert.equal((await loadDraft(draftKv))?.text, "Mùi hôi cống");
 });
+
+test("fetchResidentConsent và submitResidentConsent giữ nguyên code/message của lỗi có cấu trúc", async () => {
+  const lockedErr = Object.assign(new Error("Tài khoản đã bị khóa."), {
+    code: "ACCOUNT_LOCKED",
+    status: 403,
+  });
+  const zaloErr = Object.assign(new Error("Zalo tạm thời gián đoạn."), {
+    code: "ZALO_UNAVAILABLE",
+    status: 503,
+  });
+
+  const fetched = await fetchResidentConsent({
+    async getResidentConsent() {
+      throw lockedErr;
+    },
+  });
+  assert.equal(fetched.ok, false);
+  assert.equal(fetched.code, "ACCOUNT_LOCKED");
+  assert.equal(fetched.status, 403);
+  assert.equal(fetched.message, "Tài khoản đã bị khóa.");
+
+  const submitted = await submitResidentConsent(1, {
+    async acceptResidentConsent() {
+      throw zaloErr;
+    },
+  });
+  assert.equal(submitted.ok, false);
+  assert.equal(submitted.outdated, false);
+  assert.equal(submitted.code, "ZALO_UNAVAILABLE");
+  assert.equal(submitted.status, 503);
+  assert.equal(submitted.message, "Zalo tạm thời gián đoạn.");
+});
+
+test("fetchResidentConsent và submitResidentConsent chỉ gán NETWORK_ERROR cho lỗi mạng thật", async () => {
+  const netErr = Object.assign(new TypeError("Failed to fetch"), {
+    isNetworkError: true,
+    code: "NETWORK_ERROR",
+  });
+
+  const fetched = await fetchResidentConsent({
+    async getResidentConsent() {
+      throw netErr;
+    },
+  });
+  assert.equal(fetched.ok, false);
+  assert.equal(fetched.code, "NETWORK_ERROR");
+  assert.equal(fetched.status, null);
+
+  const submitted = await submitResidentConsent(1, {
+    async acceptResidentConsent() {
+      throw Object.assign(new Error("timeout"), { name: "AbortError" });
+    },
+  });
+  assert.equal(submitted.ok, false);
+  assert.equal(submitted.code, "NETWORK_ERROR");
+  assert.equal(submitted.status, null);
+});
+
+test("fetchResidentConsent và submitResidentConsent không nuốt TypeError nội bộ thành NETWORK_ERROR", async () => {
+  const logged = [];
+  const origConsoleError = console.error;
+  console.error = (...args) => logged.push(args);
+  try {
+    const bug = new TypeError("Cannot read properties of undefined");
+    const fetched = await fetchResidentConsent({
+      async getResidentConsent() {
+        throw bug;
+      },
+    });
+    assert.equal(fetched.ok, false);
+    assert.equal(fetched.code, "UNKNOWN_ERROR");
+    assert.equal(fetched.status, null);
+
+    const submitted = await submitResidentConsent(1, {
+      async acceptResidentConsent() {
+        throw bug;
+      },
+    });
+    assert.equal(submitted.ok, false);
+    assert.equal(submitted.code, "UNKNOWN_ERROR");
+    assert.equal(submitted.status, null);
+    assert.equal(logged.length, 2);
+  } finally {
+    console.error = origConsoleError;
+  }
+});

@@ -184,7 +184,7 @@ class ResidentConsentIT {
 			.contains("Admin", "Cán bộ phường", "Lãnh đạo UBND phường", "Cán bộ phòng ban được giao việc")
 			.contains("90 ngày")
 			.contains(retentionYears + " năm")
-			.contains("Google Maps Platform")
+			.contains("VietMap")
 			.contains("cấp trên", "Công an phường", "đơn vị thu gom chất thải nguy hại")
 			.contains("không kèm họ tên và số điện thoại");
 	}

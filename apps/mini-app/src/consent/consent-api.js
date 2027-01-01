@@ -47,6 +47,48 @@ function errorCodeFrom(data) {
 }
 
 /**
+ * Phân loại lỗi bị ném từ lớp HTTP:
+ * - Lỗi mạng thật (isNetworkError / NETWORK_ERROR / AbortError / TimeoutError) → NETWORK_ERROR.
+ * - Lỗi nghiệp vụ/phiên có sẵn `code` (vd ACCOUNT_LOCKED, ZALO_UNAVAILABLE) → giữ nguyên `code` & `message`.
+ * - Lỗi lạ (vd TypeError do bug code) → ghi `console.error` và trả UNKNOWN_ERROR để không nuốt bug.
+ * @param {unknown} error
+ * @returns {{ status: number | null, code: string, message: string }}
+ */
+function classifyThrownError(error) {
+  if (error && typeof error === "object") {
+    const err = /** @type {{ isNetworkError?: unknown, code?: unknown, name?: unknown, status?: unknown, message?: unknown }} */ (error);
+    if (
+      err.isNetworkError === true ||
+      err.code === "NETWORK_ERROR" ||
+      err.name === "AbortError" ||
+      err.name === "TimeoutError"
+    ) {
+      return {
+        status: null,
+        code: "NETWORK_ERROR",
+        message: "Không kết nối được máy chủ. Vui lòng thử lại.",
+      };
+    }
+    if (typeof err.code === "string" && err.code.trim() !== "") {
+      return {
+        status: typeof err.status === "number" ? err.status : null,
+        code: err.code,
+        message:
+          typeof err.message === "string" && err.message.trim() !== ""
+            ? err.message
+            : "Yêu cầu thất bại. Vui lòng thử lại.",
+      };
+    }
+  }
+  console.error("Unexpected error in consent API call:", error);
+  return {
+    status: null,
+    code: "UNKNOWN_ERROR",
+    message: "Đã xảy ra lỗi không mong muốn. Vui lòng thử lại.",
+  };
+}
+
+/**
  * Tải nội dung đồng ý hiện hành và trạng thái đồng ý của Người dân đang đăng nhập.
  * @param {{ getResidentConsent?: typeof defaultGetResidentConsent }} [deps]
  * @returns {Promise<{
@@ -80,14 +122,12 @@ export async function fetchResidentConsent(deps = {}) {
       message: errorMessageFrom(response.data, response.status),
     };
   } catch (error) {
+    const classified = classifyThrownError(error);
     return {
       ok: false,
-      status: null,
-      code: "NETWORK_ERROR",
-      message:
-        error instanceof Error && error.message
-          ? "Không kết nối được máy chủ. Vui lòng thử lại."
-          : "Không kết nối được máy chủ.",
+      status: classified.status,
+      code: classified.code,
+      message: classified.message,
     };
   }
 }
@@ -130,15 +170,13 @@ export async function submitResidentConsent(version, deps = {}) {
       message: errorMessageFrom(response.data, response.status),
     };
   } catch (error) {
+    const classified = classifyThrownError(error);
     return {
       ok: false,
       outdated: false,
-      status: null,
-      code: "NETWORK_ERROR",
-      message:
-        error instanceof Error && error.message
-          ? "Không kết nối được máy chủ. Vui lòng thử lại."
-          : "Không kết nối được máy chủ.",
+      status: classified.status,
+      code: classified.code,
+      message: classified.message,
     };
   }
 }
