@@ -20,7 +20,7 @@ class AdminUpdateUserRequest {
   /// Returns a new [AdminUpdateUserRequest] instance.
   AdminUpdateUserRequest({
 
-    required  this.fullName,
+     this.fullName,
 
      this.position,
 
@@ -31,12 +31,12 @@ class AdminUpdateUserRequest {
   @JsonKey(
     
     name: r'fullName',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String fullName;
+  final String? fullName;
 
 
 

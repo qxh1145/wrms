@@ -849,6 +849,31 @@ class AdminUsersIT {
 			.andExpect(jsonPath("$.phone").value("0901234567"))
 			.andExpect(jsonPath("$.email").value("o@hoaxuan.gov.vn"));
 
+		// Omitting fullName and unitId updates position only without overwriting officer's latest fullName.
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"position\":\"Chuyên viên tổng hợp\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Nguyễn Văn Sửa Tên"))
+			.andExpect(jsonPath("$.position").value("Chuyên viên tổng hợp"))
+			.andExpect(jsonPath("$.unitId").value(Matchers.nullValue()));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + assigneeId,
+				adminCookie,
+				"{\"position\":\"Trưởng nhóm\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Trần Thị Đã Sửa"))
+			.andExpect(jsonPath("$.unitId").value(vhxhId.toString()))
+			.andExpect(jsonPath("$.position").value("Trưởng nhóm"));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"fullName\":null}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("fullName"));
+
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + officerId,
 				adminCookie,

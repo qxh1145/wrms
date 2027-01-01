@@ -487,7 +487,6 @@
             "type" : "string"
           }
         },
-        "required" : [ "fullName" ],
         "type" : "object"
       },
       "AdminUserResponse" : {
@@ -1198,7 +1197,6 @@
             "type" : "integer"
           }
         },
-        "required" : [ "fullName" ],
         "type" : "object"
       },
       "UploadResponse" : {

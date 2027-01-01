@@ -31,6 +31,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const _yearField = 'yearOfBirth';
   static const _phoneField = 'phone';
   static const _emailField = 'email';
+  static const _maxAvatarRefreshAttempts = 1;
   static final _phonePattern = RegExp(r'^\+?[0-9][0-9\s\-().]*$');
   static final _emailPattern = RegExp(
     r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$",
@@ -49,7 +50,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loggingOut = false;
   String? _profileError;
   String? _avatarError;
-  String? _avatarRefreshAttemptedUrl;
+  int _avatarRefreshAttempts = 0;
   Map<String, String> _fieldErrors = const {};
   MeProfile? _lastSynced;
 
@@ -85,10 +86,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _loadingProfile = false;
       _profileLoadError =
-          loaded == null &&
-                  widget.authSession.me == null &&
-                  widget.authSession.status == AuthStatus.authenticated
-              ? AuthCopy.bootstrapFailed
+          loaded == null && widget.authSession.status == AuthStatus.authenticated
+              ? (widget.authSession.me == null
+                  ? AuthCopy.bootstrapFailed
+                  : AuthCopy.profileRefreshFailed)
               : null;
     });
   }
@@ -100,10 +101,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (authChanged) {
       oldWidget.authSession.removeListener(_onAuthChanged);
       widget.authSession.addListener(_onAuthChanged);
-      _avatarRefreshAttemptedUrl = null;
+      _avatarRefreshAttempts = 0;
       _syncControllers(widget.authSession.me, force: true);
     }
     final becameActive = !oldWidget.isActive && widget.isActive;
+    if (becameActive) {
+      _avatarRefreshAttempts = 0;
+    }
     if (becameActive || (authChanged && widget.isActive)) {
       _loadProfile();
     }
@@ -130,10 +134,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void _syncControllers(MeProfile? me, {bool force = false}) {
     if (me == null) {
       return;
-    }
-    final resolvedAvatar = _resolveAvatarUrl(me.avatarUrl);
-    if (resolvedAvatar != _avatarRefreshAttemptedUrl) {
-      _avatarRefreshAttemptedUrl = null;
     }
     if (!force && identical(_lastSynced, me)) {
       return;
@@ -164,11 +164,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _handleAvatarLoadError(String failedUrl) {
-    if (!mounted || _loadingProfile || _avatarRefreshAttemptedUrl == failedUrl) {
+  void _handleAvatarLoadError() {
+    if (!mounted ||
+        !widget.isActive ||
+        _loadingProfile ||
+        _avatarRefreshAttempts >= _maxAvatarRefreshAttempts) {
       return;
     }
-    _avatarRefreshAttemptedUrl = failedUrl;
+    _avatarRefreshAttempts++;
     Future<void>.microtask(() {
       if (!mounted) {
         return;
@@ -218,13 +221,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String fullName,
     String rawYear,
     String rawPhone,
-    String rawEmail,
-  ) {
+    String rawEmail, {
+    required bool validateFullName,
+  }) {
     final errors = <String, String>{};
-    if (fullName.isEmpty) {
-      errors[_fullNameField] = AuthCopy.fullNameRequired;
-    } else if (fullName.length > 120) {
-      errors[_fullNameField] = AuthCopy.fullNameMaxLength;
+    if (validateFullName) {
+      if (fullName.isEmpty) {
+        errors[_fullNameField] = AuthCopy.fullNameRequired;
+      } else if (fullName.length > 120) {
+        errors[_fullNameField] = AuthCopy.fullNameMaxLength;
+      }
     }
     if (rawYear.isNotEmpty) {
       final isFourDigits = RegExp(r'^\d{4}$').hasMatch(rawYear);
@@ -265,7 +271,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final rawPhone = _phoneController.text.trim();
     final rawEmail = _emailController.text.trim();
 
-    final errors = _validate(fullName, rawYear, rawPhone, rawEmail);
+    final includeFullName = _editedFields.contains(_fullNameField);
+    final errors = _validate(
+      fullName,
+      rawYear,
+      rawPhone,
+      rawEmail,
+      validateFullName: includeFullName,
+    );
     if (errors.isNotEmpty) {
       setState(() {
         _fieldErrors = errors;
@@ -281,7 +294,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
 
     final failure = await widget.authSession.updateProfile(
-      fullName: fullName,
+      includeFullName: includeFullName,
+      fullName: includeFullName ? fullName : null,
       includeYearOfBirth: _editedFields.contains(_yearField),
       yearOfBirth: rawYear.isEmpty ? null : int.parse(rawYear),
       includePhone: _editedFields.contains(_phoneField),
@@ -383,7 +397,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
-      _avatarRefreshAttemptedUrl = null;
+      _avatarRefreshAttempts = 0;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -416,7 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : null);
     });
     if (failure == null) {
-      _avatarRefreshAttemptedUrl = null;
+      _avatarRefreshAttempts = 0;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -531,6 +545,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (_profileLoadError != null) ...[
+            AuthCallout(
+              icon: Icons.warning_amber_outlined,
+              message: _profileLoadError!,
+              action: TextButton(
+                onPressed: _loadingProfile ? null : _loadProfile,
+                child: const Text(AuthCopy.bootstrapRetry),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Center(
             child: Column(
               children: [
@@ -541,7 +566,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       avatarUrl != null ? NetworkImage(avatarUrl) : null,
                   onForegroundImageError:
                       avatarUrl != null
-                          ? (_, _) => _handleAvatarLoadError(avatarUrl)
+                          ? (_, _) => _handleAvatarLoadError()
                           : null,
                   child: Text(
                     _initials(me),

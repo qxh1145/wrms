@@ -51,6 +51,8 @@ abstract final class AuthCopy {
   static const profileSaved = 'Đã cập nhật hồ sơ.';
   static const profileUpdateFailed =
       'Không thể cập nhật hồ sơ. Vui lòng thử lại.';
+  static const profileRefreshFailed =
+      'Không tải được dữ liệu hồ sơ mới nhất. Đang hiển thị bản lưu gần đây.';
   static const changeAvatarButton = 'Đổi ảnh';
   static const removeAvatarButton = 'Xóa ảnh';
   static const avatarUpdated = 'Đã cập nhật ảnh đại diện.';

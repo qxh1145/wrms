@@ -535,29 +535,24 @@ void main() {
     expect(session.status, AuthStatus.unauthenticated);
   });
 
-  testWidgets('ProfileScreen refreshes GET /me once per failing avatar URL',
+  testWidgets('ProfileScreen refreshes GET /me at most once per tab open even when signed avatar URL changes',
       (tester) async {
     final store = MemorySessionStore();
     await store.writeToken('tok');
     var getCalls = 0;
-    final adapter = _SequentialProfileAdapter([
-      (options) {
-        getCalls++;
-        expect(options.method, 'GET');
-        return _jsonResponse(
-          _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=expired'),
-          200,
-        );
-      },
-      (options) {
-        getCalls++;
-        expect(options.method, 'GET');
-        return _jsonResponse(
-          _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=expired'),
-          200,
-        );
-      },
-    ]);
+    final adapter = _SequentialProfileAdapter(
+      List.generate(
+        20,
+        (_) => (options) {
+          getCalls++;
+          expect(options.method, 'GET');
+          return _jsonResponse(
+            _sampleMeJson(avatarUrl: '/api/v1/files/a1?sig=fresh-$getCalls'),
+            200,
+          );
+        },
+      ),
+    );
     final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
       ..httpClientAdapter = adapter;
     final session = AuthSession(
@@ -589,15 +584,73 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    // Initial GET /me plus one automatic retry triggered by the failing test HttpClient (400).
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    // Initial GET /me plus one automatic retry even when each response returns a new signed URL.
     expect(getCalls, 2);
 
-    // Repeating error for the exact same failed URL must not loop.
+    // Repeating error must not loop.
     final avatarAgain = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    avatarAgain.onForegroundImageError?.call(Exception('403'), StackTrace.empty);
+    avatarAgain.onForegroundImageError?.call(Exception('404'), StackTrace.empty);
     await tester.pumpAndSettle();
     expect(getCalls, 2);
+  });
+
+  testWidgets('ProfileScreen omits untouched fullName on save and warns when refresh fails with cached profile',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    Map<String, dynamic>? sentPatch;
+    final adapter = _SequentialProfileAdapter([
+      (_) => _jsonResponse({'code': 'INTERNAL_ERROR', 'message': 'boom'}, 500),
+      (options) {
+        expect(options.method, 'PATCH');
+        expect(options.path, '/api/v1/me');
+        sentPatch = Map<String, dynamic>.from(options.data as Map);
+        return _jsonResponse(
+          {
+            ..._sampleMeJson(fullName: 'Tên Admin Đã Sửa'),
+            'phone': '0908888777',
+          },
+          200,
+        );
+      },
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    final session = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson(_sampleMeJson(fullName: 'Tên Cũ Trong Cache')),
+      );
+
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: session))));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AuthCopy.profileRefreshFailed), findsOneWidget);
+    expect(find.text(AuthCopy.bootstrapRetry), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(2), '0908888777');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+
+    expect(sentPatch, {'phone': '0908888777'});
+    expect(session.me?.fullName, 'Tên Admin Đã Sửa');
+    expect(find.text(AuthCopy.profileSaved), findsOneWidget);
   });
 
   testWidgets('AuthGate pops pushed ChangePasswordScreen back to LoginScreen on 401',

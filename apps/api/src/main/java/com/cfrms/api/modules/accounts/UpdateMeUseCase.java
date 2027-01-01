@@ -67,7 +67,9 @@ public class UpdateMeUseCase {
 		}
 
 		List<ApiErrorField> errors = new ArrayList<>();
-		String fullName = AdminUserSupport.validateFullName(request.getFullName(), errors);
+		String fullName = request.hasFullName()
+			? AdminUserSupport.validateFullName(request.getFullName(), errors)
+			: user.getFullName();
 
 		if (user.getRole() == Role.RESIDENT) {
 			if (request.hasYearOfBirth()) {

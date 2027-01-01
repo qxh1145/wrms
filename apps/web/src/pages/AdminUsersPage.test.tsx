@@ -408,11 +408,10 @@ describe('AdminUsersPage', () => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(1, INITIAL_USERS[1].id, {
         fullName: 'Trần Thị Đã Cập Nhật',
         unitId: UNITS[1].id,
-        position: null,
       });
     });
 
-    // Edit non-unit WARD_OFFICER -> sends unitId: null.
+    // Edit non-unit WARD_OFFICER -> sends only edited fullName (omits unitId and position).
     fireEvent.click(screen.getByRole('button', { name: 'Sửa… Nguyễn Văn Phường' }));
     dialog = await screen.findByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('Họ và tên'), {
@@ -422,8 +421,6 @@ describe('AdminUsersPage', () => {
     await waitFor(() => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(2, INITIAL_USERS[0].id, {
         fullName: 'Nguyễn Văn Đã Sửa',
-        unitId: null,
-        position: null,
       });
     });
 
@@ -449,8 +446,6 @@ describe('AdminUsersPage', () => {
     await waitFor(() => {
       expect(mockedUpdateAdminUser).toHaveBeenNthCalledWith(3, hiddenUnitAssignee.id, {
         fullName: 'Cán bộ Đơn vị Ẩn Đã Sửa Tên',
-        unitId: hiddenUnitAssignee.unitId,
-        position: null,
       });
     });
     expect(
@@ -539,8 +534,6 @@ describe('AdminUsersPage', () => {
     await waitFor(() => {
       expect(mockedUpdateAdminUser).toHaveBeenCalledWith(INITIAL_USERS[1].id, {
         fullName: 'Trần Thị Sửa Khi Lỗi Unit',
-        unitId: INITIAL_USERS[1].unitId,
-        position: null,
       });
     });
     expect(
@@ -840,8 +833,6 @@ describe('AdminUsersPage', () => {
 
     await waitFor(() => {
       expect(mockedUpdateAdminUser).toHaveBeenCalledWith(profileUser.id, {
-        fullName: 'Hoàng Văn Đủ',
-        unitId: null,
         position: 'Phó Trưởng phòng',
       });
     });

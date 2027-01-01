@@ -143,10 +143,49 @@ describe('ProfilePage', () => {
 
     expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
     expect(mockedUpdateMe).toHaveBeenCalledWith({
-      fullName: 'Lê Thị Lãnh Đạo',
       yearOfBirth: null,
-      phone: '0901234567',
-      email: 'lanhdao@hoaxuan.gov.vn',
+    });
+  });
+
+  it('sends only touched fields on save so stale cache cannot overwrite newer server values', async () => {
+    mockedUpdateMe
+      .mockResolvedValueOnce({
+        ...INITIAL_ME,
+        fullName: 'Tên Mới Trên Web',
+        phone: '0909999999',
+      })
+      .mockResolvedValueOnce({
+        ...INITIAL_ME,
+        fullName: 'Tên Mới Trên Web',
+        phone: '0908888888',
+      });
+
+    renderProfilePage();
+    await screen.findByText('leader.one');
+
+    fireEvent.change(screen.getByLabelText('Họ tên'), {
+      target: { value: 'Tên Mới Trên Web' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
+    expect(mockedUpdateMe).toHaveBeenNthCalledWith(1, {
+      fullName: 'Tên Mới Trên Web',
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText('Số điện thoại')).toHaveValue('0909999999');
+    });
+
+    // Touched state is cleared on save so a follow-up edit only sends the new field.
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), {
+      target: { value: '0908888888' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    await waitFor(() => {
+      expect(mockedUpdateMe).toHaveBeenNthCalledWith(2, {
+        phone: '0908888888',
+      });
     });
   });
 

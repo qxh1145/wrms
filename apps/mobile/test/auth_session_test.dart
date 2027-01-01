@@ -797,6 +797,7 @@ void main() {
     expect(registrar.registeredTokens, ['fcm-1']);
 
     final updateFailure = await session.updateProfile(
+      includeFullName: true,
       fullName: 'Nguyễn Văn Mới',
       includeYearOfBirth: true,
       yearOfBirth: 1991,
@@ -935,7 +936,7 @@ void main() {
     expect(session.status, AuthStatus.unauthenticated);
   });
 
-  test('updateProfile omits unedited optional fields and sends explicit nulls when included',
+  test('updateProfile omits unedited fields (including fullName) and sends explicit nulls when included',
       () async {
     final store = MemorySessionStore();
     await store.writeToken('tok');
@@ -984,18 +985,20 @@ void main() {
     final session = _buildSession(store: store, dio: dio)
       ..debugMarkAuthenticated();
 
-    expect(await session.updateProfile(fullName: 'Tên Mới'), isNull);
+    expect(
+      await session.updateProfile(includeFullName: true, fullName: 'Tên Mới'),
+      isNull,
+    );
     expect(sentPayloads[0], {'fullName': 'Tên Mới'});
 
     expect(
       await session.updateProfile(
-        fullName: 'Tên Mới',
         includePhone: true,
         phone: null,
       ),
       isNull,
     );
-    expect(sentPayloads[1], {'fullName': 'Tên Mới', 'phone': null});
+    expect(sentPayloads[1], {'phone': null});
   });
 
   test('updateProfile, uploadAvatar, and deleteAvatar return sessionEnded on 401',
@@ -1037,7 +1040,7 @@ void main() {
       )..debugMarkAuthenticated();
 
       final ProfileFailure? failure = switch (action) {
-        'patch' => await session.updateProfile(fullName: 'Tên Mới'),
+        'patch' => await session.updateProfile(includeFullName: true, fullName: 'Tên Mới'),
         'upload' => await session.uploadAvatar(filePath: tempFile.path, fileName: 'a.png'),
         _ => await session.deleteAvatar(),
       };

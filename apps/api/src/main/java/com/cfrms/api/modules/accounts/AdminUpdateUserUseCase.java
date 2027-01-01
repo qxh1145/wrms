@@ -63,24 +63,34 @@ public class AdminUpdateUserUseCase {
 		String previousPosition = user.getPosition();
 
 		List<ApiErrorField> errors = new ArrayList<>();
-		String fullName = AdminUserSupport.validateFullName(request.getFullName(), errors);
+		String fullName = request.hasFullName()
+			? AdminUserSupport.validateFullName(request.getFullName(), errors)
+			: previousFullName;
 		String position = request.hasPosition()
 			? AdminUserSupport.validatePosition(request.getPosition(), errors)
 			: previousPosition;
-		boolean keepingExistingUnit = user.getRole() == Role.TASK_ASSIGNEE
-			&& previousUnitId != null
-			&& previousUnitId.equals(request.getUnitId());
-		StaffUnitLookupReader.UnitInfo unit = AdminUserSupport.validateUnitAssignment(
-			user.getRole(),
-			request.getUnitId(),
-			unitLookupReader,
-			errors,
-			true,
-			!keepingExistingUnit
-		);
+		StaffUnitLookupReader.UnitInfo unit;
+		if (request.hasUnitId()) {
+			boolean keepingExistingUnit = user.getRole() == Role.TASK_ASSIGNEE
+				&& previousUnitId != null
+				&& previousUnitId.equals(request.getUnitId());
+			unit = AdminUserSupport.validateUnitAssignment(
+				user.getRole(),
+				request.getUnitId(),
+				unitLookupReader,
+				errors,
+				true,
+				!keepingExistingUnit
+			);
+		}
+		else {
+			unit = user.getRole() == Role.TASK_ASSIGNEE && previousUnitId != null
+				? unitLookupReader.findById(previousUnitId).orElse(null)
+				: null;
+		}
 		AdminUserSupport.throwIfInvalid(errors);
 
-		UUID newUnitId = unit == null ? null : unit.id();
+		UUID newUnitId = request.hasUnitId() ? (unit == null ? null : unit.id()) : previousUnitId;
 		boolean changed = !Objects.equals(previousFullName, fullName)
 			|| !Objects.equals(previousUnitId, newUnitId)
 			|| !Objects.equals(previousPosition, position);

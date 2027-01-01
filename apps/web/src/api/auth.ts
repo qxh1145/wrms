@@ -19,10 +19,10 @@ import { parseResponseBody } from './http';
 export type MeProfile = MeResponse;
 
 export interface UpdateMePayload {
-  fullName: string;
-  yearOfBirth: number | null;
-  phone: string | null;
-  email: string | null;
+  fullName?: string;
+  yearOfBirth?: number | null;
+  phone?: string | null;
+  email?: string | null;
 }
 
 async function parseMeResponse(response: Response): Promise<MeProfile> {

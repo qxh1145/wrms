@@ -21,7 +21,7 @@ export interface UpdateMeRequest {
      * @minLength 1
      * @maxLength 120
      */
-  fullName: string;
+  fullName?: string;
   /**
      * Contact phone number (staff only; rejected for RESIDENT)
      * @maxLength 20

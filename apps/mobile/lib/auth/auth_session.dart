@@ -329,10 +329,11 @@ class AuthSession extends ChangeNotifier {
   }
 
   /// Self-service profile update (`PATCH /api/v1/me`). Returns null on success.
-  /// Optional fields are only included in the JSON body when their matching
-  /// `include*` flag is true so untouched fields never overwrite newer server data.
+  /// Fields are only included in the JSON body when their matching `include*`
+  /// flag is true so untouched fields never overwrite newer server data.
   Future<ProfileFailure?> updateProfile({
-    required String fullName,
+    bool includeFullName = false,
+    String? fullName,
     bool includeYearOfBirth = false,
     int? yearOfBirth,
     bool includePhone = false,
@@ -341,7 +342,10 @@ class AuthSession extends ChangeNotifier {
     String? email,
   }) async {
     final epoch = _sessionEpoch;
-    final payload = <String, dynamic>{'fullName': fullName};
+    final payload = <String, dynamic>{};
+    if (includeFullName) {
+      payload['fullName'] = fullName;
+    }
     if (includeYearOfBirth) {
       payload['yearOfBirth'] = yearOfBirth;
     }

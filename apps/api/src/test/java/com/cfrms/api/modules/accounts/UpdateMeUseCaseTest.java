@@ -97,6 +97,35 @@ class UpdateMeUseCaseTest {
 		assertThat(preserved.yearOfBirth()).isEqualTo(1995);
 		assertThat(preserved.phone()).isEqualTo("(024) 1234567");
 		assertThat(preserved.email()).isEqualTo("a@hoaxuan.gov.vn");
+
+		// Omitted fullName preserves existing fullName and records only the changed field.
+		UpdateMeRequest phoneOnly = new UpdateMeRequest();
+		phoneOnly.setPhone("0909888777");
+		assertThat(phoneOnly.toString())
+			.contains("fullName=<omitted>")
+			.doesNotContain("0909888777");
+		MeResponse phoneUpdated = useCase.updateMe(actor, phoneOnly);
+		assertThat(phoneUpdated.fullName()).isEqualTo("Nguyễn Văn Tên Khác");
+		assertThat(phoneUpdated.yearOfBirth()).isEqualTo(1995);
+		assertThat(phoneUpdated.phone()).isEqualTo("0909888777");
+		assertThat(phoneUpdated.email()).isEqualTo("a@hoaxuan.gov.vn");
+		ArgumentCaptor<HistoryEventPayload> lastCaptor = ArgumentCaptor.forClass(HistoryEventPayload.class);
+		verify(historyService, org.mockito.Mockito.times(5))
+			.recordAccount(org.mockito.ArgumentMatchers.eq(HistoryActor.user(userId)), lastCaptor.capture());
+		assertThat(lastCaptor.getValue()).isEqualTo(
+			new HistoryEventPayload.AccountProfileUpdatedPayload(userId, List.of("phone"))
+		);
+
+		// Empty PATCH is a no-op; explicit null fullName fails validation.
+		verify(userRepository, org.mockito.Mockito.times(5)).saveAndFlush(user);
+		useCase.updateMe(actor, new UpdateMeRequest());
+		verify(userRepository, org.mockito.Mockito.times(5)).saveAndFlush(user);
+		UpdateMeRequest nullFullName = new UpdateMeRequest();
+		nullFullName.setFullName(null);
+		assertThatThrownBy(() -> useCase.updateMe(actor, nullFullName))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields()).extracting("field")
+				.containsExactly("fullName"));
 	}
 
 	@Test

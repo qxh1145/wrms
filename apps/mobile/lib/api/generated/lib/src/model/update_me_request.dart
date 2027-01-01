@@ -22,7 +22,7 @@ class UpdateMeRequest {
 
      this.email,
 
-    required  this.fullName,
+     this.fullName,
 
      this.phone,
 
@@ -46,12 +46,12 @@ class UpdateMeRequest {
   @JsonKey(
     
     name: r'fullName',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String fullName;
+  final String? fullName;
 
 
 

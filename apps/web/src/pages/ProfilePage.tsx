@@ -18,6 +18,7 @@ import {
   updateMe,
   uploadMyAvatar,
   type MeProfile,
+  type UpdateMePayload,
 } from '../api/auth';
 import { ApiNetworkError, ApiRequestError } from '../api/errors';
 import { ApiErrorPanel } from '../components/ApiErrorPanel';
@@ -63,7 +64,7 @@ export function ProfilePage() {
   const queryClient = useQueryClient();
   const [form] = Form.useForm<ProfileFormValues>();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const isDirtyRef = useRef(false);
+  const editedFieldsRef = useRef<Set<ProfileFormField>>(new Set());
 
   const meQuery = useQuery({
     queryKey: ['me'],
@@ -84,7 +85,7 @@ export function ProfilePage() {
   const profileBusy = savingProfile || avatarBusy;
 
   useEffect(() => {
-    if (!me || isDirtyRef.current) {
+    if (!me || editedFieldsRef.current.size > 0) {
       return;
     }
     form.setFieldsValue({
@@ -111,14 +112,23 @@ export function ProfilePage() {
     const rawPhone = (values.phone ?? '').trim();
     const rawEmail = (values.email ?? '').trim();
 
+    const payload: UpdateMePayload = {};
+    if (editedFieldsRef.current.has('fullName')) {
+      payload.fullName = values.fullName.trim();
+    }
+    if (editedFieldsRef.current.has('yearOfBirth')) {
+      payload.yearOfBirth = rawYear ? Number.parseInt(rawYear, 10) : null;
+    }
+    if (editedFieldsRef.current.has('phone')) {
+      payload.phone = rawPhone || null;
+    }
+    if (editedFieldsRef.current.has('email')) {
+      payload.email = rawEmail || null;
+    }
+
     try {
-      const updated = await updateMe({
-        fullName: values.fullName.trim(),
-        yearOfBirth: rawYear ? Number.parseInt(rawYear, 10) : null,
-        phone: rawPhone || null,
-        email: rawEmail || null,
-      });
-      isDirtyRef.current = false;
+      const updated = await updateMe(payload);
+      editedFieldsRef.current.clear();
       syncMe(updated);
       form.setFieldsValue({
         fullName: updated.fullName ?? '',
@@ -346,8 +356,10 @@ export function ProfilePage() {
           requiredMark={false}
           className="profile-form"
           disabled={profileBusy}
-          onValuesChange={() => {
-            isDirtyRef.current = true;
+          onValuesChange={(changedValues: Partial<ProfileFormValues>) => {
+            for (const key of Object.keys(changedValues) as ProfileFormField[]) {
+              editedFieldsRef.current.add(key);
+            }
           }}
           onFinish={(values) => {
             void handleSaveProfile(values);

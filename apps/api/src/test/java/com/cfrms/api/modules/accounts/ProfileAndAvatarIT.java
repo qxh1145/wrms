@@ -165,6 +165,27 @@ class ProfileAndAvatarIT {
 			.andExpect(jsonPath("$.phone").value("0901234567"))
 			.andExpect(jsonPath("$.email").value("tran@hoaxuan.gov.vn"));
 
+		// Omitted fullName preserves existing fullName; explicit null fullName is rejected.
+		mockMvc.perform(patch("/api/v1/me")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
+				.header("X-App-Version", appVersion)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"phone\":\"0909888777\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Trần Văn Giữ Nguyên"))
+			.andExpect(jsonPath("$.yearOfBirth").value(1992))
+			.andExpect(jsonPath("$.phone").value("0909888777"))
+			.andExpect(jsonPath("$.email").value("tran@hoaxuan.gov.vn"));
+
+		mockMvc.perform(patch("/api/v1/me")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + session.rawToken())
+				.header("X-App-Version", appVersion)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"fullName\":null}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("fullName"));
+
 		// Disallowed properties fail with 400 MALFORMED_REQUEST.
 		for (String forbidden : List.of(
 			"{\"fullName\":\"X\",\"id\":\"" + UUID.randomUUID() + "\"}",

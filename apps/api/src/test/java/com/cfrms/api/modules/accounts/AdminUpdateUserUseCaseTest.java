@@ -175,5 +175,40 @@ class AdminUpdateUserUseCaseTest {
 				assertThat(be.getCode()).isEqualTo(ApiErrorCode.VALIDATION_FAILED);
 				assertThat(be.getFields()).extracting("field").containsExactly("unitId");
 			});
+
+		// Omitting fullName and unitId updates position only while preserving fullName and hidden unitId.
+		when(unitLookupReader.findById(hiddenUnitId))
+			.thenReturn(Optional.of(new StaffUnitLookupReader.UnitInfo(hiddenUnitId, "OLD", "Đơn vị ẩn", true, true)));
+		AdminUpdateUserRequest positionOnly = new AdminUpdateUserRequest();
+		positionOnly.setPosition("  Phó phòng  ");
+		AdminUserResponse positionUpdated = useCase.updateUser(ADMIN_ACTOR, userId, positionOnly);
+		assertThat(positionUpdated.fullName()).isEqualTo("Tên Đã Sửa");
+		assertThat(positionUpdated.unitId()).isEqualTo(hiddenUnitId);
+		assertThat(positionUpdated.unitCode()).isEqualTo("OLD");
+		assertThat(positionUpdated.position()).isEqualTo("Phó phòng");
+		verify(historyService).recordAccount(
+			HistoryActor.user(ADMIN_ACTOR.userId()),
+			new HistoryEventPayload.AccountUpdatedPayload(
+				userId,
+				"Tên Đã Sửa",
+				"Tên Đã Sửa",
+				hiddenUnitId,
+				hiddenUnitId,
+				null,
+				"Phó phòng"
+			)
+		);
+
+		// Explicit null fullName or explicit null unitId on TASK_ASSIGNEE still fail validation.
+		AdminUpdateUserRequest nullFields = new AdminUpdateUserRequest();
+		nullFields.setFullName(null);
+		nullFields.setUnitId(null);
+		assertThatThrownBy(() -> useCase.updateUser(ADMIN_ACTOR, userId, nullFields))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> {
+				BusinessException be = (BusinessException) ex;
+				assertThat(be.getCode()).isEqualTo(ApiErrorCode.VALIDATION_FAILED);
+				assertThat(be.getFields()).extracting("field").containsExactlyInAnyOrder("fullName", "unitId");
+			});
 	}
 }

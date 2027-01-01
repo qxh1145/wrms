@@ -8,16 +8,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /**
  * Self-service profile update payload for {@code PATCH /api/v1/me} (Story 1.7).
  * <p>
- * Implemented as a class with {@link JsonSetter} presence flags so omitted optional
- * properties preserve existing database values while explicit {@code null} clears them
- * for staff roles and fails validation for {@code RESIDENT}. Unknown properties are
- * rejected globally with {@code 400 MALFORMED_REQUEST}.
+ * Implemented as a class with {@link JsonSetter} presence flags so omitted
+ * properties preserve existing database values while explicit {@code null} clears optional
+ * fields for staff roles and fails validation for {@code fullName} (and for staff-only
+ * fields when sent by {@code RESIDENT}). Unknown properties are rejected globally with
+ * {@code 400 MALFORMED_REQUEST}.
  */
 @Schema(name = "UpdateMeRequest", description = "Self-service profile update payload")
 public final class UpdateMeRequest {
 
-	@Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 1, maxLength = 120, description = "Display full name")
+	@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, minLength = 1, maxLength = 120, description = "Display full name")
 	private String fullName;
+	private boolean fullNamePresent;
 
 	@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true, minimum = "1900", description = "Year of birth (staff only; rejected for RESIDENT)")
 	private Integer yearOfBirth;
@@ -37,6 +39,7 @@ public final class UpdateMeRequest {
 
 	public UpdateMeRequest(String fullName, Integer yearOfBirth, String phone, String email) {
 		this.fullName = fullName;
+		this.fullNamePresent = true;
 		this.yearOfBirth = yearOfBirth;
 		this.yearOfBirthPresent = true;
 		this.phone = phone;
@@ -48,6 +51,7 @@ public final class UpdateMeRequest {
 	static UpdateMeRequest withFullNameOnly(String fullName) {
 		UpdateMeRequest req = new UpdateMeRequest();
 		req.fullName = fullName;
+		req.fullNamePresent = true;
 		return req;
 	}
 
@@ -58,6 +62,11 @@ public final class UpdateMeRequest {
 	@JsonSetter("fullName")
 	public void setFullName(String fullName) {
 		this.fullName = fullName;
+		this.fullNamePresent = true;
+	}
+
+	boolean hasFullName() {
+		return fullNamePresent;
 	}
 
 	public Integer getYearOfBirth() {
@@ -104,8 +113,9 @@ public final class UpdateMeRequest {
 
 	@Override
 	public String toString() {
-		return "UpdateMeRequest[fullName=[REDACTED], yearOfBirth="
-			+ (!yearOfBirthPresent ? "<omitted>" : (yearOfBirth == null ? "null" : "[REDACTED]"))
+		return "UpdateMeRequest[fullName="
+			+ (!fullNamePresent ? "<omitted>" : (fullName == null ? "null" : "[REDACTED]"))
+			+ ", yearOfBirth=" + (!yearOfBirthPresent ? "<omitted>" : (yearOfBirth == null ? "null" : "[REDACTED]"))
 			+ ", phone=" + (!phonePresent ? "<omitted>" : (phone == null ? "null" : "[REDACTED]"))
 			+ ", email=" + (!emailPresent ? "<omitted>" : (email == null ? "null" : "[REDACTED]")) + "]";
 	}

@@ -15,7 +15,7 @@ export interface AdminUpdateUserRequest {
      * @minLength 1
      * @maxLength 120
      */
-  fullName: string;
+  fullName?: string;
   /**
      * Updated staff job title / position
      * @maxLength 120

@@ -6,6 +6,7 @@ import {
   createAdminUser,
   updateAdminUser,
   type AdminUnitOptionResponse,
+  type AdminUpdateUserPayload,
   type AdminUserProfile,
   type StaffRole,
 } from '../api/adminUsers';
@@ -62,6 +63,7 @@ export function AdminUserModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submittingRef = useRef(false);
+  const editedFieldsRef = useRef<Set<AdminUserFormField>>(new Set());
 
   const isEdit = mode === 'edit';
   const watchedRole = Form.useWatch('role', form);
@@ -96,11 +98,13 @@ export function AdminUserModal({
     if (!open) {
       form.resetFields();
       submittingRef.current = false;
+      editedFieldsRef.current.clear();
       setSubmitError(null);
       setSubmitting(false);
       return;
     }
     submittingRef.current = false;
+    editedFieldsRef.current.clear();
     setSubmitError(null);
     form.resetFields();
     if (isEdit && user) {
@@ -135,21 +139,29 @@ export function AdminUserModal({
     const normalizedPosition = values.position?.trim() || null;
 
     try {
-      const saved =
-        isEdit && user
-          ? await updateAdminUser(user.id, {
-              fullName: values.fullName.trim(),
-              unitId: user.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
-              position: normalizedPosition,
-            })
-          : await createAdminUser({
-              username: values.username.trim(),
-              fullName: values.fullName.trim(),
-              role: values.role,
-              unitId: values.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
-              position: normalizedPosition,
-              initialPassword: values.initialPassword,
-            });
+      let saved: AdminUserProfile;
+      if (isEdit && user) {
+        const payload: AdminUpdateUserPayload = {};
+        if (editedFieldsRef.current.has('fullName')) {
+          payload.fullName = values.fullName.trim();
+        }
+        if (user.role === 'TASK_ASSIGNEE' && editedFieldsRef.current.has('unitId')) {
+          payload.unitId = values.unitId ?? null;
+        }
+        if (editedFieldsRef.current.has('position')) {
+          payload.position = normalizedPosition;
+        }
+        saved = await updateAdminUser(user.id, payload);
+      } else {
+        saved = await createAdminUser({
+          username: values.username.trim(),
+          fullName: values.fullName.trim(),
+          role: values.role,
+          unitId: values.role === 'TASK_ASSIGNEE' ? (values.unitId ?? null) : null,
+          position: normalizedPosition,
+          initialPassword: values.initialPassword,
+        });
+      }
       await onSuccess(saved, mode);
     } catch (error: unknown) {
       if (error instanceof ApiRequestError && error.apiError?.fields?.length) {
@@ -246,6 +258,9 @@ export function AdminUserModal({
         form={form}
         layout="vertical"
         onValuesChange={(changedValues: Partial<AdminUserFormValues>) => {
+          for (const key of Object.keys(changedValues) as AdminUserFormField[]) {
+            editedFieldsRef.current.add(key);
+          }
           if ('role' in changedValues && changedValues.role !== 'TASK_ASSIGNEE') {
             form.setFieldValue('unitId', undefined);
           }

@@ -8,7 +8,7 @@ import 'package:cfrms_api/api.dart';
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**fullName** | **String** | Updated staff display full name | 
+**fullName** | **String** | Updated staff display full name | [optional] 
 **position** | **String** | Updated staff job title / position | [optional] 
 **unitId** | **String** | Updated processing unit ID (required for TASK_ASSIGNEE, must be null for other roles) | [optional] 
 
