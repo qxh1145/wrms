@@ -12,6 +12,7 @@ import 'package:wrms/shell/push/device_token_registrar.dart';
 import 'package:wrms/shell/push/notification_router.dart';
 import 'package:wrms/shell/push/push_service.dart';
 import 'package:wrms/shell/session/memory_session_store.dart';
+import 'package:wrms/shell/session/session_store.dart';
 
 class _ScriptedAdapter implements HttpClientAdapter {
   _ScriptedAdapter(this.handlers);
@@ -1073,6 +1074,47 @@ void main() {
     expect(session.status, AuthStatus.unauthenticated);
   });
 
+  test('login returns sessionEnded without restoring authenticated state when cleared during writeToken',
+      () async {
+    final store = _BlockingWriteSessionStore();
+    final registrar = FakeDeviceTokenRegistrar();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json(_loginBody(mustChangePassword: false), 200),
+    ]);
+    final api = ShellApi(
+      baseUrl: 'http://example.test',
+      sessionStore: store,
+      forceUpdate: ForceUpdateController(),
+      dio: dio,
+    );
+    final session = AuthSession(
+      sessionStore: store,
+      api: api,
+      pushService: PushService(
+        tokenSource: FakePushTokenSource('fcm-stale'),
+        registrar: registrar,
+        router: NotificationRouter(),
+      ),
+    );
+
+    final pendingLogin = session.login(username: 'assignee', password: 'pw');
+    await store.writeStarted.future;
+
+    session.onUnauthenticated();
+    await Future<void>.delayed(Duration.zero);
+    expect(store.cleared, isTrue);
+
+    store.releaseWrite.complete();
+    final failure = await pendingLogin;
+
+    expect(failure, isNotNull);
+    expect(failure!.sessionEnded, isTrue);
+    expect(session.me, isNull);
+    expect(session.status, AuthStatus.unauthenticated);
+    expect(registrar.registeredTokens, isEmpty);
+  });
+
   test('forced changePassword clears cached me.mustChangePassword flag', () async {
     final store = MemorySessionStore();
     await store.writeToken('tok');
@@ -1136,4 +1178,31 @@ class _CompleterAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) =>
       completer.future;
+}
+
+class _BlockingWriteSessionStore extends SessionStore {
+  final Completer<void> writeStarted = Completer<void>();
+  final Completer<void> releaseWrite = Completer<void>();
+  String? _token;
+  bool cleared = false;
+
+  @override
+  Future<String?> readToken() async => _token;
+
+  @override
+  Future<void> writeToken(String token) async {
+    if (!writeStarted.isCompleted) {
+      writeStarted.complete();
+    }
+    await releaseWrite.future;
+    _token = token;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> clear() async {
+    cleared = true;
+    _token = null;
+    notifyListeners();
+  }
 }

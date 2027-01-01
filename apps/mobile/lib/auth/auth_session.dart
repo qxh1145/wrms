@@ -302,8 +302,11 @@ class AuthSession extends ChangeNotifier {
       if (epoch != _sessionEpoch) {
         return const LoginFailure.sessionEnded();
       }
-      _sessionEpoch++;
+      final loginEpoch = ++_sessionEpoch;
       await _sessionStore.writeToken(token);
+      if (loginEpoch != _sessionEpoch) {
+        return const LoginFailure.sessionEnded();
+      }
       _me = profile;
       await _enterAfterMe(profile.mustChangePassword);
       return null;
