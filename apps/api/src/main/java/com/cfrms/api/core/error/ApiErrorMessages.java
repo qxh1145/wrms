@@ -22,6 +22,7 @@ public final class ApiErrorMessages {
 	public static final String UNIT_HAS_ASSIGNEES = "Đơn vị vẫn còn Cán bộ phòng ban chưa bị khóa.";
 	public static final String PILOT_DOMAIN_PROTECTED = "Lĩnh vực thí điểm không ẩn được; chỉ đổi được tên hiển thị.";
 	public static final String INVALID_STATE = "Thao tác không hợp lệ ở trạng thái hiện tại.";
+	public static final String CANNOT_LOCK_SELF = "Không thể tự khóa tài khoản của chính mình.";
 	public static final String GROUP_MERGED = "Nhóm phản ánh đã được gộp vào nhóm khác.";
 	public static final String IDEMPOTENCY_KEY_REUSED = "Khóa chống gửi trùng đã được dùng cho nội dung khác.";
 	public static final String UPLOAD_EXPIRED = "Ảnh tải lên đã hết hạn hoặc không còn tồn tại.";
@@ -30,6 +31,7 @@ public final class ApiErrorMessages {
 	public static final String APP_VERSION_TOO_OLD = "Phiên bản ứng dụng đã cũ. Vui lòng cập nhật.";
 	public static final String LOGIN_LOCKED = "Đăng nhập sai 5 lần liên tiếp. Thử lại sau 15 phút.";
 	public static final String TOO_MANY_REQUESTS = "Quá nhiều yêu cầu. Vui lòng thử lại sau.";
+	public static final String ZALO_UNAVAILABLE = "Không thể kết nối tới Zalo lúc này. Vui lòng thử lại sau.";
 	public static final String INTERNAL_ERROR = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.";
 	public static final String MISSING_PARAMETER = "Thiếu tham số bắt buộc.";
 	public static final String INVALID_PARAMETER = "Tham số không hợp lệ.";
@@ -56,6 +58,7 @@ public final class ApiErrorMessages {
 			case UNIT_HAS_ASSIGNEES -> UNIT_HAS_ASSIGNEES;
 			case PILOT_DOMAIN_PROTECTED -> PILOT_DOMAIN_PROTECTED;
 			case INVALID_STATE -> INVALID_STATE;
+			case CANNOT_LOCK_SELF -> CANNOT_LOCK_SELF;
 			case GROUP_MERGED -> GROUP_MERGED;
 			case IDEMPOTENCY_KEY_REUSED -> IDEMPOTENCY_KEY_REUSED;
 			case UPLOAD_EXPIRED -> UPLOAD_EXPIRED;
@@ -64,6 +67,7 @@ public final class ApiErrorMessages {
 			case APP_VERSION_TOO_OLD -> APP_VERSION_TOO_OLD;
 			case LOGIN_LOCKED -> LOGIN_LOCKED;
 			case TOO_MANY_REQUESTS -> TOO_MANY_REQUESTS;
+			case ZALO_UNAVAILABLE -> ZALO_UNAVAILABLE;
 			case CLIENT_ERROR -> CLIENT_ERROR;
 			case INTERNAL_ERROR -> INTERNAL_ERROR;
 		};

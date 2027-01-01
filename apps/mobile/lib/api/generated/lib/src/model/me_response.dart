@@ -27,6 +27,8 @@ class MeResponse {
 
     required  this.mustChangePassword,
 
+    required  this.registeredAt,
+
     required  this.role,
 
     required  this.username,
@@ -70,6 +72,18 @@ class MeResponse {
 
   @JsonKey(
     
+    name: r'registeredAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? registeredAt;
+
+
+
+  @JsonKey(
+    
     name: r'role',
     required: true,
     includeIfNull: false,
@@ -100,6 +114,7 @@ class MeResponse {
       other.fullName == fullName &&
       other.id == id &&
       other.mustChangePassword == mustChangePassword &&
+      other.registeredAt == registeredAt &&
       other.role == role &&
       other.username == username;
 
@@ -108,6 +123,7 @@ class MeResponse {
         (fullName == null ? 0 : fullName.hashCode) +
         id.hashCode +
         mustChangePassword.hashCode +
+        (registeredAt == null ? 0 : registeredAt.hashCode) +
         role.hashCode +
         (username == null ? 0 : username.hashCode);
 

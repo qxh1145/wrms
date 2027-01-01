@@ -107,7 +107,7 @@ export const ADMIN_SETTING_META: Record<string, AdminSettingMeta> = {
   mini_app_session_ttl_days: {
     label: 'Thời hạn phiên đăng nhập Mini App (ngày)',
     description: 'Số ngày duy trì phiên đăng nhập của Người dân trên Zalo Mini App.',
-    hint: 'Số nguyên dương (> 0).',
+    hint: 'Số nguyên từ 1 đến 365.',
   },
   holidays: {
     label: 'Danh sách ngày nghỉ lễ',

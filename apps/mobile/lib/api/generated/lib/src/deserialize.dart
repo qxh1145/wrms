@@ -1,3 +1,4 @@
+import 'package:cfrms_api/src/model/admin_account_event_response.dart';
 import 'package:cfrms_api/src/model/admin_category_item.dart';
 import 'package:cfrms_api/src/model/admin_create_category_request.dart';
 import 'package:cfrms_api/src/model/admin_create_domain_request.dart';
@@ -5,6 +6,7 @@ import 'package:cfrms_api/src/model/admin_create_unit_request.dart';
 import 'package:cfrms_api/src/model/admin_create_user_request.dart';
 import 'package:cfrms_api/src/model/admin_domain_item.dart';
 import 'package:cfrms_api/src/model/admin_domains_response.dart';
+import 'package:cfrms_api/src/model/admin_reset_password_request.dart';
 import 'package:cfrms_api/src/model/admin_setting_item_response.dart';
 import 'package:cfrms_api/src/model/admin_settings_response.dart';
 import 'package:cfrms_api/src/model/admin_unit_details_response.dart';
@@ -34,11 +36,16 @@ import 'package:cfrms_api/src/model/login_request.dart';
 import 'package:cfrms_api/src/model/login_response.dart';
 import 'package:cfrms_api/src/model/logout_request.dart';
 import 'package:cfrms_api/src/model/me_response.dart';
+import 'package:cfrms_api/src/model/officer_account_event_response.dart';
+import 'package:cfrms_api/src/model/page_result_admin_account_event_response.dart';
 import 'package:cfrms_api/src/model/page_result_admin_user_response.dart';
+import 'package:cfrms_api/src/model/page_result_officer_account_event_response.dart';
 import 'package:cfrms_api/src/model/resident_categories_response.dart';
 import 'package:cfrms_api/src/model/resident_category_item.dart';
 import 'package:cfrms_api/src/model/resident_domain_item.dart';
 import 'package:cfrms_api/src/model/upload_response.dart';
+import 'package:cfrms_api/src/model/zalo_login_request.dart';
+import 'package:cfrms_api/src/model/zalo_login_response.dart';
 
 final _regList = RegExp(r'^List<(.*)>$');
 final _regSet = RegExp(r'^Set<(.*)>$');
@@ -58,6 +65,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AdminAccountEventResponse':
+          return AdminAccountEventResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCategoryItem':
           return AdminCategoryItem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminCreateCategoryRequest':
@@ -72,6 +81,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AdminDomainItem.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminDomainsResponse':
           return AdminDomainsResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AdminResetPasswordRequest':
+          return AdminResetPasswordRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminSettingItemResponse':
           return AdminSettingItemResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AdminSettingsResponse':
@@ -126,6 +137,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'HealthStatus':
           
           
+        case 'HistoryActorType':
+          
+          
+        case 'HistoryEventType':
+          
+          
         case 'JobHealthSummary':
           return JobHealthSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'JobRunStatus':
@@ -139,8 +156,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return LogoutRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MeResponse':
           return MeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'OfficerAccountEventResponse':
+          return OfficerAccountEventResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PageResultAdminAccountEventResponse':
+          return PageResultAdminAccountEventResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageResultAdminUserResponse':
           return PageResultAdminUserResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PageResultOfficerAccountEventResponse':
+          return PageResultOfficerAccountEventResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentCategoriesResponse':
           return ResidentCategoriesResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResidentCategoryItem':
@@ -161,6 +184,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'UploadResponse':
           return UploadResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ZaloLoginRequest':
+          return ZaloLoginRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ZaloLoginResponse':
+          return ZaloLoginResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         default:
           RegExpMatch? match;
 

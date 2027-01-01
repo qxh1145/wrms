@@ -2,7 +2,7 @@
 name: WRMS Mini App Người dân, Web cán bộ và app Flutter Cán bộ phòng ban
 status: final
 created: 2026-11-22
-updated: 2026-12-24
+updated: 2026-12-29
 design: DESIGN.md
 sources:
   - _bmad-output/planning-artifacts/prds/prd-DATN-2026-10-23/prd.md
@@ -10,6 +10,7 @@ sources:
   - _bmad-output/planning-artifacts/epics.md
   - _bmad-output/planning-artifacts/sprint-change-proposal-2026-11-22.md
   - _bmad-output/planning-artifacts/sprint-change-proposal-2026-12-24.md
+  - _bmad-output/planning-artifacts/sprint-change-proposal-2026-12-29.md
   - _bmad-output/planning-artifacts/architecture/architecture-DATN-2026-11-11/ARCHITECTURE-SPINE.md
   - _bmad-output/planning-artifacts/research/domain-phong-ban-ubnd-phuong-hoa-xuan-2026-10-29/research.md
   - _bmad-output/planning-artifacts/chot-2026-10-29.md
@@ -219,7 +220,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
   | C-11 | phiên 30 ngày |
   | C-12 | màn chặn khi 426 |
   | C-13 | nút Bỏ bản nháp cho nháp kẹt |
-- **Thư viện:** Flutter 3.50 (Dart 3.14), **Material 3** với theme đặt màu, chữ, bo góc bằng token của [`DESIGN.md`](DESIGN.md) (hướng B "Giấy kem") để app nhìn giống Mini App; không dựng lại zmp-ui, không dùng Cupertino (memlog 23/11). `ColorScheme`, `TextTheme` và các ghi đè mặc định Material 3 ở `DESIGN.md` § Components, tiểu mục Mobile. Gói theo `ARCHITECTURE-SPINE.md` Stack: `firebase_messaging`, `flutter_secure_storage`, `camera`, `geolocator`, `flutter_image_compress`, `path_provider` (bản nháp), `google_maps_flutter`, `dio` và `flutter_riverpod` `[ASSUMPTION]` (Sổ giả định A41). Client Dart sinh từ `contracts/openapi.json`, không sửa tay (`apps/mobile/README.md`; AD-1 quy tắc 4). Icon Lucide như Mini App và Web (giấy phép MIT/ISC); không dùng `Icons` có sẵn của Flutter (Material Icons); gói dựng Lucide do kiến trúc chọn (MB5). Spine chỉ đặc tả phần lệch khỏi mặc định Material 3; widget nào không nêu thì giữ hành vi Material 3.
+- **Thư viện:** Flutter 3.50 (Dart 3.14), **Material 3** với theme đặt màu, chữ, bo góc bằng token của [`DESIGN.md`](DESIGN.md) (hướng B "Giấy kem") để app nhìn giống Mini App; không dựng lại zmp-ui, không dùng Cupertino (memlog 23/11). `ColorScheme`, `TextTheme` và các ghi đè mặc định Material 3 ở `DESIGN.md` § Components, tiểu mục Mobile. Gói theo `ARCHITECTURE-SPINE.md` Stack: `firebase_messaging`, `flutter_secure_storage`, `camera`, `geolocator`, `flutter_image_compress`, `path_provider` (bản nháp), `maplibre_gl`, `dio` và `flutter_riverpod` `[ASSUMPTION]` (Sổ giả định A41). Client Dart sinh từ `contracts/openapi.json`, không sửa tay (`apps/mobile/README.md`; AD-1 quy tắc 4). Icon Lucide như Mini App và Web (giấy phép MIT/ISC); không dùng `Icons` có sẵn của Flutter (Material Icons); gói dựng Lucide do kiến trúc chọn (MB5). Spine chỉ đặc tả phần lệch khỏi mặc định Material 3; widget nào không nêu thì giữ hành vi Material 3.
 - **Phiên:** đăng nhập bằng tên đăng nhập và mật khẩu ở `mobile-login` (Mobile-1); token mờ có phiên ở backend, lưu trong `flutter_secure_storage`, gửi bằng `Authorization: Bearer` (FR-2; AD-5; Story 0.14, 1.6).
   - Mở lại app khi phiên còn: vào thẳng Cần xử lý (Story 1.6). Thời hạn phiên mobile 30 ngày, để khi bấm thông báo đẩy, Cán bộ phòng ban không phải đăng nhập lại `[ASSUMPTION]` (Sổ giả định A44; C-11; MB7).
   - Tài khoản có cờ phải đổi mật khẩu chỉ thấy Mobile-2 tới khi đổi xong (Story 1.6); mỗi lần khởi động app đọc cờ từ `GET /me` rồi mới chọn màn, nên tắt app giữa chừng vẫn về Mobile-2. Sai mật khẩu 5 lần liên tiếp thì bị chặn đăng nhập 15 phút (NFR-5).
@@ -586,7 +587,7 @@ Hành vi. Hình ở `DESIGN.md` § Components, cùng tên. Bảng nêu quy tắc
 - Hành vi: ô số điện thoại dùng bàn phím số; lỗi định dạng hiện theo trường từ backend (dạng số hợp lệ: `consent-block`). Độ dài tối đa mô tả chưa chốt (Open Questions 5).
 
 `map-pin`
-- Ràng buộc: B3 phải chạy được với cả Google Maps và Leaflet 1.9.4 + tile raster, vì S6 (spike Google Maps JS trong webview Mini App) **chưa chạy trên điện thoại** (`ARCHITECTURE-SPINE.md` S6; Story 2.3). Spine chỉ đặc tả ghim, ranh giới, nút điều khiển, nguồn vị trí; nền bản đồ do thư viện vẽ. Nguồn tile cho Leaflet chưa có (Open Questions 15).
+- Ràng buộc: B3 phải chạy được với cả MapLibre và Leaflet 1.9.4 + `protomaps-leaflet`, vì S6 (MapLibre trong webview Mini App) **chưa chạy trên điện thoại** (`ARCHITECTURE-SPINE.md` S6; Story 2.3). Spine chỉ đặc tả ghim, ranh giới, nút điều khiển, nguồn vị trí; nền bản đồ do thư viện vẽ. Hai cách đọc cùng một file bản đồ trên máy chủ của dự án. Dòng ghi công OpenStreetMap và Protomaps luôn thấy được, không bị ghim hay nút che.
 
 `safety-note`, `safety-note-hazard` — **An toàn chất thải nguy hại.** Đây là nơi duy nhất ghi quy tắc hiện lưu ý và cảnh báo nguy hại; các mục khác trỏ về đây.
 
@@ -665,7 +666,7 @@ Component Web dựng trên Ant Design 6; tên dùng chung với `DESIGN.md` § C
 | Hộp thoại Web (`web-modal`) | Mọi hộp xác nhận và biểu mẫu ngắn | Hủy đầu hàng, nút chính cuối hàng; chi tiết bên dưới. |
 | Ô số liệu (`web-stat-card`) | Tổng quan | Con số kèm nhãn và khoảng thời gian. Cả ô là một liên kết mở danh sách đã lọc đúng con số đó, nhãn đọc đủ nghĩa (`web.sr.stat`). |
 | Biểu đồ (`web-chart`) | Tổng quan | HIG charts: tiêu đề nêu ý chính; nhãn giá trị in trực tiếp; cột có gốc 0; nhiều chuỗi phân biệt bằng nhãn chữ, không chỉ bằng màu; không bắt rê chuột mới thấy số. Nút "Xem dạng bảng" (`web.btn.chart-table`) đổi biểu đồ thành bảng số liệu `web-table` nhìn thấy được, không chỉ dành cho trình đọc màn hình (`web.sr.chart`). Danh sách chỉ số và thư viện chưa chốt (W11). |
-| Bản đồ điểm nóng (`web-map`) | Bản đồ; bản đồ nhỏ ở Chi tiết Nhóm và `web-compare` (biến thể nhỏ: một ghim, không bộ lọc) | Maps JavaScript API, khóa riêng của web lấy từ `/config` (AD-21; Story 10.8); giới hạn trong khung phường; một điểm là một Phản ánh, bấm điểm mở Nhóm. Dưới bản đồ Web-14 luôn có danh sách điểm nhìn thấy được (`web-list-row`, cùng bộ lọc, mỗi dòng là liên kết mở Nhóm), thay bản đồ cho bàn phím và trình đọc màn hình (`web.sr.map`). Bản đồ nhỏ ở `web-compare` có dòng chữ thay thế bên cạnh (`web.compare.distance`); ở Chi tiết Nhóm, địa chỉ và Khu vực đã có ở chữ. Web không gọi geocode. |
+| Bản đồ điểm nóng (`web-map`) | Bản đồ; bản đồ nhỏ ở Chi tiết Nhóm và `web-compare` (biến thể nhỏ: một ghim, không bộ lọc) | MapLibre, địa chỉ style lấy từ `/config` (AD-21; Story 10.8); giới hạn trong khung phường; một điểm là một Phản ánh, bấm điểm mở Nhóm. Dưới bản đồ Web-14 luôn có danh sách điểm nhìn thấy được (`web-list-row`, cùng bộ lọc, mỗi dòng là liên kết mở Nhóm), thay bản đồ cho bàn phím và trình đọc màn hình (`web.sr.map`). Bản đồ nhỏ ở `web-compare` có dòng chữ thay thế bên cạnh (`web.compare.distance`); ở Chi tiết Nhóm, địa chỉ và Khu vực đã có ở chữ. Web không gọi geocode. |
 | Đăng nhập (`web-login`) | Web-1; hộp đăng nhập lại | Enter gửi. Ô tên đăng nhập `autocomplete="username"`, ô mật khẩu `autocomplete="current-password"` (ô mật khẩu mới ở Web-2: `new-password`); không chặn dán, để trình quản lý mật khẩu điền được (WCAG 3.3.8). Nút hiện mật khẩu là `button` thật, nhãn đọc "Hiện mật khẩu" / "Ẩn mật khẩu". Lỗi: một câu cho cả tên sai và mật khẩu sai (Story 1.3), gắn vào cả hai ô theo Lỗi biểu mẫu (Accessibility Floor); tiêu điểm về ô mật khẩu đã xóa. Quên mật khẩu thì Admin đặt lại (Story 1.5); không có tự khôi phục `[ASSUMPTION]`. |
 | Khung điện thoại (`web-mobile-shell`) | Mọi màn dưới 768px | Sider thành Drawer, mọi khung một cột; chi tiết bên dưới. |
 | Dùng lại từ Mini App | Web | `status-chip` (nhãn ở Voice and Tone); `photo-tile` (ô ảnh khi chụp trên điện thoại: mỗi ảnh tải riêng, lỗi một ảnh không chặn ảnh khác); `before-after` (nhãn Trước/Sau trong `web-compare`); `inline-message` (mọi lỗi chặn và thông tin trong màn; biến thể thông tin kèm nút cho khối mời `web.band.invite`); `skeleton` (không hiệu ứng); `text-link`; `timeline` (lịch sử Nhóm; trên Web mỗi mốc có người thao tác và vai trò, hoặc "Hệ thống", "AI"; Story 9.9). |
@@ -880,7 +881,7 @@ Không dùng `timeline`: `/assignee` không có lịch sử (Story 9.9).
   - Không có: lịch sử (Story 9.9), kết quả Kiểm tra hiện trường của Cán bộ phường (Story 8.7; MB17), chỉ đường hay nút mở Google Maps (MB18), tên và số điện thoại Người gửi.
 - Trạng thái: đang tải lần đầu là `skeleton` theo bố cục; tải lỗi là `inline-message` `mobile.err.detail` + Thử lại, hoặc bản đọc trên máy kèm `mobile.offline.stale` khi có. Một ảnh lỗi: ô đó `err.detail-photo`, chạm để thử lại; thử lại xin URL ảnh mới, vì URL `/files/:id` ký có hạn ngắn (AD-14 quy tắc 5) `[ASSUMPTION]` (Sổ giả định A43). Ảnh không nằm trong bản đọc trên máy: lúc mất mạng ô ảnh hiện `err.detail-photo`. Bản đồ lỗi: `err.map` thay bản đồ, tọa độ và địa chỉ hiện bằng chữ (Story 7.3). Nhiệm vụ đã đóng: thân rút gọn, đầu màn, khối lý do, Đơn vị xử lý, Người đi cùng (khi có; Story 8.8) và câu `mobile.detail.closed` (Story 7.2). Từng trạng thái Nhiệm vụ: State Patterns, Vòng đời Nhiệm vụ trên app.
 - Đọc: tên mỗi khối là tiêu đề cho TalkBack (`Semantics(header: true)`), đi bằng cử chỉ tiêu đề được. Thứ tự đọc theo thứ tự nhìn. Ảnh có nhãn đọc `mobile.sr.photo`, kèm thời điểm chụp nếu có. Khung bản đồ ẩn với TalkBack, thay bằng nhãn đọc `mobile.sr.map`; vị trí bằng chữ ở dưới là nguồn chính.
-- Ràng buộc: bản đồ bằng `google_maps_flutter`, khóa Maps giới hạn theo tên gói và chữ ký APK (AD-21 quy tắc 2); bản đồ không cuộn theo cử chỉ một ngón trong thân cuộn, để vuốt màn không kéo bản đồ `[ASSUMPTION]` (Sổ giả định A43).
+- Ràng buộc: bản đồ bằng `maplibre_gl`, địa chỉ style lấy từ `/config` (AD-21 quy tắc 3); bản đồ không cuộn theo cử chỉ một ngón trong thân cuộn, để vuốt màn không kéo bản đồ `[ASSUMPTION]` (Sổ giả định A43).
 
 #### `mobile-action-bar`
 
@@ -1086,7 +1087,7 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | B4 Xem lại | `CONSENT_REQUIRED` / `NOT_REGISTERED` | Mở 2b hoặc 2a; xong thì gửi lại với cùng `Idempotency-Key` (Story 2.4). |
 | B4 Xem lại | `UPLOAD_EXPIRED` | Về B2, `err.upload-expired` đọc qua `role="alert"`; ảnh hết hạn hiện thành hàng lỗi. Trong cùng phiên, Thử lại tải lại ảnh còn trên máy bằng một chạm; sau khi Mini App khởi động lại phải chọn lại `[ASSUMPTION]`. Giữ Loại phản ánh, mô tả, vị trí `[ASSUMPTION]`. |
 | Xác nhận đã nhận | Thành công | Tiêu điểm vào tiêu đề. `confirm.title`, `confirm.body`, chip Đã gửi, thời điểm gửi, địa chỉ. Về Trang chủ (nút chính), Xem phản ánh này (nút phụ). |
-| Xác nhận đã nhận | Không có địa chỉ (Geocoding lỗi) | Ẩn dòng địa chỉ; không báo lỗi (Story 2.6). |
+| Xác nhận đã nhận | Không có địa chỉ (VietMap lỗi) | Ẩn dòng địa chỉ; không báo lỗi (Story 2.6). |
 | Thông báo | Trỏ tới phản ánh đã ẩn | Hiện câu chung backend dựng; mở Chi tiết hiện phần còn lại (Story 9.1). |
 | Chi tiết | Một ảnh không tải được | Ô ảnh đó hiện `err.detail-photo` + chạm để thử lại; phần còn lại vẫn hiện. |
 | Trả lời Yêu cầu bổ sung | Rỗng | Gửi trả lời khóa tới khi có chữ hoặc ảnh (Story 5.7). |
@@ -2126,7 +2127,6 @@ Một bề mặt: điện thoại Android. Thiết kế cho chiều dọc, khôn
 | Máy cũ, bộ nhớ ít | Ảnh nén tối đa 2 MB trên máy; nháp trong thư mục app; có "Bỏ bản nháp"; bộ nhớ đầy thì `mobile.err.storage`, không báo "đã lưu" | NFR-10; AD-14 quy tắc 7; C-13 |
 | Thông báo khi app đang mở không tự hiện (FCM) | App tự hiện thông báo trên đúng kênh | `.working/flutter-m3-notes.md`; MB4 |
 | Vùng an toàn, thanh cử chỉ của Android | `mobile-action-bar`, `mobile-tab-bar`, `mobile-camera`, sheet cộng thêm vùng an toàn | — |
-| Khóa Maps giới hạn theo tên gói và chữ ký APK | Bản đồ có thể lỗi trên bản cài sai chữ ký: tọa độ và địa chỉ hiện bằng chữ | AD-21 quy tắc 2; Story 7.3 |
 | Thêm loại enum mà app nhận thì phiên bản app tối thiểu tăng | 426 xảy ra ở mỗi lần phát hành có enum mới và chặn cả báo nguy hại (MB27); nháp phải sống qua lần cài đè, nên cài đè, không gỡ app (`mobile.update.body`) | Story 9.1, 0.9 |
 
 Ràng buộc kiến trúc khác nằm ở mục dùng: phiên mobile (Foundation, Phiên), máy ảnh và vị trí (`mobile-camera`), hàng đợi (Interaction Primitives, Hàng đợi Minh chứng chờ gửi), hai kênh thông báo (Foundation, Thông báo).
@@ -2741,7 +2741,6 @@ Không câu nào chặn việc dựng Figma (memlog 23/11). Cột # giữ số c
 | 11 | Nguồn chỉ có ý "không tự tiếp xúc, không tự thu dọn", chưa có câu nguyên văn. Câu của thông báo đính chính khi gỡ Cờ Đã xác nhận và câu lời khuyên an toàn đầy đủ ở khối nguy hại là gì? | PRD | Copy Deck (`hazard.advice`); An toàn chất thải nguy hại |
 | 12 | NFR-10 chỉ nói gửi thất bại. Thoát luồng gửi giữa chừng có giữ bản nháp không? Số bản nháp tối đa là bao nhiêu? Thời hạn giữ bản nháp so với thời hạn giữ ảnh chưa gắn thế nào? Mini App có nhận được thời hạn của `uploadId` để hiện "Ảnh còn giữ đến HH:mm" không? | PRD (NFR-10), kiến trúc (AD-14) | Interaction Primitives, Luồng gửi khi mất mạng |
 | 13, 14 | Hành vi webview Zalo chưa kiểm trên máy thật; chưa quan sát Android. (13) `tel:` và API tương ứng của zmp-sdk trên iOS và Android, cách mở lại quyền ảnh và vị trí đã từ chối, nút Back của Android, `getLocation` có trả sai số không? (14) VoiceOver, TalkBack và cỡ chữ hệ thống chạy thế nào trong webview Zalo (vai trò của `Snackbar`, `Sheet`, `Modal`, `BottomNavigation`; tiêu điểm khi đổi màn; giảm chuyển động), và kết quả có buộc bật mục Cỡ chữ không? | Đội dự án (dev), kiểm trên máy thật | `button-call`; `top-bar`; Xin quyền Zalo; Accessibility Floor; Hồ sơ (Cỡ chữ) |
-| 15 | Nếu S6 (spike Google Maps JS trong webview) không đạt, nguồn tile cho Leaflet là gì? | Kiến trúc | `map-pin` |
 | 17 | Spine chỉ gọi `getLocation` khi chạm Dùng vị trí hiện tại ở lần đầu, để lời giải thích hiện trước hộp hỏi quyền; Story 2.7 gọi ngay khi mở bước. Thời điểm gọi `getLocation` theo spine hay theo Story 2.7? | Epics (Story 2.7) | Xin quyền Zalo (vị trí); State B3 |
 
 **Nguồn.**
@@ -2757,7 +2756,6 @@ Không câu nào chặn việc dựng Figma (memlog 23/11). Cột # giữ số c
 - 11: FR-32; Story 9.3, 12.21.
 - 12: NFR-10; Story 2.8 "Cần chốt"; `ARCHITECTURE-SPINE.md` AD-14.
 - 13: không có trong tài liệu gốc; phát sinh từ `review-accessibility.md`. 14: NFR-7; `ARCHITECTURE-SPINE.md` Rủi ro.
-- 15: `ARCHITECTURE-SPINE.md` S6.
 - 17: Story 2.7; `addendum.md` (xét duyệt quyền).
 
 ### Web

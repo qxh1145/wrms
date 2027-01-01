@@ -10,6 +10,8 @@ cfrms:
     initial-admin:
       username: test-admin
       password: test-only-bootstrap-fixture
+  zalo:
+    app-secret: test-only-zalo-app-secret
   deployment:
     source-url: https://github.com/cfrms/wrms
     signing-secret: test-only-signing-secret

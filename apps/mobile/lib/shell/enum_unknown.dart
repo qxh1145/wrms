@@ -34,6 +34,7 @@ const Set<String> kKnownApiErrorCodes = {
   'UNIT_HAS_ASSIGNEES',
   'PILOT_DOMAIN_PROTECTED',
   'INVALID_STATE',
+  'CANNOT_LOCK_SELF',
   'GROUP_MERGED',
   'IDEMPOTENCY_KEY_REUSED',
   'UPLOAD_EXPIRED',
@@ -42,6 +43,7 @@ const Set<String> kKnownApiErrorCodes = {
   'APP_VERSION_TOO_OLD',
   'LOGIN_LOCKED',
   'TOO_MANY_REQUESTS',
+  'ZALO_UNAVAILABLE',
   'INTERNAL_ERROR',
 };
 

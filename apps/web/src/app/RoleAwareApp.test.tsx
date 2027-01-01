@@ -81,6 +81,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: true,
+      registeredAt: null,
     };
     const updatedAdmin = { ...initialAdmin, mustChangePassword: false };
 
@@ -125,6 +126,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN',
       mustChangePassword: true,
+      registeredAt: null,
     });
     mockedLogoutWeb.mockResolvedValueOnce(undefined);
 
@@ -153,6 +155,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Lãnh đạo Phường',
       role: 'WARD_LEADER',
       mustChangePassword: false,
+      registeredAt: null,
     });
     mockedFetchClientConfig.mockResolvedValueOnce(
       createTestConfig('WARD_LEADER'),
@@ -194,6 +197,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: false,
+      registeredAt: null,
     };
 
     let resolveRefetch!: (value: typeof activeAdmin) => void;
@@ -234,6 +238,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN',
       mustChangePassword: false,
+      registeredAt: null,
     });
     mockedFetchClientConfig.mockRejectedValueOnce(
       new ApiRequestError(403, {
@@ -261,6 +266,7 @@ describe('RoleAwareApp auth and forced password-change gate', () => {
       fullName: 'Quản trị viên',
       role: 'ADMIN' as const,
       mustChangePassword: false,
+      registeredAt: null,
     };
 
     mockedFetchMe

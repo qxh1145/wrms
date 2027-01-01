@@ -80,6 +80,11 @@
     "value": "20"
   },
   {
+    "key": "mini_app_session_ttl_days",
+    "valueType": "INTEGER",
+    "value": "30"
+  },
+  {
     "key": "holidays",
     "valueType": "JSON",
     "value": "[\"2026-01-01\",\"2026-02-16\",\"2026-02-17\",\"2026-02-18\",\"2026-02-19\",\"2026-02-20\",\"2026-04-26\",\"2026-04-27\",\"2026-04-30\",\"2026-05-01\",\"2026-08-31\",\"2026-09-01\",\"2026-09-02\",\"2027-01-01\",\"2027-02-04\",\"2027-02-05\",\"2027-02-06\",\"2027-02-07\",\"2027-02-08\",\"2027-02-09\",\"2027-02-10\",\"2027-04-16\",\"2027-04-30\",\"2027-05-01\",\"2027-05-03\",\"2027-07-27\",\"2027-09-02\",\"2027-09-03\",\"2027-11-24\"]"
@@ -92,7 +97,7 @@
   {
     "key": "consent_text",
     "valueType": "STRING",
-    "value": "Khi gửi phản ánh qua hệ thống WRMS, bạn đồng ý cho UBND phường thu thập và xử lý ảnh hiện trường, vị trí và thông tin liên hệ (họ tên, số điện thoại) nhằm tiếp nhận, xác minh và giải quyết phản ánh. Dữ liệu được xem bởi Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc. Thời hạn lưu trữ: dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại được ẩn rồi xóa sau 90 ngày; các phản ánh khác được lưu trữ trong 5 năm (theo cấu hình hiện hành của hệ thống; nếu thời hạn lưu trữ thay đổi, UBND phường sẽ cập nhật nội dung đồng ý này). WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới Map Service (Google Maps Platform). Khi phường chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại của Người gửi."
+    "value": "Khi gửi phản ánh qua hệ thống WRMS, bạn đồng ý cho UBND phường thu thập và xử lý ảnh hiện trường, vị trí và thông tin liên hệ (họ tên, số điện thoại) nhằm tiếp nhận, xác minh và giải quyết phản ánh. Dữ liệu được xem bởi Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc. Thời hạn lưu trữ: dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại được ẩn rồi xóa sau 90 ngày; các phản ánh khác được lưu trữ trong 5 năm (theo cấu hình hiện hành của hệ thống; nếu thời hạn lưu trữ thay đổi, UBND phường sẽ cập nhật nội dung đồng ý này). WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ. Khi phường chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại của Người gửi."
   },
   {
     "key": "consent_version",

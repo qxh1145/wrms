@@ -44,9 +44,9 @@ FR-6: Submit a Report. A Resident (Mini App) submits a Report consisting of one 
   Label: none; Cut tier: Core; Assumption/pending confirmation: at most 5 images (decided by the team); mandatory image for every Category was decided on 11/11, ask the ward again.
 
 FR-7: Determine the location. A Resident (Mini App) determines the location by GPS (`getLocation`), by the EXIF of an image when it has coordinates, or by a pin on the map. Default order: GPS; if permission is refused or there is no GPS, use the EXIF of the first image that has coordinates; if no image has any, require a pin. The Resident always sees the pin and can drag it before submitting; the system stores the location source (GPS, EXIF or pin), shows the address derived from the coordinates via the Map Service (if the Map Service fails, the Report can still be submitted with coordinates), and assigns the Area (Hòa Xuân, Hòa Châu, Hòa Phước) from the coordinates at submission time. A location outside the boundary of Hòa Xuân ward cannot be submitted, and an explanatory message is shown; the boundary is the union of the three Areas, stored in a GeoJSON file in the configuration, built by the team from open data. If the spike shows that images from `chooseImage` no longer carry EXIF, the EXIF branch has no data and only GPS or the pin is used.
-  Label: none; Cut tier: Core; Assumption/pending confirmation: the order GPS, EXIF, pin (team); the Mini App can read EXIF (team, spike for question 36); blocking locations outside the boundary (ward); open questions 35 (Google Maps), 36.
+  Label: none; Cut tier: Core; Assumption/pending confirmation: the order GPS, EXIF, pin (team); the Mini App can read EXIF (team, spike for question 36); blocking locations outside the boundary (ward); open questions 35 (VietMap), 36.
 
-FR-8: Consent to personal data processing on submission. A Resident (Mini App) must consent to the Ward People's Committee processing images, location and contact information before submitting the first Report. The consent text states: the purpose; who can view (Admins and Ward Officers, Ward Leaders of the Ward People's Committee, Task Assignees who are given the work); the period after which the detailed data of rejected Reports and discarded images is hidden and then deleted (90 days, FR-41); the retention period for other Reports (provisional value 24 months); WRMS does not send images, descriptions or contact information outside the Ward People's Committee, the only exception being coordinates sent to the Map Service (Google Maps Platform); when the ward escalates the matter to a higher level or notifies the Ward Police, officers may share images, description and location, without the Submitter's full name and phone number. The system stores the time and the version of the consent text accepted. When the text changes version, the Resident must consent again before the next submission.
+FR-8: Consent to personal data processing on submission. A Resident (Mini App) must consent to the Ward People's Committee processing images, location and contact information before submitting the first Report. The consent text states: the purpose; who can view (Admins and Ward Officers, Ward Leaders of the Ward People's Committee, Task Assignees who are given the work); the period after which the detailed data of rejected Reports and discarded images is hidden and then deleted (90 days, FR-41); the retention period for other Reports (provisional value 24 months); WRMS does not send images, descriptions or contact information outside the Ward People's Committee, the only exception being coordinates sent to the VietMap service to be turned into an address; when the ward escalates the matter to a higher level or notifies the Ward Police, officers may share images, description and location, without the Submitter's full name and phone number. The system stores the time and the version of the consent text accepted. When the text changes version, the Resident must consent again before the next submission.
   Label: none; Cut tier: Core; Assumption/pending confirmation: 24 months is a provisional value (ward; open questions 10, 11); contact information is not shared when the matter is passed outside (ward); a version change requires renewed consent (team); open question 22.
 
 #### 5.3 Automatic analysis (business group 3)
@@ -295,8 +295,8 @@ The requirements below come from the architecture document and the decision file
 
 **External integrations and points to verify**
 
-- Zalo: login (S0, S4), uploading images from `chooseImage` (S1), `getPhoneNumber` and `getLocation` on the Development build (S2), calling the backend from a phone (S3), the webview origin for CORS (S5), Google Maps in the webview and the 10 MB limit (S6), `zmp-cli` in the pnpm workspace (S7), drafts surviving a restart (S8), EXIF still present in images (S10). Each point has a fallback recorded in the architecture, except S0.
-- Google Maps Platform (AD-21): Maps JavaScript API in the web and the Mini App, `google_maps_flutter` in mobile, Geocoding API called from `integrations/map` of the backend. One key per place. A billing account is needed (M4, M6).
+- Zalo: login (S0, S4), uploading images from `chooseImage` (S1), `getPhoneNumber` and `getLocation` on the Development build (S2), calling the backend from a phone (S3), the webview origin for CORS (S5), MapLibre in the webview and the 10 MB limit (S6), `zmp-cli` in the pnpm workspace (S7), drafts surviving a restart (S8), EXIF still present in images (S10). Each point has a fallback recorded in the architecture, except S0.
+- Map (AD-21): `maplibre-gl` in the web and the Mini App, `maplibre_gl` in mobile, all reading the ward map file at `/map/` on the project server; no key in any client. VietMap Reverse v4 is called from `integrations/map` of the backend with one key. A VietMap account is needed (M4).
 - Firebase Cloud Messaging: pushes only to the Task Assignee's mobile app. A Firebase account is needed (M6).
 - AI models (AD-23): CLIP `openai/clip-vit-base-patch32` for Screening and Image Labels; YOLOv8n for waste-type recognition. YOLOv8n is under AGPL-3.0; the team decided to publish the code on `main` under AGPL-3.0 (M5); no separate written confirmation is needed. `ultralytics` is isolated in `services/ai/pipelines`.
 
@@ -312,7 +312,7 @@ The requirements below come from the architecture document and the decision file
 - M1: Maven and Spring Data JPA (currently an assumption).
 - M2: who owns `core/` (first of all `core/lifecycle`), who keeps the `jobs/` skeleton, who keeps the client shell of each client.
 - M3: decided 27/11/2026, `demo` runs on a VPS in Vietnam. Still open: provider, specification, domain name, who has access, who holds the backup key.
-- M4, M6: decided 27/11/2026 for `demo`: the Zalo App, Google Cloud and Firebase accounts are registered to Quân, the other four members have admin rights, and Quân holds billing. Still open: Google's terms on storing addresses (M4).
+- M4, M6: decided 27/11/2026 for `demo`: the Zalo App, Google Cloud and Firebase accounts are registered to Quân, the other four members have admin rights, and Quân holds billing. Changed 29/12/2026: the map no longer uses Google Maps Platform. Still open in M4: the terms on storing addresses, the free quota and the holder of the VietMap account.
 - M5: the team decided 27/11/2026 to publish the code on `main` under AGPL-3.0; no separate written confirmation is needed (user decision, 27/11/2026).
 - M10: whether the AI Module running on CPU meets NFR-2 (measured by the person doing business group 3).
 
@@ -649,6 +649,7 @@ So that the Mini App client shell is built right the first time.
 **Then** the result file gains sections S6, S7, S8, and states that S9 (whether the Zalo `id` changes over time) cannot be checked by a spike
 
 **Requirements:** S6, S7, S8, S9; AD-21, AD-24; M4, M6 (S6 needs a Maps JavaScript API key, which means a Google Cloud account that has a billing account). Needs: Story 0.1.
+**Note 29/12/2026:** S6 with Google Maps was never run and will not be. S6 is checked again with MapLibre in Story 2.3.
 
 ### Story 0.4: Backend skeleton running with PostgreSQL
 
@@ -1190,7 +1191,7 @@ So that the team tests on real phones and uses it for the defence.
 **Given** the `deploy/` folder
 **When** the repo is checked
 **Then** a file lists the three platform accounts of `demo` (Zalo App, Google Cloud project, Firebase project) and the roles of their holders (owner, admin, billing) per AD-26 rule 6, without emails or phone numbers
-**And** the file records the date the budget and cost alerts were set on Google Cloud (R11)
+**And** if the Google Cloud project has billing enabled, the file records the date the budget and cost alerts were set (changed 29/12/2026: Google Cloud now only serves Firebase)
 
 **Given** the backend runs behind Caddy
 **When** the backend is called directly with a fake `X-Forwarded-For` header, and the Caddyfile is checked
@@ -1912,7 +1913,7 @@ So that I know what my data is used for, who sees it and how long it is kept.
 **Then** the text states the purpose of processing images, location and contact information
 **And** it states who may view them: the Admin and Ward Officers of the Ward People's Committee, the Ward Leader of the Ward People's Committee, and the Task Assignee assigned the work
 **And** it states the period after which detailed data of rejected Reports and discarded images is hidden and then purged (default 90 days, set in a setting) and the retention period for other Reports (default 24 months, set in a setting)
-**And** it states that WRMS does not send the Submitter's images, description or contact information outside the Ward People's Committee, the only exception being the coordinates sent to the Map Service (Google Maps Platform)
+**And** it states that WRMS does not send the Submitter's images, description or contact information outside the Ward People's Committee, the only exception being the coordinates sent to the VietMap service to be turned into an address
 **And** it states that when the ward escalates work to a higher level, or reports to the Ward Police or the hazardous waste collection unit, officers may share images, description and location, without the Submitter's name and phone number
 
 **Given** a Resident who has not consented to the current version
@@ -1945,7 +1946,7 @@ So that I know what my data is used for, who sees it and how long it is kept.
 **And** the Mini App does not show the consent step again
 
 **Requirements:** FR-8; PRD §8.1; AD-1, AD-15, AD-16. Client: Mini App. New table: `consent` (`modules/submission`), unique per account and version. Add setting keys: consent text, version, number of months to keep other Reports (default 24); number of days to keep hidden data (default 90), shared with Epic 11. New error code: `CONSENT_VERSION_OUTDATED`. The backend rejecting the submit command when consent is missing is in Story 2.4; the submit button and the submit command are built by Story 2.4, and this story provides the consent step and the check function for Story 2.4 and 2.8 to call. Needs: Story 1.8; the setting-edit story of Epic 1 (changing the consent text and version).
-**To decide:** (1) AD-16 puts the consent text in a setting the Admin can edit; the Admin edits it in the setting-edit story of Epic 1, and the version goes up when the text changes. This story only reads the setting. (2) M9: whether the consent text mentions the backup kept an extra 14 days; the story does not mention it yet. (3) 24 months is a provisional PRD value (open questions 10, 11). (4) PRD §8.1 includes the hazardous waste collection unit among the places the ward may share data with; the Consequences part of FR-8 lists only the higher level and the Ward Police. The story reads it as: the consent text follows §8.1 and names all three. (5) FR-8 only says consent is required "before the first Report is submitted". In the current story order, the phone number (Story 1.9), the uploaded images (Story 2.2) and the location token (Story 2.7) reach the backend before the consent step, and the location step (Story 2.3) loads the Google map before the consent step. The story reads it as: keep this order. When the Resident does not consent, the uploaded images are deleted after the cleanup period of the cleanup job for unattached images (Story 0.11), the backend does not store coordinates at the token exchange step (Story 2.7), and the phone number stays in the account. The team decides whether to move the consent step ahead of the registration step and the add-image step.
+**To decide:** (1) AD-16 puts the consent text in a setting the Admin can edit; the Admin edits it in the setting-edit story of Epic 1, and the version goes up when the text changes. This story only reads the setting. (2) M9: whether the consent text mentions the backup kept an extra 14 days; the story does not mention it yet. (3) 24 months is a provisional PRD value (open questions 10, 11). (4) PRD §8.1 includes the hazardous waste collection unit among the places the ward may share data with; the Consequences part of FR-8 lists only the higher level and the Ward Police. The story reads it as: the consent text follows §8.1 and names all three. (5) FR-8 only says consent is required "before the first Report is submitted". In the current story order, the phone number (Story 1.9), the uploaded images (Story 2.2) and the location token (Story 2.7) reach the backend before the consent step, and the location step (Story 2.3) opens before the consent step (since 29/12/2026 the map loads from the project server and sends nothing to a third party). The story reads it as: keep this order. When the Resident does not consent, the uploaded images are deleted after the cleanup period of the cleanup job for unattached images (Story 0.11), the backend does not store coordinates at the token exchange step (Story 2.7), and the phone number stays in the account. The team decides whether to move the consent step ahead of the registration step and the add-image step.
 
 ### Story 2.2: Choose a Category, enter a description and add images
 
@@ -1999,11 +2000,20 @@ So that the Report points to the exact place of the problem and lies within Hòa
 
 **Acceptance Criteria:**
 
-**Given** the Mini App has obtained the map key and the boundary file from `GET /api/v1/config`
+**Given** `deploy/` has a way to cut a PMTiles file to the frame of `config/boundary.geojson`
+**When** `demo` is deployed
+**Then** `/map/` serves the PMTiles file, style, fonts and sprites; a request with a `Range` header gets 206
+**And** the Mini App origin can read `/map/`, and the style points to no other domain
+
+**Given** a Development build of the Mini App opened on a real phone
+**When** the map screen is opened
+**Then** the S6 result is recorded in `spikes/zalo-login/KET-QUA.md`: whether the map appears, the app package size (under 10 MB) and the largest file (under 3 MB)
+**And** if it fails, the map uses Leaflet 1.9.4 with `protomaps-leaflet`, reading the same PMTiles file; the other criteria are unchanged
+
+**Given** the Mini App has obtained `mapStyleUrl` and the boundary file from `GET /api/v1/config`
 **When** the Resident opens the location step
-**Then** they see a Google Maps map loaded through `@googlemaps/js-api-loader`, restricted to the ward's frame
+**Then** they see a MapLibre map restricted to the ward's frame, with the OpenStreetMap and Protomaps attribution
 **And** the Mini App uses the boundary file from `/config` itself, not a bundled copy
-**And** if Story 0.3 concludes that S6 does not pass, the map uses Leaflet 1.9.4 and the other criteria are unchanged
 
 **Given** the location step has no location from any source
 **When** the Resident has not placed the pin
@@ -2019,16 +2029,16 @@ So that the Report points to the exact place of the problem and lies within Hòa
 **Then** the Mini App does not allow moving to the submit step and shows a message explaining that the location is outside Hòa Xuân ward
 **And** dragging the pin inside the boundary allows going forward
 
-**Given** the map fails to load (no network, a wrong map key, or Google returns an error)
+**Given** the map fails to load (no network, `/map/` returns an error, or the webview has no WebGL)
 **When** the Resident opens the location step
 **Then** the Mini App reports that the map failed to load and offers a retry; the images and the entered content are not lost
 **And** while there are no coordinates from any source, the Mini App does not allow moving to the submit step
 
 **Given** the Mini App source code
 **When** searching for calls to an API that converts coordinates to an address
-**Then** there are none; the Mini App only loads the map from Google
+**Then** there are none; the Mini App only loads the map from the project server
 
-**Requirements:** FR-7 (pin, boundary); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Add the Mini App Maps key to the Resident `/config` projection. The backend checks the boundary a final time in Story 2.4. Needs: Story 0.9 (the real boundary file and `/config`); result of Story 0.3 (S6).
+**Requirements:** FR-7 (pin, boundary); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Add `mapStyleUrl` to the `/config` projection of every role. The backend checks the boundary a final time in Story 2.4. Needs: Story 0.9 (the real boundary file and `/config`), Story 0.16 (the `demo` environment). S6 is checked in this story, before the pin screen is built.
 **To decide:** (1) FR-7 says "the system shows a readable address from the coordinates" but does not say before or after submission; AD-21 converts the address only in the backend at submission and forbids the client from calling geocode. The story currently reads it as: the pin step has only the map and the pin; the address is shown after submission (Story 2.6). (2) FR-7 says "if the Map Service fails, the Report can still be submitted with the coordinates" on the line about the address, and also says the Resident always sees the pin on the map; the PRD does not say what to do when the map fails to load in the Mini App. The story reads it as: with no map and no coordinates yet, the Report cannot be submitted; the case where GPS or EXIF coordinates already exist is in Story 2.7.
 
 ### Story 2.4: Submit a Report
@@ -2112,8 +2122,9 @@ So that I know the Report has reached the ward without having to wait.
 
 **Given** valid coordinates
 **When** the backend processes the submit command
-**Then** `integrations/map` calls the Geocoding API before opening the transaction, and the address received is stored on the Report
-**And** if Geocoding fails or exceeds the call timeout (set in the settings, default 2 seconds), the address is left empty and the submit command still succeeds
+**Then** `integrations/map` calls VietMap Reverse v4 (`display_type=1`, two-level address) before opening the transaction, and the `display` field of the first result is stored on the Report
+**And** if VietMap fails, returns an empty array, is out of quota (423) or exceeds the call timeout (set in the settings, default 2 seconds), the address is left empty and the submit command still succeeds
+**And** logs and error messages contain no VietMap key, coordinates or called URL
 
 **Given** the backend returns 201 for the submit command
 **When** the Mini App receives the result
@@ -2122,10 +2133,10 @@ So that I know the Report has reached the ward without having to wait.
 **Given** the `demo` environment and the AI Module is off
 **When** the time is measured from when the Mini App sends the command (images already uploaded) to when it receives 201, at least 20 times
 **Then** 95% of submissions receive confirmation within 5 seconds, and the measurement result is recorded in the repo
-**And** one hung Geocoding call does not make the time exceed this threshold
+**And** one hung VietMap call does not make the time exceed this threshold
 
-**Requirements:** FR-7 (address); NFR-1; AD-21. Client: Mini App. Adds the address column (nullable) to `report` (`core/lifecycle`); Geocoding is called through `integrations/map`. Needs: Story 2.4, Story 0.16 (the `demo` environment).
-**To decide:** (1) FR-7 does not say to whom or when the address is shown; the story shows the address on the confirmation screen after submission (see Story 2.3). (2) The default Geocoding timeout of 2 seconds and the minimum of 20 measurements are set by the story; the team decides.
+**Requirements:** FR-7 (address); NFR-1; AD-21. Client: Mini App. Adds the address column (nullable) to `report` (`core/lifecycle`); VietMap is called through `integrations/map`. Needs: Story 2.4, Story 0.16 (the `demo` environment).
+**To decide:** (1) FR-7 does not say to whom or when the address is shown; the story shows the address on the confirmation screen after submission (see Story 2.3). (2) The default VietMap timeout of 2 seconds and the minimum of 20 measurements are set by the story; the team decides. (3) Whether VietMap allows storing the address on the Report and showing it next to another map (M4); if not, no address is stored and only the Area is shown.
 
 ### Story 2.7: Get the location from GPS and image EXIF
 
@@ -4004,8 +4015,8 @@ So that I know where to go.
 
 **Given** the Task details are open (Story 7.2)
 **When** the screen shows the location section
-**Then** the app shows a map using `google_maps_flutter` with pins at the locations of the Reports in the Group, with the address if there is one
-**And** the map is restricted to the frame of the ward; the map key of the mobile app is set in the build, restricted by package name and APK signature (AD-21)
+**Then** the app shows a map using `maplibre_gl`, with `mapStyleUrl` from `/config`, and pins at the locations of the Reports in the Group, with the address if there is one
+**And** the map is restricted to the frame of the ward; the APK contains no map key (AD-21)
 **And** when the map cannot load, the coordinates and the address are still shown as text
 
 **Given** the Group of the Task has several Reports, and one Report has no address yet
@@ -5498,7 +5509,7 @@ So that I see which areas have many Reports.
 
 **Given** an Admin opens the "Bản đồ điểm nóng" ("Hotspot map") screen on the web
 **When** the map finishes loading
-**Then** the web uses the Maps JavaScript API loaded through `@googlemaps/js-api-loader`, with the key taken from `/config` (a separate key for the web client, restricted to the web domain)
+**Then** the web uses `maplibre-gl`, with `mapStyleUrl` from `/config`
 **And** the viewport is restricted to the ward's bounds, taken from the boundary file of `/config`
 **And** the map shows the Report density of the whole ward (`GET /admin/insights/map`), each point being one Report
 
@@ -5521,12 +5532,12 @@ So that I see which areas have many Reports.
 **Then** each point only has the Report id, the Group id, the Report's coordinates, Category, status and submission time; it has no description, image or Submitter information
 **And** a Group in status `MERGED` produces no point; the Reports of a merged Group appear under the target Group
 
-**Given** the Maps JavaScript API fails to load
+**Given** the map fails to load
 **When** the map screen is opened
 **Then** the web shows an error message, and the other screens still work
 **And** the web does not call any geocode API directly
 
-**Requirements:** FR-36; NFR-4, NFR-8; AD-2 (rules 8, 9), AD-17, AD-21. Cut tier: Cut-1. Needs: Epic 2, Epic 4, Epic 5. Add the Maps key for the web client to the web projection of `/config`. No FR-37 or FR-38 story depends on this story. Check before building: the Heatmap layer of the Maps JavaScript API may have been discontinued by Google; if so, draw the density with point clusters.
+**Requirements:** FR-36; NFR-4, NFR-8; AD-2 (rules 8, 9), AD-17, AD-21. Cut tier: Cut-1. Needs: Epic 2, Epic 4, Epic 5. No FR-37 or FR-38 story depends on this story. The density is drawn with the `heatmap` layer or point clusters of MapLibre.
 **To decide:** FR-36 says "Report density" without stating the unit of a point. The story currently reads it as: one point is one Report (its own coordinates), and clicking opens the Group that contains it.
 
 ### Story 10.9: Filter the hotspot map and view rejected Reports by Area

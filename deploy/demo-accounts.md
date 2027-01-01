@@ -7,10 +7,13 @@
 | Nền tảng | Chủ sở hữu & quyền thanh toán | Quản trị viên (4 thành viên còn lại) | Ghi chú |
 | --- | --- | --- | --- |
 | **Zalo App** (Mini App) | Quân (`Owner`) | Bốn thành viên còn lại của nhóm (`Admin`) | Chỉ dùng cho bản Development/Testing của `demo` |
-| **Google Cloud / Google Maps Platform** | Quân (`Owner` & `Billing`) | Bốn thành viên còn lại của nhóm (`Admin`) | Chỉ Quân giữ quyền thanh toán và đặt ngân sách/cảnh báo |
+| **Google Cloud** (dự án của Firebase) | Quân (`Owner` & `Billing`) | Bốn thành viên còn lại của nhóm (`Admin`) | Chỉ Quân giữ quyền thanh toán và đặt ngân sách/cảnh báo. Không dùng Google Maps Platform từ 29/12/2026 (chốt, quyết định 63) |
+| **VietMap** (đổi tọa độ thành địa chỉ) | `PENDING` | `PENDING` | Chưa có tài khoản; chủ tài khoản chưa chốt (M4). Khóa chỉ đặt ở backend |
 | **Firebase** (FCM HTTP v1) | Quân (`Owner`) | Bốn thành viên còn lại của nhóm (`Admin`) | Tách riêng với `pilot` |
 
-## 2. Ngân sách và cảnh báo chi phí GCP (M4, R11)
+## 2. Ngân sách và cảnh báo chi phí GCP
+
+Từ 29/12/2026 Google Cloud chỉ phục vụ Firebase, không còn Google Maps Platform. Mục này chỉ bắt buộc khi dự án có bật thanh toán.
 
 - **Trạng thái:** `PENDING`
 - **Ngày cấu hình thật trên Google Cloud:** `PENDING` (acceptance ngân sách/cảnh báo GCP chưa đạt cho tới khi Quân cấu hình hạn mức và cảnh báo chi phí thật trên Google Cloud và ghi ngày thực tế tại đây)
