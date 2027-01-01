@@ -41,7 +41,18 @@ public class UpdateMyAvatarUseCase {
 		UploadResponse uploaded = storageService.upload(
 			actor, file, ImageSource.LIBRARY, null, null, null, null, AVATAR_MAX_DIMENSION
 		);
-		return commitUseCase.attachAvatar(actor, uploaded.uploadId());
+		try {
+			return commitUseCase.attachAvatar(actor, uploaded.uploadId());
+		}
+		catch (RuntimeException ex) {
+			try {
+				storageService.markCleanedIfUnattached(uploaded.uploadId());
+			}
+			catch (RuntimeException cleanupEx) {
+				ex.addSuppressed(cleanupEx);
+			}
+			throw ex;
+		}
 	}
 
 	public MeResponse deleteAvatar(AuthenticatedActor actor) {

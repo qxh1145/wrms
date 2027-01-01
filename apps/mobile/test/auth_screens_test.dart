@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -653,6 +654,102 @@ void main() {
     expect(find.text(AuthCopy.profileSaved), findsOneWidget);
   });
 
+  testWidgets('ProfileScreen reloads new authSession even while previous session load is still in flight',
+      (tester) async {
+    final completerA = Completer<ResponseBody>();
+    final sessionA = _sessionWithAdapter(
+      _CompleterProfileAdapter(completerA),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson(_sampleMeJson(fullName: 'Tài khoản A')),
+      );
+    var sessionBGetCalls = 0;
+    final sessionB = _sessionWithAdapter(
+      _SequentialProfileAdapter([
+        (options) {
+          sessionBGetCalls++;
+          expect(options.method, 'GET');
+          return _jsonResponse(
+            {
+              ..._sampleMeJson(fullName: 'Tài khoản B Mới'),
+              'username': 'cb.b',
+            },
+            200,
+          );
+        },
+      ]),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson({
+          ..._sampleMeJson(fullName: 'Tài khoản B Cũ'),
+          'username': 'cb.b',
+        }),
+      );
+
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: sessionA))));
+    await tester.pump();
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: sessionB))));
+    await tester.pumpAndSettle();
+
+    expect(sessionBGetCalls, 1);
+    expect(find.text('cb.b'), findsOneWidget);
+    expect(find.text('Tài khoản B Mới'), findsOneWidget);
+
+    completerA.complete(_jsonResponse(_sampleMeJson(fullName: 'Tài khoản A Trễ'), 200));
+    await tester.pumpAndSettle();
+    expect(find.text('Tài khoản B Mới'), findsOneWidget);
+  });
+
+  testWidgets('ProfileScreen skips client validation on untouched invalid stored year/phone/email',
+      (tester) async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    Map<String, dynamic>? sentPatch;
+    final legacyMe = {
+      ..._sampleMeJson(fullName: 'Tên Cũ'),
+      'yearOfBirth': 1800,
+      'phone': 'abc',
+      'email': 'invalid-email',
+    };
+    final adapter = _SequentialProfileAdapter([
+      (_) => _jsonResponse(legacyMe, 200),
+      (options) {
+        expect(options.method, 'PATCH');
+        sentPatch = Map<String, dynamic>.from(options.data as Map);
+        return _jsonResponse({...legacyMe, 'fullName': 'Tên Đã Đổi'}, 200);
+      },
+    ]);
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+      ..httpClientAdapter = adapter;
+    final session = AuthSession(
+      sessionStore: store,
+      api: ShellApi(
+        baseUrl: 'http://example.test',
+        sessionStore: store,
+        forceUpdate: ForceUpdateController(),
+        dio: dio,
+      ),
+      pushService: PushService(
+        tokenSource: FakePushTokenSource(null),
+        registrar: FakeDeviceTokenRegistrar(),
+        router: NotificationRouter(),
+      ),
+    )..debugMarkAuthenticated(me: MeProfile.fromJson(legacyMe));
+
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: session))));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'Tên Đã Đổi');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+
+    expect(sentPatch, {'fullName': 'Tên Đã Đổi'});
+    expect(find.text(AuthCopy.yearOfBirthInvalid), findsNothing);
+    expect(find.text(AuthCopy.phoneInvalid), findsNothing);
+    expect(find.text(AuthCopy.emailInvalid), findsNothing);
+    expect(find.text(AuthCopy.profileSaved), findsOneWidget);
+  });
+
   testWidgets('AuthGate pops pushed ChangePasswordScreen back to LoginScreen on 401',
       (tester) async {
     final store = MemorySessionStore();
@@ -803,4 +900,41 @@ class _SequentialProfileAdapter implements HttpClientAdapter {
   ) async {
     return handlers[calls++](options);
   }
+}
+
+class _CompleterProfileAdapter implements HttpClientAdapter {
+  _CompleterProfileAdapter(this.completer);
+
+  final Completer<ResponseBody> completer;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      completer.future;
+}
+
+AuthSession _sessionWithAdapter(HttpClientAdapter adapter) {
+  final store = MemorySessionStore();
+  final dio = Dio(BaseOptions(baseUrl: 'http://example.test'))
+    ..httpClientAdapter = adapter;
+  return AuthSession(
+    sessionStore: store,
+    api: ShellApi(
+      baseUrl: 'http://example.test',
+      sessionStore: store,
+      forceUpdate: ForceUpdateController(),
+      dio: dio,
+    ),
+    pushService: PushService(
+      tokenSource: FakePushTokenSource(null),
+      registrar: FakeDeviceTokenRegistrar(),
+      router: NotificationRouter(),
+    ),
+  );
 }

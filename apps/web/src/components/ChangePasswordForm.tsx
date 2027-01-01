@@ -97,6 +97,17 @@ export function ChangePasswordForm({
     setPendingFocus(null);
   }, [submitting, pendingFocus]);
 
+  function clearFieldError(field: FocusableField) {
+    setFieldErrors((prev) => {
+      if (!prev[field]) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) {
@@ -109,7 +120,7 @@ export function ChangePasswordForm({
     }
     if (!newPassword.trim()) {
       nextFieldErrors.newPassword = 'Vui lòng nhập mật khẩu mới.';
-    } else if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    } else if (Array.from(newPassword).length < MIN_PASSWORD_LENGTH) {
       nextFieldErrors.newPassword = 'Mật khẩu mới phải có tối thiểu 8 ký tự.';
     } else if (newPassword === currentPassword) {
       nextFieldErrors.newPassword = 'Mật khẩu mới phải khác mật khẩu hiện tại.';
@@ -214,7 +225,10 @@ export function ChangePasswordForm({
             autoComplete="current-password"
             autoFocus={autoFocusCurrent}
             value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value);
+              clearFieldError('currentPassword');
+            }}
             disabled={busy}
             aria-invalid={Boolean(fieldErrors.currentPassword)}
             aria-describedby={fieldErrors.currentPassword ? currentErrorId : undefined}
@@ -250,7 +264,10 @@ export function ChangePasswordForm({
             type={showNewPassword ? 'text' : 'password'}
             autoComplete="new-password"
             value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
+            onChange={(event) => {
+              setNewPassword(event.target.value);
+              clearFieldError('newPassword');
+            }}
             disabled={busy}
             aria-describedby={newPasswordDescribedBy}
             aria-invalid={Boolean(fieldErrors.newPassword)}
@@ -287,7 +304,10 @@ export function ChangePasswordForm({
             type={showConfirmPassword ? 'text' : 'password'}
             autoComplete="new-password"
             value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value);
+              clearFieldError('confirmPassword');
+            }}
             disabled={busy}
             aria-invalid={Boolean(fieldErrors.confirmPassword)}
             aria-describedby={fieldErrors.confirmPassword ? confirmErrorId : undefined}

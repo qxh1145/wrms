@@ -1051,6 +1051,68 @@ void main() {
       expect(session.status, AuthStatus.unauthenticated);
     }
   });
+
+  test('login returns sessionEnded without establishing session when epoch changes mid-request',
+      () async {
+    final store = MemorySessionStore();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    final completer = Completer<ResponseBody>();
+    dio.httpClientAdapter = _CompleterAdapter(completer);
+    final session = _buildSession(store: store, dio: dio);
+
+    final pendingLogin = session.login(username: 'assignee', password: 'pw');
+    session.onUnauthenticated();
+    await Future<void>.delayed(Duration.zero);
+    completer.complete(_json(_loginBody(mustChangePassword: false), 200));
+
+    final failure = await pendingLogin;
+    expect(failure, isNotNull);
+    expect(failure!.sessionEnded, isTrue);
+    expect(await store.readToken(), isNull);
+    expect(session.me, isNull);
+    expect(session.status, AuthStatus.unauthenticated);
+  });
+
+  test('forced changePassword clears cached me.mustChangePassword flag', () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _ScriptedAdapter([
+      (_) => _json({
+            'id': '11111111-1111-1111-1111-111111111111',
+            'username': 'assignee',
+            'fullName': 'Cán bộ A',
+            'role': 'TASK_ASSIGNEE',
+            'mustChangePassword': true,
+            'unitId': null,
+            'unitCode': null,
+            'unitName': null,
+            'position': 'Chuyên viên',
+            'yearOfBirth': null,
+            'phone': null,
+            'email': null,
+            'avatarUrl': null,
+            'registeredAt': null,
+          }, 200),
+      (_) => ResponseBody.fromString('', 204),
+    ]);
+    final session = _buildSession(store: store, dio: dio);
+
+    await session.bootstrap();
+    expect(session.status, AuthStatus.mustChangePassword);
+    expect(session.me?.mustChangePassword, isTrue);
+
+    final failure = await session.changePassword(
+      currentPassword: 'test-only-old',
+      newPassword: 'test-only-new1',
+      isVoluntary: false,
+    );
+    expect(failure, isNull);
+    expect(session.status, AuthStatus.authenticated);
+    expect(session.me?.mustChangePassword, isFalse);
+    expect(session.me?.fullName, 'Cán bộ A');
+    expect(session.me?.position, 'Chuyên viên');
+  });
 }
 
 File javaTempMockFile() {

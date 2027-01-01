@@ -139,15 +139,17 @@ final class AdminUserSupport {
 			return null;
 		}
 		long digitCount = stripped.chars().filter(ch -> ch >= '0' && ch <= '9').count();
-		if (stripped.length() > MAX_PHONE_LENGTH
-			|| !PHONE_PATTERN.matcher(stripped).matches()
+		if (stripped.length() > MAX_PHONE_LENGTH) {
+			errors.add(new ApiErrorField(
+				"phone",
+				"Số điện thoại tối đa " + MAX_PHONE_LENGTH + " ký tự."
+			));
+		}
+		else if (!PHONE_PATTERN.matcher(stripped).matches()
 			|| !hasValidPhonePunctuation(stripped)
 			|| digitCount < MIN_PHONE_DIGITS
 			|| digitCount > MAX_PHONE_DIGITS) {
-			errors.add(new ApiErrorField(
-				"phone",
-				"Số điện thoại không hợp lệ (tối đa " + MAX_PHONE_LENGTH + " ký tự)."
-			));
+			errors.add(new ApiErrorField("phone", "Số điện thoại không hợp lệ."));
 		}
 		return stripped;
 	}
@@ -211,13 +213,14 @@ final class AdminUserSupport {
 			|| localPart.startsWith(".")
 			|| localPart.endsWith(".")
 			|| localPart.contains("..");
-		if (stripped.length() > MAX_EMAIL_LENGTH
-			|| invalidLocal
-			|| !EMAIL_PATTERN.matcher(stripped).matches()) {
+		if (stripped.length() > MAX_EMAIL_LENGTH) {
 			errors.add(new ApiErrorField(
 				"email",
-				"Email không hợp lệ (tối đa " + MAX_EMAIL_LENGTH + " ký tự)."
+				"Email tối đa " + MAX_EMAIL_LENGTH + " ký tự."
 			));
+		}
+		else if (invalidLocal || !EMAIL_PATTERN.matcher(stripped).matches()) {
+			errors.add(new ApiErrorField("email", "Email không hợp lệ."));
 		}
 		return stripped;
 	}
@@ -331,6 +334,10 @@ final class AdminUserSupport {
 			log.warn("Could not sign avatar imageId={} code={}", avatarImageId, ex.getCode());
 			return null;
 		}
+		catch (RuntimeException ex) {
+			log.warn("Unexpected error while signing avatar imageId={}", avatarImageId, ex);
+			return null;
+		}
 	}
 
 	static MeResponse toMeResponse(
@@ -372,7 +379,7 @@ final class AdminUserSupport {
 			user.getUsername(),
 			user.getFullName(),
 			user.getRole(),
-			user.getUnitId(),
+			unit == null ? null : unit.id(),
 			unit == null ? null : unit.code(),
 			unit == null ? null : unit.name(),
 			user.getPosition(),

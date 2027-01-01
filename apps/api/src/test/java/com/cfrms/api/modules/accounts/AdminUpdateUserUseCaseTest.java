@@ -199,6 +199,18 @@ class AdminUpdateUserUseCaseTest {
 			)
 		);
 
+		// When unitId is omitted and lookup returns empty, response unit fields are all null consistently
+		// while the entity's stored unitId remains preserved.
+		when(unitLookupReader.findById(hiddenUnitId)).thenReturn(Optional.empty());
+		AdminUpdateUserRequest positionOnlyMissingUnit = new AdminUpdateUserRequest();
+		positionOnlyMissingUnit.setPosition("Trưởng nhóm");
+		AdminUserResponse missingUnitResponse = useCase.updateUser(ADMIN_ACTOR, userId, positionOnlyMissingUnit);
+		assertThat(missingUnitResponse.unitId()).isNull();
+		assertThat(missingUnitResponse.unitCode()).isNull();
+		assertThat(missingUnitResponse.unitName()).isNull();
+		assertThat(missingUnitResponse.position()).isEqualTo("Trưởng nhóm");
+		assertThat(user.getUnitId()).isEqualTo(hiddenUnitId);
+
 		// Explicit null fullName or explicit null unitId on TASK_ASSIGNEE still fail validation.
 		AdminUpdateUserRequest nullFields = new AdminUpdateUserRequest();
 		nullFields.setFullName(null);

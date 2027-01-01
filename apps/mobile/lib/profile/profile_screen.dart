@@ -51,6 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _profileError;
   String? _avatarError;
   int _avatarRefreshAttempts = 0;
+  int _loadGeneration = 0;
   Map<String, String> _fieldErrors = const {};
   MeProfile? _lastSynced;
 
@@ -66,10 +67,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _loadProfile({bool isInit = false}) async {
-    if (_loadingProfile) {
+  Future<void> _loadProfile({bool isInit = false, bool force = false}) async {
+    if (_loadingProfile && !force) {
       return;
     }
+    final generation = ++_loadGeneration;
+    final targetSession = widget.authSession;
     if (isInit) {
       _loadingProfile = true;
       _profileLoadError = null;
@@ -79,15 +82,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _profileLoadError = null;
       });
     }
-    final loaded = await widget.authSession.refreshProfile();
-    if (!mounted) {
+    final loaded = await targetSession.refreshProfile();
+    if (!mounted ||
+        generation != _loadGeneration ||
+        !identical(targetSession, widget.authSession)) {
       return;
     }
     setState(() {
       _loadingProfile = false;
       _profileLoadError =
-          loaded == null && widget.authSession.status == AuthStatus.authenticated
-              ? (widget.authSession.me == null
+          loaded == null && targetSession.status == AuthStatus.authenticated
+              ? (targetSession.me == null
                   ? AuthCopy.bootstrapFailed
                   : AuthCopy.profileRefreshFailed)
               : null;
@@ -102,6 +107,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       oldWidget.authSession.removeListener(_onAuthChanged);
       widget.authSession.addListener(_onAuthChanged);
       _avatarRefreshAttempts = 0;
+      _loadingProfile = false;
+      _profileLoadError = null;
+      _loadGeneration++;
       _syncControllers(widget.authSession.me, force: true);
     }
     final becameActive = !oldWidget.isActive && widget.isActive;
@@ -109,7 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _avatarRefreshAttempts = 0;
     }
     if (becameActive || (authChanged && widget.isActive)) {
-      _loadProfile();
+      _loadProfile(force: authChanged);
     }
   }
 
@@ -223,6 +231,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String rawPhone,
     String rawEmail, {
     required bool validateFullName,
+    required bool validateYearOfBirth,
+    required bool validatePhone,
+    required bool validateEmail,
   }) {
     final errors = <String, String>{};
     if (validateFullName) {
@@ -232,7 +243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         errors[_fullNameField] = AuthCopy.fullNameMaxLength;
       }
     }
-    if (rawYear.isNotEmpty) {
+    if (validateYearOfBirth && rawYear.isNotEmpty) {
       final isFourDigits = RegExp(r'^\d{4}$').hasMatch(rawYear);
       final parsed = isFourDigits ? int.tryParse(rawYear) : null;
       final currentYear = DateTime.now().toUtc().add(const Duration(hours: 7)).year;
@@ -240,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         errors[_yearField] = AuthCopy.yearOfBirthInvalid;
       }
     }
-    if (rawPhone.isNotEmpty) {
+    if (validatePhone && rawPhone.isNotEmpty) {
       final digits = RegExp(r'\d').allMatches(rawPhone).length;
       if (rawPhone.length > 20 ||
           !_phonePattern.hasMatch(rawPhone) ||
@@ -249,7 +260,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         errors[_phoneField] = AuthCopy.phoneInvalid;
       }
     }
-    if (rawEmail.isNotEmpty) {
+    if (validateEmail && rawEmail.isNotEmpty) {
       final local = rawEmail.split('@').first;
       if (rawEmail.length > 254 ||
           local.startsWith('.') ||
@@ -272,12 +283,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final rawEmail = _emailController.text.trim();
 
     final includeFullName = _editedFields.contains(_fullNameField);
+    final includeYearOfBirth = _editedFields.contains(_yearField);
+    final includePhone = _editedFields.contains(_phoneField);
+    final includeEmail = _editedFields.contains(_emailField);
     final errors = _validate(
       fullName,
       rawYear,
       rawPhone,
       rawEmail,
       validateFullName: includeFullName,
+      validateYearOfBirth: includeYearOfBirth,
+      validatePhone: includePhone,
+      validateEmail: includeEmail,
     );
     if (errors.isNotEmpty) {
       setState(() {
@@ -296,11 +313,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final failure = await widget.authSession.updateProfile(
       includeFullName: includeFullName,
       fullName: includeFullName ? fullName : null,
-      includeYearOfBirth: _editedFields.contains(_yearField),
+      includeYearOfBirth: includeYearOfBirth,
       yearOfBirth: rawYear.isEmpty ? null : int.parse(rawYear),
-      includePhone: _editedFields.contains(_phoneField),
+      includePhone: includePhone,
       phone: rawPhone.isEmpty ? null : rawPhone,
-      includeEmail: _editedFields.contains(_emailField),
+      includeEmail: includeEmail,
       email: rawEmail.isEmpty ? null : rawEmail,
     );
 

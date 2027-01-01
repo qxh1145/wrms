@@ -59,7 +59,7 @@ public class ChangePasswordUseCase {
 		if (!currentMatches) {
 			fields.add(new ApiErrorField("currentPassword", "Mật khẩu hiện tại không đúng."));
 		}
-		if (request.newPassword().length() < MIN_PASSWORD_LENGTH) {
+		if (request.newPassword().codePointCount(0, request.newPassword().length()) < MIN_PASSWORD_LENGTH) {
 			fields.add(new ApiErrorField(
 				"newPassword",
 				"Mật khẩu mới phải có tối thiểu " + MIN_PASSWORD_LENGTH + " ký tự."

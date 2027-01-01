@@ -97,7 +97,7 @@ class UpdateMyAvatarUseCaseTest {
 		MeResponse attached = commit.attachAvatar(actor, imageId);
 		assertThat(attached.avatarUrl()).isEqualTo("/api/v1/files/" + imageId + "?sig=1");
 		assertThat(leader.getAvatarImageId()).isEqualTo(imageId);
-		verify(storageService).requireOwnedActiveUpload(imageId, userId);
+		verify(storageService).requireOwnedActiveUploadForUpdate(imageId, userId);
 		verify(historyService).recordAccount(
 			HistoryActor.user(userId),
 			new HistoryEventPayload.AccountProfileUpdatedPayload(userId, List.of("avatar"))
@@ -117,5 +117,39 @@ class UpdateMyAvatarUseCaseTest {
 			.isInstanceOf(BusinessException.class)
 			.extracting(ex -> ((BusinessException) ex).getCode())
 			.isEqualTo(ApiErrorCode.UNAUTHENTICATED);
+	}
+
+	@Test
+	void uploadAvatarCleansUpUploadedImageWhenAttachFailsAndSuppressesCleanupErrors() {
+		StorageService storageService = mock(StorageService.class);
+		UpdateMyAvatarCommitUseCase commitUseCase = mock(UpdateMyAvatarCommitUseCase.class);
+		UpdateMyAvatarUseCase useCase = new UpdateMyAvatarUseCase(storageService, commitUseCase);
+
+		AuthenticatedActor officer = new AuthenticatedActor(UUID.randomUUID(), Role.WARD_OFFICER, ClientType.WEB, UUID.randomUUID());
+		MockMultipartFile file = new MockMultipartFile("file", "a.png", "image/png", new byte[] { 1, 2, 3 });
+		UUID uploadId = UUID.randomUUID();
+		when(storageService.upload(
+			officer, file, ImageSource.LIBRARY, null, null, null, null, UpdateMyAvatarUseCase.AVATAR_MAX_DIMENSION
+		))
+			.thenReturn(new UploadResponse(uploadId));
+		BusinessException attachFailure = new BusinessException(ApiErrorCode.UNAUTHENTICATED, "locked");
+		when(commitUseCase.attachAvatar(officer, uploadId)).thenThrow(attachFailure);
+
+		assertThatThrownBy(() -> useCase.uploadAvatar(officer, file)).isSameAs(attachFailure);
+		verify(storageService).markCleanedIfUnattached(uploadId);
+
+		// Cleanup failure must not mask the original attach exception.
+		UUID secondUploadId = UUID.randomUUID();
+		IllegalStateException cleanupFailure = new IllegalStateException("cleanup boom");
+		when(storageService.upload(
+			officer, file, ImageSource.LIBRARY, null, null, null, null, UpdateMyAvatarUseCase.AVATAR_MAX_DIMENSION
+		))
+			.thenReturn(new UploadResponse(secondUploadId));
+		when(commitUseCase.attachAvatar(officer, secondUploadId)).thenThrow(attachFailure);
+		org.mockito.Mockito.doThrow(cleanupFailure).when(storageService).markCleanedIfUnattached(secondUploadId);
+
+		assertThatThrownBy(() -> useCase.uploadAvatar(officer, file))
+			.isSameAs(attachFailure)
+			.satisfies(ex -> assertThat(ex.getSuppressed()).contains(cleanupFailure));
 	}
 }

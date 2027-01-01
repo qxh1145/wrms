@@ -236,7 +236,7 @@ export function ProfilePage() {
     );
   }
 
-  if (meQuery.isError || !me) {
+  if (!me) {
     return (
       <div className="profile-page">
         <ApiErrorPanel error={meQuery.error} />
@@ -251,6 +251,24 @@ export function ProfilePage() {
 
   return (
     <div className="profile-page">
+      {meQuery.isError ? (
+        <Alert
+          type="warning"
+          showIcon
+          title="Không tải được dữ liệu hồ sơ mới nhất. Đang hiển thị bản lưu gần đây."
+          action={
+            <Button
+              size="small"
+              onClick={() => {
+                void meQuery.refetch();
+              }}
+            >
+              Thử lại
+            </Button>
+          }
+          className="profile-alert"
+        />
+      ) : null}
       <section
         className="profile-section profile-avatar-section"
         aria-labelledby="profile-avatar-heading"
@@ -371,6 +389,9 @@ export function ProfilePage() {
             rules={[
               {
                 validator: (_, value: string | undefined) => {
+                  if (!editedFieldsRef.current.has('fullName')) {
+                    return Promise.resolve();
+                  }
                   const trimmed = (value ?? '').trim();
                   if (!trimmed) {
                     return Promise.reject(new Error('Vui lòng nhập họ tên.'));

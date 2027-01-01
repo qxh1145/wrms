@@ -278,6 +278,24 @@ public class StorageService {
 		Objects.requireNonNull(callerId, "callerId");
 		ImageEntity entity = imageRepository.findById(uploadId)
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		validateOwnedActiveUpload(entity, callerId);
+	}
+
+	/**
+	 * Verifies under a pessimistic row lock that {@code uploadId} exists, belongs to
+	 * {@code callerId}, and has not been cleaned. Callers must invoke this inside a
+	 * transaction so the lock is held until commit, serializing with {@link #markCleaned}.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void requireOwnedActiveUploadForUpdate(UUID uploadId, UUID callerId) {
+		Objects.requireNonNull(uploadId, "uploadId");
+		Objects.requireNonNull(callerId, "callerId");
+		ImageEntity entity = imageRepository.findByIdForUpdate(uploadId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		validateOwnedActiveUpload(entity, callerId);
+	}
+
+	private static void validateOwnedActiveUpload(ImageEntity entity, UUID callerId) {
 		if (!entity.getUploaderId().equals(callerId)) {
 			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
 		}
@@ -403,11 +421,21 @@ public class StorageService {
 			.list();
 	}
 
+	/**
+	 * Immediately marks an unattached image cleaned in its own transaction and deletes its
+	 * blob after commit. Safe to call after a failed attach: skips if already cleaned or
+	 * attached as an avatar (Story 1.7).
+	 */
+	public void markCleanedIfUnattached(UUID imageId) {
+		Objects.requireNonNull(imageId, "imageId");
+		writeTx.executeWithoutResult(status -> markCleaned(imageId, clock.instant()));
+	}
+
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void markCleaned(UUID imageId, Instant cleanedAt) {
 		Objects.requireNonNull(imageId, "imageId");
 		Objects.requireNonNull(cleanedAt, "cleanedAt");
-		ImageEntity entity = imageRepository.findById(imageId)
+		ImageEntity entity = imageRepository.findByIdForUpdate(imageId)
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
 		if (entity.getCleanedAt() != null) {
 			return;

@@ -71,18 +71,45 @@ class MeProfile {
   final String? phone;
   final String? email;
   final String? avatarUrl;
+
+  MeProfile copyWith({bool? mustChangePassword}) {
+    return MeProfile(
+      id: id,
+      username: username,
+      fullName: fullName,
+      role: role,
+      mustChangePassword: mustChangePassword ?? this.mustChangePassword,
+      unitId: unitId,
+      unitCode: unitCode,
+      unitName: unitName,
+      position: position,
+      yearOfBirth: yearOfBirth,
+      phone: phone,
+      email: email,
+      avatarUrl: avatarUrl,
+    );
+  }
 }
 
 /// Failed `POST /auth/login`: [message] for the error callout; [invalidFields]
 /// is non-empty only for wrong credentials (`UNAUTHENTICATED`).
+/// When [sessionEnded] is true, the session changed mid-request so callers
+/// must neither treat the login as successful nor show an error callout.
 class LoginFailure {
   const LoginFailure({
     required this.message,
     this.invalidFields = const {},
+    this.sessionEnded = false,
   });
+
+  const LoginFailure.sessionEnded()
+      : message = AuthCopy.loginFailed,
+        invalidFields = const {},
+        sessionEnded = true;
 
   final String message;
   final Set<LoginField> invalidFields;
+  final bool sessionEnded;
 }
 
 /// Failed `POST /me/password`: per-field messages keyed by request field
@@ -273,7 +300,7 @@ class AuthSession extends ChangeNotifier {
               mustChangePassword: body.user.mustChangePassword,
             );
       if (epoch != _sessionEpoch) {
-        return null;
+        return const LoginFailure.sessionEnded();
       }
       _sessionEpoch++;
       await _sessionStore.writeToken(token);
@@ -468,6 +495,10 @@ class AuthSession extends ChangeNotifier {
         },
       );
       if (!isVoluntary) {
+        final current = _me;
+        if (current != null && current.mustChangePassword) {
+          _me = current.copyWith(mustChangePassword: false);
+        }
         await _enterAuthenticated(syncPush: true);
       }
       return null;

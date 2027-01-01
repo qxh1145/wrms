@@ -15,6 +15,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import javax.imageio.ImageIO;
 
@@ -64,6 +69,7 @@ class StorageCommandAndDownloadIT {
 
 	@BeforeEach
 	void cleanTables() {
+		jdbcTemplate.update("UPDATE \"user\" SET avatar_image_id = NULL WHERE avatar_image_id IS NOT NULL");
 		jdbcTemplate.update("DELETE FROM image");
 		authProbeSupport.cleanAuthTables();
 	}
@@ -146,6 +152,96 @@ class StorageCommandAndDownloadIT {
 		mockMvc.perform(get(revealUrl))
 			.andExpect(status().isNotFound())
 			.andExpect(jsonPath("$.code").value("NOT_FOUND"));
+	}
+
+	@Test
+	void markCleanedAndAvatarAttachSerializeOnImageRowLock() throws Exception {
+		UUID ownerId = authProbeSupport.insertUser(Role.WARD_OFFICER);
+		UUID imageId = uploadTestImage(ownerId, Role.WARD_OFFICER);
+		String signedUrl = storageService.createSignedUrl(imageId);
+		TransactionTemplate tx = new TransactionTemplate(transactionManager);
+
+		// 1. Attach locks image first -> markCleaned waits until commit, sees avatar attachment, and skips deletion.
+		CountDownLatch attachLocked = new CountDownLatch(1);
+		CountDownLatch allowAttachCommit = new CountDownLatch(1);
+		ExecutorService pool = Executors.newFixedThreadPool(2);
+		try {
+			Future<Void> attachFuture = pool.submit(() -> {
+				tx.executeWithoutResult(status -> {
+					storageService.requireOwnedActiveUploadForUpdate(imageId, ownerId);
+					attachLocked.countDown();
+					try {
+						assertThat(allowAttachCommit.await(5, TimeUnit.SECONDS)).isTrue();
+					}
+					catch (InterruptedException ex) {
+						Thread.currentThread().interrupt();
+						throw new IllegalStateException(ex);
+					}
+					jdbcTemplate.update("UPDATE \"user\" SET avatar_image_id = ? WHERE id = ?", imageId, ownerId);
+				});
+				return null;
+			});
+
+			assertThat(attachLocked.await(5, TimeUnit.SECONDS)).isTrue();
+			Future<Void> cleanupFuture = pool.submit(() -> {
+				tx.executeWithoutResult(status -> storageService.markCleaned(imageId, Instant.now()));
+				return null;
+			});
+
+			// Give cleanup time to attempt the lock while attach still holds it.
+			Thread.sleep(200);
+			assertThat(cleanupFuture.isDone()).isFalse();
+
+			allowAttachCommit.countDown();
+			attachFuture.get(10, TimeUnit.SECONDS);
+			cleanupFuture.get(10, TimeUnit.SECONDS);
+
+			assertThat(jdbcTemplate.queryForObject(
+				"SELECT cleaned_at FROM image WHERE id = ?", Object.class, imageId
+			)).isNull();
+			mockMvc.perform(get(signedUrl)).andExpect(status().isOk());
+
+			// 2. Cleanup locks unattached image first -> concurrent attach waits and fails with UPLOAD_EXPIRED.
+			UUID secondImageId = uploadTestImage(ownerId, Role.WARD_OFFICER);
+			CountDownLatch cleanupLocked = new CountDownLatch(1);
+			CountDownLatch allowCleanupCommit = new CountDownLatch(1);
+
+			Future<Void> secondCleanupFuture = pool.submit(() -> {
+				tx.executeWithoutResult(status -> {
+					storageService.markCleaned(secondImageId, Instant.now());
+					cleanupLocked.countDown();
+					try {
+						assertThat(allowCleanupCommit.await(5, TimeUnit.SECONDS)).isTrue();
+					}
+					catch (InterruptedException ex) {
+						Thread.currentThread().interrupt();
+						throw new IllegalStateException(ex);
+					}
+				});
+				return null;
+			});
+
+			assertThat(cleanupLocked.await(5, TimeUnit.SECONDS)).isTrue();
+			Future<Void> secondAttachFuture = pool.submit(() -> {
+				tx.executeWithoutResult(status ->
+					storageService.requireOwnedActiveUploadForUpdate(secondImageId, ownerId)
+				);
+				return null;
+			});
+
+			Thread.sleep(200);
+			assertThat(secondAttachFuture.isDone()).isFalse();
+
+			allowCleanupCommit.countDown();
+			secondCleanupFuture.get(10, TimeUnit.SECONDS);
+			assertThatThrownBy(() -> secondAttachFuture.get(10, TimeUnit.SECONDS))
+				.hasCauseInstanceOf(BusinessException.class)
+				.satisfies(ex -> assertThat(((BusinessException) ex.getCause()).getCode())
+					.isEqualTo(ApiErrorCode.UPLOAD_EXPIRED));
+		}
+		finally {
+			pool.shutdownNow();
+		}
 	}
 
 	private UUID uploadTestImage(UUID userId, Role role) throws Exception {

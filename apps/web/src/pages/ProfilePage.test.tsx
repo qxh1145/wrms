@@ -331,4 +331,47 @@ describe('ProfilePage', () => {
       expect(screen.getByLabelText('Họ tên')).toHaveValue('Tên Từ Server');
     });
   });
+
+  it('keeps the form and unsaved edits mounted with a warning alert when background refresh fails', async () => {
+    const { client } = renderProfilePage();
+    expect(await screen.findByText('leader.one')).toBeInTheDocument();
+
+    const fullNameInput = screen.getByLabelText('Họ tên');
+    fireEvent.change(fullNameInput, { target: { value: 'Bản Nháp Chưa Lưu' } });
+
+    mockedFetchMe.mockRejectedValueOnce(new ApiRequestError(500, { message: 'Lỗi máy chủ.' }));
+    await client.refetchQueries({ queryKey: ['me'] });
+
+    expect(
+      await screen.findByText('Không tải được dữ liệu hồ sơ mới nhất. Đang hiển thị bản lưu gần đây.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Họ tên')).toHaveValue('Bản Nháp Chưa Lưu');
+  });
+
+  it('allows saving phone when stored fullName is null and fullName was not edited', async () => {
+    const namelessMe: MeProfile = {
+      ...INITIAL_ME,
+      fullName: null,
+    };
+    mockedFetchMe.mockResolvedValue(namelessMe);
+    mockedUpdateMe.mockResolvedValueOnce({
+      ...namelessMe,
+      phone: '0907777666',
+    });
+
+    renderProfilePage();
+    await screen.findByText('leader.one');
+    expect(screen.getByLabelText('Họ tên')).toHaveValue('');
+
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), {
+      target: { value: '0907777666' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+
+    expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
+    expect(mockedUpdateMe).toHaveBeenCalledWith({
+      phone: '0907777666',
+    });
+  });
 });

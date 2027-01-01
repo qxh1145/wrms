@@ -167,6 +167,40 @@ class UpdateMeUseCaseTest {
 
 		MeResponse recovered = useCase.updateMe(actor, UpdateMeRequest.withFullNameOnly("Cán bộ Mới"));
 		assertThat(recovered.avatarUrl()).isNull();
+
+		// Malformed email/phone report invalid format instead of misleading max-length messages; over-length reports max length.
+		assertThatThrownBy(() -> useCase.updateMe(
+			actor,
+			new UpdateMeRequest("Cán bộ", 1990, "0901234567-", "foo@bar")
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields())
+				.extracting("field", "message")
+				.containsExactlyInAnyOrder(
+					org.assertj.core.groups.Tuple.tuple("phone", "Số điện thoại không hợp lệ."),
+					org.assertj.core.groups.Tuple.tuple("email", "Email không hợp lệ.")
+				));
+
+		assertThatThrownBy(() -> useCase.updateMe(
+			actor,
+			new UpdateMeRequest("Cán bộ", 1990, "0".repeat(21), "a".repeat(250) + "@b.co")
+		))
+			.isInstanceOf(BusinessException.class)
+			.satisfies(ex -> assertThat(((BusinessException) ex).getFields())
+				.extracting("field", "message")
+				.containsExactlyInAnyOrder(
+					org.assertj.core.groups.Tuple.tuple("phone", "Số điện thoại tối đa 20 ký tự."),
+					org.assertj.core.groups.Tuple.tuple("email", "Email tối đa 254 ký tự.")
+				));
+
+		// Non-BusinessException signing failure still falls back to avatarUrl=null instead of failing the response.
+		org.mockito.Mockito.doThrow(new IllegalStateException("Failed to compute HMAC-SHA256 signature"))
+			.when(storageService).createSignedUrl(brokenAvatarId);
+		MeResponse recoveredFromSigningError = useCase.updateMe(
+			actor,
+			UpdateMeRequest.withFullNameOnly("Cán bộ Mới 2")
+		);
+		assertThat(recoveredFromSigningError.avatarUrl()).isNull();
 	}
 
 	@Test

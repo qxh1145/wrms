@@ -49,7 +49,7 @@ class UpdateMyAvatarCommitUseCase {
 	@Transactional
 	public MeResponse attachAvatar(AuthenticatedActor actor, UUID uploadId) {
 		UserEntity user = loadStaffForUpdate(actor);
-		storageService.requireOwnedActiveUpload(uploadId, actor.userId());
+		storageService.requireOwnedActiveUploadForUpdate(uploadId, actor.userId());
 		if (!Objects.equals(user.getAvatarImageId(), uploadId)) {
 			user.updateAvatarImageId(uploadId);
 			userRepository.saveAndFlush(user);
