@@ -39,3 +39,9 @@
 - source_spec: `_bmad-output/planning-artifacts/epics.md` (Story 1.3 — `SCRUM-31`)
   summary: Khóa đăng nhập tạm 15 phút (`429 LOGIN_LOCKED`) sau 5 lần sai mật khẩu có thể cho phép phân biệt username tồn tại đã bị khóa với username không tồn tại (`401 UNAUTHENTICATED`).
   evidence: Chấp nhận đánh đổi theo đúng AC 3 của Story 1.3 (bắt buộc báo rõ tài khoản tạm khóa 15 phút sau 5 lần sai mật khẩu). Đã cân bằng thời gian xử lý bằng `verifyDummyPassword` (Argon2id giả) ở nhánh đang bị khóa và giới hạn tần suất theo IP (`/64` cho IPv6) qua `LoginRateLimiter`. Nếu về sau yêu cầu bảo mật đổi sang không lộ trạng thái khóa, hợp nhất phản hồi khóa về `401` cùng thông báo chung.
+
+## Deferred from: code review of Story 0.9 (2026-12-13)
+
+- `SettingsStartupRunner` dùng `TransactionTemplate` trong `core/settings` (`apps/api/src/main/java/com/cfrms/api/core/settings/SettingsStartupRunner.java:24-43`) ngoài hai bộ lọc nêu tại AD-25 quy tắc 1 — deferred: pattern hiện dùng thống nhất với `core/storage/StorageService` và `jobs/ScanningJobExecutor` để tương thích luật ArchUnit; để đợt refactor kiến trúc riêng nếu cần tách thành use case/module riêng theo AD-16/AD-25.
+- `SemverVersion` (`apps/api/src/main/java/com/cfrms/api/core/settings/SemverVersion.java:12`) chỉ khớp `MAJOR.MINOR.PATCH` (chưa hỗ trợ `+build` / `-prerelease` và cho phép số 0 đầu như `01.02.03`) — deferred: app Flutter hiện dùng `PackageInfo.version` (tự cắt `+build` tại `apps/mobile/lib/shell/app_version.dart:22`) nên không ảnh hưởng bản hiện tại; chỉ cần mở rộng nếu sau này phát hành bản prerelease SemVer.
+- `MobileAppVersionFilter` (`apps/api/src/main/java/com/cfrms/api/core/settings/MobileAppVersionFilter.java:74`) truy vấn PostgreSQL (`findById`) lấy `min_mobile_app_version` trên mọi request mobile chưa có cache — deferred sang Story 1.13: quy mô 1 phường lưu lượng nhỏ, khi có đường ghi setting ở Story 1.13 sẽ thiết kế cache + invalidation đồng bộ.
