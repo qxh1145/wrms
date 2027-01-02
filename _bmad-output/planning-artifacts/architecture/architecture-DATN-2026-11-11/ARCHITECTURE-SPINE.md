@@ -11,7 +11,7 @@ updated: '2026-12-29'
 binds:
   - 'PRD FR-1 đến FR-64 (trừ FR-46 đến FR-49, FR-54 đã bỏ)'
   - 'PRD NFR-1 đến NFR-11'
-  - 'chot-2026-10-29.md mục 4, mục 6 (A1 đến A7), mục 7 (quyết định 17 đến 24), mục 8 (quyết định 25 đến 30), mục 9 (quyết định 31 đến 33), mục 10 (quyết định 35, 37 đến 40), mục 14 (quyết định 56 đến 60), mục 16 (quyết định 63)'
+  - 'chot-2026-10-29.md mục 4, mục 6 (A1 đến A7), mục 7 (quyết định 17 đến 24), mục 8 (quyết định 25 đến 30), mục 9 (quyết định 31 đến 33), mục 10 (quyết định 35, 37 đến 40), mục 14 (quyết định 56 đến 60), mục 16 (quyết định 63), mục 17 (quyết định 64 đến 66)'
 sources:
   - '../../prds/prd-DATN-2026-10-23/prd.md'
   - '../../prds/prd-DATN-2026-10-23/addendum.md'
@@ -37,6 +37,8 @@ Tài liệu này chốt những điều mà 12 nhóm nghiệp vụ (12 epic) ph�
 **Sửa ngày 24/12/2026** theo `../../sprint-change-proposal-2026-12-24.md` (chot mục 14, quyết định 56 đến 60): bỏ Nhóm xử lý, thêm Người đi cùng (AD-2, AD-7, AD-10); thêm Mốc đã báo Công ty môi trường (AD-16, AD-20, AD-25). Chỗ sửa kèm theo: câu dưới bảng của AD-4; Binds của AD-16, AD-20, AD-25; `binds` ở frontmatter; bảng thuật ngữ; dòng `url_launcher` ở Stack; sơ đồ thực thể; bảng "Ai ghi bảng nào"; bảng lệnh của `core/lifecycle`; bảng Capability. Phần sửa này qua lint và một lượt tự kiểm, chưa qua lượt kiểm độc lập. Bản trước khi sửa: commit `806db77`.
 
 **Sửa ngày 29/12/2026** theo `../../sprint-change-proposal-2026-12-29.md` (chot mục 16, quyết định 63): không lấy được Google Maps API, nên bản đồ dùng MapLibre với dữ liệu tự host, và VietMap đổi tọa độ thành địa chỉ. Chỗ sửa: AD-21 viết lại; AD-16 quy tắc 4; AD-22 quy tắc 1 đến 3; AD-26 quy tắc 6; Stack; sơ đồ triển khai; M4, M6; S6; R2, R11. Phần sửa này qua một lượt tự kiểm, chưa qua lượt kiểm độc lập.
+
+**Sửa ngày 29/12/2026 (vị trí nhập tay)** theo chot mục 17 (quyết định 64 đến 66, nhóm chốt ngày 24/12/2026 trên Jira): Người dân nhập được vị trí bằng chữ khi không có GPS và EXIF; backend đổi chữ đó ra tọa độ qua VietMap. Chỗ sửa: AD-9 quy tắc 4; AD-14 quy tắc 2 và 9; AD-15 quy tắc 2 và 5; AD-19 quy tắc 4 và 7; AD-21 quy tắc 4 đến 7; AD-22 quy tắc 3 và 4; AD-25 quy tắc 1; Stack; sơ đồ triển khai; M4; R11.
 
 ## Design Paradigm
 
@@ -202,7 +204,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   1. Có một bảng `history_event`. Chỉ `core/history` chèn, trong giao dịch của thay đổi. Một trigger DB chặn UPDATE và DELETE. Entity của `history_event` và `view_log` là bất biến, và không quan hệ nào trỏ tới chúng.
   2. Mỗi sự kiện có loại, phạm vi (`CASE`, `CONFIG`, `ACCOUNT`), tác nhân (một tài khoản, `SYSTEM` hoặc `AI`), thời điểm và payload. Payload của từng loại là một kiểu Java riêng trong `core/history`; nơi gọi không tự dựng JSON.
   3. Mọi sự kiện phạm vi `CASE` liệt kê id Nhóm và id của mọi Phản ánh bị ảnh hưởng. Dòng thời gian của một Phản ánh và số liệu của một Nhóm là truy vấn trên cùng các sự kiện đó.
-  4. Payload chỉ chứa id, mã và giá trị trạng thái. Không chứa mô tả, tọa độ chính xác, địa chỉ, số điện thoại, tên Người gửi hay khóa file.
+  4. Payload chỉ chứa id, mã và giá trị trạng thái. Không chứa mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay, số điện thoại, tên Người gửi hay khóa file.
   5. Gợi ý của AI và quyết định của người là hai sự kiện và hai cột riêng; không bên nào ghi đè bên nào.
   6. Số liệu ở FR-37 và FR-38 là truy vấn trên bảng hiện tại và lịch sử. Không lưu bộ đếm riêng.
 
@@ -263,14 +265,14 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Prevents:** đường dẫn ảnh công khai; mỗi client một kiểu tải lên; ảnh nằm trong JSON hoặc trong DB; bản sao ảnh ngoài tầm xóa; một tài khoản Zalo làm đầy đĩa máy chủ.
 - **Rule:**
   1. Tải lên qua `POST /uploads`, mỗi request một ảnh trong một phần `file` kèm các trường chữ phẳng, cần phiên. Backend kiểm loại bằng nội dung file, kiểm dung lượng và số điểm ảnh, mã hóa lại sao cho giữ đúng chiều ảnh và bỏ metadata, lưu vào kho riêng tư dưới khóa ngẫu nhiên, rồi trả `uploadId`.
-  2. Lệnh nghiệp vụ tham chiếu `uploadId` của chính người gọi, chưa gắn vào đâu. Ảnh chưa gắn bị dọn sau một thời hạn trong setting, không ngắn hơn thời gian client giữ bản nháp; dùng `uploadId` đã bị dọn trả mã `UPLOAD_EXPIRED`.
+  2. Lệnh nghiệp vụ tham chiếu `uploadId` của chính người gọi, chưa gắn vào đâu. Ảnh chưa gắn bị dọn sau một thời hạn trong setting, không ngắn hơn thời gian client giữ bản nháp (tối đa 24 giờ, AD-19 quy tắc 4); dùng `uploadId` đã bị dọn trả mã `UPLOAD_EXPIRED`.
   3. `/auth` và `/uploads` có giới hạn tần suất. Mỗi tài khoản có hạn mức số ảnh và dung lượng tải lên mỗi ngày, đặt trong setting.
   4. Ảnh "chụp trực tiếp" mang thời điểm chụp, tọa độ và nguồn (`CAMERA` từ app mobile, `WEB_CAPTURE` từ web) do client khai lúc tải lên. Backend luôn ghi thêm thời điểm nhận. Minh chứng và báo chất thải nguy hại từ mobile chỉ nhận nguồn `CAMERA`.
   5. Tải xuống chỉ qua `GET /files/:id` kèm hạn và chữ ký HMAC trên id ảnh, hạn và cờ mở lại. Route này không kiểm phiên: nó kiểm chữ ký, hạn, và việc ảnh chưa bị xóa. Ảnh đang ẩn hoặc bị loại chỉ tải được bằng URL có cờ mở lại, do lệnh mở lại dữ liệu ẩn cấp với hạn rất ngắn (AD-15).
   6. URL do schema đầu ra cấp sau khi qua phạm vi dòng của người xem (AD-2), sống ngắn theo setting. Ai có URL còn hạn thì tải được. URL trong response và trong request gửi AI Module là đường dẫn tương đối; mỗi bên tự ghép địa chỉ gốc của mình.
   7. Reverse proxy không phục vụ thư mục kho. Client nén ảnh về tối đa 2 MB trước khi tải; backend vẫn áp giới hạn riêng. Trần multipart của máy chủ là một giá trị triển khai, đặt cao hơn giới hạn nghiệp vụ trong setting.
   8. Ở v1 kho ảnh là một thư mục trên đĩa của máy chủ, đứng sau một bộ hàm duy nhất trong `core/storage`.
-  9. Vị trí từ EXIF (FR-7): Mini App đọc tọa độ trong EXIF của ảnh ngay trên máy, trước khi nén, trong `apps/mini-app/src/zalo` (AD-24). Tọa độ đó chỉ là một nguồn cho vị trí của Phản ánh: lệnh gửi phản ánh mang vị trí kèm nguồn (`GPS`, `EXIF` hoặc `PIN`), và backend kiểm ranh giới như mọi vị trí khác (AD-17). Backend không đọc EXIF và vẫn bỏ metadata khi mã hóa lại (quy tắc 1). Điểm kiểm S10 đạt ngày 22/11/2026 với ảnh chọn từ album có vị trí; ảnh chụp ngay trong `chooseImage` và ảnh PNG không có tọa độ EXIF, nên nhánh này chỉ có dữ liệu với ảnh album.
+  9. Vị trí từ EXIF (FR-7): Mini App đọc tọa độ trong EXIF của ảnh ngay trên máy, trước khi nén, trong `apps/mini-app/src/zalo` (AD-24). Tọa độ đó chỉ là một nguồn cho vị trí của Phản ánh: lệnh gửi phản ánh mang vị trí kèm nguồn (`GPS`, `EXIF`, `PIN` hoặc `TEXT`; `TEXT` là vị trí nhập bằng chữ, AD-21 quy tắc 5), và backend kiểm ranh giới như mọi vị trí khác (AD-17). Backend không đọc EXIF và vẫn bỏ metadata khi mã hóa lại (quy tắc 1). Điểm kiểm S10 đạt ngày 22/11/2026 với ảnh chọn từ album có vị trí; ảnh chụp ngay trong `chooseImage` và ảnh PNG không có tọa độ EXIF, nên nhánh này chỉ có dữ liệu với ảnh album.
 
 ### AD-15 — Ẩn theo trường, xóa theo chủ dữ liệu, sao lưu có hạn
 
@@ -278,10 +280,10 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Prevents:** dữ liệu đã ẩn vẫn hiện ở một đường đọc; Phản ánh bị từ chối biến mất khỏi danh sách của Người gửi và khỏi thống kê; tác vụ xóa bỏ sót một bản sao; khôi phục sao lưu làm sống lại dữ liệu đã xóa.
 - **Rule:**
   1. Ẩn là đặt `hiddenAt` và `purgeAfter` trên Phản ánh bị từ chối và ảnh bị loại; số ngày giữ là setting, mặc định 90. Lifecycle đặt trên Phản ánh, và gọi hàm của `core/storage` để đặt trên ảnh.
-  2. Ẩn theo trường, không theo dòng. Dòng vẫn nằm trong phạm vi của những ai đã có nó theo AD-2: chủ Phản ánh (Người gửi), `ADMIN` và `WARD_LEADER`. Phản ánh bị từ chối khi còn `SUBMITTED` chưa có `ownerOfficer`, nên không nằm trong phạm vi của `WARD_OFFICER` nào và không nằm trong số liệu của họ (FR-37). Nội dung có thể ẩn (ảnh, mô tả, tọa độ chính xác, địa chỉ) chỉ được đọc qua view của chủ bảng; view trả NULL khi đang ẩn. Ngoài chủ bảng, không truy vấn nào đọc thẳng các cột đó. Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiển thị.
+  2. Ẩn theo trường, không theo dòng. Dòng vẫn nằm trong phạm vi của những ai đã có nó theo AD-2: chủ Phản ánh (Người gửi), `ADMIN` và `WARD_LEADER`. Phản ánh bị từ chối khi còn `SUBMITTED` chưa có `ownerOfficer`, nên không nằm trong phạm vi của `WARD_OFFICER` nào và không nằm trong số liệu của họ (FR-37). Nội dung có thể ẩn (ảnh, mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay) chỉ được đọc qua view của chủ bảng; view trả NULL khi đang ẩn. Ngoài chủ bảng, không truy vấn nào đọc thẳng các cột đó. Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiển thị.
   3. Mở lại dữ liệu ẩn (FR-41) là lệnh `revealHidden` của lifecycle, chỉ cho `ADMIN`, có ghi một sự kiện lịch sử. Lệnh không lưu trạng thái: các trường ẩn và URL ảnh có cờ mở lại chỉ có trong response của chính lệnh POST đó, không có trong GET nào sau đó.
   4. Ảnh đang ẩn không vào tập so sánh gửi AI.
-  5. Xóa theo chủ dữ liệu. Module nào giữ chữ tự do, vị trí hoặc file sinh ra từ một Phản ánh thì có một hàm xóa cho Phản ánh đó. Tác vụ xóa gọi mọi hàm ấy khi tới `purgeAfter`. Danh sách hiện có: mô tả, tọa độ chính xác và địa chỉ; file ảnh; câu trả lời Yêu cầu bổ sung; kết quả thô và dấu vân tay AI; lý do trong Gợi ý phân luồng. Tác vụ ghi một sự kiện lịch sử chỉ có id và chạy lại nhiều lần vẫn cho cùng kết quả.
+  5. Xóa theo chủ dữ liệu. Module nào giữ chữ tự do, vị trí hoặc file sinh ra từ một Phản ánh thì có một hàm xóa cho Phản ánh đó. Tác vụ xóa gọi mọi hàm ấy khi tới `purgeAfter`. Danh sách hiện có: mô tả, tọa độ chính xác, địa chỉ và vị trí nhập tay; file ảnh; câu trả lời Yêu cầu bổ sung; kết quả thô và dấu vân tay AI; lý do trong Gợi ý phân luồng. Tác vụ ghi một sự kiện lịch sử chỉ có id và chạy lại nhiều lần vẫn cho cùng kết quả.
   6. Bản ghi idempotency và dòng thông báo chỉ chứa id, mã và trạng thái, nên không cần xóa.
   7. Sao lưu gồm một bản dump PostgreSQL và một bản chụp kho ảnh mỗi ngày, có mã hóa, đặt ở một nơi ngoài máy chủ, giữ đúng 14 ngày rồi hủy. Dữ liệu đã xóa vì thế rời khỏi mọi bản sao lưu chậm nhất 14 ngày sau khi xóa.
   8. Khi khôi phục: nạp DB và kho ảnh, chạy tác vụ xóa, rồi mới mở API. Nhóm chạy thử khôi phục một lần trước thí điểm (NFR-11).
@@ -331,9 +333,10 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   1. Bốn lệnh mang header `Idempotency-Key` do client sinh: gửi phản ánh, nộp Minh chứng, báo chất thải nguy hại, trả lời Yêu cầu bổ sung.
   2. Khóa là duy nhất theo bộ ba tài khoản, lệnh, khóa. Bản ghi lưu mã băm của request và id của đối tượng đã tạo. Lệnh đầu tiên trong giao dịch của use case là chèn bản ghi này bằng `INSERT … ON CONFLICT DO NOTHING`. Use case thất bại thì bản ghi mất theo, nên chỉ lệnh thành công mới để lại khóa. Không làm idempotency bằng interceptor nằm ngoài giao dịch.
   3. Khi chèn không được vì khóa đã có, backend đọc lại đối tượng đã tạo qua DTO thường lệ và trả về như một kết quả thường, không ném lỗi. Cùng khóa nhưng khác mã băm trả 409 với mã `IDEMPOTENCY_KEY_REUSED`. Vì việc chèn khóa là lệnh đầu tiên, nó chạy trước việc kiểm trạng thái.
-  4. Bản nháp chỉ tồn tại trên máy; backend không có khái niệm nháp. Khi gửi lại, client tải ảnh trước rồi mới gửi lệnh.
+  4. Bản nháp chỉ tồn tại trên máy; backend không có khái niệm nháp. Mini App giữ bản nháp phản ánh tối đa 24 giờ. Khi gửi lại, client tải ảnh trước rồi mới gửi lệnh.
   5. Backend là nơi kết luận một lệnh đã cũ: nộp Minh chứng cho Nhiệm vụ ở `ON_HOLD` hoặc `CANCELLED` trả 409 kèm mã. App giữ nháp và báo lý do; lần gửi sau dùng lại được cùng khóa vì lỗi không được ghi.
   6. Chỉ hai luồng có hàng đợi gửi lại: gửi phản ánh trên Mini App và nộp Minh chứng trên mobile.
+  7. Lệnh gửi phản ánh có vị trí nhập tay đọc khóa thêm một lần trước khi mở giao dịch, chỉ đọc, để khỏi gọi VietMap lại (AD-21 quy tắc 5). Khóa đã có và cùng mã băm thì trả đối tượng đã tạo; khác mã băm thì trả 409 như quy tắc 3. Gọi VietMap thất bại thì đọc lại khóa một lần trước khi trả lỗi, vì một lệnh cùng khóa chạy song song có thể đã thành công. Các lần đọc này chỉ để tiết kiệm; kết luận cuối vẫn là lệnh chèn ở quy tắc 2.
 
 ### AD-20 — Mốc theo dõi: lưu một chỗ, phần còn lại suy ra
 
@@ -347,7 +350,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   5. Yêu cầu bổ sung không có cột trạng thái. Nó "đang mở" khi chưa có câu trả lời và Nhóm của Phản ánh đang ở `RECEIVED` hoặc `IN_PROGRESS`.
   6. Mốc đã báo Công ty môi trường không có cột trên `task`. Mốc là dòng mới nhất của `env_company_notice` của Nhiệm vụ. Không sửa, không xóa. Không vào dashboard và số liệu (FR-37, FR-38). Lệnh ghi mốc gọi `assertTaskState` trước khi ghi (AD-25 quy tắc 3).
 
-### AD-21 — Bản đồ: MapLibre với dữ liệu tự host; đổi địa chỉ qua VietMap ở backend `[ADOPTED: chốt 29/12/2026, thay quyết định 26]`
+### AD-21 — Bản đồ: MapLibre với dữ liệu tự host; đổi địa chỉ và vị trí nhập tay qua VietMap ở backend `[ADOPTED: chốt 29/12/2026, thay quyết định 26]`
 
 - **Binds:** FR-7, FR-36, FR-42; NFR-8
 - **Prevents:** ba client dùng ba nguồn bản đồ; khóa bản đồ lộ ở client; client gửi dữ liệu ra dịch vụ ngoài mà backend không biết.
@@ -355,9 +358,10 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
   1. Cả ba client vẽ bản đồ bằng MapLibre: web và Mini App dùng `maplibre-gl` cùng `pmtiles`; app mobile dùng gói `maplibre_gl`.
   2. Dữ liệu bản đồ là một file PMTiles cắt theo khung của phường từ bản dựng Protomaps (dữ liệu OpenStreetMap, ODbL). File PMTiles, style, font và sprite đều do reverse proxy của dự án phục vụ ở `/map/`. Trên `demo` và `pilot`, client không tải tài nguyên bản đồ nào từ bên thứ ba. Môi trường `local` được trỏ tới một style công khai.
   3. Client nhận địa chỉ style qua trường `mapStyleUrl` của `/config`, chung cho cả ba client. Không có khóa bản đồ nào ở client hay trong APK. Bản đồ bị giới hạn trong khung của phường. Dòng ghi công OpenStreetMap và Protomaps luôn hiện.
-  4. Việc đổi tọa độ thành địa chỉ chỉ do `integrations/map` của backend gọi, qua VietMap Reverse v4; kết quả được lưu vào Phản ánh lúc gửi. Dịch vụ lỗi, quá thời hạn hoặc hết hạn mức thì địa chỉ để trống và việc gửi vẫn thành công. Khóa VietMap chỉ nằm ở backend. `[ASSUMPTION: VietMap cho phép lưu địa chỉ này và hiện nó cạnh bản đồ không phải của VietMap; chờ M4]`
-  5. VietMap nhận khóa và tọa độ trong query của URL. Backend không ghi URL đó vào log và không để nó lọt vào thông báo lỗi (AD-22 quy tắc 4).
-  6. Client không gọi thẳng API đổi địa chỉ nào. Chỉ có tọa độ rời hệ thống, và chỉ qua backend.
+  4. Chỉ `integrations/map` của backend gọi VietMap, và luôn gọi trước khi mở giao dịch. Tọa độ đổi thành địa chỉ qua VietMap Reverse v4; kết quả được lưu vào Phản ánh lúc gửi. Dịch vụ lỗi, quá thời hạn hoặc hết hạn mức thì địa chỉ để trống và việc gửi vẫn thành công. Khóa VietMap chỉ nằm ở backend. `[ASSUMPTION: VietMap cho phép lưu địa chỉ này và hiện nó cạnh bản đồ không phải của VietMap; chờ M4]`
+  5. Vị trí nhập tay (nguồn `TEXT`, chốt 24/12/2026) đổi thành tọa độ ngay trong lệnh gửi: Geocode v4 trả `ref_id`, rồi Place v4 trả tọa độ và địa chỉ (trường `display`), nên nguồn này không gọi Reverse. Đổi được thì backend kiểm ranh giới và gán `areaCode` như mọi vị trí (AD-17). Không đổi được, dịch vụ lỗi, quá thời hạn hoặc hết hạn mức thì trả 400 với mã `LOCATION_UNRESOLVED` và không tạo gì; khác với quy tắc 4, vì ở đây thiếu tọa độ chứ không chỉ thiếu địa chỉ. Trước khi gọi VietMap, backend đọc `Idempotency-Key` theo AD-19 quy tắc 7, rồi kiểm mọi điều kiện không cần tọa độ (đăng ký, đồng ý, các trường, độ dài chữ đã nhập), để lệnh sẽ bị từ chối không gửi chữ của Người dân ra ngoài và không tốn hạn mức. Mã băm của request tính trên chữ đã nhập, không tính trên tọa độ đổi được. `[ASSUMPTION: lấy kết quả đầu tiên của Geocode; tìm kiếm giới hạn quanh phường bằng tham số của VietMap]`
+  6. VietMap nhận khóa, tọa độ và vị trí nhập tay trong query của URL. Backend không ghi URL đó vào log và không để nó lọt vào thông báo lỗi (AD-22 quy tắc 4).
+  7. Client không gọi thẳng API đổi địa chỉ hay đổi vị trí nào. Chỉ có tọa độ và vị trí nhập tay rời hệ thống, và chỉ qua backend.
 
 ### AD-22 — Biên mạng và luồng ra ngoài
 
@@ -366,8 +370,8 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Rule:**
   1. Chỉ reverse proxy mở cổng ra ngoài, và chỉ HTTPS: `/` là web, `/api` là backend, `/map` là file bản đồ tĩnh (chỉ đọc, công khai). AI Module, PostgreSQL và kho ảnh chỉ nghe trên mạng nội bộ của Compose. Backend chỉ tin header chuyển tiếp đến từ reverse proxy trong mạng đó. Cookie phiên luôn có `Secure`. Giới hạn tần suất tính theo tài khoản; request chưa đăng nhập thì tính theo IP được chuyển tiếp.
   2. CORS chỉ cho origin của Mini App và không bật credentials. Quyền chỉ đến từ Bearer token, vì nhiều Mini App của Zalo có thể dùng chung một origin. Origin quan sát được ngày 22/11/2026 là `https://h5.zdn.vn` (điểm kiểm S5, mới chỉ trên iOS). CORS cho đúng các header mà client gửi: `Authorization`, `Content-Type`, `X-Client`, `X-App-Version`, `Idempotency-Key`. Danh sách header nằm trong cấu hình triển khai cùng danh sách origin (AD-16 quy tắc 4); `local` qua ngrok thêm `ngrok-skip-browser-warning` (điểm kiểm S3). `/map` cho phép origin của Mini App đọc, nhận header `Range`, không bật credentials.
-  3. Backend chỉ gọi ra ba nơi: Zalo Graph (token), FCM (payload theo AD-10), VietMap Reverse (tọa độ). Ba client tải bản đồ từ máy chủ của dự án (AD-21).
-  4. Log không ghi mô tả, số điện thoại, tọa độ, token, hay query của `/files`.
+  3. Backend chỉ gọi ra ba nơi: Zalo Graph (token), FCM (payload theo AD-10), VietMap (tọa độ, hoặc vị trí Người dân nhập tay). Ba client tải bản đồ từ máy chủ của dự án (AD-21).
+  4. Log không ghi mô tả, số điện thoại, tọa độ, vị trí nhập tay, token, hay query của `/files`.
 
 ### AD-23 — Giấy phép của model và thư viện AI
 
@@ -393,7 +397,7 @@ Lệnh của tác nhân khác, không vai trò nào ở bảng trên gọi đư�
 - **Binds:** mọi lệnh ghi; FR-20, FR-21, FR-29, FR-30, FR-35, FR-45, FR-64; AD-7, AD-9, AD-10
 - **Prevents:** phần ghi của module và phần ghi của lõi commit ở hai giao dịch (Nhiệm vụ sang Submitted mà không có ảnh Minh chứng, hoặc ngược lại); mỗi epic chọn một kiểu mở giao dịch.
 - **Rule:**
-  1. Use case (trong module hoặc trong tác vụ nền) mở đúng một giao dịch. Không hàm nào bên dưới tự mở giao dịch mới. Ngoại lệ có tên: hai bộ lọc ở AD-27 quy tắc 5 mở giao dịch bằng `TransactionTemplate`.
+  1. Use case (trong module hoặc trong tác vụ nền) mở đúng một giao dịch. Không hàm nào bên dưới tự mở giao dịch mới. Ngoại lệ có tên: hai bộ lọc ở AD-27 quy tắc 5 mở giao dịch bằng `TransactionTemplate`; lệnh gửi phản ánh có vị trí nhập tay đọc khóa, đăng ký và đồng ý trước khi mở giao dịch, chỉ đọc (AD-19 quy tắc 7, AD-21 quy tắc 5), và kiểm lại trong giao dịch.
   2. Mọi hàm ghi của `core` đòi phải đang có giao dịch (kiểu lan truyền `MANDATORY`) và báo lỗi nếu không có.
   3. Trong giao dịch, lệnh lifecycle chạy trước (khóa và kiểm), phần ghi vào bảng riêng của module chạy sau. Use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhóm (ghi Xác minh hiện trường, gửi và trả lời Yêu cầu bổ sung, đánh giá) gọi `assertGroupState` của lifecycle trước. `assertGroupState` là một lệnh theo đúng dạng ở AD-7 quy tắc 3 và nhận `(actor, id Nhóm hoặc id Phản ánh, các trạng thái cho phép)`. Sau khi khóa, nó kiểm trạng thái và kiểm người thao tác: `WARD_OFFICER` phải là `ownerOfficer` của Nhóm; `RESIDENT` phải là Người gửi của Phản ánh đó; vai trò khác bị từ chối. Use case chỉ ghi bảng của module nhưng phụ thuộc trạng thái Nhiệm vụ (ghi Mốc đã báo Công ty môi trường, FR-64) gọi `assertTaskState` trước. `assertTaskState` cùng dạng đó và nhận `(actor, id Nhiệm vụ, các trạng thái cho phép)`; trạng thái ở đây là trạng thái Nhiệm vụ. Sau khi khóa, nó kiểm trạng thái và kiểm người thao tác: `TASK_ASSIGNEE` phải là Người nhận của Nhiệm vụ; vai trò khác bị từ chối. Mã lỗi của cả hai lệnh theo AD-4 quy tắc 3. Mỗi use case gọi một trong hai lệnh có một test từ chối với người không phải chủ.
   4. Lời gọi ra dịch vụ ngoài (Zalo, AI, FCM, bản đồ) không nằm trong giao dịch có khóa Nhóm.
@@ -533,7 +537,7 @@ Kiểm trên Maven Central, npm, PyPI và tài liệu chính thức ngày 11/11/
 | Caddy | 2.11 (2.11.9) | Reverse proxy, HTTPS tự động |
 | Docker Compose | 5 (5.7.0) | Triển khai |
 | Zalo Graph API | v2.0 | Xác thực danh tính, đổi token |
-| VietMap Reverse API | v4 | Đổi tọa độ thành địa chỉ, gọi từ backend |
+| VietMap Reverse, Geocode, Place API | v4 | Đổi tọa độ thành địa chỉ, đổi vị trí nhập tay thành tọa độ; gọi từ backend |
 | FCM | HTTP v1 | Đẩy tới Android |
 
 ## Structural Seed
@@ -565,7 +569,7 @@ flowchart TB
   AIS -->|tải ảnh qua URL có chữ ký| API
   API -->|token| ZG[Zalo Graph]
   API -->|payload tối thiểu| FCM[FCM]
-  API -->|tọa độ| MAP[VietMap: Reverse]
+  API -->|tọa độ, vị trí nhập tay| MAP[VietMap: Reverse, Geocode, Place]
   PG --> BK
   VOL --> BK
 ```
@@ -763,7 +767,7 @@ Cột cuối liệt kê mọi AD có nhắc tới FR của dòng đó trong ph�
 | M1 | Đã chốt ngày 11/11/2026: backend dùng Java Spring Boot. Còn hai lựa chọn bên trong: công cụ build, và tầng truy cập dữ liệu | `[ASSUMPTION]` Maven và Spring Data JPA. Đổi sang Gradle chỉ đổi Stack. Đổi JPA sang jOOQ thì phải viết lại AD-27 quy tắc 1 đến 3 và bỏ R8 |
 | M2 | Ai sở hữu `core/` (trước hết là `core/lifecycle`), ai giữ khung của `jobs/`, và ai giữ phần vỏ của từng client. Cả 12 nhóm nghiệp vụ phụ thuộc `core/`, nên nó phải có khung trước các sprint tính năng | `[ASSUMPTION]` Trưởng nhóm sinh viên sở hữu `core/lifecycle`, vì đang giữ các nhóm nghiệp vụ 4, 5, 8. Phần còn lại chưa phân |
 | M3 | Máy chủ đặt ở đâu, cấu hình nào, tên miền nào; có đặt tại Việt Nam không; ai có quyền vào máy chủ; ai xem `health` và sao lưu mỗi ngày; hai người nào giữ khóa sao lưu | Đã chốt một phần ngày 27/11/2026: `demo` chạy trên một VPS tại Việt Nam, suy luận bằng CPU. Còn mở: nhà cung cấp, cấu hình, tên miền, người xem `health` và sao lưu, hai người giữ khóa sao lưu. Máy chủ của `pilot` theo PRD §14 câu 12 |
-| M4 | Bản đồ dùng MapLibre với dữ liệu tự host; đổi địa chỉ dùng VietMap (chốt 29/12/2026, thay quyết định ngày 13/11 và 27/11). Còn mở: (a) VietMap có cho lưu địa chỉ vào Phản ánh và hiện nó cạnh bản đồ khác không, các trang công khai đã đọc không nói; (b) 60.000 transaction miễn phí là một lần hay mỗi tháng, có hết hạn không; (c) ai đứng tên tài khoản VietMap | Chưa chốt ba điểm (a), (b), (c). Nếu VietMap không cho lưu, AD-21 quy tắc 4 đổi thành chỉ lưu tọa độ và hiện Khu vực lấy từ file ranh giới |
+| M4 | Bản đồ dùng MapLibre với dữ liệu tự host; đổi địa chỉ và vị trí nhập tay dùng VietMap (chốt 29/12/2026, thay quyết định ngày 13/11 và 27/11). Còn mở: (a) VietMap có cho lưu địa chỉ, và tọa độ đổi từ vị trí nhập tay, vào Phản ánh và hiện nó cạnh bản đồ khác không, các trang công khai đã đọc không nói; (b) 60.000 transaction miễn phí là một lần hay mỗi tháng, có hết hạn không; (c) ai đứng tên tài khoản VietMap | Chưa chốt ba điểm (a), (b), (c). Cần trước Story 2.4, là story đầu tiên gọi VietMap. Nếu VietMap không cho lưu địa chỉ, AD-21 quy tắc 4 đổi thành chỉ lưu tọa độ và hiện Khu vực lấy từ file ranh giới. Nếu không cho lưu cả tọa độ đổi được, nguồn `TEXT` không dùng được và phải chốt lại quyết định 64 |
 | M5 | Mã nguồn WRMS công bố hay giữ kín. Từ 13/11/2026 đơn đăng ký chốt YOLOv8n (AGPL-3.0), nên câu này thành: công bố theo AGPL-3.0, hay mua giấy phép Enterprise của Ultralytics | Nhóm chốt ngày 27/11/2026: mã trên nhánh `main` công bố theo AGPL-3.0, không mua giấy phép Enterprise (AD-23 quy tắc 2). Không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026); `MODELS.md` ghi quyết định trước khi huấn luyện (Story 3.2) |
 | M6 | Tài khoản Firebase, Google Cloud và Zalo App đứng tên ai (tài khoản VietMap: xem M4) | Đã chốt cho `demo` ngày 27/11/2026: cả ba đứng tên Quân, bốn thành viên còn lại có quyền quản trị, cả nhóm cùng chịu trách nhiệm (AD-26 quy tắc 6). Chủ tài khoản của `pilot` chốt khi phường duyệt; liên quan câu 12 trong file chốt |
 | M7 | Người dân không có thông báo đẩy ở v1, chỉ có danh sách trong Mini App. PRD §4 và FR-32 đã sửa cho khớp ngày 16/11/2026: Notification Service chỉ đẩy tới điện thoại Cán bộ phòng ban, Người gửi nhận thông báo trong danh sách của Mini App (quyết định 9). Đẩy tới Người dân qua Zalo OA là hướng mở rộng sau | Theo quyết định 9. SM-4 có thể thấp vì lý do này |
@@ -821,4 +825,4 @@ Spike Zalo (Epic 0): story 0.1 và 0.2 chạy ngày 22/11/2026 trên một máy 
 | R8 | JPA tự ghi mọi entity bị sửa trong giao dịch. Một module cầm được entity của lifecycle thì sửa được bảng đó mà không cần gọi repository | Entity không rời gói của nơi ghi (Conventions, dòng "Ghi dữ liệu"); test kiến trúc kiểm điều này |
 | R9 | Backend Java, web và Mini App TypeScript, app mobile Dart, AI Python: bốn ngôn ngữ cho năm người. Người làm fullstack một epic có phần mobile phải viết ba ngôn ngữ, và app mobile không dùng chung mã với web | Kiểu của web và Mini App, và client Dart của app mobile, đều sinh từ `openapi.json` (AD-1); CI báo khi file này lệch code |
 | R10 | YOLOv8n theo AGPL-3.0 (AD-23). Giữ kín mã mà không mua giấy phép là vi phạm giấy phép; mục tiêu "phường dùng thật" ở PRD §1 làm việc này thành vấn đề thật, không chỉ là chuyện của đồ án | M5 đã chốt ngày 27/11/2026: công bố cả repo theo AGPL-3.0 (AD-23 quy tắc 2); không cần văn bản xác nhận riêng (người dùng chốt 27/11/2026). Cô lập `ultralytics` trong `services/ai/pipelines` để đổi model chỉ sửa một chỗ |
-| R11 | VietMap giới hạn đổi địa chỉ 1.500 transaction mỗi ngày và tính 50đ mỗi transaction khi hết phần miễn phí; hết hạn mức thì API trả 423 | Mỗi Phản ánh gọi một lần. Lỗi hay hết hạn mức thì để trống địa chỉ (AD-21 quy tắc 4). Backend ghi log cảnh báo khi gặp 401 hoặc 423, không kèm URL. Người giữ tài khoản theo dõi hạn mức trên Console của VietMap |
+| R11 | VietMap giới hạn số lượt gọi mỗi ngày cho từng API (tài khoản thử: 500 lượt, theo trang giới hạn sử dụng; trang chủ ghi 1.500) và tính 50đ mỗi transaction khi hết phần miễn phí; hết hạn mức thì API trả 423 | Mỗi Phản ánh gọi một lần, hoặc hai lần khi vị trí nhập tay. Với tọa độ, lỗi hay hết hạn mức thì để trống địa chỉ (AD-21 quy tắc 4). Với vị trí nhập tay thì lệnh gửi bị từ chối và Người dân được gợi ý thả ghim (AD-21 quy tắc 5). Backend ghi log cảnh báo khi gặp 401 hoặc 423, không kèm URL. Người giữ tài khoản theo dõi hạn mức trên Console của VietMap |

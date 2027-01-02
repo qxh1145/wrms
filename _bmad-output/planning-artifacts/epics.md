@@ -42,13 +42,13 @@ FR-5: Admin quản lý Đơn vị xử lý. Admin (web) thêm, sửa, ẩn Đơn
 
 #### 5.2 Gửi phản ánh (nhóm nghiệp vụ 2)
 
-FR-6: Gửi phản ánh. Người dân (Mini App) gửi một phản ánh gồm một Loại phản ánh, mô tả, một hoặc nhiều ảnh chụp trực tiếp hoặc chọn từ thư viện, và vị trí. Không gửi được khi thiếu Loại phản ánh, thiếu ảnh hoặc thiếu vị trí; ảnh bắt buộc với mọi Loại phản ánh, kể cả Tiếng ồn, Không khí và mùi hôi; tối đa 5 ảnh mỗi phản ánh. Sau khi gửi, phản ánh ở Submitted và có trong danh sách phản ánh của Người gửi; phản ánh được lưu và xác nhận kể cả khi AI Module không phản hồi (FR-12, NFR-1). Gửi thất bại vì mất mạng thì giữ làm bản nháp trên điện thoại để gửi lại (NFR-10). Khi chọn Loại phản ánh thuộc Lĩnh vực thí điểm, màn hình gửi hiện lưu ý an toàn cố định (thấy kim tiêm, hóa chất, pin, ắc quy thì không chạm vào, chụp từ xa, không tự thu dọn); lưu ý không chặn việc gửi.
+FR-6: Gửi phản ánh. Người dân (Mini App) gửi một phản ánh gồm một Loại phản ánh, mô tả, một hoặc nhiều ảnh chụp trực tiếp hoặc chọn từ thư viện, và vị trí. Không gửi được khi thiếu Loại phản ánh, thiếu ảnh hoặc thiếu vị trí; ảnh bắt buộc với mọi Loại phản ánh, kể cả Tiếng ồn, Không khí và mùi hôi; tối đa 5 ảnh mỗi phản ánh. Sau khi gửi, phản ánh ở Submitted và có trong danh sách phản ánh của Người gửi; phản ánh được lưu và xác nhận kể cả khi AI Module không phản hồi (FR-12, NFR-1). Mô tả không bắt buộc, tối đa 300 từ. Gửi thất bại vì mất mạng thì giữ làm bản nháp trên điện thoại để gửi lại, tối đa 24 giờ (NFR-10); không đồng ý xử lý dữ liệu (FR-8) thì phản ánh không được gửi và cũng được giữ như vậy. Khi chọn Loại phản ánh thuộc Lĩnh vực thí điểm, màn hình gửi hiện lưu ý an toàn cố định (thấy kim tiêm, hóa chất, pin, ắc quy thì không chạm vào, chụp từ xa, không tự thu dọn); lưu ý không chặn việc gửi.
   Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: tối đa 5 ảnh (nhóm tự chốt); ảnh bắt buộc mọi loại đã chốt 11/11, hỏi lại phường.
 
-FR-7: Xác định vị trí. Người dân (Mini App) xác định vị trí bằng GPS (`getLocation`), EXIF của ảnh khi có tọa độ, hoặc ghim trên bản đồ. Thứ tự mặc định: GPS; nếu từ chối quyền hoặc không có GPS thì dùng EXIF của ảnh đầu tiên có tọa độ; nếu không ảnh nào có thì yêu cầu ghim. Người dân luôn thấy ghim và kéo được trước khi gửi; hệ thống lưu nguồn vị trí (GPS, EXIF hoặc ghim), hiển thị địa chỉ từ tọa độ qua Map Service (Map Service lỗi vẫn gửi được với tọa độ), và gán Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) từ tọa độ lúc gửi. Vị trí ngoài ranh giới phường Hòa Xuân thì không gửi được, kèm thông báo giải thích; ranh giới là hợp của ba Khu vực, lưu trong một file GeoJSON thuộc cấu hình do nhóm dựng từ dữ liệu mở. Nếu spike cho thấy ảnh từ `chooseImage` không còn EXIF thì nhánh EXIF không có dữ liệu, chỉ dùng GPS hoặc ghim.
+FR-7: Xác định vị trí. Người dân (Mini App) xác định vị trí bằng GPS (`getLocation`), EXIF của ảnh khi có tọa độ, ghim trên bản đồ, hoặc nhập vị trí bằng chữ. Thứ tự mặc định: GPS; nếu từ chối quyền hoặc không có GPS thì dùng EXIF của ảnh đầu tiên có tọa độ; nếu không ảnh nào có thì yêu cầu ghim trên bản đồ hoặc nhập vị trí. Vị trí nhập bằng chữ được backend đổi ra tọa độ khi nhận lệnh gửi; không đổi được thì không gửi được. Khi vị trí là tọa độ, Người dân luôn thấy ghim và kéo được trước khi gửi; hệ thống lưu nguồn vị trí (GPS, EXIF, ghim hoặc nhập tay), hiển thị địa chỉ từ tọa độ qua Map Service (Map Service lỗi vẫn gửi được với tọa độ), và gán Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) từ tọa độ lúc gửi. Vị trí ngoài ranh giới phường Hòa Xuân thì không gửi được, kèm thông báo giải thích; ranh giới là hợp của ba Khu vực, lưu trong một file GeoJSON thuộc cấu hình do nhóm dựng từ dữ liệu mở. Nếu spike cho thấy ảnh từ `chooseImage` không còn EXIF thì nhánh EXIF không có dữ liệu, chỉ dùng GPS, ghim hoặc nhập vị trí.
   Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: thứ tự GPS, EXIF, ghim (nhóm); Mini App đọc được EXIF (nhóm, spike câu 36); chặn vị trí ngoài ranh giới (phường); câu mở 35 (VietMap), 36.
 
-FR-8: Đồng ý xử lý dữ liệu cá nhân khi gửi. Người dân (Mini App) phải đồng ý cho UBND phường xử lý ảnh, vị trí và thông tin liên hệ trước khi gửi phản ánh đầu tiên. Nội dung đồng ý nêu: mục đích; ai được xem (Admin và Cán bộ phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc); thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41); thời hạn lưu phản ánh khác (giá trị tạm 24 tháng); WRMS không gửi ảnh, mô tả, thông tin liên hệ ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ; khi phường chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại Người gửi. Hệ thống lưu thời điểm và phiên bản nội dung đã đồng ý. Khi nội dung đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo.
+FR-8: Đồng ý xử lý dữ liệu cá nhân khi gửi. Người dân (Mini App) phải đồng ý cho UBND phường xử lý ảnh, vị trí và thông tin liên hệ trước khi gửi phản ánh đầu tiên. Nội dung đồng ý nêu: mục đích; ai được xem (Admin và Cán bộ phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc); thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41); thời hạn lưu phản ánh khác (giá trị tạm 24 tháng); WRMS không gửi ảnh, mô tả, thông tin liên hệ ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ và vị trí Người gửi tự nhập, gửi tới dịch vụ VietMap để đổi thành địa chỉ hoặc tọa độ; khi phường chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại Người gửi. Hệ thống lưu thời điểm và phiên bản nội dung đã đồng ý. Khi nội dung đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo.
   Nhãn: không; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: 24 tháng là giá trị tạm (phường; câu mở 10, 11); không chia sẻ thông tin liên hệ khi chuyển việc ra ngoài (phường); đổi phiên bản thì đồng ý lại (nhóm); câu mở 22.
 
 #### 5.3 Phân tích tự động (nhóm nghiệp vụ 3)
@@ -203,7 +203,7 @@ FR-40: Báo quá hạn. System Timer đánh dấu Nhiệm vụ quá hạn và b�
 FR-63: Nhắc Nhiệm vụ chưa đọc. System Timer nhắc Người nhận khi một Nhiệm vụ ở Assigned chưa có Mốc đã đọc sau Hạn đọc kể từ lúc giao; Hạn đọc mặc định 4 giờ, tính theo đồng hồ (không theo lịch ngày làm việc), đặt trong cấu hình. Mỗi Nhiệm vụ chỉ nhận một lần nhắc chưa đọc; nhắc gửi qua thông báo đẩy và có trong danh sách thông báo (FR-33, FR-44). Sau lần nhắc, Nhiệm vụ mang nhãn "quá hạn đọc" trong danh sách của Cán bộ phường và Lãnh đạo; nhãn mất khi có Mốc đã đọc hoặc Nhiệm vụ rời Assigned; Cán bộ phụ trách không nhận thông báo riêng. Chỉ Nhiệm vụ ở Assigned của Đơn vị trong hệ thống được nhắc; Nhiệm vụ phối hợp ngoài hệ thống không được nhắc; Nhiệm vụ trở lại Assigned từ On Hold thì Hạn đọc tính lại từ lúc trở lại, đã nhắc trước khi tạm dừng thì không nhắc lần hai.
   Nhãn: CXM-2; Tầng cắt giảm: Lõi; Giả định/chờ xác nhận: Hạn đọc 4 giờ theo đồng hồ; quá hạn đọc chỉ hiện nhãn (phường; câu mở 33).
 
-FR-41: Ẩn và xóa dữ liệu hết hạn. Phản ánh Rejected và ảnh bị Admin loại (FR-15) bị ẩn ngay khỏi mọi màn hình (Hàng chờ, bản đồ, thống kê, app của Người dân); sau 90 ngày, System Timer xóa ảnh, mô tả và tọa độ chính xác của chúng. Trong 90 ngày đó Admin mở lại được dữ liệu đang ẩn khi cần trả lời khiếu nại, mỗi lần mở ghi lịch sử (FR-35). Sau khi xóa, Phản ánh Rejected vẫn giữ Loại phản ánh, lý do từ chối, thời điểm và Khu vực; Người gửi vẫn xem được lý do. Ảnh bị gắn cờ mà Admin chưa quyết định thì không bị ẩn hay xóa; dữ liệu đã xóa không khôi phục được và không xuất hiện trong bản sao lưu tạo sau thời điểm xóa. Phản ánh Rejected và ảnh bị loại không được dùng làm dữ liệu huấn luyện hay đánh giá, kể cả trong 90 ngày ẩn.
+FR-41: Ẩn và xóa dữ liệu hết hạn. Phản ánh Rejected và ảnh bị Admin loại (FR-15) bị ẩn ngay khỏi mọi màn hình (Hàng chờ, bản đồ, thống kê, app của Người dân); sau 90 ngày, System Timer xóa ảnh, mô tả, tọa độ chính xác và vị trí nhập tay của chúng. Trong 90 ngày đó Admin mở lại được dữ liệu đang ẩn khi cần trả lời khiếu nại, mỗi lần mở ghi lịch sử (FR-35). Sau khi xóa, Phản ánh Rejected vẫn giữ Loại phản ánh, lý do từ chối, thời điểm và Khu vực; Người gửi vẫn xem được lý do. Ảnh bị gắn cờ mà Admin chưa quyết định thì không bị ẩn hay xóa; dữ liệu đã xóa không khôi phục được và không xuất hiện trong bản sao lưu tạo sau thời điểm xóa. Phản ánh Rejected và ảnh bị loại không được dùng làm dữ liệu huấn luyện hay đánh giá, kể cả trong 90 ngày ẩn.
   Nhãn: không; Tầng cắt giảm: Lõi (phần xóa ảnh bị loại bị bỏ nếu cắt bước 2); Giả định/chờ xác nhận: chỉ Admin mở lại dữ liệu đang ẩn (phường); ảnh gắn cờ chưa quyết định không bị ẩn hay xóa (nhóm); cách xử lý bản sao lưu cũ (kiến trúc); căn cứ 90 ngày theo Luật Khiếu nại 2011 chờ GVHD hoặc phường (câu mở 22).
 
 #### 5.12 Phân luồng, ngoài thẩm quyền và chất thải nguy hại (nhóm nghiệp vụ 12)
@@ -247,9 +247,9 @@ FR-55: Kết thúc xử lý nguy hại. Cán bộ phường (web, dùng được
 - NFR-5 Bảo mật. Mọi kết nối dùng HTTPS; mật khẩu lưu dạng băm; ảnh chỉ tải được qua đường dẫn có kiểm tra quyền, không có đường dẫn công khai. Phiên web hết sau 8 giờ không hoạt động; tài khoản bị khóa đăng nhập 15 phút sau 5 lần nhập sai liên tiếp.
 - NFR-6 Thông báo dự phòng. Thông báo đẩy không đến được thì vẫn có trong danh sách thông báo trong app (FR-44) hoặc trên web (FR-34).
 - NFR-7 Ngôn ngữ và nền tảng. Giao diện tiếng Việt; ba giao diện: Zalo Mini App (Người dân), app mobile cho cán bộ (Cán bộ phòng ban), web (Cán bộ phường, Lãnh đạo, Admin). Mini App và app mobile theo cỡ chữ hệ thống; web chạy trên Chrome và Edge bản mới, màn hình rộng từ 1366 px. App mobile làm Android trước, cài bằng APK; iOS chỉ làm nếu còn thời gian. Các màn hình Cán bộ phường chụp ảnh tại hiện trường (FR-20, FR-30, FR-52, FR-55) dùng được trên trình duyệt điện thoại qua `<input type="file" accept="image/*" capture>`; Cán bộ phường không đăng nhập app mobile; trên web "chụp trực tiếp" là ảnh lấy qua `capture`, thời điểm là lúc tải lên, vị trí từ Geolocation của trình duyệt.
-- NFR-8 AI chạy nội bộ. Không gửi ảnh, vị trí hay mô tả ra AI API bên ngoài. Map Service và Notification Service chỉ nhận tọa độ và nội dung thông báo cần cho chức năng của chúng.
+- NFR-8 AI chạy nội bộ. Không gửi ảnh, vị trí hay mô tả ra AI API bên ngoài. Map Service chỉ nhận tọa độ và vị trí Người dân tự nhập; Notification Service chỉ nhận nội dung thông báo cần cho chức năng của nó.
 - NFR-9 Ghi log. Lỗi và thời gian xử lý của AI Module được ghi lại, đủ để tính NFR-2 và hỗ trợ đánh giá ở §6.
-- NFR-10 Mạng yếu. App nén mỗi ảnh về tối đa 2 MB trước khi tải. Gửi phản ánh hoặc nộp Minh chứng thất bại thì giữ bản nháp trên điện thoại và cho thử lại.
+- NFR-10 Mạng yếu. App nén mỗi ảnh về tối đa 2 MB trước khi tải. Gửi phản ánh hoặc nộp Minh chứng thất bại thì giữ bản nháp trên điện thoại và cho thử lại; bản nháp phản ánh giữ tối đa 24 giờ.
 - NFR-11 Sao lưu. Dữ liệu sao lưu hằng ngày, giữ 14 ngày; nhóm chạy thử khôi phục một lần trước thí điểm.
 
 ### Additional Requirements
@@ -298,7 +298,7 @@ Các yêu cầu dưới đây lấy từ tài liệu kiến trúc và file chố
 **Tích hợp ngoài và điểm cần kiểm**
 
 - Zalo: đăng nhập (S0, S4), tải ảnh từ `chooseImage` (S1), `getPhoneNumber` và `getLocation` trên bản Development (S2), gọi backend từ điện thoại (S3), origin của webview cho CORS (S5), MapLibre trong webview và giới hạn 10 MB (S6), `zmp-cli` trong workspace pnpm (S7), bản nháp sống qua khởi động lại (S8), EXIF còn trong ảnh (S10). Mỗi điểm có phương án dự phòng ghi trong kiến trúc, trừ S0.
-- Bản đồ (AD-21): `maplibre-gl` ở web và Mini App, `maplibre_gl` ở mobile, cùng đọc file bản đồ của phường ở `/map/` trên máy chủ của dự án; không có khóa ở client. VietMap Reverse v4 gọi từ `integrations/map` của backend, dùng một khóa. Cần tài khoản VietMap (M4).
+- Bản đồ (AD-21): `maplibre-gl` ở web và Mini App, `maplibre_gl` ở mobile, cùng đọc file bản đồ của phường ở `/map/` trên máy chủ của dự án; không có khóa ở client. VietMap Reverse v4 (tọa độ ra địa chỉ), Geocode v4 và Place v4 (vị trí nhập tay ra tọa độ) gọi từ `integrations/map` của backend, dùng một khóa. Cần tài khoản VietMap (M4).
 - Firebase Cloud Messaging: chỉ đẩy tới app mobile của Cán bộ phòng ban. Cần tài khoản Firebase (M6).
 - Model AI (AD-23): CLIP `openai/clip-vit-base-patch32` cho Sàng lọc và Nhãn ảnh; YOLOv8n cho nhận diện loại rác. YOLOv8n theo AGPL-3.0; nhóm chốt công bố mã trên `main` theo AGPL-3.0 (M5); không cần văn bản xác nhận riêng. `ultralytics` cô lập trong `services/ai/pipelines`.
 
@@ -1572,7 +1572,8 @@ tôi muốn tự đổi mật khẩu và sửa hồ sơ cá nhân của mình,
 **And** mọi route ghi khác vẫn trả 403 cho tài khoản này
 
 **Yêu cầu:** FR-2; NFR-4, NFR-5; AD-3 (Lãnh đạo dùng được `/me`), AD-5. Client: web và app mobile. Cần: Story 1.3 (`POST /me/password`, `GET /me`), Story 1.6 (màn hình trên app mobile). Story này là chủ của `PATCH /me`; Story 1.10 chỉ thêm màn hình Mini App.
-**Cần chốt:** PRD không nêu "hồ sơ cá nhân" của cán bộ gồm trường nào. Story đang hiểu: cán bộ chỉ sửa được họ tên; vai trò, tên đăng nhập, Đơn vị xử lý do Admin quản lý.
+**Đã chốt (cập nhật 24/12/2026):** hồ sơ cá nhân của cán bộ gồm họ tên, năm sinh (YoB), số điện thoại, mật khẩu, email, ảnh đại diện (avatar), chức vụ, phòng ban.
+**Còn cần chốt:** trường nào cán bộ tự sửa được, trường nào do Admin quản lý. Spec của story trên nhánh `feat/1-7-staff-profile-password` (PR 55, chưa gộp) ghi đã chốt ngày 25/12/2026: cán bộ tự sửa họ tên, năm sinh, số điện thoại, email, ảnh đại diện và đổi mật khẩu; Admin quản lý chức vụ và phòng ban. AC phía trên chưa sửa theo danh sách này (`PATCH /me` hiện chỉ nhận `fullName`).
 
 ### Story 1.8: Người dân vào Mini App bằng tài khoản Zalo
 
@@ -1669,7 +1670,8 @@ tôi muốn đăng ký tài khoản WRMS bằng một bước xác nhận và s�
 **And** số điện thoại không xuất hiện trong log
 
 **Yêu cầu:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Ghi các cột số điện thoại, `phoneVerified`, `registeredAt` do Story 1.8 tạo. Việc backend từ chối lệnh gửi phản ánh của tài khoản chưa đăng ký thuộc Story 2.4. Cần: Story 1.8; cấu hình triển khai quyết định phương án nào được bật (AD-6 quy tắc 4); S2 ngày 22/11/2026 đạt với tài khoản Developer, nên `demo` dùng `ZALO`.
-**Cần chốt:** PRD dòng 318 chỉ nói Người dân tự nhập số điện thoại, không xác minh; quy tắc dạng số Việt Nam là do story hiểu: 10 chữ số bắt đầu bằng 0, hoặc `+84` kèm 9 chữ số.
+**Đã chốt (cập nhật 24/12/2026):** khi Người dân đăng ký, Zalo Mini App tự lấy số điện thoại từ tài khoản Zalo của Người dân (phương án `ZALO`).
+**Còn cần chốt:** có giữ phương án `SELF_ENTRY` không. Nếu giữ: PRD dòng 318 chỉ nói Người dân tự nhập số điện thoại, không xác minh; quy tắc dạng số Việt Nam là do story hiểu: 10 chữ số bắt đầu bằng 0, hoặc `+84` kèm 9 chữ số.
 
 ### Story 1.10: Người dân xem và sửa hồ sơ của mình
 
@@ -1703,7 +1705,8 @@ tôi muốn xem và sửa hồ sơ của mình trong Mini App,
 **Then** chỉ đọc và sửa được tài khoản của phiên đang gọi; route không nhận tham số id
 
 **Yêu cầu:** FR-2 (Người dân sửa được hồ sơ của mình); AD-5, AD-6. Client: Mini App. Cần: Story 1.9, Story 1.7 (`PATCH /me`).
-**Cần chốt:** PRD không nêu hồ sơ của Người dân gồm trường nào, và không nêu Người dân đổi số điện thoại sau khi đăng ký thế nào. Story đang hiểu: hồ sơ gồm họ tên (tùy chọn) và số điện thoại; đổi số đi qua cùng luồng đăng ký.
+**Đã chốt (cập nhật 24/12/2026):** hồ sơ của Người dân gồm họ tên, năm sinh (YoB), số điện thoại, email, ảnh đại diện (avatar). Không có mật khẩu, vì Người dân vào Mini App bằng tài khoản Zalo (Story 1.8, 1.9). AC phía trên chưa sửa theo danh sách này (`PATCH /me` hiện chỉ nhận `fullName`).
+**Còn cần chốt:** PRD không nêu Người dân đổi số điện thoại sau khi đăng ký thế nào. Story đang hiểu: đổi số đi qua cùng luồng đăng ký.
 
 ### Story 1.11: Admin quản lý Lĩnh vực và Loại phản ánh
 
@@ -1915,7 +1918,7 @@ tôi muốn đọc và đồng ý cho UBND phường xử lý ảnh, vị trí v
 **Then** nội dung nêu mục đích xử lý ảnh, vị trí và thông tin liên hệ
 **And** nêu ai được xem: Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc
 **And** nêu thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (mặc định 90 ngày, đặt trong setting) và thời hạn lưu phản ánh khác (mặc định 24 tháng, đặt trong setting)
-**And** nêu WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ
+**And** nêu WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường, ngoại lệ duy nhất là tọa độ và vị trí Người gửi tự nhập, gửi tới dịch vụ VietMap để đổi thành địa chỉ hoặc tọa độ
 **And** nêu khi phường chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, cán bộ có thể chia sẻ ảnh, mô tả, vị trí, không kèm họ tên và số điện thoại của Người gửi
 
 **Given** một Người dân chưa đồng ý phiên bản hiện hành
@@ -1930,7 +1933,7 @@ tôi muốn đọc và đồng ý cho UBND phường xử lý ảnh, vị trí v
 
 **Given** bước đồng ý đang hiển thị
 **When** Người dân không đồng ý
-**Then** Mini App không gửi lệnh gửi phản ánh và quay lại màn hình trước, giữ nguyên nội dung đã nhập
+**Then** Mini App không gửi lệnh gửi phản ánh và quay lại màn hình trước, giữ nguyên nội dung đã nhập (Story 2.8 giữ nội dung này làm bản nháp trên điện thoại, tối đa 24 giờ)
 
 **Given** một Người dân đã đồng ý phiên bản 1, và phiên bản trong setting đổi sang 2
 **When** Người dân gửi phản ánh lần kế tiếp
@@ -1948,7 +1951,8 @@ tôi muốn đọc và đồng ý cho UBND phường xử lý ảnh, vị trí v
 **And** Mini App không hiện lại bước đồng ý
 
 **Yêu cầu:** FR-8; PRD §8.1; AD-1, AD-15, AD-16. Client: Mini App. Bảng mới: `consent` (`modules/submission`), duy nhất theo tài khoản và phiên bản. Thêm khóa setting: nội dung đồng ý, phiên bản, số tháng giữ phản ánh khác (mặc định 24); số ngày giữ dữ liệu ẩn (mặc định 90) dùng chung với Epic 11. Mã lỗi mới: `CONSENT_VERSION_OUTDATED`. Việc backend từ chối lệnh gửi khi chưa đồng ý nằm ở Story 2.4; nút gửi và lệnh gửi do Story 2.4 dựng, story này cấp bước đồng ý và hàm kiểm để Story 2.4 và 2.8 gọi. Cần: Story 1.8; Story sửa setting của Epic 1 (đổi nội dung và phiên bản đồng ý).
-**Cần chốt:** (1) AD-16 xếp nội dung đồng ý vào setting Admin sửa được; Admin sửa ở Story sửa setting của Epic 1, phiên bản tăng khi nội dung đổi. Story này chỉ đọc setting. (2) M9: nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không; story chưa nêu. (3) 24 tháng là giá trị tạm của PRD (câu mở 10, 11). (4) PRD §8.1 kể cả đơn vị thu gom chất thải nguy hại trong các nơi phường có thể chia sẻ dữ liệu; phần Consequences của FR-8 chỉ kể cấp trên và Công an phường. Story đang hiểu: nội dung đồng ý theo §8.1, nêu cả ba nơi. (5) FR-8 chỉ ghi phải đồng ý "trước khi gửi phản ánh đầu tiên". Theo thứ tự story hiện tại, số điện thoại (Story 1.9), ảnh tải lên (Story 2.2) và token vị trí (Story 2.7) tới backend trước bước đồng ý, và bước vị trí (Story 2.3) mở trước bước đồng ý (từ 29/12/2026 bản đồ tải từ máy chủ của dự án, không gửi gì cho bên thứ ba). Story đang hiểu: giữ thứ tự này. Khi Người dân không đồng ý, ảnh đã tải bị xóa sau thời hạn dọn của tác vụ dọn ảnh chưa gắn (Story 0.11), backend không lưu tọa độ ở bước đổi token (Story 2.7), còn số điện thoại vẫn nằm trong tài khoản. Nhóm chốt có đưa bước đồng ý lên trước bước đăng ký và bước thêm ảnh hay không.
+**Đã chốt (cập nhật 24/12/2026):** (1) Người dân không đồng ý cấp quyền cho hệ thống thì bị giới hạn một số chức năng. (2) Khi Người dân không đồng ý, bản nháp phản ánh được lưu trong 24 giờ.
+**Còn cần chốt:** (1) AD-16 xếp nội dung đồng ý vào setting Admin sửa được; Admin sửa ở Story sửa setting của Epic 1, phiên bản tăng khi nội dung đổi. Story này chỉ đọc setting. (2) M9: nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không; story chưa nêu. (3) 24 tháng là giá trị tạm của PRD (câu mở 10, 11). (4) PRD §8.1 kể cả đơn vị thu gom chất thải nguy hại trong các nơi phường có thể chia sẻ dữ liệu; phần Consequences của FR-8 chỉ kể cấp trên và Công an phường. Story đang hiểu: nội dung đồng ý theo §8.1, nêu cả ba nơi. (5) FR-8 chỉ ghi phải đồng ý "trước khi gửi phản ánh đầu tiên". Theo thứ tự story hiện tại, số điện thoại (Story 1.9), ảnh tải lên (Story 2.2) và token vị trí (Story 2.7) tới backend trước bước đồng ý, và bước vị trí (Story 2.3) mở trước bước đồng ý (từ 29/12/2026 bản đồ tải từ máy chủ của dự án, không gửi gì cho bên thứ ba). Story đang hiểu: giữ thứ tự này. Khi Người dân không đồng ý, ảnh đã tải bị xóa sau thời hạn dọn của tác vụ dọn ảnh chưa gắn (Story 0.11), backend không lưu tọa độ ở bước đổi token (Story 2.7), còn số điện thoại vẫn nằm trong tài khoản. Nhóm chốt có đưa bước đồng ý lên trước bước đăng ký và bước thêm ảnh hay không. (6) Những chức năng nào bị giới hạn khi Người dân không đồng ý.
 
 ### Story 2.2: Chọn Loại phản ánh, nhập mô tả và thêm ảnh
 
@@ -1992,7 +1996,8 @@ tôi muốn chọn Loại phản ánh, viết mô tả và thêm ảnh chụp ho
 **Then** chữ theo cỡ chữ hệ thống, giao diện tiếng Việt, không phần nào bị che mất nút đi tiếp
 
 **Yêu cầu:** FR-6; NFR-7, NFR-10 (nén ảnh về tối đa 2 MB); AD-14, AD-16, AD-24. Client: Mini App. Thêm khóa setting số ảnh tối đa (mặc định 5) và đưa vào phép chiếu `/config` của Người dân. Bước đăng ký mở khi bấm gửi lần đầu thuộc Story 1.9. Cần: Story 1.1 (`GET /resident/categories`), Story 1.9; kết quả Story 0.2 (S1).
-**Cần chốt:** (1) FR-6 chỉ ghi không gửi được khi thiếu Loại phản ánh, ảnh hoặc vị trí, không nói mô tả có bắt buộc không và dài tối đa bao nhiêu; story coi mô tả là tùy chọn, giới hạn độ dài do nhóm chốt. (2) FR-1 ghi bước đăng ký mở "khi bấm gửi phản ánh lần đầu"; story hiểu là lúc vào màn hình gửi, không phải lúc bấm nút gửi cuối, để Người dân không mất nội dung đã nhập.
+**Đã chốt (cập nhật 24/12/2026):** bắt buộc có ảnh tải lên, vị trí và Loại phản ánh; mô tả không bắt buộc, dài tối đa 300 từ.
+**Còn cần chốt:** FR-1 ghi bước đăng ký mở "khi bấm gửi phản ánh lần đầu"; story hiểu là lúc vào màn hình gửi, không phải lúc bấm nút gửi cuối, để Người dân không mất nội dung đã nhập.
 
 ### Story 2.3: Ghim vị trí trên bản đồ trong ranh giới phường
 
@@ -2017,10 +2022,20 @@ tôi muốn thấy và kéo ghim vị trí trên bản đồ trước khi gửi,
 **Then** thấy bản đồ MapLibre giới hạn trong khung của phường, có dòng ghi công OpenStreetMap và Protomaps
 **And** Mini App dùng chính file ranh giới từ `/config`, không đóng gói bản riêng
 
-**Given** bước vị trí chưa có vị trí từ nguồn nào
-**When** Người dân chưa đặt ghim
-**Then** Mini App yêu cầu ghim trên bản đồ và không cho sang bước gửi
+**Given** bước vị trí chưa có vị trí từ nguồn nào (không có GPS, không ảnh nào có tọa độ EXIF)
+**When** Người dân chưa đặt ghim và chưa nhập vị trí
+**Then** bước vị trí có thêm ô nhập vị trí; Mini App yêu cầu ghim trên bản đồ hoặc nhập vị trí, và không cho sang bước gửi
 **And** không có vị trí mặc định nào được tự điền
+
+**Given** ô nhập vị trí đang mở và Người dân chưa đặt ghim
+**When** Người dân nhập vị trí rồi bấm đi tiếp
+**Then** Mini App cho sang bước gửi và gửi vị trí đã nhập cùng lệnh gửi, nguồn vị trí là `TEXT`
+**And** Mini App không đổi vị trí đã nhập ra tọa độ và không kiểm ranh giới cho vị trí này; backend đổi ra tọa độ khi nhận lệnh gửi (Story 2.4)
+**And** nếu backend từ chối vị trí đã nhập (không đổi ra được tọa độ, hoặc tọa độ nằm ngoài phường), Mini App hiện thông báo của backend và đưa Người dân về bước vị trí để nhập lại hoặc thả ghim; ảnh và nội dung đã nhập không mất
+
+**Given** đã có vị trí từ GPS (token vị trí) hoặc từ tọa độ EXIF của ảnh (Story 2.7)
+**When** Người dân ở bước vị trí
+**Then** ô nhập vị trí bị khóa (disable); Người dân vẫn kéo được ghim
 
 **Given** bản đồ đang mở
 **When** Người dân chạm để đặt ghim hoặc kéo ghim sang chỗ khác
@@ -2034,14 +2049,14 @@ tôi muốn thấy và kéo ghim vị trí trên bản đồ trước khi gửi,
 **Given** bản đồ không tải được (mất mạng, `/map/` lỗi, hoặc webview không có WebGL)
 **When** Người dân mở bước vị trí
 **Then** Mini App báo bản đồ không tải được và cho thử lại; ảnh và nội dung đã nhập không mất
-**And** khi chưa có tọa độ từ nguồn nào, Mini App không cho sang bước gửi
+**And** khi chưa có tọa độ từ nguồn nào, Người dân vẫn đi tiếp được bằng cách nhập vị trí vào ô nhập; chưa nhập thì Mini App không cho sang bước gửi
 
 **Given** mã nguồn của Mini App
-**When** tìm lời gọi tới API đổi tọa độ thành địa chỉ
+**When** tìm lời gọi tới API đổi tọa độ thành địa chỉ, hoặc đổi vị trí đã nhập thành tọa độ
 **Then** không có lời gọi nào; Mini App chỉ tải bản đồ từ máy chủ của dự án
 
-**Yêu cầu:** FR-7 (ghim, ranh giới); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Thêm `mapStyleUrl` vào phép chiếu `/config` của mọi vai trò. Backend kiểm ranh giới lần cuối ở Story 2.4. Cần: Story 0.9 (file ranh giới thật và `/config`), Story 0.16 (môi trường `demo`). S6 kiểm trong chính story này, trước khi viết màn hình ghim.
-**Cần chốt:** (1) FR-7 ghi "hệ thống hiển thị địa chỉ đọc được từ tọa độ" nhưng không nói trước hay sau khi gửi; AD-21 chỉ đổi địa chỉ ở backend lúc gửi và cấm client gọi geocode. Story đang hiểu: bước ghim chỉ có bản đồ và ghim; địa chỉ hiện sau khi gửi (Story 2.6). (2) FR-7 ghi "nếu Map Service lỗi, vẫn gửi được với tọa độ" ở dòng về địa chỉ, và cũng ghi Người dân luôn thấy ghim trên bản đồ; PRD không nói làm gì khi bản đồ không tải được trong Mini App. Story đang hiểu: không có bản đồ và chưa có tọa độ thì không gửi được; trường hợp đã có tọa độ GPS hoặc EXIF nằm ở Story 2.7.
+**Yêu cầu:** FR-7 (ghim, nhập vị trí, ranh giới); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Thêm `mapStyleUrl` vào phép chiếu `/config` của mọi vai trò. Backend kiểm ranh giới lần cuối ở Story 2.4. Cần: Story 0.9 (file ranh giới thật và `/config`), Story 0.16 (môi trường `demo`). S6 kiểm trong chính story này, trước khi viết màn hình ghim.
+**Đã chốt (cập nhật 24/12/2026):** (1) Một số ảnh chụp lên không kèm vị trí: khi không có GPS và không ảnh nào có tọa độ EXIF, bước vị trí có thêm ô nhập vị trí (Location); tọa độ lấy sau khi Người dân gửi. Đã có vị trí từ GPS (token vị trí) hoặc EXIF thì ô nhập bị khóa (disable). (2) Vẫn gửi được, với điều kiện Người dân bắt buộc nhập vị trí vào ô nhập hoặc kéo thả ghim trên bản đồ. Hai điểm này thay cách hiểu cũ của story (bước ghim chỉ có bản đồ và ghim; không có bản đồ và chưa có tọa độ thì không gửi được). (3) Vị trí nhập tay có nguồn vị trí `TEXT`; backend đổi ra tọa độ ngay khi nhận lệnh gửi (Story 2.4). Không đổi ra được tọa độ, hoặc ra tọa độ ngoài phường, thì backend từ chối và Mini App yêu cầu Người dân nhập lại hoặc thả ghim. AC phía trên đã sửa theo cả ba điểm.
 
 ### Story 2.4: Gửi phản ánh
 
@@ -2051,23 +2066,23 @@ tôi muốn bấm gửi phản ánh đã nhập đủ,
 
 **Acceptance Criteria:**
 
-**Given** một Người dân đã đăng ký, đã đồng ý phiên bản nội dung hiện hành, có một Loại phản ánh đang hiển thị, từ 1 tới số ảnh tối đa (mặc định 5, đặt trong setting) `uploadId` của chính mình chưa gắn, và một vị trí trong ranh giới
+**Given** một Người dân đã đăng ký, đã đồng ý phiên bản nội dung hiện hành, có một Loại phản ánh đang hiển thị, từ 1 tới số ảnh tối đa (mặc định 5, đặt trong setting) `uploadId` của chính mình chưa gắn, và một vị trí trong ranh giới (tọa độ, hoặc vị trí nhập tay mà backend đổi ra được tọa độ)
 **When** Mini App gửi `POST /api/v1/resident/reports` kèm header `Idempotency-Key`
 **Then** backend trả 201 kèm id Phản ánh, trạng thái Submitted, thời điểm gửi, Khu vực và địa chỉ (để trống cho tới Story 2.6)
 
 **Given** lệnh gửi hợp lệ
 **When** `submitReport` chạy trong một giao dịch
-**Then** có một dòng `report` gồm Người gửi, Loại phản ánh, mô tả, `lat`, `lng`, nguồn vị trí (`GPS`, `EXIF` hoặc `PIN`), `areaCode` gán từ tọa độ theo `config/boundary.geojson`, và thời điểm backend nhận lệnh (cột địa chỉ do Story 2.6 thêm)
+**Then** có một dòng `report` gồm Người gửi, Loại phản ánh, mô tả, `lat`, `lng`, nguồn vị trí (`GPS`, `EXIF`, `PIN` hoặc `TEXT`), `areaCode` gán từ tọa độ theo `config/boundary.geojson`, và thời điểm backend nhận lệnh (cột địa chỉ do Story 2.6 thêm)
 **And** Phản ánh thuộc một Nhóm phản ánh mới một phần tử ở `SUBMITTED`; bảng `report` không có cột trạng thái
 **And** các ảnh được gắn vào Phản ánh theo đúng thứ tự gửi lên, qua liên kết ảnh với Phản ánh kèm thứ tự mà story này thêm vào bảng `image`
 
 **Given** lệnh gửi vừa thành công
 **When** kiểm DB
-**Then** có một sự kiện `CASE` của `core/history` cho việc gửi, tác nhân là Người gửi, liệt kê id Nhóm và id Phản ánh; payload không chứa mô tả, tọa độ, địa chỉ hay số điện thoại
+**Then** có một sự kiện `CASE` của `core/history` cho việc gửi, tác nhân là Người gửi, liệt kê id Nhóm và id Phản ánh; payload không chứa mô tả, tọa độ, địa chỉ, vị trí nhập tay hay số điện thoại
 **And** không có dòng `notification` nào được chèn và backend không gọi AI Module trong request này; bảng `ai_analysis` chưa có ở story này, do Story 3.1 tạo
 
 **Given** một lệnh gửi
-**When** thiếu Loại phản ánh, không có ảnh nào, số ảnh vượt số ảnh tối đa trong setting, thiếu vị trí, mô tả vượt số ký tự tối đa trong setting, hoặc Loại phản ánh đang ẩn, thuộc Lĩnh vực đang ẩn hay không tồn tại
+**When** thiếu Loại phản ánh, không có ảnh nào, số ảnh vượt số ảnh tối đa trong setting, thiếu vị trí, mô tả vượt số từ tối đa trong setting (mặc định 300), chữ vị trí nhập tay vượt số ký tự tối đa trong setting (mặc định 200), hoặc Loại phản ánh đang ẩn, thuộc Lĩnh vực đang ẩn hay không tồn tại
 **Then** backend trả 400 kèm lỗi theo trường và không tạo gì
 **And** có một test cho nhánh Loại thuộc Lĩnh vực đang ẩn
 
@@ -2075,6 +2090,20 @@ tôi muốn bấm gửi phản ánh đã nhập đủ,
 **When** backend kiểm ranh giới
 **Then** backend trả 400 với mã `OUT_OF_BOUNDARY` và `message` giải thích vị trí nằm ngoài phường
 **And** Mini App hiện `message` đó
+
+**Given** một lệnh gửi có vị trí Người dân nhập tay thay cho tọa độ (Story 2.3)
+**When** backend nhận lệnh gửi
+**Then** backend đổi vị trí đó ra tọa độ ngay trong request, rồi kiểm ranh giới và gán `areaCode` như với tọa độ gửi lên
+**And** dòng `report` lưu tọa độ đổi được, nguồn vị trí `TEXT`, và chữ vị trí Người dân đã nhập
+**And** việc đổi chạy trước khi mở giao dịch, qua `integrations/map`: VietMap Geocode v4 lấy `ref_id` của kết quả đầu tiên, rồi Place v4 lấy tọa độ (AD-21)
+**And** backend chỉ gọi VietMap sau khi đã đọc `Idempotency-Key` và đã kiểm đăng ký, đồng ý và các trường của lệnh; lệnh bị từ chối ở các bước đó không gọi VietMap (AD-19, AD-21)
+**And** log và thông báo lỗi không chứa khóa VietMap, chữ vị trí đã nhập hay URL đã gọi
+
+**Given** một lệnh gửi có vị trí nhập tay
+**When** backend không đổi được vị trí đó ra tọa độ, hoặc tọa độ đổi được nằm ngoài ranh giới phường Hòa Xuân
+**Then** backend trả 400 với mã `LOCATION_UNRESOLVED` (không đổi được) hoặc `OUT_OF_BOUNDARY` (ngoài phường), kèm `message` giải thích, và không tạo gì
+**And** VietMap lỗi, hết hạn mức (423) hoặc quá thời hạn gọi cũng trả `LOCATION_UNRESOLVED`, với `message` gợi ý thả ghim
+**And** Mini App hiện `message` đó và đưa Người dân về bước vị trí để nhập lại hoặc thả ghim; ảnh và nội dung đã nhập không mất
 
 **Given** một tài khoản chưa đăng ký, hoặc chưa đồng ý phiên bản nội dung hiện hành
 **When** gửi `POST /resident/reports`
@@ -2085,8 +2114,10 @@ tôi muốn bấm gửi phản ánh đã nhập đủ,
 **When** gọi `POST /resident/reports`
 **Then** backend trả 403, hoặc 401
 
-**Yêu cầu:** FR-6, FR-7 (Khu vực, ranh giới, nguồn vị trí), FR-8 (chặn gửi khi chưa đồng ý); NFR-4; AD-1 (năm điều kiện từ chối lệnh gửi, gồm tài khoản chưa đăng ký), AD-7, AD-9, AD-12, AD-17, AD-19, AD-25. Client: Mini App. Bảng mới: `report` (`core/lifecycle`); thêm cột vào `report_group` khi cần; thêm liên kết ảnh với Phản ánh kèm thứ tự vào bảng `image` (Story 0.10). Mã lỗi mới: `OUT_OF_BOUNDARY`, `NOT_REGISTERED`, `CONSENT_REQUIRED`. Việc gọi `core/routing` trong `submitReport` do Epic 12 thêm. Việc Phản ánh xuất hiện trong danh sách của Người gửi thuộc Epic 9 (FR-31). Cần: Story 1.9, Story 1.1, Story 2.1.
-**Cần chốt:** PRD không nêu độ dài tối đa của mô tả; story đặt giới hạn trong setting, nhóm chốt giá trị.
+**Yêu cầu:** FR-6, FR-7 (Khu vực, ranh giới, nguồn vị trí), FR-8 (chặn gửi khi chưa đồng ý); NFR-4; AD-1 (năm điều kiện từ chối lệnh gửi, gồm tài khoản chưa đăng ký), AD-7, AD-9, AD-12, AD-17, AD-19, AD-21 (chỉ backend đổi vị trí ra tọa độ), AD-25. Client: Mini App. Bảng mới: `report` (`core/lifecycle`); thêm cột vào `report_group` khi cần; thêm liên kết ảnh với Phản ánh kèm thứ tự vào bảng `image` (Story 0.10). Mã lỗi mới: `OUT_OF_BOUNDARY`, `LOCATION_UNRESOLVED`, `NOT_REGISTERED`, `CONSENT_REQUIRED`. Story này dựng `integrations/map` và setting thời hạn gọi VietMap (mặc định 2 giây mỗi lần gọi); Story 2.6 dùng lại. Việc gọi `core/routing` trong `submitReport` do Epic 12 thêm. Việc Phản ánh xuất hiện trong danh sách của Người gửi thuộc Epic 9 (FR-31). Cần: Story 1.9, Story 1.1, Story 2.1; khóa VietMap (`CFRMS_VIETMAP_API_KEY`).
+**Đã chốt (cập nhật 24/12/2026):** (1) Lệnh gửi nhận thêm vị trí Người dân nhập tay (Story 2.3), nguồn vị trí `TEXT`; backend đổi ra tọa độ ngay khi nhận lệnh gửi. (2) Không đổi ra được tọa độ, hoặc ra tọa độ ngoài phường, thì backend trả 400 và Mini App yêu cầu Người dân nhập lại hoặc thả ghim. AC phía trên đã sửa theo. (3) Mô tả dài tối đa 300 từ (Story 2.2).
+**Thêm khi chép vào tài liệu (29/12/2026), chưa phải chốt của nhóm, cần nhóm xác nhận:** gọi Geocode v4 rồi Place v4 trước khi mở giao dịch; thứ tự kiểm trước khi gọi VietMap; không ghi khóa, chữ đã nhập hay URL vào log; VietMap lỗi, hết hạn mức hoặc quá thời hạn trả `LOCATION_UNRESOLVED`; trần 200 ký tự cho chữ vị trí nhập tay.
+**Còn cần chốt:** (1) Có lưu chữ vị trí Người dân đã nhập vào `report` không. Story đang hiểu: có lưu, để Cán bộ xem; chữ này không vào payload sự kiện `CASE`, và được ẩn, xóa như địa chỉ (AD-15). (2) Cách đếm từ của mô tả. Story đang hiểu: đếm theo khoảng trắng, kèm một trần ký tự để chặn chuỗi dài không có khoảng trắng. (3) Vị trí nhập tay mơ hồ (tên quán, hẻm, thiếu số nhà) có thể không đổi được, hoặc đổi ra sai chỗ mà vẫn trong phường; tài liệu VietMap không có điểm tin cậy của kết quả. Story đang hiểu: nhận kết quả đầu tiên; Cán bộ thấy nguồn `TEXT` và chữ đã nhập để đối chiếu. (4) Hạn mức VietMap mỗi ngày dùng chung cho cả hệ thống, nên một tài khoản gửi liên tục có thể làm hết hạn mức. Story đang hiểu: chưa giới hạn số lần đổi vị trí của mỗi tài khoản.
 
 ### Story 2.5: Gửi lại phản ánh không tạo trùng và kiểm ảnh tải lên
 
@@ -2102,6 +2133,11 @@ tôi muốn gửi lại phản ánh khi mạng chập chờn mà không bị t�
 **And** cùng khóa K nhưng khác nội dung trả 409 với mã `IDEMPOTENCY_KEY_REUSED`
 **And** lệnh bị từ chối không để lại khóa, nên gửi lại với cùng khóa sau khi sửa lỗi vẫn chạy
 
+**Given** một lệnh gửi có vị trí nhập tay đã thành công với khóa K, và VietMap đang lỗi
+**When** Mini App gửi lại cùng khóa K và cùng nội dung
+**Then** backend trả lại Phản ánh đã tạo và không gọi VietMap
+**And** mã băm của request tính trên chữ vị trí đã nhập, không tính trên tọa độ đổi được
+
 **Given** một lệnh gửi có `uploadId` do người khác tải lên, hoặc đã gắn vào đối tượng khác, hoặc đã bị dọn
 **When** backend kiểm ảnh
 **Then** hai trường hợp đầu trả 400 kèm lỗi theo trường; trường hợp đã bị dọn trả mã `UPLOAD_EXPIRED`
@@ -2110,9 +2146,9 @@ tôi muốn gửi lại phản ánh khi mạng chập chờn mà không bị t�
 
 **Given** hai lệnh gửi cùng khóa K đến cùng lúc
 **When** cả hai chạy
-**Then** chỉ một Phản ánh được tạo và cả hai nhận cùng kết quả
+**Then** chỉ một Phản ánh được tạo và cả hai nhận cùng kết quả, kể cả khi một trong hai lệnh gọi VietMap thất bại (backend đọc lại khóa trước khi trả lỗi, AD-19 quy tắc 7)
 
-**Yêu cầu:** FR-6; NFR-10; AD-14, AD-19. Client: Mini App. Cần: Story 2.4.
+**Yêu cầu:** FR-6; NFR-10; AD-14, AD-19, AD-21 (quy tắc 5). Client: Mini App. Cần: Story 2.4.
 
 ### Story 2.6: Địa chỉ từ tọa độ, màn hình xác nhận và thời gian nhận
 
@@ -2122,11 +2158,15 @@ tôi muốn thấy màn hình xác nhận có địa chỉ và thời điểm g�
 
 **Acceptance Criteria:**
 
-**Given** tọa độ hợp lệ
+**Given** tọa độ hợp lệ từ `GPS`, `EXIF` hoặc `PIN`
 **When** backend xử lý lệnh gửi
 **Then** `integrations/map` gọi VietMap Reverse v4 (`display_type=1`, địa chỉ hai cấp) trước khi mở giao dịch, và lưu trường `display` của kết quả đầu tiên vào Phản ánh
 **And** nếu VietMap lỗi, trả mảng rỗng, hết hạn mức (423) hoặc quá thời hạn gọi (đặt trong setting, mặc định 2 giây) thì địa chỉ để trống và lệnh gửi vẫn thành công
 **And** log và thông báo lỗi không chứa khóa VietMap, tọa độ hay URL đã gọi
+
+**Given** vị trí nhập tay (`TEXT`) đã đổi ra tọa độ ở Story 2.4
+**When** backend xử lý lệnh gửi
+**Then** địa chỉ lấy từ trường `display` của Place v4, và backend không gọi Reverse; một lệnh gửi gọi VietMap nhiều nhất hai lần
 
 **Given** backend trả 201 cho lệnh gửi
 **When** Mini App nhận kết quả
@@ -2135,7 +2175,7 @@ tôi muốn thấy màn hình xác nhận có địa chỉ và thời điểm g�
 **Given** môi trường `demo` và AI Module đang tắt
 **When** đo thời gian từ lúc Mini App gửi lệnh (ảnh đã tải xong) tới lúc nhận 201, ít nhất 20 lần
 **Then** 95% lần gửi nhận xác nhận trong 5 giây, và kết quả đo được ghi lại trong repo
-**And** một lần gọi VietMap treo không làm vượt ngưỡng này
+**And** VietMap treo không làm vượt ngưỡng này, kể cả với vị trí nhập tay (hai lần gọi)
 
 **Yêu cầu:** FR-7 (địa chỉ); NFR-1; AD-21. Client: Mini App. Thêm cột địa chỉ (cho phép rỗng) vào `report` (`core/lifecycle`); VietMap gọi qua `integrations/map`. Cần: Story 2.4, Story 0.16 (môi trường `demo`).
 **Cần chốt:** (1) FR-7 không nói địa chỉ hiển thị cho ai, lúc nào; story hiện địa chỉ ở màn hình xác nhận sau khi gửi (xem Story 2.3). (2) Thời hạn gọi VietMap mặc định 2 giây và số lần đo tối thiểu 20 là do story đặt; nhóm chốt. (3) VietMap có cho lưu địa chỉ vào Phản ánh và hiện nó cạnh bản đồ khác không (M4); không cho thì không lưu địa chỉ, chỉ hiện Khu vực.
@@ -2161,7 +2201,7 @@ tôi muốn Mini App tự lấy vị trí từ GPS, hoặc từ ảnh tôi chụ
 
 **Given** không có GPS và không ảnh nào có tọa độ EXIF
 **When** Người dân mở bước vị trí
-**Then** Mini App yêu cầu ghim trên bản đồ như Story 2.3
+**Then** Mini App yêu cầu ghim trên bản đồ hoặc nhập vị trí, như Story 2.3
 
 **Given** một ảnh vừa được chọn
 **When** Mini App xử lý ảnh
@@ -2183,7 +2223,7 @@ tôi muốn Mini App tự lấy vị trí từ GPS, hoặc từ ảnh tôi chụ
 
 **Given** Story 0.2 kết luận `getLocation` không chạy trên bản Development (S2), hoặc ảnh từ `chooseImage` không còn EXIF (S10)
 **When** Người dân mở bước vị trí
-**Then** nhánh không chạy được bị tắt: thiếu GPS thì đi thẳng tới EXIF rồi ghim; thiếu EXIF thì chỉ còn GPS hoặc ghim
+**Then** nhánh không chạy được bị tắt: thiếu GPS thì đi thẳng tới EXIF, rồi ghim hoặc nhập vị trí; thiếu EXIF thì còn GPS, ghim hoặc nhập vị trí
 
 **Given** `POST /resident/location/resolve`
 **When** token sai hoặc hết hạn, hoặc người gọi không phải `RESIDENT`
@@ -2191,7 +2231,8 @@ tôi muốn Mini App tự lấy vị trí từ GPS, hoặc từ ảnh tôi chụ
 **And** backend không lưu tọa độ ở bước này và không ghi tọa độ vào log
 
 **Yêu cầu:** FR-7 (thứ tự GPS, EXIF, ghim; nguồn vị trí); AD-6, AD-14, AD-22, AD-24; S2, S10. Client: Mini App. Cần: Story 2.3; kết quả Story 0.2 (S2, S10).
-**Cần chốt:** (1) PRD không nói nguồn vị trí là gì khi Người dân kéo ghim khỏi vị trí GPS hoặc EXIF; story ghi nguồn là `PIN`. (2) Khi bản đồ không tải được mà đã có tọa độ GPS hoặc EXIF, PRD không nói cho gửi hay chặn (xem "Cần chốt" của Story 2.3). Story đang hiểu: cho gửi, theo câu "nếu Map Service lỗi, vẫn gửi được với tọa độ" của FR-7; khi đó Người dân không xác nhận được ghim trên bản đồ.
+**Đã chốt (cập nhật 24/12/2026):** làm theo thứ tự GPS → EXIF → ghim của FR-7, đúng như AC phía trên. Bỏ phương án ưu tiên vị trí của ảnh (ảnh chụp ở điểm A, Người dân đang ở điểm B thì kéo bản đồ sang A). Không có GPS và không ảnh nào có tọa độ EXIF thì Người dân ghim trên bản đồ hoặc nhập vị trí (Story 2.3).
+**Còn cần chốt:** (1) PRD không nói nguồn vị trí là gì khi Người dân kéo ghim khỏi vị trí GPS hoặc EXIF; story ghi nguồn là `PIN`. (2) Khi bản đồ không tải được mà đã có tọa độ GPS hoặc EXIF, PRD không nói cho gửi hay chặn (xem "Đã chốt" của Story 2.3). Story đang hiểu: cho gửi, theo câu "nếu Map Service lỗi, vẫn gửi được với tọa độ" của FR-7; khi đó Người dân không xác nhận được ghim trên bản đồ.
 
 ### Story 2.8: Giữ bản nháp và gửi lại khi mất mạng
 
@@ -2222,7 +2263,7 @@ tôi muốn phản ánh gửi chưa được vì mất mạng được giữ l�
 **Then** Mini App giữ bản nháp, yêu cầu chọn lại ảnh, rồi gửi lại được
 
 **Given** một bản nháp
-**When** gửi lại và backend từ chối vì lý do nghiệp vụ (vị trí ngoài ranh giới, Loại phản ánh đã ẩn)
+**When** gửi lại và backend từ chối vì lý do nghiệp vụ (vị trí ngoài ranh giới, vị trí nhập tay không đổi ra được tọa độ, Loại phản ánh đã ẩn)
 **Then** Mini App không tự gửi lại, giữ bản nháp, hiện `message` của server để Người dân sửa
 **And** sau khi sửa, Người dân gửi lại được từ chính bản nháp đó
 
@@ -2235,13 +2276,23 @@ tôi muốn phản ánh gửi chưa được vì mất mạng được giữ l�
 **When** backend trả 401
 **Then** vỏ đăng nhập lại ngầm rồi gửi lại lệnh, bản nháp không mất
 
+**Given** Người dân bấm gửi nhưng không đồng ý ở bước đồng ý (Story 2.1)
+**When** Mini App quay lại màn hình trước
+**Then** phản ánh được giữ làm bản nháp trên điện thoại, tối đa 24 giờ, và Mini App không tự gửi
+**And** Người dân mở bản nháp, đồng ý, rồi gửi được từ chính bản nháp đó
+
+**Given** một bản nháp đã giữ quá 24 giờ
+**When** Người dân mở Mini App
+**Then** bản nháp bị xóa khỏi điện thoại
+
 **Given** một bản nháp
 **When** Người dân chọn xóa bản nháp
 **Then** bản nháp bị xóa khỏi điện thoại
 **And** backend không có endpoint nào cho bản nháp; bản nháp chỉ tồn tại trên máy
 
 **Yêu cầu:** FR-6 (giữ bản nháp khi gửi thất bại vì mất mạng); NFR-10; AD-14, AD-19; S8. Client: Mini App; dùng khung hàng đợi gửi lại của Story 0.13. Cần: Story 2.4, Story 2.5, Story 2.6; kết quả Story 0.3 (S8).
-**Cần chốt:** AD-14 đòi thời hạn giữ ảnh chưa gắn không ngắn hơn thời gian client giữ bản nháp, nhưng tài liệu chưa nêu giá trị nào. Story để cả hai trong setting; nhóm chốt giá trị mặc định.
+**Đã chốt (cập nhật 24/12/2026):** bản nháp giữ tối đa 24 giờ, gồm toàn bộ dữ liệu của phản ánh (Loại phản ánh, mô tả, ảnh, vị trí).
+**Còn cần chốt:** giá trị mặc định của thời hạn giữ ảnh chưa gắn. AD-14 đòi thời hạn này không ngắn hơn thời gian client giữ bản nháp, tức từ 24 giờ trở lên. `settings-default.json` đang đặt 72 giờ (`unattached_upload_ttl_hours`), đã thỏa; nhóm xác nhận giá trị này.
 
 ## Epic 3: Phân tích tự động
 
@@ -3108,7 +3159,7 @@ tôi muốn từ chối một Phản ánh không hợp lệ và ghi lý do,
 **Given** một Phản ánh đã bị từ chối và đang ẩn
 **When** Admin gọi `GET /api/v1/admin/groups/:id` của nhóm `REJECTED` đó
 **Then** response có Loại phản ánh, Khu vực, lý do từ chối và các thời điểm
-**And** ảnh, mô tả, tọa độ chính xác và địa chỉ là `null`
+**And** ảnh, mô tả, tọa độ chính xác, địa chỉ và vị trí nhập tay là `null`
 **And** URL ảnh đã cấp trước lúc từ chối không tải được ảnh nữa
 **And** Phản ánh không nằm trong phạm vi của `WARD_OFFICER` nào
 
@@ -3429,7 +3480,7 @@ tôi muốn xem các Nhóm phản ánh Admin đã chuyển cho mình và mở t�
 **Given** một tài khoản `WARD_LEADER`
 **When** gọi hai GET trên
 **Then** nhận mọi Nhóm của phường theo phạm vi của `core/scope`
-**And** với một nhóm `REJECTED` đang ẩn, response có Loại phản ánh, Khu vực, lý do từ chối và các thời điểm; ảnh, mô tả, tọa độ chính xác và địa chỉ là `null`
+**And** với một nhóm `REJECTED` đang ẩn, response có Loại phản ánh, Khu vực, lý do từ chối và các thời điểm; ảnh, mô tả, tọa độ chính xác, địa chỉ và vị trí nhập tay là `null`
 
 **Given** một tài khoản `ADMIN`, `TASK_ASSIGNEE` hoặc `RESIDENT`
 **When** gọi `GET /api/v1/officer/groups`
@@ -4671,7 +4722,7 @@ tôi muốn thấy lý do khi phản ánh bị từ chối và ảnh hiện trư
 
 **Given** một Phản ánh đang ẩn (Rejected, có `hiddenAt`)
 **When** gọi `GET /resident/reports` và `GET /resident/reports/:id`
-**Then** mô tả, tọa độ chính xác và địa chỉ là null, và response không có URL ảnh nào của Phản ánh đó
+**Then** mô tả, tọa độ chính xác, địa chỉ và vị trí nhập tay là null, và response không có URL ảnh nào của Phản ánh đó
 **And** các trường này chỉ được đọc qua view của chủ bảng
 
 **Given** một Phản ánh chưa bị từ chối có một ảnh đã bị Admin loại
@@ -4915,7 +4966,7 @@ tôi muốn xem lịch sử đầy đủ của một Nhóm phản ánh, kèm ng�
 
 **Given** một Nhóm có Phản ánh đang ẩn
 **When** xem lịch sử
-**Then** response không có mô tả, tọa độ chính xác, địa chỉ, số điện thoại hay tên Người gửi
+**Then** response không có mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay, số điện thoại hay tên Người gửi
 
 **Given** màn hình lịch sử và API
 **When** tìm cách sửa hoặc xóa một sự kiện
@@ -5024,7 +5075,7 @@ tôi muốn xem mọi Nhóm phản ánh và mọi Nhiệm vụ của phường t
 
 **Given** một Phản ánh Rejected đang ẩn và một ảnh bị loại
 **When** Lãnh đạo mở chi tiết
-**Then** mô tả, tọa độ chính xác, địa chỉ là null và không có URL ảnh đang ẩn; Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiện
+**Then** mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay là null và không có URL ảnh đang ẩn; Loại phản ánh, Khu vực, lý do từ chối và các thời điểm vẫn hiện
 **And** giao diện không có nút mở lại dữ liệu đang ẩn, và lệnh mở lại dữ liệu ẩn trả 403 cho Lãnh đạo
 
 **Given** chức năng xuất CSV
@@ -5276,7 +5327,7 @@ tôi muốn xuất số liệu về công sức rà soát Hàng chờ và về G
 
 **Given** dữ liệu có Phản ánh Rejected đang ẩn và Phản ánh đã bị xóa dữ liệu chi tiết
 **When** xuất bất kỳ bộ số liệu nào
-**Then** tệp không có mô tả, tọa độ chính xác, địa chỉ, khóa file, URL ảnh, họ tên hay số điện thoại
+**Then** tệp không có mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay, khóa file, URL ảnh, họ tên hay số điện thoại
 **And** các Phản ánh đó vẫn có dòng với id, Loại phản ánh, Khu vực và các thời điểm
 
 **Yêu cầu:** FR-38 (SM-1, SM-2); NFR-4; AD-3 (quy tắc 3, 4), AD-4, AD-9, AD-15 (quy tắc 9). Cần: Epic 3 (Đề xuất gom), Epic 4 (`view_log` của Admin; quyết định gom, tách, gộp). Không phụ thuộc story của FR-36 và FR-37.
@@ -5388,7 +5439,7 @@ tôi muốn xem số phản ánh theo loại, trạng thái, mức ưu tiên, Kh
 **Given** một Phản ánh Rejected trước và sau khi dữ liệu chi tiết bị xóa
 **When** Admin xem số phản ánh bị từ chối theo Loại phản ánh và theo Khu vực
 **Then** con số không đổi
-**And** response không có mô tả, tọa độ chính xác, địa chỉ hay URL ảnh
+**And** response không có mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay hay URL ảnh
 
 **Given** một Nhóm ở trạng thái `MERGED`
 **When** tính số liệu
@@ -5719,7 +5770,7 @@ tôi muốn ảnh, mô tả và vị trí chính xác của phản ánh đó b�
 
 **Given** một Phản ánh Rejected đang ẩn có `purgeAfter` đã qua
 **When** tác vụ "xóa dữ liệu hết hạn" chạy
-**Then** tác vụ chạy một use case riêng cho Phản ánh đó: lệnh `purgeReport` khóa Nhóm, kiểm lại điều kiện, rồi xóa mô tả, tọa độ chính xác và địa chỉ
+**Then** tác vụ chạy một use case riêng cho Phản ánh đó: lệnh `purgeReport` khóa Nhóm, kiểm lại điều kiện, rồi xóa mô tả, tọa độ chính xác, địa chỉ và chữ vị trí nhập tay (Story 2.4)
 **And** use case gọi hàm xóa file ảnh của `core/storage`
 **And** hệ thống ghi một sự kiện lịch sử chỉ có id, với tác nhân `SYSTEM`
 
@@ -5833,7 +5884,7 @@ tôi muốn mở lại dữ liệu đang ẩn của một phản ánh bị từ 
 
 **Given** một Phản ánh Rejected đang ẩn, chưa bị xóa
 **When** Admin bấm "Mở lại dữ liệu đang ẩn" ở chi tiết Phản ánh trên web (`POST /admin/reports/:id/reveal`)
-**Then** lệnh `revealHidden` trả mô tả, tọa độ chính xác, địa chỉ và URL ảnh có cờ mở lại, ký HMAC, sống ngắn theo setting
+**Then** lệnh `revealHidden` trả mô tả, tọa độ chính xác, địa chỉ, vị trí nhập tay và URL ảnh có cờ mở lại, ký HMAC, sống ngắn theo setting
 **And** hệ thống ghi một sự kiện lịch sử gồm Admin thao tác, id Phản ánh và thời điểm
 
 **Given** Admin vừa mở lại dữ liệu

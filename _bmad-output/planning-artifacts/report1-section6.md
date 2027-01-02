@@ -10,7 +10,7 @@ WRMS digitizes the handling of waste reports at Hoa Xuan Ward, such as illegal d
 
 ### 6.1 Major Features
 
-FE-01: Citizen Reporting. Through the Zalo Mini App, citizens register with their Zalo account, submit a waste report with a report type from the catalog, photos, a description and a location (device GPS, photo EXIF data when available, or a pin on the map), give consent to personal-data processing, and track the status of their own reports in the Mini App.
+FE-01: Citizen Reporting. Through the Zalo Mini App, citizens register with their Zalo account, submit a waste report with a report type from the catalog, photos, a description and a location (device GPS, photo EXIF data when available, a pin on the map, or a typed location), give consent to personal-data processing, and track the status of their own reports in the Mini App.
 
 FE-02: AI Analysis. An image AI module flags invalid photos (not a real scene, unreadable, duplicate), proposes grouping of reports about the same site by location, report type and photo, and suggests a priority level for waste reports. Routing uses keyword and report-type rules. Reports are always accepted into the queue, even when the AI module is unavailable.
 

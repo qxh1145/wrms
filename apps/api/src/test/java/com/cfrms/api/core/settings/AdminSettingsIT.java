@@ -416,6 +416,26 @@ class AdminSettingsIT {
 	}
 
 	@Test
+	void typedLocationMigrationKeepsAdminEditsAndBumpsConsentVersionOnce() throws Exception {
+		int originalVersion = Integer.parseInt(baselineSettings.get(SettingKey.CONSENT_VERSION));
+		String migration = new ClassPathResource("db/migration/V202612291650__update_consent_typed_location.sql")
+			.getContentAsString(StandardCharsets.UTF_8);
+		jdbcTemplate.update(
+			"UPDATE setting SET value = ? WHERE key = ?",
+			"Admin đã sửa. Ngoại lệ là tọa độ gửi tới dịch vụ VietMap để đổi sang địa chỉ. Hết.",
+			SettingKey.CONSENT_TEXT.key()
+		);
+
+		jdbcTemplate.execute(migration);
+		jdbcTemplate.execute(migration);
+
+		assertThat(settingsService.getString(SettingKey.CONSENT_TEXT)).isEqualTo(
+			"Admin đã sửa. Ngoại lệ là tọa độ và vị trí Người gửi tự nhập, gửi tới dịch vụ VietMap để đổi thành địa chỉ hoặc tọa độ. Hết."
+		);
+		assertThat(settingsService.getInt(SettingKey.CONSENT_VERSION)).isEqualTo(originalVersion + 1);
+	}
+
+	@Test
 	void concurrentConsentTextUpdatesPreserveSequentialVersionIncrements() throws Exception {
 		int originalVersion = Integer.parseInt(baselineSettings.get(SettingKey.CONSENT_VERSION));
 		int eventsBefore = countConfigChangeEvents();
