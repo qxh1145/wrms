@@ -374,4 +374,73 @@ describe('ProfilePage', () => {
       phone: '0907777666',
     });
   });
+
+  it('cancels in-flight GET /me before syncing saved profile and avatar updates', async () => {
+    const createDeferred = <T,>() => {
+      let resolve!: (value: T) => void;
+      const promise = new Promise<T>((res) => {
+        resolve = res;
+      });
+      return { promise, resolve };
+    };
+
+    const { client } = renderProfilePage();
+    expect(await screen.findByText('leader.one')).toBeInTheDocument();
+
+    // Profile PATCH beats a slow background GET /me.
+    const stalePatchGet = createDeferred<MeProfile>();
+    mockedFetchMe.mockReturnValueOnce(stalePatchGet.promise);
+    const patchRefetch = client.refetchQueries({ queryKey: ['me'] });
+    mockedUpdateMe.mockResolvedValueOnce({ ...INITIAL_ME, phone: '0909999888' });
+    fireEvent.change(screen.getByLabelText('Số điện thoại'), {
+      target: { value: '0909999888' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu hồ sơ' }));
+    expect(await screen.findByText('Đã cập nhật hồ sơ.')).toBeInTheDocument();
+    stalePatchGet.resolve(INITIAL_ME);
+    await patchRefetch;
+    expect(client.getQueryData<MeProfile>(['me'])?.phone).toBe('0909999888');
+    expect(screen.getByLabelText('Số điện thoại')).toHaveValue('0909999888');
+
+    // Avatar upload beats a slow background GET /me.
+    const staleUploadGet = createDeferred<MeProfile>();
+    mockedFetchMe.mockReturnValueOnce(staleUploadGet.promise);
+    const uploadRefetch = client.refetchQueries({ queryKey: ['me'] });
+    mockedUploadMyAvatar.mockResolvedValueOnce({
+      ...INITIAL_ME,
+      phone: '0909999888',
+      avatarUrl: '/api/v1/files/avatar-new?sig=2',
+    });
+    const file = new File([new Uint8Array([1, 2, 3])], 'avatar.png', {
+      type: 'image/png',
+    });
+    fireEvent.change(screen.getByLabelText('Chọn ảnh đại diện'), {
+      target: { files: [file] },
+    });
+    expect(await screen.findByText('Đã cập nhật ảnh đại diện.')).toBeInTheDocument();
+    staleUploadGet.resolve(INITIAL_ME);
+    await uploadRefetch;
+    expect(client.getQueryData<MeProfile>(['me'])?.avatarUrl).toBe(
+      '/api/v1/files/avatar-new?sig=2',
+    );
+
+    // Avatar delete beats a slow background GET /me.
+    const staleDeleteGet = createDeferred<MeProfile>();
+    mockedFetchMe.mockReturnValueOnce(staleDeleteGet.promise);
+    const deleteRefetch = client.refetchQueries({ queryKey: ['me'] });
+    mockedDeleteMyAvatar.mockResolvedValueOnce({
+      ...INITIAL_ME,
+      phone: '0909999888',
+      avatarUrl: null,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa ảnh' }));
+    expect(await screen.findByText('Đã xóa ảnh đại diện.')).toBeInTheDocument();
+    staleDeleteGet.resolve({
+      ...INITIAL_ME,
+      phone: '0909999888',
+      avatarUrl: '/api/v1/files/avatar-new?sig=2',
+    });
+    await deleteRefetch;
+    expect(client.getQueryData<MeProfile>(['me'])?.avatarUrl).toBeNull();
+  });
 });

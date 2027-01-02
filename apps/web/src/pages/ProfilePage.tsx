@@ -96,7 +96,8 @@ export function ProfilePage() {
     });
   }, [me, form]);
 
-  function syncMe(updated: MeProfile) {
+  async function syncMe(updated: MeProfile) {
+    await queryClient.cancelQueries({ queryKey: ['me'] });
     queryClient.setQueryData<MeProfile>(['me'], updated);
   }
 
@@ -128,8 +129,8 @@ export function ProfilePage() {
 
     try {
       const updated = await updateMe(payload);
+      await syncMe(updated);
       editedFieldsRef.current.clear();
-      syncMe(updated);
       form.setFieldsValue({
         fullName: updated.fullName ?? '',
         yearOfBirth: updated.yearOfBirth != null ? String(updated.yearOfBirth) : '',
@@ -187,7 +188,7 @@ export function ProfilePage() {
     setAvatarSuccess(null);
     try {
       const updated = await uploadMyAvatar(file);
-      syncMe(updated);
+      await syncMe(updated);
       setAvatarSuccess('Đã cập nhật ảnh đại diện.');
     } catch (error: unknown) {
       const fieldMessage =
@@ -212,7 +213,7 @@ export function ProfilePage() {
     setAvatarSuccess(null);
     try {
       const updated = await deleteMyAvatar();
-      syncMe(updated);
+      await syncMe(updated);
       setAvatarSuccess('Đã xóa ảnh đại diện.');
     } catch (error: unknown) {
       const fieldMessage =

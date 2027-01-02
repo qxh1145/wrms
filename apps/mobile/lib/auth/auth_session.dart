@@ -164,6 +164,7 @@ class AuthSession extends ChangeNotifier {
   String? _bootstrapError;
   MeProfile? _me;
   int _sessionEpoch = 0;
+  int _profileVersion = 0;
   bool _handlingUnauthenticated = false;
   bool _disposed = false;
   Future<void>? _bootstrapInFlight;
@@ -172,6 +173,7 @@ class AuthSession extends ChangeNotifier {
   AuthStatus get status => _status;
   String? get bootstrapError => _bootstrapError;
   MeProfile? get me => _me;
+  int get profileVersion => _profileVersion;
   PushService get pushService => _pushService;
 
   Dio get _dio => _api.dio;
@@ -354,10 +356,13 @@ class AuthSession extends ChangeNotifier {
   /// Refreshes the cached profile from `GET /api/v1/me`.
   Future<MeProfile?> refreshProfile() async {
     final epoch = _sessionEpoch;
+    final profileVersion = _profileVersion;
     try {
       final response = await _dio.get<Map<String, dynamic>>('/api/v1/me');
       final data = response.data;
-      if (data == null || epoch != _sessionEpoch) {
+      if (data == null ||
+          epoch != _sessionEpoch ||
+          profileVersion != _profileVersion) {
         return null;
       }
       final profile = MeProfile.fromJson(data);
@@ -409,7 +414,9 @@ class AuthSession extends ChangeNotifier {
       if (data == null) {
         return const ProfileFailure(message: AuthCopy.profileUpdateFailed);
       }
-      _me = MeProfile.fromJson(data);
+      final profile = MeProfile.fromJson(data);
+      _profileVersion++;
+      _me = profile;
       _safeNotify();
       return null;
     } on DioException catch (error) {
@@ -450,7 +457,9 @@ class AuthSession extends ChangeNotifier {
       if (data == null) {
         return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
       }
-      _me = MeProfile.fromJson(data);
+      final profile = MeProfile.fromJson(data);
+      _profileVersion++;
+      _me = profile;
       _safeNotify();
       return null;
     } on DioException catch (error) {
@@ -478,7 +487,9 @@ class AuthSession extends ChangeNotifier {
       if (data == null) {
         return const ProfileFailure(message: AuthCopy.avatarUpdateFailed);
       }
-      _me = MeProfile.fromJson(data);
+      final profile = MeProfile.fromJson(data);
+      _profileVersion++;
+      _me = profile;
       _safeNotify();
       return null;
     } on DioException catch (error) {

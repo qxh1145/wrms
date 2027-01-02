@@ -802,6 +802,45 @@ void main() {
     expect(find.byType(LoginScreen), findsOneWidget);
   });
 
+  testWidgets('ProfileScreen keeps saved phone and shows no refresh error when stale GET /me finishes late',
+      (tester) async {
+    final staleGetCompleter = Completer<ResponseBody>();
+    final session = _sessionWithAdapter(
+      _DynamicProfileAdapter((options) async {
+        if (options.method == 'GET' && options.path == '/api/v1/me') {
+          return staleGetCompleter.future;
+        }
+        if (options.method == 'PATCH' && options.path == '/api/v1/me') {
+          return _jsonResponse(
+            {..._sampleMeJson(), 'phone': '0909999888'},
+            200,
+          );
+        }
+        return _jsonResponse({'code': 'UNEXPECTED'}, 500);
+      }),
+    )..debugMarkAuthenticated(
+        me: MeProfile.fromJson(_sampleMeJson()),
+      );
+
+    await tester.pumpWidget(_host(Scaffold(body: ProfileScreen(authSession: session))));
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField).at(2), '0909999888');
+    await tester.ensureVisible(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(AuthCopy.saveProfileButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AuthCopy.profileSaved), findsOneWidget);
+    expect(session.me?.phone, '0909999888');
+
+    staleGetCompleter.complete(_jsonResponse(_sampleMeJson(), 200));
+    await tester.pumpAndSettle();
+
+    expect(session.me?.phone, '0909999888');
+    expect(tester.widget<TextField>(find.byType(TextField).at(2)).controller?.text, '0909999888');
+    expect(find.text(AuthCopy.profileRefreshFailed), findsNothing);
+  });
+
   test('ImagePickerAvatarPort constrains image dimensions and quality', () async {
     final fakePicker = _RecordingImagePicker();
     final port = ImagePickerAvatarPort(picker: fakePicker);
@@ -917,6 +956,23 @@ class _CompleterProfileAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) =>
       completer.future;
+}
+
+class _DynamicProfileAdapter implements HttpClientAdapter {
+  _DynamicProfileAdapter(this.handler);
+
+  final Future<ResponseBody> Function(RequestOptions options) handler;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      handler(options);
 }
 
 AuthSession _sessionWithAdapter(HttpClientAdapter adapter) {

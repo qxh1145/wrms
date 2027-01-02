@@ -1221,12 +1221,195 @@ void main() {
     expect(session.me?.fullName, 'Cán bộ A');
     expect(session.me?.position, 'Chuyên viên');
   });
+
+  test('in-flight refreshProfile completing after profile writes does not overwrite me',
+      () async {
+    final tempFile = javaTempMockFile();
+    addTearDown(() {
+      if (tempFile.existsSync()) {
+        try {
+          tempFile.deleteSync();
+        } on PathAccessException {
+          // Best-effort cleanup on Windows if Dio leaves stream closing.
+        }
+      }
+    });
+
+    Map<String, dynamic> meJson({
+      required String phone,
+      String? avatarUrl,
+    }) =>
+        {
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'assignee',
+          'fullName': 'Cán bộ A',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': null,
+          'phone': phone,
+          'email': null,
+          'avatarUrl': avatarUrl,
+          'registeredAt': null,
+        };
+
+    for (final action in ['patch', 'upload', 'delete']) {
+      final store = MemorySessionStore();
+      await store.writeToken('tok');
+      final staleGetCompleter = Completer<ResponseBody>();
+      final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+      var getCount = 0;
+      dio.httpClientAdapter = _DynamicAdapter((options) async {
+        if (options.method == 'GET' && options.path == '/api/v1/me') {
+          getCount++;
+          if (getCount == 1) {
+            return staleGetCompleter.future;
+          }
+          return _json(
+            meJson(phone: '0903333444', avatarUrl: '/api/v1/files/latest?sig=9'),
+            200,
+          );
+        }
+        if (options.method == 'PATCH' && options.path == '/api/v1/me') {
+          return _json(meJson(phone: '0909999888'), 200);
+        }
+        if (options.method == 'POST' && options.path == '/api/v1/me/avatar') {
+          return _json(
+            meJson(phone: '0901234567', avatarUrl: '/api/v1/files/new?sig=2'),
+            200,
+          );
+        }
+        if (options.method == 'DELETE' && options.path == '/api/v1/me/avatar') {
+          return _json(meJson(phone: '0901234567', avatarUrl: null), 200);
+        }
+        return _json({'code': 'UNEXPECTED'}, 500);
+      });
+      final session = _buildSession(store: store, dio: dio)
+        ..debugMarkAuthenticated(
+          me: MeProfile.fromJson(
+            meJson(phone: '0901234567', avatarUrl: '/api/v1/files/old?sig=1'),
+          ),
+        );
+
+      final pendingRefresh = session.refreshProfile();
+      final ProfileFailure? failure = switch (action) {
+        'patch' => await session.updateProfile(includePhone: true, phone: '0909999888'),
+        'upload' => await session.uploadAvatar(filePath: tempFile.path, fileName: 'a.png'),
+        _ => await session.deleteAvatar(),
+      };
+      expect(failure, isNull, reason: 'Expected $action to succeed');
+
+      var notified = 0;
+      session.addListener(() => notified++);
+      staleGetCompleter.complete(
+        _json(meJson(phone: '0901234567', avatarUrl: '/api/v1/files/old?sig=1'), 200),
+      );
+      expect(await pendingRefresh, isNull, reason: 'Expected stale GET discarded for $action');
+      expect(notified, 0, reason: 'Expected no listener notification for $action');
+      switch (action) {
+        case 'patch':
+          expect(session.me?.phone, '0909999888');
+        case 'upload':
+          expect(session.me?.avatarUrl, '/api/v1/files/new?sig=2');
+        default:
+          expect(session.me?.avatarUrl, isNull);
+      }
+
+      // A refresh started after the write still applies normally.
+      final fresh = await session.refreshProfile();
+      expect(fresh?.phone, '0903333444');
+      expect(session.me?.phone, '0903333444');
+    }
+  });
+
+  test('in-flight refreshProfile still applies when updateProfile fails validation',
+      () async {
+    final store = MemorySessionStore();
+    await store.writeToken('tok');
+    final getCompleter = Completer<ResponseBody>();
+    final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
+    dio.httpClientAdapter = _DynamicAdapter((options) async {
+      if (options.method == 'GET' && options.path == '/api/v1/me') {
+        return getCompleter.future;
+      }
+      return _json({
+        'code': 'VALIDATION_FAILED',
+        'message': 'Dữ liệu không hợp lệ.',
+        'fields': [
+          {'field': 'phone', 'message': 'Số điện thoại không hợp lệ.'},
+        ],
+      }, 400);
+    });
+    final session = _buildSession(store: store, dio: dio)
+      ..debugMarkAuthenticated(
+        me: MeProfile.fromJson({
+          'id': '11111111-1111-1111-1111-111111111111',
+          'username': 'assignee',
+          'fullName': 'Old',
+          'role': 'TASK_ASSIGNEE',
+          'mustChangePassword': false,
+          'unitId': null,
+          'unitCode': null,
+          'unitName': null,
+          'position': null,
+          'yearOfBirth': null,
+          'phone': '0901111111',
+          'email': null,
+          'avatarUrl': null,
+          'registeredAt': null,
+        }),
+      );
+
+    final pendingRefresh = session.refreshProfile();
+    final failure = await session.updateProfile(includePhone: true, phone: 'bad');
+    expect(failure?.fieldErrors['phone'], 'Số điện thoại không hợp lệ.');
+
+    getCompleter.complete(_json({
+      'id': '11111111-1111-1111-1111-111111111111',
+      'username': 'assignee',
+      'fullName': 'From Server',
+      'role': 'TASK_ASSIGNEE',
+      'mustChangePassword': false,
+      'unitId': null,
+      'unitCode': null,
+      'unitName': null,
+      'position': null,
+      'yearOfBirth': null,
+      'phone': '0902222222',
+      'email': null,
+      'avatarUrl': null,
+      'registeredAt': null,
+    }, 200));
+    final refreshed = await pendingRefresh;
+    expect(refreshed?.phone, '0902222222');
+    expect(session.me?.phone, '0902222222');
+  });
 }
 
 File javaTempMockFile() {
   final file = File('${Directory.systemTemp.path}/wrms_avatar_test_${DateTime.now().microsecondsSinceEpoch}.png');
   file.writeAsBytesSync(const [1, 2, 3, 4]);
   return file;
+}
+
+class _DynamicAdapter implements HttpClientAdapter {
+  _DynamicAdapter(this.handler);
+
+  final Future<ResponseBody> Function(RequestOptions options) handler;
+
+  @override
+  void close({bool force = false}) {}
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future<void>? cancelFuture,
+  ) =>
+      handler(options);
 }
 
 class _CompleterAdapter implements HttpClientAdapter {

@@ -73,6 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     final generation = ++_loadGeneration;
     final targetSession = widget.authSession;
+    final profileVersion = targetSession.profileVersion;
     if (isInit) {
       _loadingProfile = true;
       _profileLoadError = null;
@@ -90,12 +91,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     setState(() {
       _loadingProfile = false;
-      _profileLoadError =
-          loaded == null && targetSession.status == AuthStatus.authenticated
-              ? (targetSession.me == null
-                  ? AuthCopy.bootstrapFailed
-                  : AuthCopy.profileRefreshFailed)
-              : null;
+      _profileLoadError = loaded == null &&
+              targetSession.status == AuthStatus.authenticated &&
+              targetSession.profileVersion == profileVersion
+          ? (targetSession.me == null
+              ? AuthCopy.bootstrapFailed
+              : AuthCopy.profileRefreshFailed)
+          : null;
     });
   }
 
@@ -325,8 +327,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return;
     }
     if (failure == null) {
+      _loadGeneration++;
       _syncControllers(widget.authSession.me, force: true);
-      setState(() => _savingProfile = false);
+      setState(() {
+        _savingProfile = false;
+        _loadingProfile = false;
+        _profileLoadError = null;
+      });
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -406,15 +413,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _avatarBusy = false);
       return;
     }
+    if (failure == null) {
+      _loadGeneration++;
+      _avatarRefreshAttempts = 0;
+    }
     setState(() {
       _avatarBusy = false;
+      if (failure == null) {
+        _loadingProfile = false;
+        _profileLoadError = null;
+      }
       _avatarError = failure?.message ??
           (failure != null && failure.fieldErrors.isNotEmpty
               ? failure.fieldErrors.values.first
               : null);
     });
     if (failure == null) {
-      _avatarRefreshAttempts = 0;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -439,15 +453,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() => _avatarBusy = false);
       return;
     }
+    if (failure == null) {
+      _loadGeneration++;
+      _avatarRefreshAttempts = 0;
+    }
     setState(() {
       _avatarBusy = false;
+      if (failure == null) {
+        _loadingProfile = false;
+        _profileLoadError = null;
+      }
       _avatarError = failure?.message ??
           (failure != null && failure.fieldErrors.isNotEmpty
               ? failure.fieldErrors.values.first
               : null);
     });
     if (failure == null) {
-      _avatarRefreshAttempts = 0;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
