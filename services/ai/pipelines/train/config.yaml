@@ -20,7 +20,7 @@ drop_leaked: true
 
 # Lớp WRMS theo thứ tự cố định (thứ tự = chỉ số lớp YOLO) và nhóm của từng lớp.
 # Nhóm: general (thường), construction (xây dựng), bulky (cồng kềnh), hazardous (nguy hại), medical (y tế).
-# Chưa có dữ liệu nên không huấn luyện: chemical_container (hazardous), needle (medical).
+# Lớp mới thêm vào cuối để không đổi chỉ số các lớp cũ.
 classes:
   general_waste: general
   construction_waste: construction
@@ -31,6 +31,8 @@ classes:
   syringe: medical
   gauze: medical
   medicine_bottle: medical
+  chemical_container: hazardous
+  needle: medical
 
 train:
   model: yolov8n.pt
@@ -42,6 +44,7 @@ train:
 # Lớp nguồn → lớp WRMS. Lớp nguồn không có trong bảng thì bỏ nhãn. "*" = mọi lớp còn lại.
 # {to: <lớp>, only: [<ảnh gốc>]} = chỉ giữ nhãn trên các ảnh gốc đã xem tay.
 # drop_partial: true = bỏ ảnh có nhãn bị loại, vì vật bị loại vẫn là rác và sẽ bị học thành nền.
+# keep_unlabelled: true = giữ ảnh không nhãn làm ảnh nền; chỉ bật khi đã xem tay từng ảnh là không có rác.
 # frame_block: N = ảnh chụp liên tiếp, mỗi khối N số thứ tự liền nhau vào cùng một tập.
 datasets:
   taco:
@@ -191,3 +194,20 @@ datasets:
       furniture: bulky_waste
       mattress: bulky_waste
       # Bỏ pallet, trolley (xe đẩy siêu thị), tyre: chưa có lớp WRMS; chờ nhóm quyết định.
+  wrms-bo-sung:
+    # Gộp từ nhiều bộ Roboflow, Kaggle WaRP và Open Images; nguồn và giấy phép từng ảnh ở NGUON.csv trong zip.
+    # Khung chỉ khoanh kim là needle, khung khoanh cả bơm tiêm là syringe. Ảnh không nhãn trong zip
+    # đều là đường phố sạch đã xem tay từng ảnh (1.565 ảnh).
+    # chemical_container trong val/test phần lớn là thùng phuy từ một bộ.
+    version: v1 (2026-12-28)
+    sha256: aaf06f2f12830b90e5c00e688fc17e9bd9b3ecd1d86b3ed66bcf806dadb71a5d
+    format: yolo
+    keep_unlabelled: true
+    classes:
+      general_waste: general_waste
+      fluorescent_lamp: fluorescent_lamp
+      syringe: syringe
+      gauze: gauze
+      medicine_bottle: medicine_bottle
+      chemical_container: chemical_container
+      needle: needle

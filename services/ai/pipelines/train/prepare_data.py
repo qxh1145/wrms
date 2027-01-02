@@ -368,7 +368,7 @@ def prepare(data_root, work_dir, cfg):
     records, per_dataset = [], {}
     for ds_id, ds in cfg["datasets"].items():
         st = per_dataset[ds_id] = {
-            "odbl_excluded": 0, "dropped_images": 0, "unlabelled": 0, "partial": 0, "leaked": 0,
+            "odbl_excluded": 0, "dropped_images": 0, "unlabelled": 0, "background": 0, "partial": 0, "leaked": 0,
             "dropped_labels": Counter(), "problems": Counter(),
         }
         root = raw_dir / ds_id
@@ -387,8 +387,8 @@ def prepare(data_root, work_dir, cfg):
             if labels and not boxes:
                 st["dropped_images"] += 1
                 continue
-            if not labels:
-                # Ảnh không nhãn của các bộ này phần lớn vẫn có pin/rác (xem tay 26/12/2026): giữ làm ảnh nền là dạy sai.
+            if not labels and not ds.get("keep_unlabelled"):
+                # Ảnh không nhãn của các bộ khác phần lớn vẫn có pin/rác (xem tay 26/12/2026): giữ làm ảnh nền là dạy sai.
                 st["unlabelled"] += 1
                 continue
             if dropped and ds.get("drop_partial"):
@@ -421,6 +421,7 @@ def prepare(data_root, work_dir, cfg):
             per_class[c][r["split"]]["images"] += 1
             per_class[c][r["split"]]["labels"] += n
         per_dataset[r["dataset"]].setdefault("images", Counter())[r["split"]] += 1
+        per_dataset[r["dataset"]]["background"] += not r["boxes"]
     with concurrent.futures.ProcessPoolExecutor() as pool:
         srcs, dsts = [c[0] for c in copies], [c[1] for c in copies]
         list(pool.map(write_image, srcs, dsts, repeat(cfg["max_image_size"]), chunksize=64))
@@ -472,13 +473,13 @@ def stats_markdown(stats):
         "",
         "### Theo dataset",
         "",
-        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Ảnh không nhãn (bỏ) | Ảnh bỏ (hết nhãn) | Ảnh bỏ (chỉ còn một phần nhãn) | Ảnh val/test gần trùng (bỏ) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
+        "| Dataset | Ảnh train | Ảnh val | Ảnh test | Trong đó ảnh nền | Ảnh không nhãn (bỏ) | Ảnh bỏ (hết nhãn) | Ảnh bỏ (chỉ còn một phần nhãn) | Ảnh val/test gần trùng (bỏ) | Ảnh ODbL loại | Ảnh gốc ở nhiều split (dồn về train) | Split sẵn thiếu val/test, chia lại | Nhãn bỏ theo lớp nguồn | Lỗi đọc |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
     ]
     for ds_id, st in stats["per_dataset"].items():
         images = st.get("images", {})
         lines.append(
-            f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['unlabelled']} | "
+            f"| {ds_id} | {' | '.join(str(images.get(s, 0)) for s in SPLITS)} | {st['background']} | {st['unlabelled']} | "
             f"{st['dropped_images']} | {st['partial']} | {st['leaked']} | {st['odbl_excluded']} | {st['moved_groups']} | {'có' if st['resplit'] else '—'} | "
             f"{join(st['dropped_labels'])} | {join(st['problems'])} |"
         )

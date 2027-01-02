@@ -100,7 +100,6 @@ def write_report(path, cfg, hp, args, run_dir, best, metrics):
         "- Phần lớn các lớp chỉ đến từ một hoặc hai dataset, nên số đo cao có thể do model nhận ra kiểu ảnh của dataset.",
         "- Precision và recall lấy ở ngưỡng có F1 cao nhất, không phải ngưỡng AI Module dùng khi chạy.",
         "- Một lần chạy, không tất định hoàn toàn (`deterministic=False`); chạy lại có thể lệch nhẹ.",
-        "- Model không có lớp `chemical_container`, `needle` (chưa có dữ liệu).",
         "- Lớp xếp vào nhóm theo bảng `classes` trong `config.yaml`; số theo nhóm ở trên không gộp box giữa các lớp.",
         "",
         "## Chờ nhóm xác nhận",

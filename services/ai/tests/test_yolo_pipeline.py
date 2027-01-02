@@ -20,9 +20,9 @@ def test_class_list_and_groups_cover_story_table():
         "general_waste", "construction_waste", "bulky_waste",
         "battery", "car_battery", "fluorescent_lamp",
         "syringe", "gauze", "medicine_bottle",
+        "chemical_container", "needle",
     ]
     assert set(cfg["classes"].values()) == GROUPS
-    assert "chemical_container" not in cfg["classes"] and "needle" not in cfg["classes"]
     targets = {t["to"] if isinstance(t, dict) else t for ds in cfg["datasets"].values() for t in ds["classes"].values()}
     assert targets == set(cfg["classes"])
 
@@ -209,6 +209,18 @@ def test_drop_partial_removes_images_with_dropped_labels(fake_data):
     with pytest.raises(SystemExit, match="dataset codd"):  # x1 là ảnh CODD duy nhất còn nhãn, và có nhãn plastic bị loại
         pd.prepare(root, work, cfg)
     assert json.loads((work / "yolo/stats.json").read_text(encoding="utf-8"))["per_dataset"]["codd"]["partial"] == 1
+
+
+def test_keep_unlabelled_keeps_background_only_for_that_dataset(fake_data):
+    root, work, cfg = fake_data
+    cfg["datasets"]["taco"]["keep_unlabelled"] = True
+    stats = pd.prepare(root, work, cfg)
+    taco = stats["per_dataset"]["taco"]
+    assert taco["background"] == 1 and taco["unlabelled"] == 0
+    assert stats["per_dataset"]["battery-automotive"]["background"] == 0
+    [label] = (work / "yolo").glob("labels/*/taco__original_batch_1_000009.txt")
+    assert label.read_text() == ""
+    assert len(list((work / "yolo").glob("images/*/taco__original_batch_1_000009.jpg"))) == 1
 
 
 def test_frame_block_groups_consecutive_frames():
