@@ -40,13 +40,13 @@ FR-5: Admin manages Handling Units. The Admin (web) adds, edits and hides Handli
 
 #### 5.2 Submitting a Report (business group 2)
 
-FR-6: Submit a Report. A Resident (Mini App) submits a Report consisting of one Category, a description, one or more images taken directly or chosen from the library, and a location. The Report cannot be submitted when the Category, the image or the location is missing; an image is mandatory for every Category, including Noise (Tiếng ồn) and Air and odour (Không khí và mùi hôi); at most 5 images per Report. After submission, the Report is at Submitted and appears in the Submitter's Report list; the Report is saved and acknowledged even when the AI Module does not respond (FR-12, NFR-1). A submission that fails because of network loss is kept as a draft on the phone for resubmission (NFR-10). When the Resident selects a Category in the Pilot Domain, the submission screen shows a fixed safety notice (if you see needles, chemicals, batteries or accumulators, do not touch them, take the photo from a distance, do not clean up yourself); the notice does not block submission.
+FR-6: Submit a Report. A Resident (Mini App) submits a Report consisting of one Category, a description, one or more images taken directly or chosen from the library, and a location. The Report cannot be submitted when the Category, the image or the location is missing; an image is mandatory for every Category, including Noise (Tiếng ồn) and Air and odour (Không khí và mùi hôi); at most 5 images per Report. After submission, the Report is at Submitted and appears in the Submitter's Report list; the Report is saved and acknowledged even when the AI Module does not respond (FR-12, NFR-1). The description is optional, at most 300 words. A submission that fails because of network loss is kept as a draft on the phone for resubmission, for at most 24 hours (NFR-10); if the Resident declines data processing (FR-8), the Report is not submitted and is kept in the same way. When the Resident selects a Category in the Pilot Domain, the submission screen shows a fixed safety notice (if you see needles, chemicals, batteries or accumulators, do not touch them, take the photo from a distance, do not clean up yourself); the notice does not block submission.
   Label: none; Cut tier: Core; Assumption/pending confirmation: at most 5 images (decided by the team); mandatory image for every Category was decided on 11/11, ask the ward again.
 
-FR-7: Determine the location. A Resident (Mini App) determines the location by GPS (`getLocation`), by the EXIF of an image when it has coordinates, or by a pin on the map. Default order: GPS; if permission is refused or there is no GPS, use the EXIF of the first image that has coordinates; if no image has any, require a pin. The Resident always sees the pin and can drag it before submitting; the system stores the location source (GPS, EXIF or pin), shows the address derived from the coordinates via the Map Service (if the Map Service fails, the Report can still be submitted with coordinates), and assigns the Area (Hòa Xuân, Hòa Châu, Hòa Phước) from the coordinates at submission time. A location outside the boundary of Hòa Xuân ward cannot be submitted, and an explanatory message is shown; the boundary is the union of the three Areas, stored in a GeoJSON file in the configuration, built by the team from open data. If the spike shows that images from `chooseImage` no longer carry EXIF, the EXIF branch has no data and only GPS or the pin is used.
+FR-7: Determine the location. A Resident (Mini App) determines the location by GPS (`getLocation`), by the EXIF of an image when it has coordinates, by a pin on the map, or by typing the location. Default order: GPS; if permission is refused or there is no GPS, use the EXIF of the first image that has coordinates; if no image has any, require a pin on the map or a typed location. The backend turns a typed location into coordinates when it receives the submit command; if it cannot, the Report cannot be submitted. When the location is a set of coordinates, the Resident always sees the pin and can drag it before submitting; the system stores the location source (GPS, EXIF, pin or typed), shows the address derived from the coordinates via the Map Service (if the Map Service fails, the Report can still be submitted with coordinates), and assigns the Area (Hòa Xuân, Hòa Châu, Hòa Phước) from the coordinates at submission time. A location outside the boundary of Hòa Xuân ward cannot be submitted, and an explanatory message is shown; the boundary is the union of the three Areas, stored in a GeoJSON file in the configuration, built by the team from open data. If the spike shows that images from `chooseImage` no longer carry EXIF, the EXIF branch has no data and only GPS, the pin or a typed location is used.
   Label: none; Cut tier: Core; Assumption/pending confirmation: the order GPS, EXIF, pin (team); the Mini App can read EXIF (team, spike for question 36); blocking locations outside the boundary (ward); open questions 35 (VietMap), 36.
 
-FR-8: Consent to personal data processing on submission. A Resident (Mini App) must consent to the Ward People's Committee processing images, location and contact information before submitting the first Report. The consent text states: the purpose; who can view (Admins and Ward Officers, Ward Leaders of the Ward People's Committee, Task Assignees who are given the work); the period after which the detailed data of rejected Reports and discarded images is hidden and then deleted (90 days, FR-41); the retention period for other Reports (provisional value 24 months); WRMS does not send images, descriptions or contact information outside the Ward People's Committee, the only exception being coordinates sent to the VietMap service to be turned into an address; when the ward escalates the matter to a higher level or notifies the Ward Police, officers may share images, description and location, without the Submitter's full name and phone number. The system stores the time and the version of the consent text accepted. When the text changes version, the Resident must consent again before the next submission.
+FR-8: Consent to personal data processing on submission. A Resident (Mini App) must consent to the Ward People's Committee processing images, location and contact information before submitting the first Report. The consent text states: the purpose; who can view (Admins and Ward Officers, Ward Leaders of the Ward People's Committee, Task Assignees who are given the work); the period after which the detailed data of rejected Reports and discarded images is hidden and then deleted (90 days, FR-41); the retention period for other Reports (provisional value 24 months); WRMS does not send images, descriptions or contact information outside the Ward People's Committee, the only exception being coordinates and a location typed by the Submitter, sent to the VietMap service to be turned into an address or coordinates; when the ward escalates the matter to a higher level or notifies the Ward Police, officers may share images, description and location, without the Submitter's full name and phone number. The system stores the time and the version of the consent text accepted. When the text changes version, the Resident must consent again before the next submission.
   Label: none; Cut tier: Core; Assumption/pending confirmation: 24 months is a provisional value (ward; open questions 10, 11); contact information is not shared when the matter is passed outside (ward); a version change requires renewed consent (team); open question 22.
 
 #### 5.3 Automatic analysis (business group 3)
@@ -201,7 +201,7 @@ FR-40: Overdue alert. The System Timer marks overdue Tasks and notifies the Owne
 FR-63: Unread Task reminder. The System Timer reminds the Assignee when a Task at Assigned has no Read milestone after the Read Deadline counted from the time of assignment; the default Read Deadline is 4 hours, counted by the clock (not by the working-day calendar), set in the configuration. Each Task receives only one unread reminder; the reminder is sent as a push notification and is in the notification list (FR-33, FR-44). After the reminder, the Task carries the label "quá hạn đọc" (read overdue) in the lists of the Ward Officer and the Ward Leader; the label disappears when there is a Read milestone or the Task leaves Assigned; the Owner Officer receives no separate notification. Only Tasks at Assigned of in-system Units are reminded; off-system coordination Tasks are not reminded; when a Task returns to Assigned from On Hold, the Read Deadline is counted again from the time of return, and a Task already reminded before the pause is not reminded a second time.
   Label: CXM-2; Cut tier: Core; Assumption/pending confirmation: the Read Deadline is 4 hours by the clock; read-overdue only shows a label (ward; open question 33).
 
-FR-41: Hide and delete expired data. Rejected Reports and images discarded by the Admin (FR-15) are hidden immediately from every screen (Queue, map, statistics, the Resident's app); after 90 days, the System Timer deletes their images, description and exact coordinates. During those 90 days the Admin can reopen the hidden data when a complaint must be answered, and each reopening is recorded in the history (FR-35). After deletion, a Rejected Report still keeps its Category, rejection reason, time and Area; the Submitter can still see the reason. A Flagged Image on which the Admin has not yet decided is not hidden or deleted; deleted data cannot be restored and does not appear in backups created after the deletion time. Rejected Reports and discarded images are not used as training or evaluation data, not even during the 90 hidden days.
+FR-41: Hide and delete expired data. Rejected Reports and images discarded by the Admin (FR-15) are hidden immediately from every screen (Queue, map, statistics, the Resident's app); after 90 days, the System Timer deletes their images, description, exact coordinates and typed location. During those 90 days the Admin can reopen the hidden data when a complaint must be answered, and each reopening is recorded in the history (FR-35). After deletion, a Rejected Report still keeps its Category, rejection reason, time and Area; the Submitter can still see the reason. A Flagged Image on which the Admin has not yet decided is not hidden or deleted; deleted data cannot be restored and does not appear in backups created after the deletion time. Rejected Reports and discarded images are not used as training or evaluation data, not even during the 90 hidden days.
   Label: none; Cut tier: Core (the discarded-image deletion part is dropped if step 2 is cut); Assumption/pending confirmation: only the Admin reopens hidden data (ward); Flagged Images not yet decided are not hidden or deleted (team); how old backups are handled (architecture); the 90-day basis under the 2011 Law on Complaints is pending the supervisor or the ward (open question 22).
 
 #### 5.12 Routing, out of jurisdiction and hazardous waste (business group 12)
@@ -245,9 +245,9 @@ FR-55: Hazard Closure. The Ward Officer (web, usable in a phone browser) records
 - NFR-5 Security. Every connection uses HTTPS; passwords are stored hashed; images can be downloaded only through a permission-checked path, with no public path. A web session expires after 8 hours of inactivity; an account is locked out of login for 15 minutes after 5 consecutive wrong entries.
 - NFR-6 Fallback notification. A push notification that cannot be delivered is still in the in-app notification list (FR-44) or on the web (FR-34).
 - NFR-7 Language and platforms. Vietnamese interface; three interfaces: Zalo Mini App (Resident), mobile app for officers (Task Assignee), web (Ward Officer, Ward Leader, Admin). The Mini App and the mobile app follow the system font size; the web runs on recent Chrome and Edge, on screens from 1366 px wide. The mobile app targets Android first, installed by APK; iOS is done only if time remains. The screens where the Ward Officer takes photos at the site (FR-20, FR-30, FR-52, FR-55) are usable in a phone browser via `<input type="file" accept="image/*" capture>`; the Ward Officer does not log in to the mobile app; on the web, "chụp trực tiếp" (taken directly) means an image obtained via `capture`, the time is the upload time, and the location comes from the browser's Geolocation.
-- NFR-8 AI runs internally. No image, location or description is sent to an external AI API. The Map Service and the Notification Service receive only the coordinates and the notification content needed for their function.
+- NFR-8 AI runs internally. No image, location or description is sent to an external AI API. The Map Service receives only coordinates and the location typed by the Resident; the Notification Service receives only the notification content needed for its function.
 - NFR-9 Logging. Errors and processing time of the AI Module are logged, enough to compute NFR-2 and to support the evaluation in §6.
-- NFR-10 Weak network. The app compresses each image to at most 2 MB before upload. When submitting a Report or submitting Evidence fails, the draft is kept on the phone and a retry is offered.
+- NFR-10 Weak network. The app compresses each image to at most 2 MB before upload. When submitting a Report or submitting Evidence fails, the draft is kept on the phone and a retry is offered; a Report draft is kept for at most 24 hours.
 - NFR-11 Backup. Data is backed up daily and kept for 14 days; the team runs one trial restore before the pilot.
 
 ### Additional Requirements
@@ -296,7 +296,7 @@ The requirements below come from the architecture document and the decision file
 **External integrations and points to verify**
 
 - Zalo: login (S0, S4), uploading images from `chooseImage` (S1), `getPhoneNumber` and `getLocation` on the Development build (S2), calling the backend from a phone (S3), the webview origin for CORS (S5), MapLibre in the webview and the 10 MB limit (S6), `zmp-cli` in the pnpm workspace (S7), drafts surviving a restart (S8), EXIF still present in images (S10). Each point has a fallback recorded in the architecture, except S0.
-- Map (AD-21): `maplibre-gl` in the web and the Mini App, `maplibre_gl` in mobile, all reading the ward map file at `/map/` on the project server; no key in any client. VietMap Reverse v4 is called from `integrations/map` of the backend with one key. A VietMap account is needed (M4).
+- Map (AD-21): `maplibre-gl` in the web and the Mini App, `maplibre_gl` in mobile, all reading the ward map file at `/map/` on the project server; no key in any client. VietMap Reverse v4 (coordinates to address), Geocode v4 and Place v4 (typed location to coordinates) are called from `integrations/map` of the backend with one key. A VietMap account is needed (M4).
 - Firebase Cloud Messaging: pushes only to the Task Assignee's mobile app. A Firebase account is needed (M6).
 - AI models (AD-23): CLIP `openai/clip-vit-base-patch32` for Screening and Image Labels; YOLOv8n for waste-type recognition. YOLOv8n is under AGPL-3.0; the team decided to publish the code on `main` under AGPL-3.0 (M5); no separate written confirmation is needed. `ultralytics` is isolated in `services/ai/pipelines`.
 
@@ -1570,7 +1570,8 @@ So that my information is correct and only I know my password.
 **And** every other write route still returns 403 for this account
 
 **Requirements:** FR-2; NFR-4, NFR-5; AD-3 (the Ward Leader can use `/me`), AD-5. Client: web and mobile app. Needs: Story 1.3 (`POST /me/password`, `GET /me`), Story 1.6 (the screen on the mobile app). This story owns `PATCH /me`; Story 1.10 only adds the Mini App screen.
-**To decide:** The PRD does not state which fields the "personal profile" of an officer contains. The story assumes: an officer can edit only the full name; the role, username and Handling Unit are managed by the Admin.
+**Decided (updated 24/12/2026):** an officer's personal profile has the full name, year of birth (YoB), phone number, password, email, avatar, position and department.
+**Still to decide:** which fields the officer can edit and which the Admin manages. The story spec on branch `feat/1-7-staff-profile-password` (PR 55, not merged) records a decision of 25/12/2026: the officer edits the full name, year of birth, phone number, email and avatar, and changes the password; the Admin manages the position and department. The AC above are not yet updated to this list (`PATCH /me` currently accepts only `fullName`).
 
 ### Story 1.8: Residents enter the Mini App with their Zalo account
 
@@ -1667,7 +1668,8 @@ So that I can submit Reports and the Ward Officer can contact me when needed.
 **And** the phone number does not appear in the log
 
 **Requirements:** FR-1; AD-1, AD-6, AD-22, AD-24; S2. Client: Mini App. Writes the phone number, `phoneVerified`, `registeredAt` columns created by Story 1.8. The backend rejecting a Report submit command from a not-registered account belongs to Story 2.4. Needs: Story 1.8; the deployment configuration decides which option is turned on (AD-6 rule 4); S2 on 22/11/2026 passed with a Developer account, so `demo` uses `ZALO`.
-**To decide:** PRD line 318 says only that the Resident types in the phone number themselves, with no verification; the Vietnamese number format rule is the story's own reading: 10 digits starting with 0, or `+84` followed by 9 digits.
+**Decided (updated 24/12/2026):** when a Resident registers, the Zalo Mini App takes the phone number from the Resident's Zalo account (option `ZALO`).
+**Still to decide:** whether to keep the `SELF_ENTRY` option. If kept: PRD line 318 says only that the Resident types in the phone number themselves, with no verification; the Vietnamese number format rule is the story's own reading: 10 digits starting with 0, or `+84` followed by 9 digits.
 
 ### Story 1.10: Residents view and edit their own profile
 
@@ -1701,7 +1703,8 @@ So that the Ward Officer contacts the right person at the right number.
 **Then** only the account of the calling session can be read and edited; the route accepts no id parameter
 
 **Requirements:** FR-2 (a Resident can edit their own profile); AD-5, AD-6. Client: Mini App. Needs: Story 1.9, Story 1.7 (`PATCH /me`).
-**To decide:** The PRD does not state which fields the Resident profile contains, nor how a Resident changes the phone number after registering. The story assumes: the profile has the full name (optional) and the phone number; changing the number goes through the same registration flow.
+**Decided (updated 24/12/2026):** the Resident profile has the full name, year of birth (YoB), phone number, email and avatar. There is no password, because the Resident enters the Mini App with a Zalo account (Story 1.8, 1.9). The AC above are not yet updated to this list (`PATCH /me` currently accepts only `fullName`).
+**Still to decide:** the PRD does not state how a Resident changes the phone number after registering. The story assumes: changing the number goes through the same registration flow.
 
 ### Story 1.11: Admin manages Domains and Categories
 
@@ -1913,7 +1916,7 @@ So that I know what my data is used for, who sees it and how long it is kept.
 **Then** the text states the purpose of processing images, location and contact information
 **And** it states who may view them: the Admin and Ward Officers of the Ward People's Committee, the Ward Leader of the Ward People's Committee, and the Task Assignee assigned the work
 **And** it states the period after which detailed data of rejected Reports and discarded images is hidden and then purged (default 90 days, set in a setting) and the retention period for other Reports (default 24 months, set in a setting)
-**And** it states that WRMS does not send the Submitter's images, description or contact information outside the Ward People's Committee, the only exception being the coordinates sent to the VietMap service to be turned into an address
+**And** it states that WRMS does not send the Submitter's images, description or contact information outside the Ward People's Committee, the only exception being the coordinates and a location typed by the Submitter, sent to the VietMap service to be turned into an address or coordinates
 **And** it states that when the ward escalates work to a higher level, or reports to the Ward Police or the hazardous waste collection unit, officers may share images, description and location, without the Submitter's name and phone number
 
 **Given** a Resident who has not consented to the current version
@@ -1928,7 +1931,7 @@ So that I know what my data is used for, who sees it and how long it is kept.
 
 **Given** the consent step is displayed
 **When** the Resident does not consent
-**Then** the Mini App does not send the submit command and returns to the previous screen, keeping the content already entered
+**Then** the Mini App does not send the submit command and returns to the previous screen, keeping the content already entered (Story 2.8 keeps this content as a draft on the phone, for at most 24 hours)
 
 **Given** a Resident who has consented to version 1, and the version in the setting changes to 2
 **When** the Resident submits the next Report
@@ -1946,7 +1949,8 @@ So that I know what my data is used for, who sees it and how long it is kept.
 **And** the Mini App does not show the consent step again
 
 **Requirements:** FR-8; PRD §8.1; AD-1, AD-15, AD-16. Client: Mini App. New table: `consent` (`modules/submission`), unique per account and version. Add setting keys: consent text, version, number of months to keep other Reports (default 24); number of days to keep hidden data (default 90), shared with Epic 11. New error code: `CONSENT_VERSION_OUTDATED`. The backend rejecting the submit command when consent is missing is in Story 2.4; the submit button and the submit command are built by Story 2.4, and this story provides the consent step and the check function for Story 2.4 and 2.8 to call. Needs: Story 1.8; the setting-edit story of Epic 1 (changing the consent text and version).
-**To decide:** (1) AD-16 puts the consent text in a setting the Admin can edit; the Admin edits it in the setting-edit story of Epic 1, and the version goes up when the text changes. This story only reads the setting. (2) M9: whether the consent text mentions the backup kept an extra 14 days; the story does not mention it yet. (3) 24 months is a provisional PRD value (open questions 10, 11). (4) PRD §8.1 includes the hazardous waste collection unit among the places the ward may share data with; the Consequences part of FR-8 lists only the higher level and the Ward Police. The story reads it as: the consent text follows §8.1 and names all three. (5) FR-8 only says consent is required "before the first Report is submitted". In the current story order, the phone number (Story 1.9), the uploaded images (Story 2.2) and the location token (Story 2.7) reach the backend before the consent step, and the location step (Story 2.3) opens before the consent step (since 29/12/2026 the map loads from the project server and sends nothing to a third party). The story reads it as: keep this order. When the Resident does not consent, the uploaded images are deleted after the cleanup period of the cleanup job for unattached images (Story 0.11), the backend does not store coordinates at the token exchange step (Story 2.7), and the phone number stays in the account. The team decides whether to move the consent step ahead of the registration step and the add-image step.
+**Decided (updated 24/12/2026):** (1) A Resident who does not give the system permission has some functions limited. (2) When the Resident does not consent, the Report draft is kept for 24 hours.
+**Still to decide:** (1) AD-16 puts the consent text in a setting the Admin can edit; the Admin edits it in the setting-edit story of Epic 1, and the version goes up when the text changes. This story only reads the setting. (2) M9: whether the consent text mentions the backup kept an extra 14 days; the story does not mention it yet. (3) 24 months is a provisional PRD value (open questions 10, 11). (4) PRD §8.1 includes the hazardous waste collection unit among the places the ward may share data with; the Consequences part of FR-8 lists only the higher level and the Ward Police. The story reads it as: the consent text follows §8.1 and names all three. (5) FR-8 only says consent is required "before the first Report is submitted". In the current story order, the phone number (Story 1.9), the uploaded images (Story 2.2) and the location token (Story 2.7) reach the backend before the consent step, and the location step (Story 2.3) opens before the consent step (since 29/12/2026 the map loads from the project server and sends nothing to a third party). The story reads it as: keep this order. When the Resident does not consent, the uploaded images are deleted after the cleanup period of the cleanup job for unattached images (Story 0.11), the backend does not store coordinates at the token exchange step (Story 2.7), and the phone number stays in the account. The team decides whether to move the consent step ahead of the registration step and the add-image step. (6) Which functions are limited when the Resident does not consent.
 
 ### Story 2.2: Choose a Category, enter a description and add images
 
@@ -1990,7 +1994,8 @@ So that my Report has enough information for the ward to handle.
 **Then** text follows the system font size, the interface is in Vietnamese, and no part hides the continue button
 
 **Requirements:** FR-6; NFR-7, NFR-10 (compress images to at most 2 MB); AD-14, AD-16, AD-24. Client: Mini App. Add a setting key for the maximum number of images (default 5) and include it in the Resident `/config` projection. The registration step that opens on the first tap of submit belongs to Story 1.9. Needs: Story 1.1 (`GET /resident/categories`), Story 1.9; result of Story 0.2 (S1).
-**To decide:** (1) FR-6 only says submission is not possible when the Category, an image or the location is missing; it does not say whether the description is required or its maximum length; the story treats the description as optional, and the length limit is for the team to decide. (2) FR-1 says the registration step opens "when the first Report is submitted"; the story reads this as when the Resident enters the submit screen, not when they tap the final submit button, so the Resident does not lose entered content.
+**Decided (updated 24/12/2026):** an uploaded image, a location and a Category are required; the description is optional, at most 300 words.
+**Still to decide:** FR-1 says the registration step opens "when the first Report is submitted"; the story reads this as when the Resident enters the submit screen, not when they tap the final submit button, so the Resident does not lose entered content.
 
 ### Story 2.3: Pin the location on the map within the ward boundary
 
@@ -2015,10 +2020,20 @@ So that the Report points to the exact place of the problem and lies within Hòa
 **Then** they see a MapLibre map restricted to the ward's frame, with the OpenStreetMap and Protomaps attribution
 **And** the Mini App uses the boundary file from `/config` itself, not a bundled copy
 
-**Given** the location step has no location from any source
-**When** the Resident has not placed the pin
-**Then** the Mini App asks for a pin on the map and does not allow moving to the submit step
+**Given** the location step has no location from any source (no GPS, and no image has EXIF coordinates)
+**When** the Resident has not placed the pin and has not typed a location
+**Then** the location step also shows a location input; the Mini App asks for a pin on the map or a typed location, and does not allow moving to the submit step
 **And** no default location is filled in automatically
+
+**Given** the location input is enabled and the Resident has not placed the pin
+**When** the Resident types a location and taps continue
+**Then** the Mini App allows moving to the submit step and sends the typed location with the submit command, and the location source is `TEXT`
+**And** the Mini App does not turn the typed location into coordinates and does not check the boundary for it; the backend turns it into coordinates when it receives the submit command (Story 2.4)
+**And** if the backend rejects the typed location (it cannot be turned into coordinates, or the coordinates are outside the ward), the Mini App shows the backend message and returns the Resident to the location step to type again or drop a pin; the images and the entered content are not lost
+
+**Given** there is already a location from GPS (location token) or from the EXIF coordinates of an image (Story 2.7)
+**When** the Resident is in the location step
+**Then** the location input is disabled; the Resident can still drag the pin
 
 **Given** the map is open
 **When** the Resident taps to place the pin or drags the pin elsewhere
@@ -2032,14 +2047,14 @@ So that the Report points to the exact place of the problem and lies within Hòa
 **Given** the map fails to load (no network, `/map/` returns an error, or the webview has no WebGL)
 **When** the Resident opens the location step
 **Then** the Mini App reports that the map failed to load and offers a retry; the images and the entered content are not lost
-**And** while there are no coordinates from any source, the Mini App does not allow moving to the submit step
+**And** while there are no coordinates from any source, the Resident can still continue by typing a location in the input; until they do, the Mini App does not allow moving to the submit step
 
 **Given** the Mini App source code
-**When** searching for calls to an API that converts coordinates to an address
+**When** searching for calls to an API that converts coordinates to an address, or a typed location to coordinates
 **Then** there are none; the Mini App only loads the map from the project server
 
-**Requirements:** FR-7 (pin, boundary); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Add `mapStyleUrl` to the `/config` projection of every role. The backend checks the boundary a final time in Story 2.4. Needs: Story 0.9 (the real boundary file and `/config`), Story 0.16 (the `demo` environment). S6 is checked in this story, before the pin screen is built.
-**To decide:** (1) FR-7 says "the system shows a readable address from the coordinates" but does not say before or after submission; AD-21 converts the address only in the backend at submission and forbids the client from calling geocode. The story currently reads it as: the pin step has only the map and the pin; the address is shown after submission (Story 2.6). (2) FR-7 says "if the Map Service fails, the Report can still be submitted with the coordinates" on the line about the address, and also says the Resident always sees the pin on the map; the PRD does not say what to do when the map fails to load in the Mini App. The story reads it as: with no map and no coordinates yet, the Report cannot be submitted; the case where GPS or EXIF coordinates already exist is in Story 2.7.
+**Requirements:** FR-7 (pin, typed location, boundary); NFR-8; AD-17, AD-21, AD-24. Client: Mini App. Add `mapStyleUrl` to the `/config` projection of every role. The backend checks the boundary a final time in Story 2.4. Needs: Story 0.9 (the real boundary file and `/config`), Story 0.16 (the `demo` environment). S6 is checked in this story, before the pin screen is built.
+**Decided (updated 24/12/2026):** (1) Some images come without a location: when there is no GPS and no image has EXIF coordinates, the location step also shows a location input; the coordinates are obtained after the Resident submits. When there is already a location from GPS (location token) or EXIF, the input is disabled. (2) The Report can still be submitted, provided the Resident types a location in the input or drops a pin on the map. These two points replace the earlier reading of the story (the pin step has only the map and the pin; with no map and no coordinates the Report cannot be submitted). (3) A typed location has the location source `TEXT`; the backend turns it into coordinates as soon as it receives the submit command (Story 2.4). If it cannot, or the coordinates are outside the ward, the backend rejects the command and the Mini App asks the Resident to type again or drop a pin. The AC above are updated for all three points.
 
 ### Story 2.4: Submit a Report
 
@@ -2049,23 +2064,23 @@ So that the Report is created right away and reaches the ward without waiting fo
 
 **Acceptance Criteria:**
 
-**Given** a Resident who is registered, has consented to the current text version, has a visible Category, has from 1 up to the maximum number of images (default 5, set in a setting) of their own unattached `uploadId`, and has a location within the boundary
+**Given** a Resident who is registered, has consented to the current text version, has a visible Category, has from 1 up to the maximum number of images (default 5, set in a setting) of their own unattached `uploadId`, and has a location within the boundary (coordinates, or a typed location that the backend can turn into coordinates)
 **When** the Mini App sends `POST /api/v1/resident/reports` with an `Idempotency-Key` header
 **Then** the backend returns 201 with the Report id, status Submitted, submission time, Area and address (left empty until Story 2.6)
 
 **Given** a valid submit command
 **When** `submitReport` runs in one transaction
-**Then** there is one `report` row with the Submitter, Category, description, `lat`, `lng`, location source (`GPS`, `EXIF` or `PIN`), `areaCode` assigned from the coordinates per `config/boundary.geojson`, and the time the backend received the command (the address column is added by Story 2.6)
+**Then** there is one `report` row with the Submitter, Category, description, `lat`, `lng`, location source (`GPS`, `EXIF`, `PIN` or `TEXT`), `areaCode` assigned from the coordinates per `config/boundary.geojson`, and the time the backend received the command (the address column is added by Story 2.6)
 **And** the Report belongs to a new single-member Report Group at `SUBMITTED`; the `report` table has no status column
 **And** the images are attached to the Report in the exact order they were sent, through the image-to-Report link with order that this story adds to the `image` table
 
 **Given** a submit command has just succeeded
 **When** the DB is checked
-**Then** there is one `CASE` event in `core/history` for the submission, the actor is the Submitter, listing the Group id and Report id; the payload does not contain the description, coordinates, address or phone number
+**Then** there is one `CASE` event in `core/history` for the submission, the actor is the Submitter, listing the Group id and Report id; the payload does not contain the description, coordinates, address, typed location or phone number
 **And** no `notification` row is inserted and the backend does not call the AI Module in this request; the `ai_analysis` table does not exist yet in this story, it is created by Story 3.1
 
 **Given** a submit command
-**When** it lacks a Category, has no image, has more images than the maximum in the setting, lacks a location, has a description longer than the maximum number of characters in the setting, or the Category is hidden, belongs to a hidden Domain, or does not exist
+**When** it lacks a Category, has no image, has more images than the maximum in the setting, lacks a location, has a description longer than the maximum number of words in the setting (default 300), has a typed location longer than the maximum number of characters in the setting (default 200), or the Category is hidden, belongs to a hidden Domain, or does not exist
 **Then** the backend returns 400 with field-level errors and creates nothing
 **And** there is a test for the branch of a Category in a hidden Domain
 
@@ -2073,6 +2088,20 @@ So that the Report is created right away and reaches the ward without waiting fo
 **When** the backend checks the boundary
 **Then** the backend returns 400 with code `OUT_OF_BOUNDARY` and a `message` explaining that the location is outside the ward
 **And** the Mini App shows that `message`
+
+**Given** a submit command with a location typed by the Resident instead of coordinates (Story 2.3)
+**When** the backend receives the submit command
+**Then** the backend turns that location into coordinates within the request, then checks the boundary and assigns `areaCode` as it does for submitted coordinates
+**And** the `report` row stores the resulting coordinates, the location source `TEXT`, and the text the Resident typed
+**And** the conversion runs before the transaction opens, through `integrations/map`: VietMap Geocode v4 gives the `ref_id` of the first result, then Place v4 gives the coordinates (AD-21)
+**And** the backend calls VietMap only after it has read the `Idempotency-Key` and checked registration, consent and the fields of the command; a command rejected at those steps does not call VietMap (AD-19, AD-21)
+**And** logs and error messages contain no VietMap key, typed location or called URL
+
+**Given** a submit command with a typed location
+**When** the backend cannot turn the location into coordinates, or the resulting coordinates are outside the Hòa Xuân ward boundary
+**Then** the backend returns 400 with code `LOCATION_UNRESOLVED` (cannot be converted) or `OUT_OF_BOUNDARY` (outside the ward), with an explanatory `message`, and creates nothing
+**And** a VietMap failure, exhausted quota (423) or call timeout also returns `LOCATION_UNRESOLVED`, with a `message` suggesting a pin
+**And** the Mini App shows that `message` and returns the Resident to the location step to type again or drop a pin; the images and the entered content are not lost
 
 **Given** an account that is not registered, or has not consented to the current text version
 **When** it sends `POST /resident/reports`
@@ -2083,8 +2112,10 @@ So that the Report is created right away and reaches the ward without waiting fo
 **When** it calls `POST /resident/reports`
 **Then** the backend returns 403, or 401
 
-**Requirements:** FR-6, FR-7 (Area, boundary, location source), FR-8 (block submission without consent); NFR-4; AD-1 (the five conditions for rejecting a submit command, including an unregistered account), AD-7, AD-9, AD-12, AD-17, AD-19, AD-25. Client: Mini App. New table: `report` (`core/lifecycle`); add columns to `report_group` when needed; add the image-to-Report link with order to the `image` table (Story 0.10). New error codes: `OUT_OF_BOUNDARY`, `NOT_REGISTERED`, `CONSENT_REQUIRED`. Calling `core/routing` inside `submitReport` is added by Epic 12. The Report appearing in the Submitter's list belongs to Epic 9 (FR-31). Needs: Story 1.9, Story 1.1, Story 2.1.
-**To decide:** The PRD does not state the maximum length of the description; the story puts the limit in a setting, and the team decides the value.
+**Requirements:** FR-6, FR-7 (Area, boundary, location source), FR-8 (block submission without consent); NFR-4; AD-1 (the five conditions for rejecting a submit command, including an unregistered account), AD-7, AD-9, AD-12, AD-17, AD-19, AD-21 (only the backend turns a location into coordinates), AD-25. Client: Mini App. New table: `report` (`core/lifecycle`); add columns to `report_group` when needed; add the image-to-Report link with order to the `image` table (Story 0.10). New error codes: `OUT_OF_BOUNDARY`, `LOCATION_UNRESOLVED`, `NOT_REGISTERED`, `CONSENT_REQUIRED`. This story builds `integrations/map` and the VietMap call timeout setting (default 2 seconds per call); Story 2.6 reuses them. Calling `core/routing` inside `submitReport` is added by Epic 12. The Report appearing in the Submitter's list belongs to Epic 9 (FR-31). Needs: Story 1.9, Story 1.1, Story 2.1; the VietMap key (`CFRMS_VIETMAP_API_KEY`).
+**Decided (updated 24/12/2026):** (1) The submit command also accepts a location typed by the Resident (Story 2.3), with the location source `TEXT`; the backend turns it into coordinates as soon as it receives the submit command. (2) If it cannot, or the coordinates are outside the ward, the backend returns 400 and the Mini App asks the Resident to type again or drop a pin. The AC above are updated. (3) The description is at most 300 words (Story 2.2).
+**Added when copying into the documents (29/12/2026), not a team decision yet, for the team to confirm:** Geocode v4 then Place v4 are called before the transaction opens; the order of checks before calling VietMap; the key, the typed text and the URL are not logged; a VietMap failure, exhausted quota or timeout returns `LOCATION_UNRESOLVED`; the 200-character cap for the typed location.
+**Still to decide:** (1) Whether the text the Resident typed is stored on `report`. The story assumes: it is stored, so that officers can see it; it does not go into the `CASE` event payload, and it is hidden and deleted like the address (AD-15). (2) How the words of the description are counted. The story assumes: split on whitespace, with a character cap to block a long string without whitespace. (3) A vague typed location (shop name, alley, no house number) may not be converted, or may be converted to the wrong place inside the ward; the VietMap documentation shows no confidence score for a result. The story assumes: take the first result; officers see the source `TEXT` and the typed text to compare. (4) The daily VietMap quota is shared by the whole system, so one account that submits repeatedly can use it up. The story assumes: no limit yet on the number of location conversions per account.
 
 ### Story 2.5: Resend a Report without creating a duplicate, and check uploaded images
 
@@ -2100,6 +2131,11 @@ So that one submission produces one Report.
 **And** the same key K with different content returns 409 with code `IDEMPOTENCY_KEY_REUSED`
 **And** a rejected command leaves no key, so resending with the same key after fixing the error still runs
 
+**Given** a submit command with a typed location that has succeeded with key K, and VietMap is failing
+**When** the Mini App resends with the same key K and the same content
+**Then** the backend returns the Report already created and does not call VietMap
+**And** the request hash is computed from the typed text, not from the resulting coordinates
+
 **Given** a submit command with an `uploadId` uploaded by someone else, or already attached to another object, or already cleaned up
 **When** the backend checks the images
 **Then** the first two cases return 400 with field-level errors; the cleaned-up case returns code `UPLOAD_EXPIRED`
@@ -2108,9 +2144,9 @@ So that one submission produces one Report.
 
 **Given** two submit commands with the same key K arrive at the same time
 **When** both run
-**Then** only one Report is created and both receive the same result
+**Then** only one Report is created and both receive the same result, even when the VietMap call of one of them fails (the backend reads the key again before returning the error, AD-19 rule 7)
 
-**Requirements:** FR-6; NFR-10; AD-14, AD-19. Client: Mini App. Needs: Story 2.4.
+**Requirements:** FR-6; NFR-10; AD-14, AD-19, AD-21 (rule 5). Client: Mini App. Needs: Story 2.4.
 
 ### Story 2.6: Address from coordinates, confirmation screen and receipt time
 
@@ -2120,11 +2156,15 @@ So that I know the Report has reached the ward without having to wait.
 
 **Acceptance Criteria:**
 
-**Given** valid coordinates
+**Given** valid coordinates from `GPS`, `EXIF` or `PIN`
 **When** the backend processes the submit command
 **Then** `integrations/map` calls VietMap Reverse v4 (`display_type=1`, two-level address) before opening the transaction, and the `display` field of the first result is stored on the Report
 **And** if VietMap fails, returns an empty array, is out of quota (423) or exceeds the call timeout (set in the settings, default 2 seconds), the address is left empty and the submit command still succeeds
 **And** logs and error messages contain no VietMap key, coordinates or called URL
+
+**Given** a typed location (`TEXT`) that Story 2.4 has turned into coordinates
+**When** the backend processes the submit command
+**Then** the address comes from the `display` field of Place v4, and the backend does not call Reverse; one submit command calls VietMap at most twice
 
 **Given** the backend returns 201 for the submit command
 **When** the Mini App receives the result
@@ -2133,7 +2173,7 @@ So that I know the Report has reached the ward without having to wait.
 **Given** the `demo` environment and the AI Module is off
 **When** the time is measured from when the Mini App sends the command (images already uploaded) to when it receives 201, at least 20 times
 **Then** 95% of submissions receive confirmation within 5 seconds, and the measurement result is recorded in the repo
-**And** one hung VietMap call does not make the time exceed this threshold
+**And** a hung VietMap does not make the time exceed this threshold, including with a typed location (two calls)
 
 **Requirements:** FR-7 (address); NFR-1; AD-21. Client: Mini App. Adds the address column (nullable) to `report` (`core/lifecycle`); VietMap is called through `integrations/map`. Needs: Story 2.4, Story 0.16 (the `demo` environment).
 **To decide:** (1) FR-7 does not say to whom or when the address is shown; the story shows the address on the confirmation screen after submission (see Story 2.3). (2) The default VietMap timeout of 2 seconds and the minimum of 20 measurements are set by the story; the team decides. (3) Whether VietMap allows storing the address on the Report and showing it next to another map (M4); if not, no address is stored and only the Area is shown.
@@ -2159,7 +2199,7 @@ So that I do not have to find the place on the map myself.
 
 **Given** there is no GPS and no image has EXIF coordinates
 **When** the Resident opens the location step
-**Then** the Mini App asks for a pin on the map as in Story 2.3
+**Then** the Mini App asks for a pin on the map or a typed location, as in Story 2.3
 
 **Given** an image has just been chosen
 **When** the Mini App processes the image
@@ -2181,7 +2221,7 @@ So that I do not have to find the place on the map myself.
 
 **Given** Story 0.2 concludes that `getLocation` does not work on the Development build (S2), or an image from `chooseImage` no longer has EXIF (S10)
 **When** the Resident opens the location step
-**Then** the branch that does not work is turned off: without GPS it goes straight to EXIF and then the pin; without EXIF only GPS or the pin remain
+**Then** the branch that does not work is turned off: without GPS it goes straight to EXIF, then the pin or a typed location; without EXIF, GPS, the pin or a typed location remain
 
 **Given** `POST /resident/location/resolve`
 **When** the token is wrong or expired, or the caller is not `RESIDENT`
@@ -2189,7 +2229,8 @@ So that I do not have to find the place on the map myself.
 **And** the backend does not store the coordinates at this step and does not write the coordinates to the log
 
 **Requirements:** FR-7 (order GPS, EXIF, pin; location source); AD-6, AD-14, AD-22, AD-24; S2, S10. Client: Mini App. Needs: Story 2.3; result of Story 0.2 (S2, S10).
-**To decide:** (1) The PRD does not say what the location source is when the Resident drags the pin away from the GPS or EXIF location; the story records the source as `PIN`. (2) When the map fails to load but GPS or EXIF coordinates already exist, the PRD does not say whether to allow or block submission (see "To decide" of Story 2.3). The story reads it as: allow submission, per the FR-7 sentence "if the Map Service fails, the Report can still be submitted with the coordinates"; in that case the Resident cannot confirm the pin on the map.
+**Decided (updated 24/12/2026):** follow the order GPS → EXIF → pin of FR-7, as in the AC above. The option to prefer the image location (the photo was taken at A, the Resident is at B, and the map moves to A) is dropped. With no GPS and no image with EXIF coordinates, the Resident drops a pin on the map or types a location (Story 2.3).
+**Still to decide:** (1) The PRD does not say what the location source is when the Resident drags the pin away from the GPS or EXIF location; the story records the source as `PIN`. (2) When the map fails to load but GPS or EXIF coordinates already exist, the PRD does not say whether to allow or block submission (see "Decided" of Story 2.3). The story reads it as: allow submission, per the FR-7 sentence "if the Map Service fails, the Report can still be submitted with the coordinates"; in that case the Resident cannot confirm the pin on the map.
 
 ### Story 2.8: Keep a draft and resend when the network is lost
 
@@ -2220,7 +2261,7 @@ So that I do not have to enter it again from the start.
 **Then** the Mini App keeps the draft, asks to choose the images again, and then can resend
 
 **Given** a draft
-**When** it is resent and the backend rejects it for a business reason (location outside the boundary, Category now hidden)
+**When** it is resent and the backend rejects it for a business reason (location outside the boundary, a typed location that cannot be turned into coordinates, Category now hidden)
 **Then** the Mini App does not resend automatically, keeps the draft, and shows the server `message` for the Resident to correct
 **And** after correction, the Resident can resend from that same draft
 
@@ -2233,13 +2274,23 @@ So that I do not have to enter it again from the start.
 **When** the backend returns 401
 **Then** the shell logs in again silently and then resends the command, and the draft is not lost
 
+**Given** the Resident taps submit but declines at the consent step (Story 2.1)
+**When** the Mini App returns to the previous screen
+**Then** the Report is kept as a draft on the phone, for at most 24 hours, and the Mini App does not send it by itself
+**And** the Resident can open the draft, consent, then submit from that same draft
+
+**Given** a draft kept for more than 24 hours
+**When** the Resident opens the Mini App
+**Then** the draft is deleted from the phone
+
 **Given** a draft
 **When** the Resident chooses to delete the draft
 **Then** the draft is deleted from the phone
 **And** the backend has no endpoint for drafts; the draft exists only on the device
 
 **Requirements:** FR-6 (keep a draft when submission fails because the network is lost); NFR-10; AD-14, AD-19; S8. Client: Mini App; uses the resend queue skeleton of Story 0.13. Needs: Story 2.4, Story 2.5, Story 2.6; result of Story 0.3 (S8).
-**To decide:** AD-14 requires the retention period for unattached images to be no shorter than the time the client keeps a draft, but the documents do not state either value. The story puts both in settings; the team decides the default values.
+**Decided (updated 24/12/2026):** a draft is kept for at most 24 hours and holds all the data of the Report (Category, description, images, location).
+**Still to decide:** the default retention period for unattached images. AD-14 requires it to be no shorter than the time the client keeps a draft, so 24 hours or more. `settings-default.json` currently sets 72 hours (`unattached_upload_ttl_hours`), which satisfies this; the team confirms the value.
 
 ## Epic 3: Automatic analysis
 
@@ -3106,7 +3157,7 @@ So that the Report does not go further and the Submitter knows why.
 **Given** a Report that has been rejected and is hidden
 **When** the Admin calls `GET /api/v1/admin/groups/:id` for that `REJECTED` group
 **Then** the response has the Category, Area, the rejection reason and the times
-**And** images, description, exact coordinates and address are `null`
+**And** images, description, exact coordinates, address and typed location are `null`
 **And** image URLs issued before the rejection no longer load the image
 **And** the Report is not in the scope of any `WARD_OFFICER`
 
@@ -3427,7 +3478,7 @@ So that I know what I am responsible for and have enough information to handle i
 **Given** a `WARD_LEADER` account
 **When** it calls the two GET routes above
 **Then** it receives every Group of the ward according to the scope of `core/scope`
-**And** for a hidden `REJECTED` group, the response has the Category, the Area, the reject reason and the times; the images, the description, the exact coordinates and the address are `null`
+**And** for a hidden `REJECTED` group, the response has the Category, the Area, the reject reason and the times; the images, the description, the exact coordinates, the address and the typed location are `null`
 
 **Given** an `ADMIN`, `TASK_ASSIGNEE` or `RESIDENT` account
 **When** it calls `GET /api/v1/officer/groups`
@@ -4669,7 +4720,7 @@ So that I know the final result of the report I submitted.
 
 **Given** a hidden Report (Rejected, with `hiddenAt`)
 **When** calling `GET /resident/reports` and `GET /resident/reports/:id`
-**Then** the description, the exact coordinates and the address are null, and the response has no image URL of that Report
+**Then** the description, the exact coordinates, the address and the typed location are null, and the response has no image URL of that Report
 **And** these fields are only read through the view of the table owner
 
 **Given** a Report that is not rejected and has an image the Admin discarded
@@ -4913,7 +4964,7 @@ So that I can trace who did what and when.
 
 **Given** a Group that has a hidden Report
 **When** viewing the history
-**Then** the response has no description, exact coordinates, address, phone number or Submitter name
+**Then** the response has no description, exact coordinates, address, typed location, phone number or Submitter name
 
 **Given** the history screen and the API
 **When** trying to edit or delete an event
@@ -5022,7 +5073,7 @@ So that I grasp the slow work before the briefing without being able to change d
 
 **Given** a hidden Rejected Report and a discarded image
 **When** the Ward Leader opens the details
-**Then** the description, the exact coordinates and the address are null and there is no URL for the hidden image; the Category, the Area, the reject reason and the times are still shown
+**Then** the description, the exact coordinates, the address and the typed location are null and there is no URL for the hidden image; the Category, the Area, the reject reason and the times are still shown
 **And** the interface has no button to reveal hidden data, and the reveal hidden data command returns 403 for the Ward Leader
 
 **Given** the CSV export function
@@ -5274,7 +5325,7 @@ So that the project team computes SM-1 and SM-2 outside the system.
 
 **Given** data that has a hidden Rejected Report and a Report whose detail data has been purged
 **When** any data set is exported
-**Then** the file has no description, exact coordinates, address, file key, image URL, full name or phone number
+**Then** the file has no description, exact coordinates, address, typed location, file key, image URL, full name or phone number
 **And** those Reports still have rows with id, Category, Area and the times
 
 **Requirements:** FR-38 (SM-1, SM-2); NFR-4; AD-3 (rules 3, 4), AD-4, AD-9, AD-15 (rule 9). Needs: Epic 3 (Merge Proposal), Epic 4 (the Admin's `view_log`; merge, split and merge decisions). Does not depend on FR-36 and FR-37 stories.
@@ -5386,7 +5437,7 @@ So that I understand the Report situation within my scope.
 **Given** a Rejected Report before and after its detail data is purged
 **When** the Admin views the number of rejected Reports by Category and by Area
 **Then** the number does not change
-**And** the response has no description, exact coordinates, address or image URL
+**And** the response has no description, exact coordinates, address, typed location or image URL
 
 **Given** a Group in status `MERGED`
 **When** the figures are computed
@@ -5717,7 +5768,7 @@ So that my data is not kept longer than what I agreed to.
 
 **Given** a hidden Rejected Report whose `purgeAfter` has passed
 **When** the "xóa dữ liệu hết hạn" ("expired data purge") job runs
-**Then** the job runs a separate use case for that Report: the `purgeReport` command locks the Group, re-checks the condition, then deletes the description, exact coordinates and address
+**Then** the job runs a separate use case for that Report: the `purgeReport` command locks the Group, re-checks the condition, then deletes the description, exact coordinates, address and typed location text (Story 2.4)
 **And** the use case calls the image file delete function of `core/storage`
 **And** the system records a history event with ids only, with actor `SYSTEM`
 
@@ -5831,7 +5882,7 @@ So that I can answer when the Submitter files a complaint.
 
 **Given** a hidden Rejected Report that is not yet purged
 **When** the Admin clicks "Mở lại dữ liệu đang ẩn" ("Reveal hidden data") on the Report details on the web (`POST /admin/reports/:id/reveal`)
-**Then** the `revealHidden` command returns the description, exact coordinates, address and image URLs with the reveal flag, HMAC-signed, short-lived per a setting
+**Then** the `revealHidden` command returns the description, exact coordinates, address, typed location and image URLs with the reveal flag, HMAC-signed, short-lived per a setting
 **And** the system records a history event with the Admin who acted, the Report id and the time
 
 **Given** the Admin has just revealed the data

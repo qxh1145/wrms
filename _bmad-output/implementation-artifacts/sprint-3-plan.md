@@ -92,9 +92,9 @@ Người sở hữu Epic 2 là "A" theo `epics.md`. Người làm gán sau.
 | 2.1 Đồng ý xử lý dữ liệu cá nhân | 1.8, 1.13 (đã xong) | 26/12 | Bắt đầu được ngay 21/12. Bảng `consent` (`modules/submission`). Cấp hàm kiểm cho 2.4 và 2.8 |
 | 2.2 Chọn Loại phản ánh, nhập mô tả, thêm ảnh | 1.9, A3 | 29/12 | Nén ảnh tối đa 2 MB. Chạm bảng `image` nên áp A7 |
 | 2.3 Ghim vị trí trên bản đồ trong ranh giới phường | S6 | 29/12 | Trễ mốc (sửa 29/12). S6 là việc đầu tiên của story. Xem phần đường găng |
-| 2.4 Gửi phản ánh | 1.9, 2.1 (và 2.2, 2.3 để có luồng đủ) | 31/12 | Lệnh `submitReport` trong `core/lifecycle`: chủ epic viết, gửi PR cho người sở hữu `core/lifecycle`. Chạm bảng `image` nên áp A7 |
+| 2.4 Gửi phản ánh | 1.9, 2.1 (và 2.2, 2.3 để có luồng đủ) | 31/12 | Lệnh `submitReport` trong `core/lifecycle`: chủ epic viết, gửi PR cho người sở hữu `core/lifecycle`. Chạm bảng `image` nên áp A7. Vị trí nhập tay gọi VietMap ngay trong story này (sửa 29/12), nên cần khóa VietMap trước khi thử trên `demo` |
 | 2.5 Gửi lại không tạo trùng và kiểm ảnh tải lên | 2.4 | 02/01 | Idempotency của 0.8. Phần backend viết song song với 2.4 |
-| 2.6 Địa chỉ từ tọa độ, màn hình xác nhận, thời gian nhận | 2.4, 0.16 (đã xong) | 02/01 | VietMap qua `integrations/map`, chạy trên `demo`. Cần khóa VietMap. Cần chốt thời hạn gọi VietMap (mặc định 2 giây) |
+| 2.6 Địa chỉ từ tọa độ, màn hình xác nhận, thời gian nhận | 2.4, 0.16 (đã xong) | 02/01 | VietMap qua `integrations/map` (dựng ở 2.4), chạy trên `demo`. Cần chốt thời hạn gọi VietMap (mặc định 2 giây) |
 
 Tổng cam kết: 13 story (5 chuyển từ Sprint 2, 2 Epic 1, 6 Epic 2) và 4 action item của retro.
 
@@ -105,7 +105,7 @@ Tổng cam kết: 13 story (5 chuyển từ Sprint 2, 2 Epic 1, 6 Epic 2) và 4 
 | Thứ tự | Story | Bắt đầu sau | Ghi chú |
 | --- | --- | --- | --- |
 | 1 | 2.7 Lấy vị trí từ GPS và EXIF của ảnh | 2.3 | Kết quả S2, S10 của spike 0.2. Nằm ngoài chuỗi 2.4, nên bắt đầu được từ 29/12 |
-| 2 | 2.8 Giữ bản nháp và gửi lại khi mất mạng | 2.4, 2.5, 2.6 | Cuối chuỗi, chỉ còn 03/01. Dùng khung hàng đợi gửi lại của 0.13. Cần chốt thời hạn giữ bản nháp và thời hạn giữ ảnh chưa gắn |
+| 2 | 2.8 Giữ bản nháp và gửi lại khi mất mạng | 2.4, 2.5, 2.6 | Cuối chuỗi, chỉ còn 03/01. Dùng khung hàng đợi gửi lại của 0.13. Đã chốt 24/12: giữ bản nháp tối đa 24 giờ. Còn xác nhận thời hạn giữ ảnh chưa gắn (đang đặt 72 giờ) |
 
 **Kéo sớm đợt 3 (3 story).** Cho người không có việc trên chuỗi Epic 2. Làm theo thứ tự.
 
@@ -138,12 +138,12 @@ Nhóm chốt trong daily 21–22/12. Chưa chốt thì story làm theo cách "đ
 | --- | --- |
 | 2.1 | Có đưa bước đồng ý lên trước bước đăng ký (1.9) và bước thêm ảnh (2.2) không. Hiện số điện thoại và ảnh tới trước bước đồng ý |
 | 2.1 | Nội dung đồng ý có nêu bản sao lưu giữ thêm 14 ngày không (M9) |
-| 2.2, 2.4 | Mô tả có bắt buộc không, dài tối đa bao nhiêu |
+| 2.2, 2.4 | Đã chốt 24/12: mô tả không bắt buộc, tối đa 300 từ. Còn: cách đếm từ; có lưu chữ vị trí nhập tay không |
 | 2.6 | VietMap có cho lưu địa chỉ không (M4). Thời hạn gọi VietMap (mặc định 2 giây) và số lần đo tối thiểu (20) |
-| 2.8 | Thời hạn client giữ bản nháp và thời hạn giữ ảnh chưa gắn (AD-14 đòi cái sau không ngắn hơn cái trước) |
-| 2.3 | Khi bản đồ không tải được và chưa có tọa độ: chặn gửi (story đang hiểu như vậy) |
-| 1.7 | Hồ sơ cán bộ gồm trường nào (đang hiểu: chỉ họ tên) |
-| 1.10 | Hồ sơ Người dân gồm trường nào, đổi số điện thoại thế nào |
+| 2.8 | Đã chốt 24/12: giữ bản nháp tối đa 24 giờ. Còn: xác nhận thời hạn giữ ảnh chưa gắn (đang đặt 72 giờ; AD-14 đòi không ngắn hơn 24 giờ) |
+| 2.3 | Đã chốt 24/12: khi bản đồ không tải được và chưa có tọa độ, Người dân nhập vị trí bằng chữ để gửi |
+| 1.7 | Đã chốt 24/12: các trường của hồ sơ cán bộ (quyết định 66). Còn: trường nào tự sửa được |
+| 1.10 | Đã chốt 24/12: các trường của hồ sơ Người dân (quyết định 66). Còn: trường nào tự sửa được, đổi số điện thoại thế nào |
 
 ## Lịch
 

@@ -251,7 +251,7 @@ Mọi hình nằm ở bảng này; các mục khác chỉ ghi mã (F01, WF-IA...
 | 2b | Đăng ký lần đầu · Đồng ý | Xếp chồng | 2a sau khi Zalo cho phép; B4 khi nội dung đồng ý đổi phiên bản | Số đã nhận (khi đã có), tóm tắt đồng ý ba dòng, chi tiết gập mở, nút Tôi đồng ý | Ẩn | 1a; UJ-1 #7 | F05 |
 | 3 | Gửi — B1 Loại phản ánh | Xếp chồng | Chạm Gửi phản ánh khi đã đăng ký; sau 2b | 5 Lĩnh vực, Loại phản ánh, khối lưu ý an toàn (Lĩnh vực thí điểm) | Ẩn | UJ-1 #3; UJ-8; UJ-9 | F06 |
 | 4 | Gửi — B2 Ảnh và mô tả | Xếp chồng | B1 | 1-5 ảnh, mô tả tùy chọn, dòng nhắc an toàn (Lĩnh vực thí điểm) | Ẩn | UJ-1 #4-5 | F07 |
-| 5 | Gửi — B3 Vị trí | Xếp chồng | B2 | Bản đồ, ghim, ranh giới phường, nút điều khiển ghim, nguồn vị trí | Ẩn | UJ-1 #6 + edge | F09 |
+| 5 | Gửi — B3 Vị trí | Xếp chồng | B2 | Bản đồ, ghim, ranh giới phường, nút điều khiển ghim, nguồn vị trí; ô nhập vị trí khi không có GPS và vị trí trong ảnh | Ẩn | UJ-1 #6 + edge | F09 |
 | 6 | Gửi — B4 Xem lại và gửi | Xếp chồng | B3; dòng bản nháp ở Trang chủ | Bốn dòng xem lại (Loại phản ánh, Ảnh, Mô tả, Vị trí); nút Gửi | Ẩn | UJ-1 #7; 1b | F11 |
 | 7 | Xác nhận đã nhận | Xếp chồng (cuối luồng) | Gửi thành công | Chip Đã gửi, thời điểm gửi, địa chỉ đọc từ tọa độ | Ẩn | UJ-1 #8; 1b | F13 |
 | 8 | Thông báo | Cấp 1 | Tab; dòng chưa đọc ở Trang chủ | Danh sách thông báo, mới nhất trước, dấu chưa đọc (FR-32, FR-44) | Hiện | UJ-1 #9; UJ-8; UJ-9; 1d | F20 |
@@ -529,7 +529,7 @@ Hành vi. Hình ở `DESIGN.md` § Components, cùng tên. Bảng nêu quy tắc
 | Thanh tiến độ 4 bước (`wizard-progress`) | B1-B4 | Chỉ hiển thị, không chạm để nhảy bước. Tiêu đề bước `wiz.step`; nhãn đọc `sr.progress`. Sang bước mới thì tiêu điểm tới dòng này. |
 | Chân wizard (`wizard-footer`) | B1-B4 | Chứa đúng một nút chính (Tiếp hoặc Gửi) và dòng lý do khi nút khóa. Nội dung cuộn ở vùng phía trên chân, không nằm dưới chân. |
 | Ô ảnh (`photo-tile`) | B2, Trả lời Yêu cầu bổ sung | Thêm ảnh gọi `chooseImage` (album hoặc camera) sau lời giải thích quyền. Mỗi ảnh tải lên riêng; lỗi ảnh này không chặn ảnh khác. Thứ tự ảnh là thứ tự thêm. |
-| Ô nhập (`text-input`) | B2 (mô tả), 2a (số điện thoại khi `SELF_ENTRY`), Hồ sơ (họ tên), Trả lời Yêu cầu bổ sung | Mô tả là tùy chọn. Chữ gợi ý trong ô không thay nhãn. Lỗi hiện dưới ô khi rời ô hoặc khi chạm nút chính, không hiện khi đang gõ. |
+| Ô nhập (`text-input`) | B2 (mô tả), B3 (vị trí), 2a (số điện thoại khi `SELF_ENTRY`), Hồ sơ (họ tên), Trả lời Yêu cầu bổ sung | Mô tả là tùy chọn. Chữ gợi ý trong ô không thay nhãn. Lỗi hiện dưới ô khi rời ô hoặc khi chạm nút chính, không hiện khi đang gõ. |
 | Bản đồ và ghim (`map-pin`) | B3, bản đồ nhỏ ở dòng xem lại B4 | Đặt, dời ghim và phóng to: Interaction Primitives, Đặt và dời ghim. Bản đồ nhỏ ở B4 chỉ xem, chạm thì về B3. |
 | Khối lưu ý an toàn (`safety-note`, `safety-note-hazard`) | B1, B2; dòng danh sách và Chi tiết khi Cờ Đã xác nhận | Cố định, không đóng được, không chạm được (trừ nút gọi trong khối nguy hại). Điều kiện hiện: bảng An toàn chất thải nguy hại. |
 | Khối thông báo trong màn (`inline-message`) | Mọi màn có lỗi chặn hoặc thông tin trạng thái; Chi tiết (khối Yêu cầu bổ sung, dòng Đã trả lời) | Đặt sát chỗ liên quan (trên nút chính, dưới bản đồ, dưới lưới ảnh), không dùng hộp thoại. Lỗi tạm thời không chặn dùng `snackbar`. |
@@ -584,7 +584,7 @@ Hành vi. Hình ở `DESIGN.md` § Components, cùng tên. Bảng nêu quy tắc
 - Đọc: nhãn đọc `sr.photo`.
 
 `text-input`
-- Hành vi: ô số điện thoại dùng bàn phím số; lỗi định dạng hiện theo trường từ backend (dạng số hợp lệ: `consent-block`). Độ dài tối đa mô tả chưa chốt (Open Questions 5).
+- Hành vi: ô số điện thoại dùng bàn phím số; lỗi định dạng hiện theo trường từ backend (dạng số hợp lệ: `consent-block`). Mô tả dài tối đa 300 từ (chốt 24/12/2026, quyết định 65); cách đếm từ còn mở (Open Questions 5). Ô vị trí ở B3 nhận tối đa 200 ký tự, đặt trong setting `[ASSUMPTION]` (Story 2.4); cách dùng ở Interaction Primitives, Nhập vị trí.
 
 `map-pin`
 - Ràng buộc: B3 phải chạy được với cả MapLibre và Leaflet 1.9.4 + `protomaps-leaflet`, vì S6 (MapLibre trong webview Mini App) **chưa chạy trên điện thoại** (`ARCHITECTURE-SPINE.md` S6; Story 2.3). Spine chỉ đặc tả ghim, ranh giới, nút điều khiển, nguồn vị trí; nền bản đồ do thư viện vẽ. Hai cách đọc cùng một file bản đồ trên máy chủ của dự án. Dòng ghi công OpenStreetMap và Protomaps luôn thấy được, không bị ghim hay nút che.
@@ -1072,18 +1072,20 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | B2 Ảnh và mô tả | Lỗi một ảnh / mất mạng · F08 | Ảnh đó rời lưới, thành hàng lỗi dưới lưới với Thử lại, Bỏ ảnh; ảnh khác và mô tả không mất. |
 | B2 Ảnh và mô tả | Vừa bỏ ảnh | `snackbar` `b2.removed`. |
 | B3 Vị trí | Đang lấy vị trí | Bản đồ hiện, dòng `b3.locating` (đọc qua `role="status"`); chưa có ghim. |
-| B3 Vị trí | Không có GPS và vị trí trong ảnh | `b3.empty` và nút Đặt ghim ở giữa bản đồ. Không có vị trí mặc định (Story 2.3). Tiếp khóa tới khi có ghim. Chọn Khu vực thay cho ghim: chưa chốt (Open Questions 9). |
-| B3 Vị trí | Có ghim trong phường | Dòng `b3.source`, nhóm Dịch ghim, nút Dùng vị trí hiện tại; Tiếp mở. |
-| B3 Vị trí | Bản đồ lỗi hoặc mất mạng, chưa có tọa độ | `err.map` + Thử lại; Tiếp khóa. |
+| B3 Vị trí | Không có GPS và vị trí trong ảnh | `b3.empty`, nút Đặt ghim ở giữa bản đồ và ô nhập vị trí `b3.text-label`. Không có vị trí mặc định (Story 2.3). Tiếp khóa tới khi có ghim hoặc có chữ trong ô. Chọn Khu vực thay cho ghim: chưa chốt (Open Questions 9). |
+| B3 Vị trí | Đã nhập vị trí, chưa có ghim | Dòng `b3.source` ghi vị trí đã nhập, và `b3.text-note`. Không kiểm ranh giới trên máy; Tiếp mở (Story 2.3). |
+| B3 Vị trí | Có ghim trong phường | Dòng `b3.source`, nhóm Dịch ghim, nút Dùng vị trí hiện tại; Tiếp mở. Vị trí từ GPS hoặc EXIF thì ô nhập khóa (Story 2.3). |
+| B3 Vị trí | Backend từ chối vị trí đã nhập (`LOCATION_UNRESOLVED`, `OUT_OF_BOUNDARY`) | Từ B4 về B3. `message` của backend hiện ngay dưới ô nhập, đọc qua `role="alert"`; tiêu điểm vào ô; chữ đã nhập còn nguyên để sửa. Thả ghim thay cho nhập cũng được. Ảnh và mô tả không mất (Story 2.4). |
+| B3 Vị trí | Bản đồ lỗi hoặc mất mạng, chưa có tọa độ | `err.map` + Thử lại, và ô nhập vị trí; Tiếp mở khi ô có chữ, chưa có chữ thì khóa (Story 2.3). |
 | B3 Vị trí | Bản đồ lỗi hoặc mất mạng, đã có GPS hoặc EXIF trong phường | `inline-message` thông tin `err.map-has-loc`; Tiếp mở (Story 2.7, còn mở: Open Questions 1). |
 | B3 Vị trí | Ngoài phường · F10 | `inline-message` lỗi `err.out-of-ward` ngay dưới bản đồ khi đặt ghim, đọc qua `role="alert"`; Tiếp khóa; chạm bản đồ hoặc Dịch ghim vào trong phường thì mở. Áp cho mọi nguồn GPS, EXIF, ghim. |
-| B4 Xem lại | Bình thường | Bốn dòng xem lại (`list-row`): Loại phản ánh, Ảnh (tối đa ba ảnh nhỏ 40px), Mô tả, Vị trí (bản đồ nhỏ 72 × 56 và dòng nguồn; memlog 28/11); chạm một dòng về bước đó. Không hiện địa chỉ: địa chỉ chỉ có sau khi gửi (Open Questions 2). |
+| B4 Xem lại | Bình thường | Bốn dòng xem lại (`list-row`): Loại phản ánh, Ảnh (tối đa ba ảnh nhỏ 40px), Mô tả, Vị trí (bản đồ nhỏ 72 × 56 và dòng nguồn; memlog 28/11; vị trí nhập tay thì hiện chữ đã nhập và dòng nguồn, không có bản đồ nhỏ); chạm một dòng về bước đó. Không hiện địa chỉ: địa chỉ chỉ có sau khi gửi (Open Questions 2). |
 | B4 Xem lại | Bản đồ nhỏ không tải được | Dòng Vị trí chỉ còn chữ `b3.source`; không báo lỗi; Gửi vẫn mở. |
 | B4 Xem lại | Còn ảnh đang tải | Gửi khóa, dòng lý do `b4.uploading`; mở khi mọi ảnh xong hoặc bị bỏ `[ASSUMPTION]`. |
 | B4 Xem lại | Nội dung đồng ý đổi phiên bản | `inline-message` thông tin `b4.consent-changed` trên chân wizard. Chạm Gửi mở 2b; đồng ý xong về B4 và gửi tiếp với cùng `Idempotency-Key` `[ASSUMPTION]`. |
 | B4 Xem lại | Đang gửi | Gửi khóa (`btn.sending`); nút quay lại và Back của Android khóa. |
 | B4 Xem lại | Mất mạng / không phản hồi · F12 | Thân màn thay bằng `inline-message` `err.offline-send` và danh sách phần đã giữ; tiêu điểm vào tiêu đề khối; Gửi lại (nút chính), Về Trang chủ (nút phụ). Bản nháp: Interaction Primitives, Luồng gửi khi mất mạng. |
-| B4 Xem lại | Backend từ chối (ngoài phường, Loại phản ánh đã ẩn, mô tả quá dài) | Giữ bản nháp; hiện `message` của backend cạnh dòng liên quan; chạm dòng để sửa; không tự gửi lại. |
+| B4 Xem lại | Backend từ chối (ngoài phường, Loại phản ánh đã ẩn, mô tả quá dài) | Giữ bản nháp; hiện `message` của backend cạnh dòng liên quan; chạm dòng để sửa; không tự gửi lại. Riêng vị trí nhập tay bị từ chối thì về thẳng B3 (State B3). |
 | B4 Xem lại | `CONSENT_REQUIRED` / `NOT_REGISTERED` | Mở 2b hoặc 2a; xong thì gửi lại với cùng `Idempotency-Key` (Story 2.4). |
 | B4 Xem lại | `UPLOAD_EXPIRED` | Về B2, `err.upload-expired` đọc qua `role="alert"`; ảnh hết hạn hiện thành hàng lỗi. Trong cùng phiên, Thử lại tải lại ảnh còn trên máy bằng một chạm; sau khi Mini App khởi động lại phải chọn lại `[ASSUMPTION]`. Giữ Loại phản ánh, mô tả, vị trí `[ASSUMPTION]`. |
 | Xác nhận đã nhận | Thành công | Tiêu điểm vào tiêu đề. `confirm.title`, `confirm.body`, chip Đã gửi, thời điểm gửi, địa chỉ. Về Trang chủ (nút chính), Xem phản ánh này (nút phụ). |
@@ -1332,7 +1334,7 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 **Wizard gửi 4 bước: B1 Loại phản ánh → B2 Ảnh và mô tả → B3 Vị trí → B4 Xem lại và gửi.**
 
 - Mỗi bước một màn, thanh tiến độ ở đầu, nút Tiếp trong `wizard-footer`. Thứ tự Loại phản ánh trước ảnh để lưu ý an toàn hiện trước khi chụp.
-- Tiếp chỉ mở khi bước hợp lệ: B1 có Loại phản ánh; B2 có ít nhất 1 ảnh tải xong; B3 có ghim trong phường (hoặc tọa độ GPS, EXIF khi bản đồ lỗi). Chạm Tiếp khi khóa thì Người dân nghe lý do và tiêu điểm chuyển tới phần còn thiếu. Không tự sang bước khi chọn xong.
+- Tiếp chỉ mở khi bước hợp lệ: B1 có Loại phản ánh; B2 có ít nhất 1 ảnh tải xong; B3 có ghim trong phường (hoặc tọa độ GPS, EXIF khi bản đồ lỗi), hoặc có chữ trong ô nhập vị trí. Chạm Tiếp khi khóa thì Người dân nghe lý do và tiêu điểm chuyển tới phần còn thiếu. Không tự sang bước khi chọn xong.
 - Quay lại bằng nút trên thanh đầu trang, nút Back của Android hoặc vuốt quay lại; dữ liệu các bước giữ nguyên.
 - B4: chạm một dòng xem lại về đúng bước đó; đi tiếp lại qua các bước sau, dữ liệu không mất.
 - Gửi: một chạm. `Idempotency-Key` tạo cho lần gửi đó và dùng lại cho mọi lần gửi lại của cùng phản ánh (Story 2.5, 2.8). Màn xác nhận hiện trong 5 giây ở 95% lần gửi, không chờ AI (NFR-1).
@@ -1341,8 +1343,9 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 **Luồng gửi khi mất mạng (bản nháp).**
 
 - **Chỉ luồng gửi có bản nháp.** Các màn khác cần mạng; mất mạng thì hiện trạng thái lỗi kèm Thử lại (NFR-10; AD-19).
-- **Khi nào tạo:** lệnh gửi thất bại vì mất mạng hoặc không nhận được phản hồi (Story 2.8). Không tạo, không tự lưu bản nháp khi Người dân thoát luồng giữa chừng `[ASSUMPTION]` (Open Questions 12).
+- **Khi nào tạo:** lệnh gửi thất bại vì mất mạng hoặc không nhận được phản hồi (Story 2.8), hoặc Người dân không đồng ý xử lý dữ liệu ở bước gửi (quyết định 65; Story 2.1). Không tạo, không tự lưu bản nháp khi Người dân thoát luồng giữa chừng `[ASSUMPTION]` (Open Questions 12).
 - **Giữ gì:** Loại phản ánh, mô tả, vị trí và nguồn, `uploadId` của ảnh đã tải lên, `Idempotency-Key`; lưu trong `nativeStorage`. Ảnh chưa tải lên phải chọn lại: đây là phương án dự phòng của S8 (spike bản nháp sống qua khởi động lại), vì S8 **chưa chạy trên điện thoại** (`ARCHITECTURE-SPINE.md` S8).
+- **Thời hạn bản nháp:** tối đa 24 giờ (chốt 24/12/2026, quyết định 65). Quá hạn thì bản nháp bị xóa khỏi máy khi mở Mini App (Story 2.8). Có báo cho Người dân biết nháp đã hết hạn không: chưa chốt (Open Questions 12).
 - **Thời hạn ảnh đã tải:** ảnh chưa gắn bị dọn sau một thời hạn trong setting, không ngắn hơn thời gian client giữ bản nháp; dùng `uploadId` đã bị dọn trả `UPLOAD_EXPIRED` (AD-14 quy tắc 2; cách hiện ở State Patterns, B4). Mini App chưa biết thời hạn này nên chưa hiện "Ảnh còn giữ đến HH:mm" (Open Questions 12).
 - **Vào lại:** dòng bản nháp ở Trang chủ → B4 với dữ liệu nháp; thiếu ảnh thì về B2.
 - **Gửi lại:** chỉ khi Người dân chạm; không tự gửi nền. Tải ảnh còn thiếu trước, rồi gửi lệnh với cùng `Idempotency-Key`. Thành công thì xóa bản nháp và mở Xác nhận đã nhận.
@@ -1352,13 +1355,21 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 
 **Đặt và dời ghim (B3).**
 
-- Thứ tự nguồn: GPS (`getLocation`) → EXIF của ảnh đầu tiên có tọa độ (chỉ ảnh chọn từ album) → ghim tay (FR-7; S10, spike EXIF). EXIF chỉ có với ảnh chọn từ album có vị trí; ảnh chụp ngay và PNG không có, nên nhánh EXIF hiếm khi có dữ liệu với ảnh chụp tại chỗ; GPS và ghim là đường chính (`ARCHITECTURE-SPINE.md` S10). Nhãn nguồn cho Người dân: `b3.source`.
+- Thứ tự nguồn: GPS (`getLocation`) → EXIF của ảnh đầu tiên có tọa độ (chỉ ảnh chọn từ album) → ghim tay hoặc nhập vị trí (FR-7; S10, spike EXIF). EXIF chỉ có với ảnh chọn từ album có vị trí; ảnh chụp ngay và PNG không có, nên nhánh EXIF hiếm khi có dữ liệu với ảnh chụp tại chỗ; GPS và ghim là đường chính (`ARCHITECTURE-SPINE.md` S10). Nhãn nguồn cho Người dân: `b3.source`.
 - Ghim luôn hiện khi đã có vị trí. Bốn cách đặt hoặc dời ghim: chạm một điểm trên bản đồ; nút Đặt ghim ở giữa bản đồ (khi chưa có ghim); nhóm Dịch ghim lên, xuống, trái, phải, mỗi lần 10 m `[ASSUMPTION]`; kéo ghim (không bắt buộc). Không cách nào bắt buộc cử chỉ kéo hay chụm. Dời ghim thì nguồn thành chấm trên bản đồ (`PIN`). Nhãn đọc nhóm Dịch ghim: `sr.pin-nudge`.
 - Nút + và − đổi mức phóng (nhãn đọc `sr.zoom`); chụm hai ngón vẫn dùng được. Bản đồ đi theo ghim khi Dịch ghim tới mép.
 - Bản đồ giới hạn trong khung phường; ranh giới phường (hợp ba Khu vực Hòa Xuân, Hòa Châu, Hòa Phước) vẽ trên bản đồ. Kiểm trên máy khi đặt hoặc dời ghim và khi chạm Tiếp; backend phán quyết cuối.
 - Sau mỗi lần đặt hoặc dời ghim, vùng live đọc `b3.pin-result` kèm dòng nguồn; sai số chỉ đọc khi nguồn có trả.
-- Không hiện địa chỉ ở bước này; Mini App không gọi API đổi tọa độ ra địa chỉ (Story 2.3).
+- Không hiện địa chỉ ở bước này; Mini App không gọi API đổi tọa độ ra địa chỉ, cũng không đổi chữ đã nhập ra tọa độ (Story 2.3).
 - Vùng chạm của ghim từ 44px. Nút Dùng vị trí hiện tại lấy lại GPS sau khi đã dời ghim `[ASSUMPTION]`.
+
+**Nhập vị trí (B3).** Chốt 24/12/2026 (quyết định 64; Story 2.3, 2.4).
+
+- Ô `b3.text-label` nằm dưới các nút điều khiển ghim. Ô mở khi không có GPS và không ảnh nào có tọa độ; đã có GPS hoặc EXIF thì ô khóa (`aria-disabled`), Người dân chỉ dời ghim.
+- Chữ đã nhập gửi cùng lệnh gửi, nguồn `TEXT`. Backend đổi ra tọa độ và kiểm ranh giới khi nhận lệnh, nên kết quả chỉ biết sau khi chạm Gửi.
+- Đặt ghim sau khi đã nhập chữ thì ghim được dùng, nguồn `PIN`, chữ không gửi `[ASSUMPTION]`.
+- Đây cũng là đường không cần bản đồ cho người dùng trình đọc màn hình hoặc run tay (Open Questions 9).
+- Hình B3 trên Figma (F09, F09-320) chưa có ô này.
 
 **Xin quyền Zalo.** Zalo "sẽ từ chối xét duyệt cho những Mini App có luồng xin cấp quyền chưa rõ ràng" (`addendum.md`; `chot-2026-10-29.md` mục 2.2). Vì vậy mỗi lần gọi quyền của Zalo, màn phải hiện lời giải thích **trước** khi hộp hỏi quyền của Zalo mở, và chỉ mở hộp đó khi Người dân chạm nút. Quyền `getPhoneNumber`, `getLocation` cho Người dân thật **chờ Zalo xét duyệt** (`ARCHITECTURE-SPINE.md` M14); token số điện thoại hết hạn sau 2 phút (`.working/source-digest.md` 6.1).
 
@@ -1366,7 +1377,7 @@ Hình: frame ghi ở cột Trạng thái; khung wireframe và các trạng thái
 | --- | --- | --- | --- |
 | Số điện thoại (`getPhoneNumber`) | 2a; Hồ sơ khi đổi số | `reg.2a.title`, `reg.2a.body`; nút Chia sẻ số điện thoại qua Zalo. Mục đích theo FR-1 và FR-8. | Ở lại 2a với `err.phone-denied`, nút chính đổi Thử lại. Không gửi được phản ánh. |
 | Ảnh và máy ảnh (`chooseImage`) | B2, dòng ngay trên lưới ảnh | `perm.photo`. Ô Thêm ảnh là nút mở hộp hỏi quyền. | `inline-message` lỗi `err.photo-perm` dưới lưới, nút Thử lại gọi lại `chooseImage`; Tiếp khóa. Cách mở lại quyền đã từ chối trong Zalo chưa kiểm (Open Questions 13). |
-| Vị trí (`getLocation`) | B3 Vị trí | Dòng trên bản đồ `perm.location`; nút Dùng vị trí hiện tại. Lần đầu chỉ gọi `getLocation` khi chạm nút; khi quyền đã được cho, tự lấy lúc mở bước. Lệch Story 2.7 (gọi khi mở bước) `[ASSUMPTION]` (Open Questions 17). | Không báo lỗi. Dùng vị trí trong ảnh nếu có; không thì `b3.empty` kèm nút Đặt ghim ở giữa bản đồ và nhóm Dịch ghim. Chọn Khu vực thay cho ghim: chưa chốt (Open Questions 9). |
+| Vị trí (`getLocation`) | B3 Vị trí | Dòng trên bản đồ `perm.location`; nút Dùng vị trí hiện tại. Lần đầu chỉ gọi `getLocation` khi chạm nút; khi quyền đã được cho, tự lấy lúc mở bước. Lệch Story 2.7 (gọi khi mở bước) `[ASSUMPTION]` (Open Questions 17). | Không báo lỗi. Dùng vị trí trong ảnh nếu có; không thì `b3.empty` kèm nút Đặt ghim ở giữa bản đồ, nhóm Dịch ghim và ô nhập vị trí. Chọn Khu vực thay cho ghim: chưa chốt (Open Questions 9). |
 
 **Khác.**
 
@@ -1659,7 +1670,7 @@ Chị Lan bán hàng ở chợ, đã có tài khoản Người dân.
 9. Hai ngày sau chị mở Mini App. Trang chủ có dòng `home.unread` với một thông báo chưa đọc; tab Thông báo có `notif.progress`.
 10. **ĐỈNH.** Một thông báo mới: phản ánh Đã xử lý xong. Chị mở Chi tiết: chip Đã xử lý xong trên nền xanh nhạt, ảnh chị chụp và ảnh hiện trường sau khi dọn đặt cạnh nhau (máy hẹp hoặc chữ lớn thì xếp trên dưới), dòng thời gian đủ bốn mốc. Chị biết đống xà bần đã được dọn mà không phải hỏi ai.
 
-**Nhánh lỗi (edge của UJ-1).** Chị gửi ảnh chụp từ hôm qua khi GPS tắt. B3 không có GPS → Mini App lấy tọa độ EXIF của ảnh đầu tiên có tọa độ (chỉ có với ảnh chọn từ album), hiện thành ghim, nguồn là vị trí trong ảnh → không có EXIF thì `b3.empty` (hoặc Đặt ghim ở giữa bản đồ rồi Dịch ghim) → ghim ngoài phường Hòa Xuân thì Tiếp khóa và có câu giải thích; chạm bản đồ trong phường hoặc Dịch ghim vào trong thì đi tiếp. Từng trạng thái: State Patterns, B3.
+**Nhánh lỗi (edge của UJ-1).** Chị gửi ảnh chụp từ hôm qua khi GPS tắt. B3 không có GPS → Mini App lấy tọa độ EXIF của ảnh đầu tiên có tọa độ (chỉ có với ảnh chọn từ album), hiện thành ghim, nguồn là vị trí trong ảnh → không có EXIF thì `b3.empty` (chạm bản đồ, hoặc Đặt ghim ở giữa bản đồ rồi Dịch ghim, hoặc nhập vị trí vào ô; vị trí nhập do backend kiểm khi gửi) → ghim ngoài phường Hòa Xuân thì Tiếp khóa và có câu giải thích; chạm bản đồ trong phường hoặc Dịch ghim vào trong thì đi tiếp. Từng trạng thái: State Patterns, B3.
 
 ### 1a. Lần đầu dùng (chị Lan, chưa có tài khoản)
 
@@ -2165,9 +2176,11 @@ Nguồn duy nhất của chuỗi giao diện. Mục khác chỉ ghi id (`home.ti
 | `b2.safety` | B2, dòng nhắc trên ô Thêm ảnh (Lĩnh vực thí điểm) | "Không chạm, chụp từ xa, không tự thu dọn." | diễn đạt lại | FR-6 |
 | `b2.counter` | B2, bộ đếm ảnh | Dạng "N/5 ảnh": "2/5 ảnh", "3/5 ảnh" | spine | — |
 | `b2.removed` | B2, sau khi bỏ ảnh (`snackbar`) | "Đã bỏ ảnh 2." + nút "Hoàn tác" | chờ duyệt `[ASSUMPTION]` | — |
-| `b3.source` | B3, nguồn vị trí | "Vị trí lấy từ: định vị điện thoại" / "Vị trí lấy từ: vị trí trong ảnh" / "Vị trí lấy từ: chấm trên bản đồ"; thêm ", sai số khoảng N m" khi nguồn có trả sai số. Tên nguồn ngắn: "định vị điện thoại", "vị trí trong ảnh", "chấm trên bản đồ" | chờ duyệt `[ASSUMPTION]` | — |
+| `b3.source` | B3, nguồn vị trí | "Vị trí lấy từ: định vị điện thoại" / "Vị trí lấy từ: vị trí trong ảnh" / "Vị trí lấy từ: chấm trên bản đồ" / "Vị trí lấy từ: vị trí đã nhập"; thêm ", sai số khoảng N m" khi nguồn có trả sai số. Tên nguồn ngắn: "định vị điện thoại", "vị trí trong ảnh", "chấm trên bản đồ", "vị trí đã nhập" | chờ duyệt `[ASSUMPTION]` | — |
 | `b3.pin-result` | B3, sau khi đặt hoặc dời ghim (đọc qua vùng live) | "Ghim ở trong phường Hòa Xuân." hoặc "Ghim nằm ngoài phường Hòa Xuân.", kèm dòng nguồn | chờ duyệt `[ASSUMPTION]` | — |
-| `b3.empty` | B3, chưa có vị trí | "Chạm bản đồ để ghim vị trí." | chờ duyệt `[ASSUMPTION]` | — |
+| `b3.empty` | B3, chưa có vị trí | "Chạm bản đồ để ghim vị trí, hoặc nhập vị trí vào ô bên dưới." | chờ duyệt `[ASSUMPTION]` | — |
+| `b3.text-label` | B3, nhãn ô nhập vị trí | "Nhập vị trí"; dòng hướng dẫn dưới ô: "Ghi số nhà, tên đường. Ví dụ: 12 đường A, phường Hòa Xuân." | chờ duyệt `[ASSUMPTION]` | — |
+| `b3.text-note` | B3, đã nhập vị trí | "Vị trí này được kiểm khi gửi. Không tìm thấy thì cần nhập lại hoặc ghim trên bản đồ." | chờ duyệt `[ASSUMPTION]` | — |
 | `b3.locating` | B3, đang lấy vị trí | "Đang lấy vị trí..." | spine | — |
 | `b4.final` | B4, trên nút Gửi | "Sau khi gửi không sửa hay rút lại được." | chờ duyệt `[ASSUMPTION]` | — |
 | `b4.consent-changed` | B4, nội dung đồng ý đổi phiên bản | "Nội dung đồng ý vừa được cập nhật. Chạm Gửi để xem và đồng ý trước khi gửi." | chờ duyệt `[ASSUMPTION]` | — |
@@ -2193,7 +2206,7 @@ Nguồn duy nhất của chuỗi giao diện. Mục khác chỉ ghi id (`home.ti
 | `modal.discard` | B1, hộp thoại | "Bỏ phản ánh đang soạn?" | spine | — |
 | `modal.delete-draft` | B4 của bản nháp, hộp thoại | "Xóa bản nháp?" | spine | — |
 | `perm.photo` | B2, lời giải thích quyền ảnh | "Ảnh giúp cán bộ thấy đúng hiện trường. Có thể chụp mới hoặc chọn từ thư viện." | chờ duyệt `[ASSUMPTION]` | — |
-| `perm.location` | B3, lời giải thích quyền vị trí (dòng trên bản đồ) | "Vị trí giúp phường tìm đúng chỗ cần xử lý. Có thể bỏ qua và ghim trên bản đồ." | chờ duyệt `[ASSUMPTION]` | — |
+| `perm.location` | B3, lời giải thích quyền vị trí (dòng trên bản đồ) | "Vị trí giúp phường tìm đúng chỗ cần xử lý. Có thể bỏ qua, rồi ghim trên bản đồ hoặc nhập vị trí." | chờ duyệt `[ASSUMPTION]` | — |
 | `notif.progress` | Thông báo, ví dụ câu backend dựng | `Phản ánh "Đổ rác, xà bần trái phép" đã chuyển sang Đang xử lý.` | backend | Story 9.1, 9.3 |
 | `notif.ycbs` | Thông báo, ví dụ câu backend dựng | `Phản ánh "Nước thải xả ra kênh, mương" cần bổ sung thông tin.` | backend | Story 9.1, 9.3 |
 
@@ -2732,14 +2745,14 @@ Không câu nào chặn việc dựng Figma (memlog 23/11). Cột # giữ số c
 | --- | --- | --- | --- |
 | 1-3 | Ba điểm "Cần chốt" của epics; spine đang theo cách hiểu của story. (1) Spine cho gửi và ghi rõ bản đồ không hiện (Story 2.7): bản đồ lỗi khi đã có GPS hoặc EXIF thì cho gửi hay chặn? (2) Spine không hiện địa chỉ ở B3 và B4: địa chỉ chỉ hiện sau khi gửi, đúng không? (3) Story đang hiểu là không hiện ảnh, spine thêm dòng `detail.no-after` `[ASSUMPTION]`: phản ánh Đã xử lý xong (`COMPLETED`) mà Đơn vị chủ trì không có Minh chứng đã duyệt thì hiện gì ở chỗ ảnh sau? | PRD/epics | State B3, B4; Chi tiết phản ánh theo trạng thái |
 | 4 | Chưa có loại thông báo khi tách Phản ánh khỏi Nhóm đã ở Đã tiếp nhận (`RECEIVED`) hoặc Đang xử lý (`IN_PROGRESS`) về Đã gửi (`SUBMITTED`); chip của Người gửi sẽ lùi về "Đã gửi" mà không có giải thích. Có thêm loại thông báo cho việc này không? | PRD/epics | Copy Deck (thông báo); Chi tiết phản ánh theo trạng thái |
-| 5 | Độ dài tối đa của mô tả (đặt trong setting) là bao nhiêu? | PRD | `text-input`; State B4 (backend từ chối) |
+| 5 | Độ dài tối đa của mô tả: **đã chốt 24/12/2026** là 300 từ (quyết định 65). Còn mở: đếm từ thế nào, và B2 có hiện bộ đếm không? | PRD | `text-input`; State B4 (backend từ chối) |
 | 6, 16 | Hai việc chưa có quy tắc. (6) Mini App chưa phát hành, phường chưa có Zalo OA, nguồn không nêu kênh nào: Người dân tìm thấy Mini App bằng cách nào (mã QR, đường dẫn, Zalo OA)? (16) Hồ sơ không có mục này ở v1: quy tắc rút đồng ý, xóa tài khoản và thời hạn lưu phản ánh (đang tạm 24 tháng) là gì? | 6: PRD/đội dự án (triển khai); 16: PRD | 6: ngoài Mini App; 16: `consent-block`, Hồ sơ |
 | 7 | Memlog ghi `(assumption)` "hiện lại lúc vào màn gửi kế tiếp", rồi `(override)` chuyển sang B4; wireframe ghi "chờ xác nhận". Hỏi lại đồng ý khi nội dung đổi phiên bản đặt ở B4 (chạm Gửi mở 2b), đúng không? | PRD (FR-8) | `consent-block`; State B4 |
 | 8 | Token `getPhoneNumber` sống 2 phút. Nếu backend chỉ đổi token khi Người dân chạm Tôi đồng ý ở 2b, người đọc chậm sẽ gặp token hết hạn (spine đã có `err.phone-expired` và giữ việc đã đồng ý). Đổi ngay ở 2a tránh lỗi, nhưng số điện thoại tới backend trước bước đồng ý; đây đúng là điều Story 2.1 đã nêu ở mục "Cần chốt", điểm 5. Backend có đổi token `getPhoneNumber` ngay khi Zalo trả về không? | Kiến trúc (AD-6), cùng PRD (FR-8) | `consent-block` (dòng số đã nhận); State 2a |
-| 9 | Người không dùng được bản đồ (trình đọc màn hình, run tay) đặt ghim không chính xác dù có Dịch ghim. Đề xuất: khi quyền vị trí bị từ chối và không có vị trí trong ảnh, cho chọn Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) làm vị trí thô. Đây là đổi nghiệp vụ của FR-7 (hiện bắt buộc tọa độ); spine chưa áp. Có cho chọn Khu vực thô khi không có GPS ở B3 không? | PRD (FR-7) | State B3; Xin quyền Zalo (vị trí) |
+| 9 | Người không dùng được bản đồ (trình đọc màn hình, run tay) đặt ghim không chính xác dù có Dịch ghim. Đề xuất: khi quyền vị trí bị từ chối và không có vị trí trong ảnh, cho chọn Khu vực (Hòa Xuân, Hòa Châu, Hòa Phước) làm vị trí thô. Đây là đổi nghiệp vụ của FR-7 (hiện bắt buộc tọa độ); spine chưa áp. Từ 24/12/2026 B3 có ô nhập vị trí (quyết định 64), nên đã có một đường không cần bản đồ. Có còn cần cho chọn Khu vực thô khi không có GPS ở B3 không? | PRD (FR-7) | State B3; Xin quyền Zalo (vị trí) |
 | 10 | Các câu chờ duyệt (đầu § Copy Deck) có được chủ dự án duyệt sau thử với Người dân không? | Chủ dự án, sau thử với Người dân | Copy Deck |
 | 11 | Nguồn chỉ có ý "không tự tiếp xúc, không tự thu dọn", chưa có câu nguyên văn. Câu của thông báo đính chính khi gỡ Cờ Đã xác nhận và câu lời khuyên an toàn đầy đủ ở khối nguy hại là gì? | PRD | Copy Deck (`hazard.advice`); An toàn chất thải nguy hại |
-| 12 | NFR-10 chỉ nói gửi thất bại. Thoát luồng gửi giữa chừng có giữ bản nháp không? Số bản nháp tối đa là bao nhiêu? Thời hạn giữ bản nháp so với thời hạn giữ ảnh chưa gắn thế nào? Mini App có nhận được thời hạn của `uploadId` để hiện "Ảnh còn giữ đến HH:mm" không? | PRD (NFR-10), kiến trúc (AD-14) | Interaction Primitives, Luồng gửi khi mất mạng |
+| 12 | NFR-10 chỉ nói gửi thất bại. Thoát luồng gửi giữa chừng có giữ bản nháp không? Số bản nháp tối đa là bao nhiêu? Thời hạn giữ bản nháp **đã chốt 24/12/2026** là 24 giờ, ngắn hơn thời hạn giữ ảnh chưa gắn đang đặt (72 giờ). Nháp hết hạn thì có báo Người dân không? Mini App có nhận được thời hạn của `uploadId` để hiện "Ảnh còn giữ đến HH:mm" không? | PRD (NFR-10), kiến trúc (AD-14) | Interaction Primitives, Luồng gửi khi mất mạng |
 | 13, 14 | Hành vi webview Zalo chưa kiểm trên máy thật; chưa quan sát Android. (13) `tel:` và API tương ứng của zmp-sdk trên iOS và Android, cách mở lại quyền ảnh và vị trí đã từ chối, nút Back của Android, `getLocation` có trả sai số không? (14) VoiceOver, TalkBack và cỡ chữ hệ thống chạy thế nào trong webview Zalo (vai trò của `Snackbar`, `Sheet`, `Modal`, `BottomNavigation`; tiêu điểm khi đổi màn; giảm chuyển động), và kết quả có buộc bật mục Cỡ chữ không? | Đội dự án (dev), kiểm trên máy thật | `button-call`; `top-bar`; Xin quyền Zalo; Accessibility Floor; Hồ sơ (Cỡ chữ) |
 | 17 | Spine chỉ gọi `getLocation` khi chạm Dùng vị trí hiện tại ở lần đầu, để lời giải thích hiện trước hộp hỏi quyền; Story 2.7 gọi ngay khi mở bước. Thời điểm gọi `getLocation` theo spine hay theo Story 2.7? | Epics (Story 2.7) | Xin quyền Zalo (vị trí); State B3 |
 

@@ -4,7 +4,7 @@
 - **Người yêu cầu:** quan
 - **Chế độ làm việc:** Batch; mọi đề xuất ở mục 4 được duyệt một lần
 - **Phạm vi thay đổi:** Moderate (đổi nhà cung cấp bản đồ trong AD-21; sửa tiêu chí của năm story chưa làm; sửa PRD, UX và nội dung đồng ý; không thêm, bớt hay đổi thứ tự epic và story)
-- **Trạng thái:** đã duyệt và áp dụng ngày 29/12/2026 trên nhánh `docs/correct-course-2026-12-29`; Jira chưa cập nhật
+- **Trạng thái:** đã duyệt và áp dụng ngày 29/12/2026 (PR 58, đã gộp vào `develop`); Jira đã cập nhật ngày 29/12/2026 (Story 0.3, 0.16, 2.1, 2.3, 2.6). Vị trí nhập tay chốt ngày 24/12 được thêm sau, xem `chot-2026-10-29.md` mục 17
 - **Đã chốt ngày 29/12/2026 (người dùng):** hiển thị bản đồ bằng MapLibre với dữ liệu OpenStreetMap tự host; đổi tọa độ thành địa chỉ bằng VietMap, gọi từ backend. Chưa qua cả nhóm hay GVHD.
 
 ## 1. Tóm tắt vấn đề

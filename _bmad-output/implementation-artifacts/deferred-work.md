@@ -54,3 +54,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
   summary: Bổ sung test trong `AdminUsersPage.test.tsx` cho `img[src]` avatar, tạo mới kèm `position`, và map lỗi server trên trường `position`.
   evidence: Verification Gap Reviewer xếp `defer` vì có thể bổ sung ngay khi cập nhật test sau khi regen `@cfrms/api-client`.
+
+## Deferred from: code review of Story 0.9 (2026-12-13)
+
+- `SettingsStartupRunner` dùng `TransactionTemplate` trong `core/settings` (`apps/api/src/main/java/com/cfrms/api/core/settings/SettingsStartupRunner.java:24-43`) ngoài hai bộ lọc nêu tại AD-25 quy tắc 1 — deferred: pattern hiện dùng thống nhất với `core/storage/StorageService` và `jobs/ScanningJobExecutor` để tương thích luật ArchUnit; để đợt refactor kiến trúc riêng nếu cần tách thành use case/module riêng theo AD-16/AD-25.
+- `SemverVersion` (`apps/api/src/main/java/com/cfrms/api/core/settings/SemverVersion.java:12`) chỉ khớp `MAJOR.MINOR.PATCH` (chưa hỗ trợ `+build` / `-prerelease` và cho phép số 0 đầu như `01.02.03`) — deferred: app Flutter hiện dùng `PackageInfo.version` (tự cắt `+build` tại `apps/mobile/lib/shell/app_version.dart:22`) nên không ảnh hưởng bản hiện tại; chỉ cần mở rộng nếu sau này phát hành bản prerelease SemVer.
+- `MobileAppVersionFilter` (`apps/api/src/main/java/com/cfrms/api/core/settings/MobileAppVersionFilter.java:74`) truy vấn PostgreSQL (`findById`) lấy `min_mobile_app_version` trên mọi request mobile chưa có cache — deferred sang Story 1.13: quy mô 1 phường lưu lượng nhỏ, khi có đường ghi setting ở Story 1.13 sẽ thiết kế cache + invalidation đồng bộ.

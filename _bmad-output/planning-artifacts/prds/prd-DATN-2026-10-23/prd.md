@@ -71,6 +71,7 @@ Cách đọc:
   - Thêm FR-64: Mốc đã báo Công ty môi trường, kèm nút gọi dùng một số điện thoại chung trong cấu hình. Cảnh báo On Hold thêm câu "Gọi ngay cho đơn vị đang dọn để dừng lại" (FR-33, FR-42).
   - UJ-2, UJ-3, UJ-9, UJ-10 sửa theo. §11 thêm thay đổi 7 so với đơn đăng ký. §14 sửa câu 2 và 14; §14.1 thêm câu 2 (một phần), 48, 49. §15 sửa mục FR-62, thay mục FR-24, thêm hai mục FR-64. Bản trước khi sửa: commit `806db77` trong git.
 - **Sửa ngày 29/12/2026** theo `chot-2026-10-29.md` mục 16 (quyết định 63) và `sprint-change-proposal-2026-12-29.md`: không lấy được Google Maps API, nên Map Service đổi sang MapLibre với dữ liệu bản đồ tự host và VietMap để đổi tọa độ sang địa chỉ (§4). Sửa theo: FR-8, §8.1, §11 (thay đổi 8), §13, §14 câu 14 và 35, §14.1 câu 38 và 50.
+- **Sửa ngày 29/12/2026 (chốt trên Jira ngày 24/12)** theo `chot-2026-10-29.md` mục 17 (quyết định 64 đến 66): Người dân nhập được vị trí bằng chữ khi không có GPS và EXIF (§4, FR-7, FR-8, NFR-8, §8.1, §14 câu 35, §14.1 câu 51); mô tả tối đa 300 từ và bản nháp giữ tối đa 24 giờ (FR-6, NFR-10, §14.1 câu 52); các trường của hồ sơ cá nhân (FR-2, §14.1 câu 53). Vị trí nhập tay được ẩn và xóa như tọa độ (FR-41, §8.1).
 - `[ASSUMPTION: …]` đánh dấu chỗ PRD tự suy ra, chưa ai xác nhận. Tất cả có trong Chỉ mục giả định ở §15, chia theo người cần xác nhận. `[NOTE FOR PM: …]` đánh dấu điểm căng cần nhóm quyết định; mỗi điểm có một dòng ở §14. Thẻ giữ tiếng Anh để công cụ ở bước sau tìm được.
 - `[CXM-1]` đến `[CXM-4]` đánh dấu yêu cầu phụ thuộc vào câu trả lời của UBND phường cho bốn câu ở mục "Cần xác minh với phường" của brief. Xem §2.
 
@@ -189,7 +190,7 @@ Mọi phần còn lại của PRD dùng đúng các thuật ngữ này. Tên vai
 - **Tài khoản** — Mỗi tài khoản có đúng một vai trò. `[ASSUMPTION: mỗi tài khoản một vai trò; xem lại nếu CXM-4 cho thấy một người giữ hai vai trò]`
 - **AI Module** — Dịch vụ riêng, nằm ngoài ranh giới hệ thống, chạy khi có phản ánh mới: sàng lọc ảnh, gom nhóm, gợi ý mức ưu tiên, Nhãn ảnh để gợi ý sửa Loại phản ánh (FR-60). Thành phần nào chạy cho Lĩnh vực nào: bảng ở §5.3.
 - **Notification Service** — Dịch vụ bên ngoài đẩy thông báo tới điện thoại của Cán bộ phòng ban. Ở v1 Người dân không được đẩy thông báo mà đọc thông báo trong Mini App (`chot-2026-10-29.md` quyết định 9); đẩy tới Người dân qua Zalo OA là hướng mở rộng sau.
-- **Map Service** — Phần cung cấp bản đồ, ghim vị trí và chuyển tọa độ thành địa chỉ. Bản đồ dùng MapLibre với dữ liệu OpenStreetMap đặt trên máy chủ của hệ thống; việc chuyển tọa độ thành địa chỉ dùng dịch vụ ngoài VietMap (chốt 29/12/2026, thay Google Maps Platform).
+- **Map Service** — Phần cung cấp bản đồ, ghim vị trí và chuyển tọa độ thành địa chỉ. Bản đồ dùng MapLibre với dữ liệu OpenStreetMap đặt trên máy chủ của hệ thống; việc chuyển tọa độ thành địa chỉ, và chuyển vị trí Người dân nhập bằng chữ thành tọa độ, dùng dịch vụ ngoài VietMap (chốt 29/12/2026, thay Google Maps Platform).
 - **System Timer** — Tác vụ định kỳ trên server: nhắc Nhiệm vụ chưa đọc, nhắc sắp quá hạn, báo quá hạn, xóa dữ liệu hết hạn.
 
 **Danh mục và tổ chức**
@@ -338,6 +339,7 @@ Cán bộ phường, Cán bộ phòng ban, Lãnh đạo và Admin có thể đă
 - Người dân dùng Zalo Mini App, không có mật khẩu và không có khôi phục mật khẩu (chốt 11/11/2026). Cán bộ phòng ban đăng nhập trên app mobile cho cán bộ; Cán bộ phường, Lãnh đạo và Admin đăng nhập trên web. Tài khoản cán bộ đăng nhập sai nền tảng nhận thông báo lỗi nêu đúng nền tảng cần dùng.
 - Tài khoản bị Admin khóa không đăng nhập được, kể cả khi còn phiên cũ.
 - Cán bộ quên mật khẩu thì Admin đặt lại (FR-3).
+- Hồ sơ của cán bộ gồm họ tên, năm sinh, số điện thoại, mật khẩu, email, ảnh đại diện, chức vụ, phòng ban. Hồ sơ của Người dân gồm họ tên, năm sinh, số điện thoại, email, ảnh đại diện (chốt 24/12/2026; §14.1, câu 53).
 
 #### FR-3: Admin quản lý tài khoản cán bộ `[CXM-4]` `[CXM-2]`
 
@@ -383,19 +385,22 @@ Người dân có thể gửi một phản ánh gồm một Loại phản ánh, 
 - Số ảnh tối đa mỗi phản ánh là 5. `[ASSUMPTION: tối đa 5 ảnh mỗi phản ánh]`
 - Sau khi gửi, phản ánh ở Submitted và xuất hiện trong danh sách phản ánh của Người gửi.
 - Phản ánh được lưu và xác nhận cho Người gửi kể cả khi AI Module không phản hồi (FR-12, NFR-1).
-- Gửi thất bại vì mất mạng thì phản ánh được giữ làm bản nháp trên điện thoại để gửi lại (NFR-10).
+- Mô tả không bắt buộc, dài tối đa 300 từ (chốt 24/12/2026; §14.1, câu 52).
+- Gửi thất bại vì mất mạng thì phản ánh được giữ làm bản nháp trên điện thoại để gửi lại, tối đa 24 giờ (NFR-10). Bản nháp gồm Loại phản ánh, mô tả, ảnh và vị trí. Người dân không đồng ý xử lý dữ liệu (FR-8) thì phản ánh không được gửi và cũng được giữ làm bản nháp như vậy.
 - Khi Người dân chọn Loại phản ánh thuộc Lĩnh vực thí điểm, màn hình gửi hiện lưu ý an toàn cố định: thấy kim tiêm, hóa chất, pin, ắc quy thì không chạm vào, chụp từ xa, không tự thu dọn (UJ-9). Lưu ý này không chặn việc gửi.
 
 #### FR-7: Xác định vị trí
 
-Người dân có thể xác định vị trí phản ánh bằng GPS của điện thoại (`getLocation` của Zalo Mini App), EXIF của ảnh khi ảnh có tọa độ, hoặc ghim trên bản đồ. Realizes UJ-1. Nhánh EXIF bỏ ngày 02/11/2026 và thêm lại ngày 13/11/2026 theo đơn đăng ký (§14.1, câu 39).
+Người dân có thể xác định vị trí phản ánh bằng GPS của điện thoại (`getLocation` của Zalo Mini App), EXIF của ảnh khi ảnh có tọa độ, ghim trên bản đồ, hoặc nhập vị trí bằng chữ. Realizes UJ-1. Nhánh EXIF bỏ ngày 02/11/2026 và thêm lại ngày 13/11/2026 theo đơn đăng ký (§14.1, câu 39). Nhánh nhập bằng chữ thêm ngày 24/12/2026 (§14.1, câu 51).
 
 **Consequences (testable):**
-- Thứ tự mặc định: GPS; nếu Người dân từ chối quyền vị trí hoặc GPS không có, Mini App dùng tọa độ trong EXIF của ảnh đầu tiên có tọa độ; nếu không ảnh nào có, Mini App yêu cầu ghim trên bản đồ. `[ASSUMPTION: thứ tự GPS, EXIF, ghim bản đồ]`
-- Vị trí lấy từ EXIF hiện thành ghim để Người dân xác nhận hoặc kéo lại, và bị kiểm ranh giới như mọi vị trí khác. Hệ thống lưu nguồn của vị trí: GPS, EXIF hoặc ghim.
-- Tài liệu Zalo không nói ảnh từ `chooseImage` còn EXIF hay không (`chot-2026-10-29.md` mục 2.2). Nếu spike cho thấy ảnh không còn EXIF, nhánh này không có dữ liệu và Mini App chỉ dùng GPS hoặc ghim (§14, câu 36). `[ASSUMPTION: Mini App đọc được EXIF của ảnh Người dân chọn]`
-- Người dân luôn thấy ghim trên bản đồ và có thể kéo ghim trước khi gửi.
-- Hệ thống hiển thị địa chỉ đọc được từ tọa độ (qua Map Service); nếu Map Service lỗi, vẫn gửi được với tọa độ.
+- Thứ tự mặc định: GPS; nếu Người dân từ chối quyền vị trí hoặc GPS không có, Mini App dùng tọa độ trong EXIF của ảnh đầu tiên có tọa độ; nếu không ảnh nào có, Mini App yêu cầu ghim trên bản đồ hoặc nhập vị trí vào ô nhập. `[ASSUMPTION: thứ tự GPS, EXIF, ghim bản đồ]`
+- Đã có vị trí từ GPS hoặc EXIF thì ô nhập vị trí bị khóa; Người dân vẫn kéo được ghim.
+- Vị trí nhập bằng chữ được đổi ra tọa độ (qua Map Service) khi hệ thống nhận lệnh gửi, rồi bị kiểm ranh giới như mọi vị trí khác. Không đổi được, hoặc ra ngoài phường, thì phản ánh không được tạo; Mini App yêu cầu nhập lại hoặc thả ghim, và giữ ảnh cùng nội dung đã nhập.
+- Vị trí lấy từ EXIF hiện thành ghim để Người dân xác nhận hoặc kéo lại, và bị kiểm ranh giới như mọi vị trí khác. Hệ thống lưu nguồn của vị trí: GPS, EXIF, ghim hoặc nhập tay.
+- Tài liệu Zalo không nói ảnh từ `chooseImage` còn EXIF hay không (`chot-2026-10-29.md` mục 2.2). Nếu spike cho thấy ảnh không còn EXIF, nhánh này không có dữ liệu và Mini App chỉ dùng GPS, ghim hoặc ô nhập vị trí (§14, câu 36). `[ASSUMPTION: Mini App đọc được EXIF của ảnh Người dân chọn]`
+- Khi vị trí là tọa độ (GPS, EXIF, ghim), Người dân luôn thấy ghim trên bản đồ và có thể kéo ghim trước khi gửi.
+- Hệ thống hiển thị địa chỉ đọc được từ tọa độ (qua Map Service); nếu Map Service lỗi, vẫn gửi được với tọa độ. Vị trí nhập bằng chữ thì cần Map Service để gửi.
 - Hệ thống gán Khu vực cho Phản ánh từ tọa độ lúc gửi, theo ranh giới của ba Khu vực (§4).
 - Vị trí nằm ngoài ranh giới phường Hòa Xuân thì không gửi được, kèm thông báo giải thích. `[ASSUMPTION: chặn vị trí ngoài ranh giới phường]`
 - Ranh giới phường là hợp của ba Khu vực, lưu trong một file GeoJSON thuộc cấu hình. Nhóm dựng file từ dữ liệu mở và kiểm bằng mắt với bản đồ hành chính; thay bằng dữ liệu của phường khi có (chốt 11/11/2026; §14.1, câu 7).
@@ -406,7 +411,7 @@ Người dân phải đồng ý cho UBND phường xử lý ảnh, vị trí và
 
 **Consequences (testable):**
 - Nội dung đồng ý nêu mục đích xử lý, ai được xem (Admin và Cán bộ phường của UBND phường, Lãnh đạo UBND phường, Cán bộ phòng ban được giao việc), thời hạn ẩn rồi xóa dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại (90 ngày, FR-41), và thời hạn lưu phản ánh khác. `[ASSUMPTION: giữ phản ánh không bị từ chối 24 tháng, làm giá trị tạm để viết được nội dung đồng ý]` Giá trị thật chờ §14, câu 10 và 11.
-- Nội dung đồng ý nêu rằng WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường. Ngoại lệ duy nhất: tọa độ của phản ánh được gửi tới dịch vụ VietMap để đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí theo quy trình của phường, không kèm họ tên và số điện thoại của Người gửi. `[ASSUMPTION: không chia sẻ thông tin liên hệ của Người gửi khi phường chuyển việc ra ngoài]`
+- Nội dung đồng ý nêu rằng WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường. Ngoại lệ duy nhất: tọa độ của phản ánh, và vị trí Người gửi tự nhập, được gửi tới dịch vụ VietMap để đổi thành địa chỉ hoặc tọa độ (NFR-8). Khi phường tự chuyển việc lên cấp trên hoặc báo Công an phường, cán bộ có thể chia sẻ ảnh, mô tả, vị trí theo quy trình của phường, không kèm họ tên và số điện thoại của Người gửi. `[ASSUMPTION: không chia sẻ thông tin liên hệ của Người gửi khi phường chuyển việc ra ngoài]`
 - Hệ thống lưu thời điểm và phiên bản nội dung mà Người dân đã đồng ý.
 - Khi nội dung đồng ý đổi phiên bản, Người dân phải đồng ý lại trước lần gửi tiếp theo. `[ASSUMPTION: đổi phiên bản thì phải đồng ý lại]`
 
@@ -913,10 +918,10 @@ System Timer có thể nhắc Người nhận khi một Nhiệm vụ ở Assigne
 
 #### FR-41: Ẩn và xóa dữ liệu hết hạn
 
-Phản ánh Rejected và ảnh bị Admin loại (FR-15) bị ẩn ngay khỏi mọi màn hình. Sau 90 ngày, System Timer xóa ảnh, mô tả và tọa độ chính xác của chúng. Quyết định 15, đổi ngày 23/10/2026: mốc xóa hẳn sau 48 giờ đổi thành ẩn 90 ngày rồi xóa.
+Phản ánh Rejected và ảnh bị Admin loại (FR-15) bị ẩn ngay khỏi mọi màn hình. Sau 90 ngày, System Timer xóa ảnh, mô tả, tọa độ chính xác và vị trí nhập tay của chúng. Quyết định 15, đổi ngày 23/10/2026: mốc xóa hẳn sau 48 giờ đổi thành ẩn 90 ngày rồi xóa.
 
 **Consequences (testable):**
-- Trong 90 ngày kể từ lúc Admin từ chối phản ánh hoặc loại ảnh, ảnh, mô tả và tọa độ chính xác không hiển thị ở Hàng chờ, bản đồ, thống kê hay app của Người dân.
+- Trong 90 ngày kể từ lúc Admin từ chối phản ánh hoặc loại ảnh, ảnh, mô tả, tọa độ chính xác và vị trí nhập tay không hiển thị ở Hàng chờ, bản đồ, thống kê hay app của Người dân.
 - Trong 90 ngày đó, Admin mở lại được dữ liệu đang ẩn khi cần trả lời khiếu nại, và mỗi lần mở được ghi lịch sử (FR-35). `[ASSUMPTION: chỉ Admin mở lại được dữ liệu đang ẩn, có ghi lịch sử]`
 - Sau khi xóa, Phản ánh Rejected vẫn giữ Loại phản ánh, lý do từ chối, thời điểm và Khu vực; Người gửi vẫn xem được lý do.
 - Ảnh bị gắn cờ mà Admin chưa quyết định thì không bị ẩn hay xóa. `[ASSUMPTION: ảnh gắn cờ chưa quyết định không bị ẩn hay xóa]`
@@ -1077,9 +1082,9 @@ Phần này mô tả phần nghiên cứu của đồ án, không phải yêu c�
 - **NFR-5 Bảo mật.** Mọi kết nối dùng HTTPS. Mật khẩu lưu dạng băm. Ảnh chỉ tải được qua đường dẫn có kiểm tra quyền, không có đường dẫn công khai. Phiên web hết sau 8 giờ không hoạt động; tài khoản bị khóa đăng nhập 15 phút sau 5 lần nhập sai liên tiếp. `[ASSUMPTION: phiên web 8 giờ, khóa 15 phút sau 5 lần sai]`
 - **NFR-6 Thông báo dự phòng.** Thông báo đẩy không đến được thì vẫn có trong danh sách thông báo trong app (FR-44) hoặc trên web (FR-34).
 - **NFR-7 Ngôn ngữ và nền tảng.** Giao diện tiếng Việt. Ba giao diện: Zalo Mini App (Người dân), app mobile cho cán bộ (Cán bộ phòng ban), web (Cán bộ phường, Lãnh đạo, Admin). Mini App và app mobile theo cỡ chữ hệ thống của điện thoại. Web chạy trên Chrome và Edge bản mới, màn hình rộng từ 1366 px. `[ASSUMPTION: cỡ chữ hệ thống; Chrome và Edge; màn hình từ 1366 px]` App mobile cho cán bộ làm Android trước, cài bằng APK; iOS chỉ làm nếu còn thời gian (chốt 11/11/2026; §14.1, câu 8). Các màn hình Cán bộ phường chụp ảnh tại hiện trường (FR-20, FR-30, FR-52, FR-55) dùng được trên trình duyệt điện thoại, chụp qua `<input type="file" accept="image/*" capture>`; Cán bộ phường không đăng nhập app mobile (chốt 11/11/2026; §14.1, câu 28). Trên web, "chụp trực tiếp" nghĩa là ảnh lấy qua `capture`, thời điểm là lúc tải lên, vị trí lấy từ Geolocation của trình duyệt; mức chống ảnh cũ thấp hơn app mobile. `[ASSUMPTION: nghĩa của "chụp trực tiếp" trên web]`
-- **NFR-8 AI chạy nội bộ.** Không gửi ảnh, vị trí hay mô tả ra AI API bên ngoài. Map Service và Notification Service chỉ nhận tọa độ và nội dung thông báo cần cho chức năng của chúng.
+- **NFR-8 AI chạy nội bộ.** Không gửi ảnh, vị trí hay mô tả ra AI API bên ngoài. Map Service chỉ nhận tọa độ và vị trí Người dân tự nhập; Notification Service chỉ nhận nội dung thông báo cần cho chức năng của nó.
 - **NFR-9 Ghi log.** Lỗi và thời gian xử lý của AI Module được ghi lại, đủ để tính NFR-2 và hỗ trợ đánh giá ở §6.
-- **NFR-10 Mạng yếu.** App nén mỗi ảnh về tối đa 2 MB trước khi tải. Gửi phản ánh hoặc nộp Minh chứng thất bại thì giữ bản nháp trên điện thoại và cho thử lại. `[ASSUMPTION: nén ảnh về tối đa 2 MB]`
+- **NFR-10 Mạng yếu.** App nén mỗi ảnh về tối đa 2 MB trước khi tải. Gửi phản ánh hoặc nộp Minh chứng thất bại thì giữ bản nháp trên điện thoại và cho thử lại; bản nháp phản ánh giữ tối đa 24 giờ. `[ASSUMPTION: nén ảnh về tối đa 2 MB]`
 - **NFR-11 Sao lưu.** Dữ liệu được sao lưu hằng ngày, giữ 14 ngày; nhóm chạy thử khôi phục một lần trước thí điểm. `[ASSUMPTION: sao lưu hằng ngày, giữ 14 ngày]`
 
 ## 8. Ràng buộc
@@ -1089,12 +1094,12 @@ Phần này mô tả phần nghiên cứu của đồ án, không phải yêu c�
 Ảnh và vị trí của người dân là dữ liệu cá nhân theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, hiệu lực từ 01/01/2026.
 
 - Đồng ý khi gửi phản ánh (FR-8).
-- Ẩn ảnh, mô tả, tọa độ chính xác của phản ánh bị từ chối và ảnh bị loại trong 90 ngày, rồi xóa (FR-41); không giữ làm dataset. Người dân được báo thời hạn này khi đồng ý (FR-8).
+- Ẩn ảnh, mô tả, tọa độ chính xác, vị trí nhập tay của phản ánh bị từ chối và ảnh bị loại trong 90 ngày, rồi xóa (FR-41); không giữ làm dataset. Người dân được báo thời hạn này khi đồng ý (FR-8).
 - Admin đọc được nội dung phản ánh của toàn phường (NFR-4; chốt 13/11/2026). `[CXM-4]` Vì vậy tài khoản Admin trên dữ liệu thật phải do cán bộ UBND phường giữ; nhóm không được cấp cho mình vai trò Admin, Cán bộ phường hoặc Lãnh đạo trên dữ liệu thật. Trước 13/11/2026 PRD giả định Admin là người làm IT và không đọc phản ánh; ràng buộc đó không còn.
 - WRMS không làm mờ mặt người và biển số trong v1 (chốt 11/11/2026; §14.1, câu 13); đây là hướng mở rộng. Lý do: thêm một thành phần AI vào khối lượng vốn đã lớn. WRMS dựa vào nội dung đồng ý (FR-8) và giới hạn người xem (NFR-4). Chờ GVHD xác nhận.
 - Chưa có quy tắc cho: thời hạn lưu phản ánh không bị từ chối (FR-8 đang dùng giá trị tạm 24 tháng); Người dân rút lại đồng ý hoặc xóa tài khoản thì phản ánh của họ xử lý thế nào; ảnh phản ánh được chấp nhận có được dùng để huấn luyện không. Xem §14, câu 10, 11.
 - Ảnh nhóm tự chụp cho tập đánh giá cũng chịu luật này.
-- WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường; ngoại lệ duy nhất là tọa độ của phản ánh gửi tới dịch vụ VietMap để đổi sang địa chỉ (NFR-8). Khi phường tự chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, việc chia sẻ dữ liệu thuộc quy trình của phường; nội dung đồng ý ở FR-8 nêu việc này.
+- WRMS không gửi ảnh, mô tả hay thông tin liên hệ của Người gửi ra ngoài UBND phường; ngoại lệ duy nhất là tọa độ của phản ánh và vị trí Người gửi tự nhập, gửi tới dịch vụ VietMap để đổi thành địa chỉ hoặc tọa độ (NFR-8). Khi phường tự chuyển việc lên cấp trên, báo Công an phường hoặc đơn vị thu gom chất thải nguy hại, việc chia sẻ dữ liệu thuộc quy trình của phường; nội dung đồng ý ở FR-8 nêu việc này.
 
 ### 8.2 AI
 
@@ -1258,7 +1263,7 @@ Bảy rủi ro trong brief vẫn giữ nguyên. Bảng dưới tóm tắt hệ q
 | Cảnh báo đỏ chỉ trên web (thêm sau brief) | Không ai thấy cảnh báo kịp thời ngoài giờ mở web | FR-51; §14, câu 26 |
 | Căn cứ pháp lý chưa đối chiếu văn bản gốc (thêm sau brief) | Hội đồng chỉ ra căn cứ sai hoặc hết hiệu lực | §8.3; §14, câu 24 |
 | YOLOv8n theo giấy phép AGPL-3.0 (thêm 13/11) | Không bàn giao được cho phường dưới dạng mã đóng nếu không công bố mã nguồn hoặc mua giấy phép | §6; §14, câu 34 |
-| VietMap giới hạn 1.500 lượt đổi địa chỉ mỗi ngày và tính phí khi hết phần miễn phí (thêm 29/12, thay rủi ro Google Maps Platform) | Phản ánh mới không có địa chỉ, nhưng vẫn gửi được | §4 (Map Service); §14, câu 35 |
+| VietMap giới hạn số lượt gọi mỗi ngày (tài khoản thử: 500 lượt cho mỗi API) và tính phí khi hết phần miễn phí (thêm 29/12, thay rủi ro Google Maps Platform) | Phản ánh mới không có địa chỉ, nhưng vẫn gửi được; riêng vị trí nhập bằng chữ thì không gửi được, Người dân phải thả ghim | §4 (Map Service); §14, câu 35 |
 | Ảnh từ Zalo Mini App có thể không còn EXIF (thêm 13/11) | Nhánh EXIF của FR-7 không có dữ liệu | FR-7 (GPS và ghim vẫn chạy); §14, câu 36 |
 | Admin vừa duyệt phản ánh vừa quản trị, đọc được dữ liệu cá nhân toàn phường (thêm 13/11) | Một tài khoản bị lộ thì lộ cả dữ liệu và quyền cấp tài khoản; Admin vắng thì Hàng chờ dồn lại, không Cán bộ phường nào thấy | NFR-4, §8.1 (sinh viên không giữ Admin trên dữ liệu thật); FR-3 (tạo được nhiều Admin); §14, câu 46 |
 
@@ -1293,7 +1298,7 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 30 | Nguồn dữ liệu và thước đo cho nhãn "thoát nước"; tỷ lệ gợi ý sửa loại sai chấp nhận được; GVHD xác nhận phạm vi AI theo Lĩnh vực ở §5.3 (nhóm đã chốt ngày 11/11/2026) | Nhóm, GVHD | Trước khi huấn luyện | §5.3, FR-60, §6 |
 | 32 | "Người phụ trách" phường muốn theo dõi là ai trong phòng (Trưởng phòng, Phó Trưởng phòng hay công chức được giao); ai soạn câu trả lời cho công dân, và có cần nội dung chữ riêng ngoài thông báo kết quả không (`chot-2026-10-29.md`, câu 6, 8) | UBND phường | Trước UX | FR-62, FR-30, FR-32 |
 | 33 | "Quá thời gian chưa nhận tin" là bao lâu, tính theo giờ đồng hồ hay giờ làm việc; hạn trả lời công dân là bao lâu, có cần nhắc khi Nghiệm thu chậm không; Lãnh đạo có cần xem theo mảng mình phụ trách, có cần nhận thông báo quá hạn hay Cảnh báo đỏ không (`chot-2026-10-29.md`, câu 3, 7) | UBND phường | Trước thí điểm | FR-61, FR-62, FR-63, FR-51 |
-| 35 | Tài khoản VietMap đứng tên ai; điều khoản có cho lưu địa chỉ đổi từ tọa độ và hiện cạnh bản đồ khác không; phần miễn phí tính một lần hay mỗi tháng (sửa 29/12/2026) | Nhóm, UBND phường | Trước Story 2.6 | FR-7, FR-36, §4 (Map Service) |
+| 35 | Tài khoản VietMap đứng tên ai; điều khoản có cho lưu địa chỉ đổi từ tọa độ, và tọa độ đổi từ vị trí nhập tay, rồi hiện cạnh bản đồ khác không; phần miễn phí tính một lần hay mỗi tháng (sửa 29/12/2026) | Nhóm, UBND phường | Trước Story 2.4 | FR-7, FR-36, §4 (Map Service) |
 | 36 | Spike: ảnh Người dân chọn trong Zalo Mini App có còn EXIF tọa độ không | Nhóm | Trước khi làm FR-7 | FR-7 |
 | 46 | Admin vừa duyệt phản ánh vừa quản trị hệ thống: phường có một người làm cả hai không, hay cần tách người quản trị kỹ thuật; ai giữ tài khoản Admin trên dữ liệu thật | UBND phường | Trước thí điểm | §4, FR-3, NFR-4, §8.1 |
 | 47 | Admin chọn Cán bộ phường theo tiêu chí nào (Lĩnh vực, địa bàn, khối lượng việc); có cần hệ thống gợi ý không | UBND phường, nhóm | Trước UX | FR-16, FR-18 |
@@ -1327,6 +1332,9 @@ Bảng dưới chỉ gồm câu còn mở. Câu đã chốt chuyển xuống §1
 | 48 | Bỏ Nhóm xử lý. Mỗi Nhiệm vụ có một Người nhận; Người nhận ghi Người đi cùng (cùng Đơn vị) lúc nộp Minh chứng; Người đi cùng chỉ nhận thông báo On Hold (FR-24) | Người dùng | 24/12/2026 | Báo GVHD: lệch dòng 82 của đơn đăng ký ("assigns tasks ... to a team") |
 | 49 | Công ty môi trường có một số điện thoại chung, đặt trong cấu hình. Người nhận gọi từ app và ghi Mốc đã báo, không bắt buộc. Admin đọc mốc để theo dõi tiến độ; không nhắc, không số liệu (FR-64). Cảnh báo On Hold thêm câu gọi để dừng dọn (FR-33, FR-42) | Người dùng | 24/12/2026 | Phường cho số điện thoại; xác nhận chỉ việc dọn rác cần báo |
 | 50 | Map Service: bản đồ bằng MapLibre với dữ liệu OpenStreetMap tự host, đổi tọa độ sang địa chỉ bằng VietMap gọi từ backend (§4; kiến trúc AD-21); thay câu 38 | Người dùng | 29/12/2026 | Câu 35 ở bảng trên; báo GVHD |
+| 51 | Không có GPS và không ảnh nào có tọa độ EXIF thì Người dân ghim trên bản đồ hoặc nhập vị trí bằng chữ; backend đổi chữ ra tọa độ khi nhận lệnh gửi, không đổi được hoặc ra ngoài phường thì từ chối (FR-7); bổ sung câu 39 | Nhóm (Jira) | 24/12/2026 | Câu 35 ở bảng trên; có lưu chữ đã nhập không (Story 2.4) |
+| 52 | Mô tả không bắt buộc, tối đa 300 từ (FR-6). Bản nháp phản ánh giữ tối đa 24 giờ, kể cả khi Người dân không đồng ý xử lý dữ liệu (FR-6, NFR-10) | Nhóm (Jira) | 24/12/2026 | Chức năng nào bị giới hạn khi không đồng ý (Story 2.1) |
+| 53 | Các trường của hồ sơ cán bộ và hồ sơ Người dân (FR-2) | Nhóm (Jira) | 24/12/2026 | Trường nào tự sửa được (Story 1.7, 1.10) |
 
 ## 15. Chỉ mục giả định
 

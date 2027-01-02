@@ -1677,14 +1677,14 @@
    "link": null,
    "locked": false,
    "index": "bC",
-   "text": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới VietMap để đọc địa chỉ",
+   "text": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ, vị trí nhập tay gửi tới VietMap",
    "fontSize": 12,
    "fontFamily": 2,
    "textAlign": "left",
    "verticalAlign": "top",
    "baseline": 12,
    "containerId": null,
-   "originalText": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ được gửi tới VietMap để đọc địa chỉ",
+   "originalText": "• Mục đích xử lý ảnh, vị trí\n• Ai được xem\n• Ảnh/dữ liệu ẩn hoặc xóa sau 90 ngày\n• Tọa độ, vị trí nhập tay gửi tới VietMap",
    "lineHeight": 1.25
   },
   {
@@ -15177,14 +15177,14 @@
    "link": null,
    "locked": false,
    "index": "m9",
-   "text": "B3 Vị trí — UJ-1 #6 + edge. Ảnh chụp hôm qua, GPS\ntắt: lấy vị trí từ EXIF (chỉ có với ảnh chọn từ\nalbum); không có thì yêu cầu ghim bản đồ. Ghim kéo\nđược; nguồn lưu GPS / EXIF / ghim.",
+   "text": "B3 Vị trí — UJ-1 #6 + edge. Ảnh chụp hôm qua, GPS\ntắt: lấy vị trí từ EXIF (chỉ có với ảnh chọn từ\nalbum); không có thì ghim hoặc nhập vị trí. Ghim kéo\nđược; nguồn lưu GPS / EXIF / ghim / nhập.",
    "fontSize": 12,
    "fontFamily": 2,
    "textAlign": "left",
    "verticalAlign": "top",
    "baseline": 12,
    "containerId": null,
-   "originalText": "B3 Vị trí — UJ-1 #6 + edge. Ảnh chụp hôm qua, GPS\ntắt: lấy vị trí từ EXIF (chỉ có với ảnh chọn từ\nalbum); không có thì yêu cầu ghim bản đồ. Ghim kéo\nđược; nguồn lưu GPS / EXIF / ghim.",
+   "originalText": "B3 Vị trí — UJ-1 #6 + edge. Ảnh chụp hôm qua, GPS\ntắt: lấy vị trí từ EXIF (chỉ có với ảnh chọn từ\nalbum); không có thì ghim hoặc nhập vị trí. Ghim kéo\nđược; nguồn lưu GPS / EXIF / ghim / nhập.",
    "lineHeight": 1.25
   },
   {
