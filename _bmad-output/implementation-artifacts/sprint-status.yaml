@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 21:33
-last_updated: 12-24-2026 11:45
+last_updated: 12-27-2026 20:50
 project: DATN
 project_key: NOKEY
 tracking_system: file-system
@@ -62,7 +62,7 @@ development_status:
   1-4-admin-tạo-và-sửa-tài-khoản-cán-bộ: done
   1-5-admin-khóa-mở-khóa-và-đặt-lại-mật-khẩu-tài-khoản-cán-bộ: review
   1-6-đăng-nhập-và-đăng-xuất-trên-app-mobile: review
-  1-7-cán-bộ-đổi-mật-khẩu-và-sửa-hồ-sơ-cá-nhân: backlog
+  1-7-cán-bộ-đổi-mật-khẩu-và-sửa-hồ-sơ-cá-nhân: done
   1-8-người-dân-vào-mini-app-bằng-tài-khoản-zalo: review
   1-9-người-dân-đăng-ký-tài-khoản-bằng-số-điện-thoại: in-progress
   1-10-người-dân-xem-và-sửa-hồ-sơ-của-mình: backlog

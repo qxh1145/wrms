@@ -39,6 +39,21 @@
 - source_spec: `_bmad-output/planning-artifacts/epics.md` (Story 1.3 — `SCRUM-31`)
   summary: Khóa đăng nhập tạm 15 phút (`429 LOGIN_LOCKED`) sau 5 lần sai mật khẩu có thể cho phép phân biệt username tồn tại đã bị khóa với username không tồn tại (`401 UNAUTHENTICATED`).
   evidence: Chấp nhận đánh đổi theo đúng AC 3 của Story 1.3 (bắt buộc báo rõ tài khoản tạm khóa 15 phút sau 5 lần sai mật khẩu). Đã cân bằng thời gian xử lý bằng `verifyDummyPassword` (Argon2id giả) ở nhánh đang bị khóa và giới hạn tần suất theo IP (`/64` cho IPv6) qua `LoginRateLimiter`. Nếu về sau yêu cầu bảo mật đổi sang không lộ trạng thái khóa, hợp nhất phản hồi khóa về `401` cùng thông báo chung.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
+  summary: Tối ưu N+1 query khi `AdminUsersQueryUseCase.listUsers()` ký `avatarUrl` hàng loạt.
+  evidence: Hiện mỗi dòng gọi `imageRepository.findById()` và `SettingsService.getInt()` chưa cache; cần thêm hàm batch `createSignedUrls(Collection<UUID>)` trên `core/storage/StorageService`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
+  summary: Dọn tức thì ảnh/blob mồ côi nếu `attachAvatar()` ném lỗi sau `storageService.upload()`.
+  evidence: Hiện dựa vào `UnattachedImageCleanupUseCase` dọn sau TTL 72h; dọn tức thì cần thêm helper TX riêng trên `StorageService`.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
+  summary: Làm mới `avatarUrl` ký HMAC (TTL 300s, `Cache-Control: no-store`) khi hết hạn hoặc tải lỗi trên web và mobile.
+  evidence: `settings-default.json` đặt `signed_url_ttl_seconds = 300`; các component hiển thị avatar hiện chưa tự refresh `/me` hoặc `/admin/users` khi URL hết hạn.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
+  summary: Đồng bộ tài liệu gốc (`epics.md`, `chot-2026-10-29.md`, `EXPERIENCE.md`, `epic-1-context.md`) theo quyết định 8 trường hồ sơ cán bộ ngày 24–25/12/2026.
+  evidence: `epic-1-context.md` và tài liệu planning hiện vẫn mô tả cán bộ chỉ sửa họ tên/mật khẩu và bỏ avatar/SĐT cán bộ.
+- source_spec: `_bmad-output/implementation-artifacts/spec-1-7-can-bo-doi-mat-khau-va-sua-ho-so-ca-nhan.md`
+  summary: Bổ sung test trong `AdminUsersPage.test.tsx` cho `img[src]` avatar, tạo mới kèm `position`, và map lỗi server trên trường `position`.
+  evidence: Verification Gap Reviewer xếp `defer` vì có thể bổ sung ngay khi cập nhật test sau khi regen `@cfrms/api-client`.
 
 ## Deferred from: code review of Story 0.9 (2026-12-13)
 

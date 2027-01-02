@@ -258,6 +258,17 @@ class PasswordChangeAndGateIT {
 			.andExpect(jsonPath("$.fields[1].field").value("newPassword"));
 		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(1);
 
+		// 7 non-BMP code points (14 UTF-16 code units) are still rejected as shorter than 8 characters.
+		mockMvc.perform(post("/api/v1/me/password")
+				.cookie(cookie)
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(changePasswordJson(INITIAL_FIXTURE, "😀".repeat(7))))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("newPassword"));
+		assertThat(authProbeSupport.getFailedAttempts(officerId)).isEqualTo(1);
+
 		// Blank inputs fail Bean Validation cleanly; toString() / Outcome.Changed.toString() never expose secrets.
 		assertThat(new ChangePasswordRequest(INITIAL_FIXTURE, UPDATED_FIXTURE).toString())
 			.doesNotContain(INITIAL_FIXTURE)

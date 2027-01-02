@@ -20,6 +20,17 @@ import {
 
 import { unwrapApiResponse } from './errors';
 
+/**
+ * Staff account types generated from `contracts/openapi.json` via `@cfrms/api-client`.
+ */
+export type AdminUserProfile = AdminUserResponse;
+
+export type AdminCreateUserPayload = AdminCreateUserRequest;
+
+export type AdminUpdateUserPayload = AdminUpdateUserRequest;
+
+export type AdminUsersPageResult = PageResultAdminUserResponse;
+
 export type {
   AdminCreateUserRequest,
   AdminResetPasswordRequest,
@@ -65,7 +76,7 @@ export interface AdminUsersFilterQuery {
 
 export async function fetchAdminUsers(
   filters: AdminUsersFilterQuery,
-): Promise<PageResultAdminUserResponse> {
+): Promise<AdminUsersPageResult> {
   const params: ListAdminUsersParams = {
     page: filters.page,
     pageSize: filters.pageSize,
@@ -88,16 +99,20 @@ export async function fetchAdminUnits(): Promise<AdminUnitOptionResponse[]> {
 }
 
 export async function createAdminUser(
-  payload: AdminCreateUserRequest,
-): Promise<AdminUserResponse> {
-  return unwrapApiResponse(await createAdminUserRequest(payload));
+  payload: AdminCreateUserPayload,
+): Promise<AdminUserProfile> {
+  return unwrapApiResponse(
+    await createAdminUserRequest(payload as AdminCreateUserRequest),
+  );
 }
 
 export async function updateAdminUser(
   id: string,
-  payload: AdminUpdateUserRequest,
-): Promise<AdminUserResponse> {
-  return unwrapApiResponse(await updateAdminUserRequest(id, payload));
+  payload: AdminUpdateUserPayload,
+): Promise<AdminUserProfile> {
+  return unwrapApiResponse(
+    await updateAdminUserRequest(id, payload as AdminUpdateUserRequest),
+  );
 }
 
 export async function lockAdminUser(id: string): Promise<AdminUserResponse> {

@@ -7,6 +7,8 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.hibernate.exception.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import com.cfrms.api.core.auth.Role;
@@ -14,17 +16,31 @@ import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorField;
 import com.cfrms.api.core.error.ApiErrorMessages;
 import com.cfrms.api.core.error.BusinessException;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
- * Shared validation, error translation, and DTO mapping helpers for admin staff account use cases (Story 1.4).
+ * Shared validation, error translation, and DTO mapping helpers for staff accounts and profiles (Story 1.4, Story 1.7).
  */
 final class AdminUserSupport {
+
+	private static final Logger log = LoggerFactory.getLogger(AdminUserSupport.class);
 
 	static final int MIN_USERNAME_LENGTH = 3;
 	static final int MAX_USERNAME_LENGTH = 50;
 	static final int MAX_FULL_NAME_LENGTH = 120;
+	static final int MAX_POSITION_LENGTH = 120;
+	static final int MIN_YEAR_OF_BIRTH = 1900;
+	static final int MAX_PHONE_LENGTH = 20;
+	static final int MIN_PHONE_DIGITS = 7;
+	static final int MAX_PHONE_DIGITS = 15;
+	static final int MAX_EMAIL_LOCAL_LENGTH = 64;
+	static final int MAX_EMAIL_LENGTH = 254;
 	static final int MAX_PASSWORD_LENGTH = 256;
 	static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9._-]+$");
+	static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9(][0-9\\s\\-.()]*[0-9]$");
+	static final Pattern EMAIL_PATTERN = Pattern.compile(
+		"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+	);
 	private static final String UNIT_FK_CONSTRAINT = "user_unit_id_fkey";
 
 	private AdminUserSupport() {
@@ -75,6 +91,136 @@ final class AdminUserSupport {
 		}
 		if (stripped.length() > MAX_FULL_NAME_LENGTH) {
 			errors.add(new ApiErrorField("fullName", "Họ và tên tối đa " + MAX_FULL_NAME_LENGTH + " ký tự."));
+		}
+		return stripped;
+	}
+
+	static String validatePosition(String rawPosition, List<ApiErrorField> errors) {
+		if (rawPosition == null) {
+			return null;
+		}
+		if (hasDisallowedControlChars(rawPosition)) {
+			errors.add(new ApiErrorField("position", "Chức vụ chứa ký tự không hợp lệ."));
+			return null;
+		}
+		String stripped = stripUnicodeSpaces(rawPosition);
+		if (!hasVisibleText(stripped)) {
+			return null;
+		}
+		if (stripped.length() > MAX_POSITION_LENGTH) {
+			errors.add(new ApiErrorField("position", "Chức vụ tối đa " + MAX_POSITION_LENGTH + " ký tự."));
+		}
+		return stripped;
+	}
+
+	static Integer validateYearOfBirth(Integer yearOfBirth, int currentYear, List<ApiErrorField> errors) {
+		if (yearOfBirth == null) {
+			return null;
+		}
+		if (yearOfBirth < MIN_YEAR_OF_BIRTH || yearOfBirth > currentYear) {
+			errors.add(new ApiErrorField(
+				"yearOfBirth",
+				"Năm sinh phải từ " + MIN_YEAR_OF_BIRTH + " đến " + currentYear + "."
+			));
+		}
+		return yearOfBirth;
+	}
+
+	static String validatePhone(String rawPhone, List<ApiErrorField> errors) {
+		if (rawPhone == null) {
+			return null;
+		}
+		if (hasDisallowedControlChars(rawPhone)) {
+			errors.add(new ApiErrorField("phone", "Số điện thoại chứa ký tự không hợp lệ."));
+			return null;
+		}
+		String stripped = stripUnicodeSpaces(rawPhone);
+		if (!hasVisibleText(stripped)) {
+			return null;
+		}
+		long digitCount = stripped.chars().filter(ch -> ch >= '0' && ch <= '9').count();
+		if (stripped.length() > MAX_PHONE_LENGTH) {
+			errors.add(new ApiErrorField(
+				"phone",
+				"Số điện thoại tối đa " + MAX_PHONE_LENGTH + " ký tự."
+			));
+		}
+		else if (!PHONE_PATTERN.matcher(stripped).matches()
+			|| !hasValidPhonePunctuation(stripped)
+			|| digitCount < MIN_PHONE_DIGITS
+			|| digitCount > MAX_PHONE_DIGITS) {
+			errors.add(new ApiErrorField("phone", "Số điện thoại không hợp lệ."));
+		}
+		return stripped;
+	}
+
+	private static boolean hasValidPhonePunctuation(String phone) {
+		int depth = 0;
+		int digitsInParen = 0;
+		boolean prevSeparator = false;
+		for (int i = 0; i < phone.length(); i++) {
+			char ch = phone.charAt(i);
+			if (ch == '(') {
+				if (depth > 0) {
+					return false;
+				}
+				depth = 1;
+				digitsInParen = 0;
+				prevSeparator = false;
+			}
+			else if (ch == ')') {
+				if (depth == 0 || digitsInParen == 0) {
+					return false;
+				}
+				depth = 0;
+				prevSeparator = false;
+			}
+			else if (ch == ' ' || ch == '-' || ch == '.') {
+				if (prevSeparator || depth > 0) {
+					return false;
+				}
+				prevSeparator = true;
+			}
+			else if (ch >= '0' && ch <= '9') {
+				if (depth > 0) {
+					digitsInParen++;
+				}
+				prevSeparator = false;
+			}
+			else if (ch != '+' || i != 0) {
+				return false;
+			}
+		}
+		return depth == 0 && !prevSeparator;
+	}
+
+	static String validateEmail(String rawEmail, List<ApiErrorField> errors) {
+		if (rawEmail == null) {
+			return null;
+		}
+		if (hasDisallowedControlChars(rawEmail)) {
+			errors.add(new ApiErrorField("email", "Email chứa ký tự không hợp lệ."));
+			return null;
+		}
+		String stripped = stripUnicodeSpaces(rawEmail);
+		if (!hasVisibleText(stripped)) {
+			return null;
+		}
+		int atIndex = stripped.indexOf('@');
+		String localPart = atIndex > 0 ? stripped.substring(0, atIndex) : "";
+		boolean invalidLocal = localPart.isEmpty()
+			|| localPart.length() > MAX_EMAIL_LOCAL_LENGTH
+			|| localPart.startsWith(".")
+			|| localPart.endsWith(".")
+			|| localPart.contains("..");
+		if (stripped.length() > MAX_EMAIL_LENGTH) {
+			errors.add(new ApiErrorField(
+				"email",
+				"Email tối đa " + MAX_EMAIL_LENGTH + " ký tự."
+			));
+		}
+		else if (invalidLocal || !EMAIL_PATTERN.matcher(stripped).matches()) {
+			errors.add(new ApiErrorField("email", "Email không hợp lệ."));
 		}
 		return stripped;
 	}
@@ -177,19 +323,70 @@ final class AdminUserSupport {
 		return ex;
 	}
 
+	static String resolveAvatarUrl(UUID avatarImageId, StorageService storageService) {
+		if (avatarImageId == null) {
+			return null;
+		}
+		try {
+			return storageService.createSignedUrl(avatarImageId);
+		}
+		catch (BusinessException ex) {
+			log.warn("Could not sign avatar imageId={} code={}", avatarImageId, ex.getCode());
+			return null;
+		}
+		catch (RuntimeException ex) {
+			log.warn("Unexpected error while signing avatar imageId={}", avatarImageId, ex);
+			return null;
+		}
+	}
+
+	static MeResponse toMeResponse(
+		UserEntity user,
+		boolean mustChangePassword,
+		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService
+	) {
+		StaffUnitLookupReader.UnitInfo unit =
+			user.getRole() == Role.TASK_ASSIGNEE && user.getUnitId() != null
+				? unitLookupReader.findById(user.getUnitId()).orElse(null)
+				: null;
+		return new MeResponse(
+			user.getId(),
+			user.getUsername(),
+			user.getFullName(),
+			user.getRole(),
+			mustChangePassword,
+			unit == null ? null : unit.id(),
+			unit == null ? null : unit.code(),
+			unit == null ? null : unit.name(),
+			user.getPosition(),
+			user.getYearOfBirth(),
+			user.getPhone(),
+			user.getEmail(),
+			resolveAvatarUrl(user.getAvatarImageId(), storageService),
+			user.getRegisteredAt()
+		);
+	}
+
 	static AdminUserResponse toResponse(
 		UserEntity user,
 		StaffUnitLookupReader.UnitInfo unit,
-		boolean mustChangePassword
+		boolean mustChangePassword,
+		String avatarUrl
 	) {
 		return new AdminUserResponse(
 			user.getId(),
 			user.getUsername(),
 			user.getFullName(),
 			user.getRole(),
-			user.getUnitId(),
+			unit == null ? null : unit.id(),
 			unit == null ? null : unit.code(),
 			unit == null ? null : unit.name(),
+			user.getPosition(),
+			user.getYearOfBirth(),
+			user.getPhone(),
+			user.getEmail(),
+			avatarUrl,
 			user.getLockedAt() != null,
 			user.getLockedAt(),
 			mustChangePassword

@@ -40,7 +40,9 @@ import type {
   PageResultAdminUserResponse,
   PageResultOfficerAccountEventResponse,
   ResidentCategoriesResponse,
+  UpdateMeRequest,
   UploadBody,
+  UploadMyAvatarBody,
   UploadParams,
   UploadResponse,
   ZaloLoginRequest,
@@ -2427,7 +2429,7 @@ export const getUpdateAdminUserUrl = (id: string,) => {
 }
 
 /**
- * Updates a staff account's fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited.
+ * Updates a staff account's fullName, position, and (for TASK_ASSIGNEE) unitId. Username, role, and self-service profile fields cannot be edited.
  * @summary Update staff account
  */
 export const updateAdminUser = async (id: string,
@@ -3632,6 +3634,324 @@ export const getMe = async ( options?: Parameters<typeof customInstance>[1]): Pr
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export type updateMeResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type updateMeResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type updateMeResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type updateMeResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type updateMeResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type updateMeResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type updateMeResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type updateMeResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type updateMeResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type updateMeResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type updateMeResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type updateMeResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type updateMeResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type updateMeResponseSuccess = (updateMeResponse200) & {
+  headers: Headers;
+};
+export type updateMeResponseError = (updateMeResponse400 | updateMeResponse401 | updateMeResponse403 | updateMeResponse404 | updateMeResponse405 | updateMeResponse406 | updateMeResponse409 | updateMeResponse413 | updateMeResponse415 | updateMeResponse426 | updateMeResponse429 | updateMeResponse500) & {
+  headers: Headers;
+};
+
+export type updateMeResponse = (updateMeResponseSuccess | updateMeResponseError)
+
+export const getUpdateMeUrl = () => {
+
+
+
+
+  return `/api/v1/me`
+}
+
+/**
+ * Updates editable profile fields for the active session. Staff may update fullName, yearOfBirth, phone, and email; RESIDENT may only update fullName.
+ * @summary Update current account profile
+ */
+export const updateMe = async (updateMeRequest: UpdateMeRequest, options?: Parameters<typeof customInstance>[1]): Promise<updateMeResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customInstance<updateMeResponse>(getUpdateMeUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateMeRequest)
+  }
+);}
+
+
+
+export type deleteMyAvatarResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type deleteMyAvatarResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type deleteMyAvatarResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type deleteMyAvatarResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type deleteMyAvatarResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type deleteMyAvatarResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type deleteMyAvatarResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type deleteMyAvatarResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type deleteMyAvatarResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type deleteMyAvatarResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type deleteMyAvatarResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type deleteMyAvatarResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type deleteMyAvatarResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type deleteMyAvatarResponseSuccess = (deleteMyAvatarResponse200) & {
+  headers: Headers;
+};
+export type deleteMyAvatarResponseError = (deleteMyAvatarResponse400 | deleteMyAvatarResponse401 | deleteMyAvatarResponse403 | deleteMyAvatarResponse404 | deleteMyAvatarResponse405 | deleteMyAvatarResponse406 | deleteMyAvatarResponse409 | deleteMyAvatarResponse413 | deleteMyAvatarResponse415 | deleteMyAvatarResponse426 | deleteMyAvatarResponse429 | deleteMyAvatarResponse500) & {
+  headers: Headers;
+};
+
+export type deleteMyAvatarResponse = (deleteMyAvatarResponseSuccess | deleteMyAvatarResponseError)
+
+export const getDeleteMyAvatarUrl = () => {
+
+
+
+
+  return `/api/v1/me/avatar`
+}
+
+/**
+ * Detaches the current avatar for staff roles so the unattached image can expire and be cleaned up.
+ * @summary Remove current account avatar
+ */
+export const deleteMyAvatar = async ( options?: Parameters<typeof customInstance>[1]): Promise<deleteMyAvatarResponse> => {
+
+  return customInstance<deleteMyAvatarResponse>(getDeleteMyAvatarUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export type uploadMyAvatarResponse200 = {
+  data: MeResponse
+  status: 200
+}
+
+export type uploadMyAvatarResponse400 = {
+  data: ApiError
+  status: 400
+}
+
+export type uploadMyAvatarResponse401 = {
+  data: ApiError
+  status: 401
+}
+
+export type uploadMyAvatarResponse403 = {
+  data: ApiError
+  status: 403
+}
+
+export type uploadMyAvatarResponse404 = {
+  data: ApiError
+  status: 404
+}
+
+export type uploadMyAvatarResponse405 = {
+  data: ApiError
+  status: 405
+}
+
+export type uploadMyAvatarResponse406 = {
+  data: ApiError
+  status: 406
+}
+
+export type uploadMyAvatarResponse409 = {
+  data: ApiError
+  status: 409
+}
+
+export type uploadMyAvatarResponse413 = {
+  data: ApiError
+  status: 413
+}
+
+export type uploadMyAvatarResponse415 = {
+  data: ApiError
+  status: 415
+}
+
+export type uploadMyAvatarResponse426 = {
+  data: ApiError
+  status: 426
+}
+
+export type uploadMyAvatarResponse429 = {
+  data: ApiError
+  status: 429
+}
+
+export type uploadMyAvatarResponse500 = {
+  data: ApiError
+  status: 500
+}
+
+export type uploadMyAvatarResponseSuccess = (uploadMyAvatarResponse200) & {
+  headers: Headers;
+};
+export type uploadMyAvatarResponseError = (uploadMyAvatarResponse400 | uploadMyAvatarResponse401 | uploadMyAvatarResponse403 | uploadMyAvatarResponse404 | uploadMyAvatarResponse405 | uploadMyAvatarResponse406 | uploadMyAvatarResponse409 | uploadMyAvatarResponse413 | uploadMyAvatarResponse415 | uploadMyAvatarResponse426 | uploadMyAvatarResponse429 | uploadMyAvatarResponse500) & {
+  headers: Headers;
+};
+
+export type uploadMyAvatarResponse = (uploadMyAvatarResponseSuccess | uploadMyAvatarResponseError)
+
+export const getUploadMyAvatarUrl = () => {
+
+
+
+
+  return `/api/v1/me/avatar`
+}
+
+/**
+ * Validates, strips metadata, stores, and attaches an avatar image for staff roles.
+ * @summary Upload current account avatar
+ */
+export const uploadMyAvatar = async (uploadMyAvatarBody?: UploadMyAvatarBody, options?: Parameters<typeof customInstance>[1]): Promise<uploadMyAvatarResponse> => {
+    const formData = uploadMyAvatarBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(uploadMyAvatarBody?.file !== undefined) {
+ formData.append(`file`, uploadMyAvatarBody.file);
+ }
+return formData;
+})();
+
+  return customInstance<uploadMyAvatarResponse>(getUploadMyAvatarUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
   }
 );}
 

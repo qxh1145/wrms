@@ -62,6 +62,14 @@ public class ZaloLoginCommitUseCase {
 			user.getFullName(),
 			user.getRole(),
 			false,
+			null,
+			null,
+			null,
+			null,
+			null,
+			user.getPhone(),
+			null,
+			null,
 			user.getRegisteredAt()
 		);
 		return new ZaloLoginUseCase.Outcome.Authenticated(

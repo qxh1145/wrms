@@ -19,6 +19,8 @@ public record AdminCreateUserRequest(
 		Role role,
 		@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true, description = "Processing unit ID (required for TASK_ASSIGNEE, must be null for other roles)")
 		UUID unitId,
+		@Schema(requiredMode = Schema.RequiredMode.NOT_REQUIRED, nullable = true, maxLength = 120, description = "Optional staff job title / position")
+		String position,
 		@Schema(requiredMode = Schema.RequiredMode.REQUIRED, minLength = 8, maxLength = 256, description = "Initial password (minimum 8 characters); user must change it on first login")
 		String initialPassword) {
 
@@ -28,6 +30,7 @@ public record AdminCreateUserRequest(
 			+ ", fullName=" + fullName
 			+ ", role=" + role
 			+ ", unitId=" + unitId
+			+ ", position=" + position
 			+ ", initialPassword=[REDACTED]]";
 	}
 }

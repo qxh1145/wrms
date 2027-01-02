@@ -16,12 +16,39 @@ void main() {
       // TODO
     });
 
+    // Remove current account avatar
+    //
+    // Detaches the current avatar for staff roles so the unattached image can expire and be cleaned up.
+    //
+    //Future<MeResponse> deleteMyAvatar() async
+    test('test deleteMyAvatar', () async {
+      // TODO
+    });
+
     // Get current account
     //
     // Returns identity, role, and forced password-change flag for the active session.
     //
     //Future<MeResponse> getMe() async
     test('test getMe', () async {
+      // TODO
+    });
+
+    // Update current account profile
+    //
+    // Updates editable profile fields for the active session. Staff may update fullName, yearOfBirth, phone, and email; RESIDENT may only update fullName.
+    //
+    //Future<MeResponse> updateMe(UpdateMeRequest updateMeRequest) async
+    test('test updateMe', () async {
+      // TODO
+    });
+
+    // Upload current account avatar
+    //
+    // Validates, strips metadata, stores, and attaches an avatar image for staff roles.
+    //
+    //Future<MeResponse> uploadMyAvatar(MultipartFile file) async
+    test('test uploadMyAvatar', () async {
       // TODO
     });
 

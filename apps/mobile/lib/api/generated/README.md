@@ -101,7 +101,10 @@ Class | Method | HTTP request | Description
 [*FilesApi*](doc/FilesApi.md) | [**download**](doc/FilesApi.md#download) | **GET** /api/v1/files/{id} | Download signed image
 [*HealthApi*](doc/HealthApi.md) | [**health**](doc/HealthApi.md#health) | **GET** /api/v1/health | Database health
 [*MeApi*](doc/MeApi.md) | [**changePassword**](doc/MeApi.md#changepassword) | **POST** /api/v1/me/password | Change password
+[*MeApi*](doc/MeApi.md) | [**deleteMyAvatar**](doc/MeApi.md#deletemyavatar) | **DELETE** /api/v1/me/avatar | Remove current account avatar
 [*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
+[*MeApi*](doc/MeApi.md) | [**updateMe**](doc/MeApi.md#updateme) | **PATCH** /api/v1/me | Update current account profile
+[*MeApi*](doc/MeApi.md) | [**uploadMyAvatar**](doc/MeApi.md#uploadmyavatar) | **POST** /api/v1/me/avatar | Upload current account avatar
 [*OfficerAccountEventsApi*](doc/OfficerAccountEventsApi.md) | [**listOfficerAccountEvents**](doc/OfficerAccountEventsApi.md#listofficeraccountevents) | **GET** /api/v1/officer/account-events | List account history events (officer/leader)
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
@@ -163,6 +166,7 @@ Class | Method | HTTP request | Description
  - [SettingValueType](doc/SettingValueType.md)
  - [UnitMode](doc/UnitMode.md)
  - [UnitType](doc/UnitType.md)
+ - [UpdateMeRequest](doc/UpdateMeRequest.md)
  - [UploadResponse](doc/UploadResponse.md)
  - [ZaloLoginRequest](doc/ZaloLoginRequest.md)
  - [ZaloLoginResponse](doc/ZaloLoginResponse.md)

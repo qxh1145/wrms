@@ -45,6 +45,7 @@ class AdminCreateUserCommitUseCase {
 		String fullName,
 		Role role,
 		UUID unitId,
+		String position,
 		String encodedPasswordHash
 	) {
 		if (userRepository.existsByUsernameIgnoreCase(username)) {
@@ -69,7 +70,8 @@ class AdminCreateUserCommitUseCase {
 			null,
 			username,
 			fullName,
-			unit == null ? null : unit.id()
+			unit == null ? null : unit.id(),
+			position
 		);
 		userRepository.saveAndFlush(entity);
 		credentialService.createPasswordCredentialWithHash(newUserId, encodedPasswordHash, true);
@@ -80,10 +82,11 @@ class AdminCreateUserCommitUseCase {
 				username,
 				role.name(),
 				unit == null ? null : unit.id(),
+				position,
 				true
 			)
 		);
 
-		return AdminUserSupport.toResponse(entity, unit, true);
+		return AdminUserSupport.toResponse(entity, unit, true, null);
 	}
 }

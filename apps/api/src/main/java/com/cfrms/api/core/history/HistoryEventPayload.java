@@ -19,6 +19,7 @@ public sealed interface HistoryEventPayload permits
 	HistoryEventPayload.AccountLockedPayload,
 	HistoryEventPayload.AccountUnlockedPayload,
 	HistoryEventPayload.AccountPasswordResetPayload,
+	HistoryEventPayload.AccountProfileUpdatedPayload,
 	HistoryEventPayload.InitialAdminCreatedPayload,
 	HistoryEventPayload.UnitConfigChangedPayload,
 	HistoryEventPayload.DomainConfigChangedPayload,
@@ -91,6 +92,7 @@ public sealed interface HistoryEventPayload permits
 		String username,
 		String role,
 		UUID unitId,
+		String position,
 		boolean mustChangePassword
 	) implements HistoryEventPayload {
 
@@ -111,7 +113,9 @@ public sealed interface HistoryEventPayload permits
 		String previousFullName,
 		String newFullName,
 		UUID previousUnitId,
-		UUID newUnitId
+		UUID newUnitId,
+		String previousPosition,
+		String newPosition
 	) implements HistoryEventPayload {
 
 		public AccountUpdatedPayload {
@@ -167,6 +171,25 @@ public sealed interface HistoryEventPayload permits
 		@Override
 		public HistoryEventType eventType() {
 			return HistoryEventType.ACCOUNT_PASSWORD_RESET;
+		}
+	}
+
+	/**
+	 * Records which profile field names changed on self-service update without storing raw PII.
+	 */
+	record AccountProfileUpdatedPayload(
+		UUID targetUserId,
+		List<String> changedFields
+	) implements HistoryEventPayload {
+
+		public AccountProfileUpdatedPayload {
+			Objects.requireNonNull(targetUserId, "targetUserId");
+			changedFields = changedFields == null ? List.of() : List.copyOf(changedFields);
+		}
+
+		@Override
+		public HistoryEventType eventType() {
+			return HistoryEventType.ACCOUNT_PROFILE_UPDATED;
 		}
 	}
 

@@ -43,6 +43,7 @@ public class AdminCreateUserUseCase {
 
 		String username = AdminUserSupport.validateUsername(request.username(), errors);
 		String fullName = AdminUserSupport.validateFullName(request.fullName(), errors);
+		String position = AdminUserSupport.validatePosition(request.position(), errors);
 
 		Role role = request.role();
 		if (role == null) {
@@ -90,6 +91,7 @@ public class AdminCreateUserUseCase {
 				fullName,
 				role,
 				request.unitId(),
+				position,
 				encodedHash
 			);
 		}

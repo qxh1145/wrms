@@ -96,7 +96,8 @@ class AdminResetPasswordUseCaseTest {
 		UUID staffId = UUID.randomUUID();
 		UserEntity staff = new UserEntity(staffId, Role.WARD_OFFICER, null, null, "cb.phuong", "Cán bộ");
 		AdminUserResponse expected = new AdminUserResponse(
-			staffId, "cb.phuong", "Cán bộ", Role.WARD_OFFICER, null, null, null, false, null, true
+			staffId, "cb.phuong", "Cán bộ", Role.WARD_OFFICER,
+			null, null, null, null, null, null, null, null, false, null, true
 		);
 		when(userRepository.findById(staffId)).thenReturn(Optional.of(staff));
 		when(credentialService.encodePassword(REPLACEMENT_CREDENTIAL)).thenReturn("$argon2id$reset-hash");

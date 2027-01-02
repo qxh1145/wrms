@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     setState(() {
       _submitting = false;
-      if (failure != null) {
+      if (failure != null && !failure.sessionEnded) {
         _errorMessage = failure.message;
         _usernameInvalid =
             failure.invalidFields.contains(LoginField.username);
@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
             failure.invalidFields.contains(LoginField.password);
       }
     });
-    if (failure != null) {
+    if (failure != null && !failure.sessionEnded) {
       if (_usernameInvalid && !_passwordInvalid) {
         _usernameFocus.requestFocus();
       } else {

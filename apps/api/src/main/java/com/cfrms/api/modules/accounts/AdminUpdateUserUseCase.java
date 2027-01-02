@@ -18,10 +18,12 @@ import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
- * Updates editable profile attributes ({@code fullName} and, for {@code TASK_ASSIGNEE},
- * {@code unitId}) of an existing staff account under a pessimistic row lock (Story 1.4).
+ * Updates editable profile attributes ({@code fullName}, {@code position}, and for
+ * {@code TASK_ASSIGNEE}, {@code unitId}) of an existing staff account under a pessimistic
+ * row lock (Story 1.4, Story 1.7).
  */
 @Service
 public class AdminUpdateUserUseCase {
@@ -29,17 +31,20 @@ public class AdminUpdateUserUseCase {
 	private final UserRepository userRepository;
 	private final CredentialService credentialService;
 	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 	private final HistoryService historyService;
 
 	AdminUpdateUserUseCase(
 		UserRepository userRepository,
 		CredentialService credentialService,
 		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService,
 		HistoryService historyService
 	) {
 		this.userRepository = userRepository;
 		this.credentialService = credentialService;
 		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 		this.historyService = historyService;
 	}
 
@@ -55,27 +60,42 @@ public class AdminUpdateUserUseCase {
 
 		String previousFullName = user.getFullName();
 		UUID previousUnitId = user.getUnitId();
+		String previousPosition = user.getPosition();
 
 		List<ApiErrorField> errors = new ArrayList<>();
-		String fullName = AdminUserSupport.validateFullName(request.fullName(), errors);
-		boolean keepingExistingUnit = user.getRole() == Role.TASK_ASSIGNEE
-			&& previousUnitId != null
-			&& previousUnitId.equals(request.unitId());
-		StaffUnitLookupReader.UnitInfo unit = AdminUserSupport.validateUnitAssignment(
-			user.getRole(),
-			request.unitId(),
-			unitLookupReader,
-			errors,
-			true,
-			!keepingExistingUnit
-		);
+		String fullName = request.hasFullName()
+			? AdminUserSupport.validateFullName(request.getFullName(), errors)
+			: previousFullName;
+		String position = request.hasPosition()
+			? AdminUserSupport.validatePosition(request.getPosition(), errors)
+			: previousPosition;
+		StaffUnitLookupReader.UnitInfo unit;
+		if (request.hasUnitId()) {
+			boolean keepingExistingUnit = user.getRole() == Role.TASK_ASSIGNEE
+				&& previousUnitId != null
+				&& previousUnitId.equals(request.getUnitId());
+			unit = AdminUserSupport.validateUnitAssignment(
+				user.getRole(),
+				request.getUnitId(),
+				unitLookupReader,
+				errors,
+				true,
+				!keepingExistingUnit
+			);
+		}
+		else {
+			unit = user.getRole() == Role.TASK_ASSIGNEE && previousUnitId != null
+				? unitLookupReader.findById(previousUnitId).orElse(null)
+				: null;
+		}
 		AdminUserSupport.throwIfInvalid(errors);
 
-		UUID newUnitId = unit == null ? null : unit.id();
+		UUID newUnitId = request.hasUnitId() ? (unit == null ? null : unit.id()) : previousUnitId;
 		boolean changed = !Objects.equals(previousFullName, fullName)
-			|| !Objects.equals(previousUnitId, newUnitId);
+			|| !Objects.equals(previousUnitId, newUnitId)
+			|| !Objects.equals(previousPosition, position);
 		if (changed) {
-			user.updateStaffProfile(fullName, newUnitId);
+			user.updateStaffProfile(fullName, newUnitId, position);
 			userRepository.saveAndFlush(user);
 			historyService.recordAccount(
 				HistoryActor.user(actor.userId()),
@@ -84,7 +104,9 @@ public class AdminUpdateUserUseCase {
 					previousFullName,
 					fullName,
 					previousUnitId,
-					newUnitId
+					newUnitId,
+					previousPosition,
+					position
 				)
 			);
 		}
@@ -93,6 +115,7 @@ public class AdminUpdateUserUseCase {
 			.map(CredentialSnapshot::mustChangePassword)
 			.orElse(false);
 
-		return AdminUserSupport.toResponse(user, unit, mustChangePassword);
+		String avatarUrl = AdminUserSupport.resolveAvatarUrl(user.getAvatarImageId(), storageService);
+		return AdminUserSupport.toResponse(user, unit, mustChangePassword, avatarUrl);
 	}
 }

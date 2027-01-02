@@ -28,6 +28,18 @@ import net.coobird.thumbnailator.Thumbnails;
 class ImageProcessor {
 
 	ProcessedImage process(byte[] rawBytes, long maxUploadSizeBytes, long maxImagePixels) {
+		return process(rawBytes, maxUploadSizeBytes, maxImagePixels, null);
+	}
+
+	/**
+	 * When {@code maxDimension} is non-null, downscales images whose width or height exceeds
+	 * {@code maxDimension} to fit within {@code maxDimension x maxDimension} while keeping
+	 * aspect ratio. Images already within bounds are never upscaled.
+	 */
+	ProcessedImage process(byte[] rawBytes, long maxUploadSizeBytes, long maxImagePixels, Integer maxDimension) {
+		if (maxDimension != null && maxDimension <= 0) {
+			throw new IllegalArgumentException("maxDimension must be positive");
+		}
 		if (rawBytes == null || rawBytes.length == 0) {
 			throw new BusinessException(
 				ApiErrorCode.VALIDATION_FAILED,
@@ -40,11 +52,19 @@ class ImageProcessor {
 		}
 
 		DetectedFormat detected = detectAndCheckBounds(rawBytes, maxImagePixels);
+		boolean shouldResize = maxDimension != null
+			&& (detected.width() > maxDimension || detected.height() > maxDimension);
 		byte[] reencodedBytes;
 		try {
 			ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(rawBytes.length, 65_536));
-			Thumbnails.of(new ByteArrayInputStream(rawBytes))
-				.scale(1.0)
+			var builder = Thumbnails.of(new ByteArrayInputStream(rawBytes));
+			if (shouldResize) {
+				builder.size(maxDimension, maxDimension).keepAspectRatio(true);
+			}
+			else {
+				builder.scale(1.0);
+			}
+			builder
 				.useExifOrientation(true)
 				.outputFormat(detected.thumbnailatorFormat())
 				.toOutputStream(out);
@@ -95,8 +115,8 @@ class ImageProcessor {
 					? reader.getFormatName().toLowerCase(Locale.ROOT)
 					: "";
 				DetectedFormat detected = switch (format) {
-					case "jpeg", "jpg" -> new DetectedFormat("image/jpeg", "jpg", "jpg");
-					case "png" -> new DetectedFormat("image/png", "png", "png");
+					case "jpeg", "jpg" -> new DetectedFormat("image/jpeg", "jpg", "jpg", 0, 0);
+					case "png" -> new DetectedFormat("image/png", "png", "png", 0, 0);
 					default -> throw new BusinessException(
 						ApiErrorCode.UNSUPPORTED_MEDIA_TYPE,
 						ApiErrorMessages.UNSUPPORTED_MEDIA_TYPE
@@ -118,7 +138,7 @@ class ImageProcessor {
 						List.of(new ApiErrorField("file", "Số điểm ảnh vượt quá giới hạn cho phép."))
 					);
 				}
-				return detected;
+				return new DetectedFormat(detected.contentType(), detected.extension(), detected.thumbnailatorFormat(), width, height);
 			}
 			finally {
 				reader.dispose();
@@ -159,7 +179,7 @@ class ImageProcessor {
 		}
 	}
 
-	private record DetectedFormat(String contentType, String extension, String thumbnailatorFormat) {
+	private record DetectedFormat(String contentType, String extension, String thumbnailatorFormat, int width, int height) {
 	}
 
 	private record Dimensions(int width, int height) {

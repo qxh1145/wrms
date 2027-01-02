@@ -157,7 +157,7 @@ public class AdminUsersController {
 	@Operation(
 		operationId = "updateAdminUser",
 		summary = "Update staff account",
-		description = "Updates a staff account's fullName and (for TASK_ASSIGNEE) unitId. Username and role cannot be edited."
+		description = "Updates a staff account's fullName, position, and (for TASK_ASSIGNEE) unitId. Username, role, and self-service profile fields cannot be edited."
 	)
 	@ApiResponses({
 		@ApiResponse(responseCode = "200", description = "Staff account updated",

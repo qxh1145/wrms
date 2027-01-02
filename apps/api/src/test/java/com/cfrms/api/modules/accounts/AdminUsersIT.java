@@ -770,6 +770,118 @@ class AdminUsersIT {
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
 
+		// Self-service profile fields cannot be modified via PATCH /admin/users/{id}.
+		for (String forbiddenJson : List.of(
+			"{\"fullName\":\"Sửa tên\",\"yearOfBirth\":1990}",
+			"{\"fullName\":\"Sửa tên\",\"phone\":\"0901234567\"}",
+			"{\"fullName\":\"Sửa tên\",\"email\":\"a@b.vn\"}",
+			"{\"fullName\":\"Sửa tên\",\"avatarUrl\":\"/api/v1/files/x\"}"
+		)) {
+			mockMvc.perform(adminPatch("/api/v1/admin/users/" + officerId, adminCookie, forbiddenJson))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+		}
+
+		// Position create/update validation, omitted-field preservation, and read-only self-profile fields returned on AdminUserResponse.
+		MvcResult createdWithPos = mockMvc.perform(adminPost(
+				"/api/v1/admin/users",
+				adminCookie,
+				"{\"username\":\"pos.staff\",\"fullName\":\"Có Chức Vụ\",\"role\":\"WARD_OFFICER\",\"unitId\":null,\"position\":\"  Chuyên viên 1  \",\"initialPassword\":\"" + STAFF_CREDENTIAL + "\"}"))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.position").value("Chuyên viên 1"))
+			.andReturn();
+		UUID posStaffId = UUID.fromString(
+			jsonMapper.readTree(createdWithPos.getResponse().getContentAsString(StandardCharsets.UTF_8))
+				.path("id").asString()
+		);
+		String createdPosPayload = jdbcTemplate.queryForObject(
+			"SELECT payload::text FROM history_event WHERE event_type = 'ACCOUNT_CREATED' AND payload->>'targetUserId' = ?",
+			String.class,
+			posStaffId.toString()
+		);
+		assertThat(jsonMapper.readTree(createdPosPayload).path("position").asString()).isEqualTo("Chuyên viên 1");
+
+		// Omitting position preserves existing value; explicit null clears it.
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + posStaffId,
+				adminCookie,
+				"{\"fullName\":\"Có Chức Vụ Sửa\",\"unitId\":null}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.position").value("Chuyên viên 1"));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + posStaffId,
+				adminCookie,
+				"{\"fullName\":\"Có Chức Vụ Sửa\",\"unitId\":null,\"position\":null}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.position").value(Matchers.nullValue()));
+
+		// Non-null self-service profile fields appear read-only on GET list, GET detail, and PATCH response.
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"fullName\":\"Nguyễn Văn Sửa Tên\",\"unitId\":null,\"position\":\"  Chánh Văn phòng  \"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.position").value("Chánh Văn phòng"));
+		CreatedSession officerSession = authProbeSupport.createSession(officerId, Role.WARD_OFFICER);
+		Cookie officerCookie = new Cookie(authProperties.cookieName(), officerSession.rawToken());
+		mockMvc.perform(patch("/api/v1/me")
+				.cookie(officerCookie)
+				.header(SessionAuthenticationFilter.CLIENT_HEADER, "web")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"fullName\":\"Nguyễn Văn Sửa Tên\",\"yearOfBirth\":1988,\"phone\":\"0901234567\",\"email\":\"o@hoaxuan.gov.vn\"}"))
+			.andExpect(status().isOk());
+		mockMvc.perform(get("/api/v1/admin/users/" + officerId).cookie(adminCookie))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.yearOfBirth").value(1988))
+			.andExpect(jsonPath("$.phone").value("0901234567"))
+			.andExpect(jsonPath("$.email").value("o@hoaxuan.gov.vn"))
+			.andExpect(jsonPath("$.avatarUrl").value(Matchers.nullValue()));
+		mockMvc.perform(get("/api/v1/admin/users").cookie(adminCookie).param("role", "WARD_OFFICER"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.items[?(@.id=='" + officerId + "')].phone").value(Matchers.contains("0901234567")));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"fullName\":\"Nguyễn Văn Sửa Tên\",\"unitId\":null,\"position\":\"Phó Chánh Văn phòng\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.position").value("Phó Chánh Văn phòng"))
+			.andExpect(jsonPath("$.yearOfBirth").value(1988))
+			.andExpect(jsonPath("$.phone").value("0901234567"))
+			.andExpect(jsonPath("$.email").value("o@hoaxuan.gov.vn"));
+
+		// Omitting fullName and unitId updates position only without overwriting officer's latest fullName.
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"position\":\"Chuyên viên tổng hợp\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Nguyễn Văn Sửa Tên"))
+			.andExpect(jsonPath("$.position").value("Chuyên viên tổng hợp"))
+			.andExpect(jsonPath("$.unitId").value(Matchers.nullValue()));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + assigneeId,
+				adminCookie,
+				"{\"position\":\"Trưởng nhóm\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.fullName").value("Trần Thị Đã Sửa"))
+			.andExpect(jsonPath("$.unitId").value(vhxhId.toString()))
+			.andExpect(jsonPath("$.position").value("Trưởng nhóm"));
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"fullName\":null}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("fullName"));
+
+		mockMvc.perform(adminPatch(
+				"/api/v1/admin/users/" + officerId,
+				adminCookie,
+				"{\"fullName\":\"Nguyễn Văn Sửa Tên\",\"unitId\":null,\"position\":\"" + "P".repeat(121) + "\"}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+			.andExpect(jsonPath("$.fields[0].field").value("position"));
+
 		mockMvc.perform(adminPatch(
 				"/api/v1/admin/users/" + assigneeId,
 				adminCookie,

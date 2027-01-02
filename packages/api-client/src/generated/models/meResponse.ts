@@ -12,12 +12,28 @@ import type { Role } from './role';
  */
 export interface MeResponse {
   /** @nullable */
+  avatarUrl: string | null;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
   fullName: string | null;
   id: string;
   mustChangePassword: boolean;
   /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  position: string | null;
+  /** @nullable */
   registeredAt: string | null;
   role: Role;
   /** @nullable */
+  unitCode: string | null;
+  /** @nullable */
+  unitId: string | null;
+  /** @nullable */
+  unitName: string | null;
+  /** @nullable */
   username: string | null;
+  /** @nullable */
+  yearOfBirth: number | null;
 }

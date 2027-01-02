@@ -20,7 +20,9 @@ class AdminUpdateUserRequest {
   /// Returns a new [AdminUpdateUserRequest] instance.
   AdminUpdateUserRequest({
 
-    required  this.fullName,
+     this.fullName,
+
+     this.position,
 
      this.unitId,
   });
@@ -29,12 +31,25 @@ class AdminUpdateUserRequest {
   @JsonKey(
     
     name: r'fullName',
-    required: true,
+    required: false,
     includeIfNull: false,
   )
 
 
-  final String fullName;
+  final String? fullName;
+
+
+
+      /// Updated staff job title / position
+  @JsonKey(
+    
+    name: r'position',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? position;
 
 
 
@@ -56,11 +71,13 @@ class AdminUpdateUserRequest {
     @override
     bool operator ==(Object other) => identical(this, other) || other is AdminUpdateUserRequest &&
       other.fullName == fullName &&
+      other.position == position &&
       other.unitId == unitId;
 
     @override
     int get hashCode =>
         fullName.hashCode +
+        (position == null ? 0 : position.hashCode) +
         (unitId == null ? 0 : unitId.hashCode);
 
   factory AdminUpdateUserRequest.fromJson(Map<String, dynamic> json) => _$AdminUpdateUserRequestFromJson(json);

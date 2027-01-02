@@ -15,6 +15,7 @@ import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
  * Transactional second half of {@link AdminResetPasswordUseCase} (Story 1.5). Runs only after
@@ -27,6 +28,7 @@ public class AdminResetPasswordCommitUseCase {
 	private final CredentialService credentialService;
 	private final SessionService sessionService;
 	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 	private final HistoryService historyService;
 
 	AdminResetPasswordCommitUseCase(
@@ -34,12 +36,14 @@ public class AdminResetPasswordCommitUseCase {
 		CredentialService credentialService,
 		SessionService sessionService,
 		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService,
 		HistoryService historyService
 	) {
 		this.userRepository = userRepository;
 		this.credentialService = credentialService;
 		this.sessionService = sessionService;
 		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 		this.historyService = historyService;
 	}
 
@@ -76,6 +80,11 @@ public class AdminResetPasswordCommitUseCase {
 		StaffUnitLookupReader.UnitInfo unit = user.getUnitId() == null
 			? null
 			: unitLookupReader.findById(user.getUnitId()).orElse(null);
-		return AdminUserSupport.toResponse(user, unit, true);
+		return AdminUserSupport.toResponse(
+			user,
+			unit,
+			true,
+			AdminUserSupport.resolveAvatarUrl(user.getAvatarImageId(), storageService)
+		);
 	}
 }

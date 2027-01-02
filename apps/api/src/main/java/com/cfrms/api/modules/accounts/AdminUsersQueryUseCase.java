@@ -20,9 +20,10 @@ import com.cfrms.api.core.error.ApiErrorCode;
 import com.cfrms.api.core.error.ApiErrorField;
 import com.cfrms.api.core.error.BusinessException;
 import com.cfrms.api.core.pagination.PageResult;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
- * Read-only queries for listing and reading staff accounts in admin management (Story 1.4).
+ * Read-only queries for listing and reading staff accounts in admin management (Story 1.4, Story 1.7).
  */
 @Service
 public class AdminUsersQueryUseCase {
@@ -32,15 +33,18 @@ public class AdminUsersQueryUseCase {
 	private final UserRepository userRepository;
 	private final CredentialService credentialService;
 	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 
 	AdminUsersQueryUseCase(
 		UserRepository userRepository,
 		CredentialService credentialService,
-		StaffUnitLookupReader unitLookupReader
+		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService
 	) {
 		this.userRepository = userRepository;
 		this.credentialService = credentialService;
 		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 	}
 
 	@Transactional(readOnly = true)
@@ -101,7 +105,8 @@ public class AdminUsersQueryUseCase {
 			.map(user -> AdminUserSupport.toResponse(
 				user,
 				user.getUnitId() == null ? null : unitsById.get(user.getUnitId()),
-				mustChangeByUserId.getOrDefault(user.getId(), false)
+				mustChangeByUserId.getOrDefault(user.getId(), false),
+				AdminUserSupport.resolveAvatarUrl(user.getAvatarImageId(), storageService)
 			))
 			.toList();
 
@@ -124,6 +129,11 @@ public class AdminUsersQueryUseCase {
 			.map(CredentialSnapshot::mustChangePassword)
 			.orElse(false);
 
-		return AdminUserSupport.toResponse(user, unit, mustChangePassword);
+		return AdminUserSupport.toResponse(
+			user,
+			unit,
+			mustChangePassword,
+			AdminUserSupport.resolveAvatarUrl(user.getAvatarImageId(), storageService)
+		);
 	}
 }

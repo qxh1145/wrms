@@ -12,12 +12,20 @@ import type { Role } from './role';
  */
 export interface AdminUserResponse {
   /** @nullable */
+  avatarUrl: string | null;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
   fullName: string | null;
   id: string;
   locked: boolean;
   /** @nullable */
   lockedAt: string | null;
   mustChangePassword: boolean;
+  /** @nullable */
+  phone: string | null;
+  /** @nullable */
+  position: string | null;
   role: Role;
   /** @nullable */
   unitCode: string | null;
@@ -27,4 +35,6 @@ export interface AdminUserResponse {
   unitName: string | null;
   /** @nullable */
   username: string | null;
+  /** @nullable */
+  yearOfBirth: number | null;
 }

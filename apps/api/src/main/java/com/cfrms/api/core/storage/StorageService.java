@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -48,6 +50,7 @@ public class StorageService {
 
 	private static final ZoneId QUOTA_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 	static final String UPLOAD_COMMAND = "UPLOAD_IMAGE";
+	private static final Logger log = LoggerFactory.getLogger(StorageService.class);
 
 	private final ImageRepository imageRepository;
 	private final ImageProcessor imageProcessor;
@@ -108,6 +111,24 @@ public class StorageService {
 			Double lat,
 			Double lng,
 			String idempotencyKey) {
+		return upload(actor, file, source, capturedAt, lat, lng, idempotencyKey, null);
+	}
+
+	/**
+	 * Uploads one image. When {@code idempotencyKey} is non-null, a retry with the same key and
+	 * the same bytes/metadata returns the original {@code uploadId} without storing a new file or
+	 * consuming rate limit/quota (AD-19). When {@code maxDimension} is non-null, images exceeding
+	 * it on either side are downscaled to fit while preserving aspect ratio (never upscaled).
+	 */
+	public UploadResponse upload(
+			AuthenticatedActor actor,
+			MultipartFile file,
+			ImageSource source,
+			Instant capturedAt,
+			Double lat,
+			Double lng,
+			String idempotencyKey,
+			Integer maxDimension) {
 		Objects.requireNonNull(actor, "actor");
 		Objects.requireNonNull(source, "source");
 		String validKey = idempotencyKey == null ? null : IdempotencyHeaders.requireValidKey(idempotencyKey);
@@ -126,7 +147,7 @@ public class StorageService {
 
 		Map<String, Object> idempotencyPayload = validKey == null
 			? null
-			: uploadIdempotencyPayload(rawBytes, source, capturedAt, lat, lng);
+			: uploadIdempotencyPayload(rawBytes, source, capturedAt, lat, lng, maxDimension);
 		if (validKey != null) {
 			Optional<UUID> replayed = writeTx.execute(status ->
 				idempotencyService.findReplay(actor.userId(), UPLOAD_COMMAND, validKey, idempotencyPayload));
@@ -152,7 +173,9 @@ public class StorageService {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
 		}
 
-		ImageProcessor.ProcessedImage processed = imageProcessor.process(rawBytes, maxUploadBytes, maxImagePixels);
+		ImageProcessor.ProcessedImage processed = imageProcessor.process(
+			rawBytes, maxUploadBytes, maxImagePixels, maxDimension
+		);
 		if (todayBytes + processed.bytes().length > dailyQuotaBytes) {
 			throw new BusinessException(ApiErrorCode.TOO_MANY_REQUESTS, ApiErrorMessages.TOO_MANY_REQUESTS);
 		}
@@ -225,7 +248,8 @@ public class StorageService {
 			ImageSource source,
 			Instant capturedAt,
 			Double lat,
-			Double lng) {
+			Double lng,
+			Integer maxDimension) {
 		String fileSha256;
 		try {
 			fileSha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(rawBytes));
@@ -239,6 +263,9 @@ public class StorageService {
 		payload.put("capturedAt", capturedAt == null ? null : capturedAt.toString());
 		payload.put("lat", lat);
 		payload.put("lng", lng);
+		if (maxDimension != null) {
+			payload.put("maxDimension", maxDimension);
+		}
 		return payload;
 	}
 
@@ -251,6 +278,24 @@ public class StorageService {
 		Objects.requireNonNull(callerId, "callerId");
 		ImageEntity entity = imageRepository.findById(uploadId)
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		validateOwnedActiveUpload(entity, callerId);
+	}
+
+	/**
+	 * Verifies under a pessimistic row lock that {@code uploadId} exists, belongs to
+	 * {@code callerId}, and has not been cleaned. Callers must invoke this inside a
+	 * transaction so the lock is held until commit, serializing with {@link #markCleaned}.
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void requireOwnedActiveUploadForUpdate(UUID uploadId, UUID callerId) {
+		Objects.requireNonNull(uploadId, "uploadId");
+		Objects.requireNonNull(callerId, "callerId");
+		ImageEntity entity = imageRepository.findByIdForUpdate(uploadId)
+			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
+		validateOwnedActiveUpload(entity, callerId);
+	}
+
+	private static void validateOwnedActiveUpload(ImageEntity entity, UUID callerId) {
 		if (!entity.getUploaderId().equals(callerId)) {
 			throw new BusinessException(ApiErrorCode.FORBIDDEN, ApiErrorMessages.FORBIDDEN);
 		}
@@ -320,9 +365,8 @@ public class StorageService {
 
 	/**
 	 * Finds up to {@code limit} expired, unattached image IDs whose {@code received_at} is at or
-	 * before {@code cutoff}. At Story 0.11 no entity attachment columns exist yet on {@code image},
-	 * so all uncleaned rows qualify; feature stories adding attachment foreign keys will extend this
-	 * query to exclude attached images (AD-14 rule 2).
+	 * before {@code cutoff}. Excludes images referenced by {@code "user".avatar_image_id}
+	 * (Story 1.7 / AD-14 rule 2).
 	 */
 	public List<UUID> findExpiredUnattachedUploadIds(Instant cutoff, int limit) {
 		Objects.requireNonNull(cutoff, "cutoff");
@@ -334,6 +378,11 @@ public class StorageService {
 			FROM image
 			WHERE cleaned_at IS NULL
 			  AND received_at <= :cutoff
+			  AND NOT EXISTS (
+			      SELECT 1
+			      FROM "user" u
+			      WHERE u.avatar_image_id = image.id
+			  )
 			ORDER BY received_at ASC, id ASC
 			LIMIT :limit
 			""")
@@ -358,6 +407,11 @@ public class StorageService {
 			WHERE cleaned_at IS NULL
 			  AND purge_after IS NOT NULL
 			  AND purge_after <= :cutoff
+			  AND NOT EXISTS (
+			      SELECT 1
+			      FROM "user" u
+			      WHERE u.avatar_image_id = image.id
+			  )
 			ORDER BY purge_after ASC, id ASC
 			LIMIT :limit
 			""")
@@ -367,13 +421,39 @@ public class StorageService {
 			.list();
 	}
 
+	/**
+	 * Immediately marks an unattached image cleaned in its own transaction and deletes its
+	 * blob after commit. Safe to call after a failed attach: skips if already cleaned or
+	 * attached as an avatar (Story 1.7).
+	 */
+	public void markCleanedIfUnattached(UUID imageId) {
+		Objects.requireNonNull(imageId, "imageId");
+		writeTx.executeWithoutResult(status -> markCleaned(imageId, clock.instant()));
+	}
+
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void markCleaned(UUID imageId, Instant cleanedAt) {
 		Objects.requireNonNull(imageId, "imageId");
 		Objects.requireNonNull(cleanedAt, "cleanedAt");
-		ImageEntity entity = imageRepository.findById(imageId)
+		ImageEntity entity = imageRepository.findByIdForUpdate(imageId)
 			.orElseThrow(() -> new BusinessException(ApiErrorCode.NOT_FOUND, ApiErrorMessages.NOT_FOUND));
 		if (entity.getCleanedAt() != null) {
+			return;
+		}
+		boolean attachedAsAvatar = Boolean.TRUE.equals(
+			jdbcClient.sql("""
+				SELECT EXISTS (
+					SELECT 1
+					FROM "user" u
+					WHERE u.avatar_image_id = :imageId
+				)
+				""")
+				.param("imageId", imageId)
+				.query(Boolean.class)
+				.single()
+		);
+		if (attachedAsAvatar) {
+			log.debug("Skipping cleanup for imageId={} because it is attached as a user avatar", imageId);
 			return;
 		}
 		String storageKey = entity.getStorageKey();

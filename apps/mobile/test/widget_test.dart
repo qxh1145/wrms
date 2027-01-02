@@ -72,7 +72,7 @@ void main() {
     await store.writeToken('tok');
     final dio = Dio(BaseOptions(baseUrl: 'http://example.test'));
     final adapter = _MeAdapter(
-      '{"id":"11111111-1111-1111-1111-111111111111","username":"a","fullName":"A","role":"TASK_ASSIGNEE","mustChangePassword":false,"registeredAt":null}',
+      '{"id":"11111111-1111-1111-1111-111111111111","username":"a","fullName":"A","role":"TASK_ASSIGNEE","mustChangePassword":false,"unitId":null,"unitCode":null,"unitName":null,"position":null,"yearOfBirth":null,"phone":null,"email":null,"avatarUrl":null,"registeredAt":null}',
     );
     dio.httpClientAdapter = adapter;
 
@@ -98,10 +98,19 @@ void main() {
     await tester.pumpWidget(WrmsApp(scope: scope, authSession: authSession));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Vỏ mobile sẵn sàng'), findsOneWidget);
-    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
+    expect(find.text(AuthCopy.pendingTab), findsWidgets);
+    expect(find.text(AuthCopy.tasksTab), findsOneWidget);
+    expect(find.text(AuthCopy.notificationsTab), findsOneWidget);
+    expect(find.text(AuthCopy.profileTab), findsOneWidget);
+    expect(find.text(AuthCopy.logoutButton), findsNothing);
     expect(find.byTooltip('Giới thiệu'), findsOneWidget);
 
+    await tester.tap(find.text(AuthCopy.profileTab));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AuthCopy.logoutButton), findsOneWidget);
+    await tester.ensureVisible(find.text(AuthCopy.logoutButton));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(AuthCopy.logoutButton));
     await tester.pumpAndSettle();
 

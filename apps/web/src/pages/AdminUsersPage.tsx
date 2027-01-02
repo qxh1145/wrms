@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, Select, Space, Table, Tag, Typography } from 'antd';
+import { Alert, Avatar, Button, Card, Select, Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'react-router';
 
@@ -9,15 +9,16 @@ import {
   STAFF_ROLE_OPTIONS,
   fetchAdminUnits,
   fetchAdminUsers,
-  type AdminUserResponse,
+  type AdminUserProfile,
   type ListAdminUsersRole,
   type StaffRole,
 } from '../api/adminUsers';
-import { fetchMe } from '../api/auth';
+import { fetchMe, type MeProfile } from '../api/auth';
 import { AdminLockConfirmModal } from '../components/AdminLockConfirmModal';
 import { AdminResetPasswordModal } from '../components/AdminResetPasswordModal';
 import { AdminUserModal } from '../components/AdminUserModal';
 import { ApiErrorPanel } from '../components/ApiErrorPanel';
+import { initialsOf } from '../utils/initials';
 
 type LockedFilterValue = 'active' | 'locked';
 
@@ -66,12 +67,12 @@ export function AdminUsersPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
-  const [editingUser, setEditingUser] = useState<AdminUserResponse | null>(null);
+  const [editingUser, setEditingUser] = useState<AdminUserProfile | null>(null);
   const [lockModalOpen, setLockModalOpen] = useState(false);
   const [lockModalAction, setLockModalAction] = useState<'lock' | 'unlock'>('lock');
-  const [lockTargetUser, setLockTargetUser] = useState<AdminUserResponse | null>(null);
+  const [lockTargetUser, setLockTargetUser] = useState<AdminUserProfile | null>(null);
   const [resetModalOpen, setResetModalOpen] = useState(false);
-  const [resetTargetUser, setResetTargetUser] = useState<AdminUserResponse | null>(null);
+  const [resetTargetUser, setResetTargetUser] = useState<AdminUserProfile | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   const meQuery = useQuery({
@@ -189,14 +190,14 @@ export function AdminUsersPage() {
     setModalOpen(true);
   }
 
-  function handleOpenEdit(record: AdminUserResponse) {
+  function handleOpenEdit(record: AdminUserProfile) {
     setModalMode('edit');
     setEditingUser(record);
     setModalOpen(true);
   }
 
   async function handleModalSuccess(
-    saved: AdminUserResponse,
+    saved: AdminUserProfile,
     savedMode: 'create' | 'edit',
   ) {
     setModalOpen(false);
@@ -210,16 +211,20 @@ export function AdminUsersPage() {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] }),
       queryClient.invalidateQueries({ queryKey: ['account-events'] }),
     ]);
+    const cachedMe = queryClient.getQueryData<MeProfile>(['me']);
+    if (cachedMe && cachedMe.id === saved.id) {
+      await queryClient.invalidateQueries({ queryKey: ['me'] });
+    }
   }
 
-  function handleOpenLockModal(record: AdminUserResponse, action: 'lock' | 'unlock') {
+  function handleOpenLockModal(record: AdminUserProfile, action: 'lock' | 'unlock') {
     setLockTargetUser(record);
     setLockModalAction(action);
     setLockModalOpen(true);
   }
 
   async function handleLockModalSuccess(
-    updated: AdminUserResponse,
+    updated: AdminUserProfile,
     action: 'lock' | 'unlock',
   ) {
     setLockModalOpen(false);
@@ -236,12 +241,12 @@ export function AdminUsersPage() {
     ]);
   }
 
-  function handleOpenResetModal(record: AdminUserResponse) {
+  function handleOpenResetModal(record: AdminUserProfile) {
     setResetTargetUser(record);
     setResetModalOpen(true);
   }
 
-  async function handleResetModalSuccess(updated: AdminUserResponse) {
+  async function handleResetModalSuccess(updated: AdminUserProfile) {
     setResetModalOpen(false);
     setResetTargetUser(null);
     setFeedbackMessage(
@@ -292,12 +297,23 @@ export function AdminUsersPage() {
     });
   }
 
-  const columns: ColumnsType<AdminUserResponse> = [
+  const columns: ColumnsType<AdminUserProfile> = [
     {
       title: 'Họ và tên',
       dataIndex: 'fullName',
       key: 'fullName',
-      render: (value: string | null) => value ?? '—',
+      render: (value: string | null, record) => (
+        <Space size={8}>
+          <Avatar
+            size={28}
+            src={record.avatarUrl ?? undefined}
+            alt={record.fullName ?? record.username ?? 'Ảnh đại diện'}
+          >
+            {initialsOf(record.fullName, record.username)}
+          </Avatar>
+          <span>{value ?? '—'}</span>
+        </Space>
+      ),
     },
     {
       title: 'Tên đăng nhập',
@@ -309,13 +325,37 @@ export function AdminUsersPage() {
       title: 'Vai trò',
       dataIndex: 'role',
       key: 'role',
-      render: (role: AdminUserResponse['role']) => STAFF_ROLE_LABELS[role] ?? role,
+      render: (role: AdminUserProfile['role']) => STAFF_ROLE_LABELS[role] ?? role,
+    },
+    {
+      title: 'Chức vụ',
+      dataIndex: 'position',
+      key: 'position',
+      render: (value: string | null | undefined) => value ?? '—',
     },
     {
       title: 'Đơn vị xử lý',
       dataIndex: 'unitName',
       key: 'unitName',
       render: (unitName: string | null) => unitName ?? '—',
+    },
+    {
+      title: 'Năm sinh',
+      dataIndex: 'yearOfBirth',
+      key: 'yearOfBirth',
+      render: (value: number | null | undefined) => (value != null ? value : '—'),
+    },
+    {
+      title: 'Số điện thoại',
+      dataIndex: 'phone',
+      key: 'phone',
+      render: (value: string | null | undefined) => value ?? '—',
+    },
+    {
+      title: 'Email',
+      dataIndex: 'email',
+      key: 'email',
+      render: (value: string | null | undefined) => value ?? '—',
     },
     {
       title: 'Trạng thái',
@@ -506,13 +546,13 @@ export function AdminUsersPage() {
         </Space>
       ) : (
         <Card>
-          <Table<AdminUserResponse>
+          <Table<AdminUserProfile>
             rowKey="id"
             aria-label="Tài khoản"
             columns={columns}
             dataSource={usersQuery.data?.items ?? []}
             loading={usersQuery.isLoading || usersQuery.isFetching}
-            scroll={{ x: 960 }}
+            scroll={{ x: 1120 }}
             rowClassName={(_, index) => (index % 2 === 1 ? 'admin-users-row-alt' : '')}
             locale={{ emptyText: 'Chưa có tài khoản cán bộ phù hợp.' }}
             pagination={{

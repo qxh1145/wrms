@@ -13,6 +13,12 @@ void main() {
       // TODO
     });
 
+    // Updated staff job title / position
+    // String position
+    test('to test the property `position`', () async {
+      // TODO
+    });
+
     // Updated processing unit ID (required for TASK_ASSIGNEE, must be null for other roles)
     // String unitId
     test('to test the property `unitId`', () async {

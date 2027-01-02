@@ -30,6 +30,7 @@ import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
 import com.cfrms.api.core.notification.NotificationService;
+import com.cfrms.api.core.storage.StorageService;
 
 class AdminAccountLockUseCaseTest {
 
@@ -53,7 +54,7 @@ class AdminAccountLockUseCaseTest {
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, mock(StorageService.class), historyService, FIXED_CLOCK
 		);
 
 		assertThatThrownBy(() -> useCase.lockUser(ADMIN_ACTOR, ADMIN_ACTOR.userId()))
@@ -80,7 +81,7 @@ class AdminAccountLockUseCaseTest {
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, mock(StorageService.class), historyService, FIXED_CLOCK
 		);
 
 		assertThatThrownBy(() -> useCase.lockUser(ADMIN_ACTOR, missingId))
@@ -115,7 +116,7 @@ class AdminAccountLockUseCaseTest {
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, mock(StorageService.class), historyService, FIXED_CLOCK
 		);
 
 		assertThatThrownBy(() -> useCase.lockUser(ADMIN_ACTOR, alreadyLockedId))
@@ -141,15 +142,19 @@ class AdminAccountLockUseCaseTest {
 		HistoryService historyService = mock(HistoryService.class);
 
 		UUID staffId = UUID.randomUUID();
+		StorageService storageService = mock(StorageService.class);
+		UUID avatarId = UUID.randomUUID();
 		UserEntity staff = new UserEntity(staffId, Role.WARD_OFFICER, null, null, "cb.phuong", "Cán bộ Phường");
+		staff.updateAvatarImageId(avatarId);
 		when(userRepository.findRoleById(staffId)).thenReturn(Optional.of(Role.WARD_OFFICER));
 		when(userRepository.findByIdForUpdate(staffId)).thenReturn(Optional.of(staff));
 		when(credentialService.findCredential(staffId))
 			.thenReturn(Optional.of(new CredentialSnapshot(staffId, "$argon2id$hash", false, 0, null)));
+		when(storageService.createSignedUrl(avatarId)).thenReturn("/api/v1/files/" + avatarId + "?sig=ok");
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, storageService, historyService, FIXED_CLOCK
 		);
 
 		AdminUserResponse response = useCase.lockUser(ADMIN_ACTOR, staffId);
@@ -157,6 +162,7 @@ class AdminAccountLockUseCaseTest {
 		assertThat(response.locked()).isTrue();
 		assertThat(response.lockedAt()).isEqualTo(FIXED_NOW);
 		assertThat(response.mustChangePassword()).isFalse();
+		assertThat(response.avatarUrl()).isEqualTo("/api/v1/files/" + avatarId + "?sig=ok");
 
 		InOrder order = inOrder(userRepository, sessionService, notificationService, historyService);
 		order.verify(userRepository).saveAndFlush(staff);
@@ -184,7 +190,7 @@ class AdminAccountLockUseCaseTest {
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, mock(StorageService.class), historyService, FIXED_CLOCK
 		);
 
 		AdminUserResponse response = useCase.unlockUser(ADMIN_ACTOR, staffId);
@@ -217,7 +223,7 @@ class AdminAccountLockUseCaseTest {
 
 		AdminAccountLockUseCase useCase = new AdminAccountLockUseCase(
 			userRepository, credentialService, sessionService, notificationService,
-			unitLookupReader, historyService, FIXED_CLOCK
+			unitLookupReader, mock(StorageService.class), historyService, FIXED_CLOCK
 		);
 
 		// Reject when locking would leave zero active admins.

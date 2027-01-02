@@ -28,8 +28,20 @@ const mockedFetchOfficerEvents = vi.mocked(fetchOfficerAccountEvents);
 const SAMPLE_PAGE: AccountEventPageResult = {
   page: 1,
   pageSize: 20,
-  total: 2,
+  total: 3,
   items: [
+    {
+      id: '33333333-3333-3333-3333-333333333333',
+      eventType: 'ACCOUNT_PROFILE_UPDATED',
+      actorType: 'USER',
+      actorUserId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      actorUsername: 'cb.phuong',
+      actorFullName: 'Nguyễn Văn Phường',
+      targetUserId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+      targetUsername: 'cb.phuong',
+      targetFullName: 'Nguyễn Văn Phường',
+      occurredAt: '2026-12-20T06:20:00Z',
+    },
     {
       id: '11111111-1111-1111-1111-111111111111',
       eventType: 'ACCOUNT_LOCKED',
@@ -81,10 +93,11 @@ describe('AccountEventsPage', () => {
     renderPage('admin');
 
     expect(await screen.findByText('Khóa tài khoản')).toBeInTheDocument();
+    expect(screen.getByText('Cập nhật hồ sơ cá nhân')).toBeInTheDocument();
     expect(screen.getByText('Khởi tạo Admin đầu tiên')).toBeInTheDocument();
     expect(screen.getByText('Hệ thống')).toBeInTheDocument();
-    expect(screen.getByText('Nguyễn Văn Phường')).toBeInTheDocument();
-    expect(screen.getByText('cb.phuong')).toBeInTheDocument();
+    expect(screen.getAllByText('Nguyễn Văn Phường').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('cb.phuong').length).toBeGreaterThanOrEqual(1);
     expect(mockedFetchAdminEvents).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
     expect(mockedFetchOfficerEvents).not.toHaveBeenCalled();
   });

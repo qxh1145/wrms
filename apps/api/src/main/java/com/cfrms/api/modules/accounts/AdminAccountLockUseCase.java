@@ -20,6 +20,7 @@ import com.cfrms.api.core.history.HistoryActor;
 import com.cfrms.api.core.history.HistoryEventPayload;
 import com.cfrms.api.core.history.HistoryService;
 import com.cfrms.api.core.notification.NotificationService;
+import com.cfrms.api.core.storage.StorageService;
 
 /**
  * Locks and unlocks staff accounts under a pessimistic row lock (Story 1.5).
@@ -33,6 +34,7 @@ public class AdminAccountLockUseCase {
 	private final SessionService sessionService;
 	private final NotificationService notificationService;
 	private final StaffUnitLookupReader unitLookupReader;
+	private final StorageService storageService;
 	private final HistoryService historyService;
 	private final Clock clock;
 
@@ -42,6 +44,7 @@ public class AdminAccountLockUseCase {
 		SessionService sessionService,
 		NotificationService notificationService,
 		StaffUnitLookupReader unitLookupReader,
+		StorageService storageService,
 		HistoryService historyService,
 		Clock clock
 	) {
@@ -50,6 +53,7 @@ public class AdminAccountLockUseCase {
 		this.sessionService = sessionService;
 		this.notificationService = notificationService;
 		this.unitLookupReader = unitLookupReader;
+		this.storageService = storageService;
 		this.historyService = historyService;
 		this.clock = clock;
 	}
@@ -136,6 +140,11 @@ public class AdminAccountLockUseCase {
 		boolean mustChangePassword = credentialService.findCredential(user.getId())
 			.map(CredentialSnapshot::mustChangePassword)
 			.orElse(false);
-		return AdminUserSupport.toResponse(user, unit, mustChangePassword);
+		return AdminUserSupport.toResponse(
+			user,
+			unit,
+			mustChangePassword,
+			AdminUserSupport.resolveAvatarUrl(user.getAvatarImageId(), storageService)
+		);
 	}
 }

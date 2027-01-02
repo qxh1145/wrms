@@ -207,4 +207,92 @@ describe('ChangePasswordPage', () => {
       'Không thể đổi mật khẩu. Vui lòng thử lại.',
     );
   });
+
+  it('clears field error messages and aria-invalid immediately when the user edits the field', async () => {
+    mockedChangePassword.mockRejectedValueOnce(
+      new ApiRequestError(400, {
+        message: 'Dữ liệu gửi lên không hợp lệ.',
+        fields: [
+          { field: 'currentPassword', message: 'Mật khẩu hiện tại không đúng.' },
+        ],
+      }),
+    );
+
+    render(<ChangePasswordPage onPasswordChanged={vi.fn()} onLogout={vi.fn()} />);
+
+    const currentInput = screen.getByLabelText('Mật khẩu hiện tại');
+    const newInput = screen.getByLabelText('Mật khẩu mới');
+    const confirmInput = screen.getByLabelText('Nhập lại mật khẩu mới');
+
+    fireEvent.change(currentInput, { target: { value: 'wrong-old-pw' } });
+    fireEvent.change(newInput, { target: { value: 'valid-new-pw' } });
+    fireEvent.change(confirmInput, { target: { value: 'valid-new-pw' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    expect(
+      await screen.findByText('Mật khẩu hiện tại không đúng.'),
+    ).toBeInTheDocument();
+    expect(currentInput).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.change(currentInput, { target: { value: 'fixed-old-pw' } });
+    expect(
+      screen.queryByText('Mật khẩu hiện tại không đúng.'),
+    ).not.toBeInTheDocument();
+    expect(currentInput).toHaveAttribute('aria-invalid', 'false');
+
+    // Also verify client validation errors clear on edit for new/confirm password fields.
+    fireEvent.change(newInput, { target: { value: 'short' } });
+    fireEvent.change(confirmInput, { target: { value: 'other' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+    expect(await screen.findByText('Mật khẩu mới phải có tối thiểu 8 ký tự.')).toBeInTheDocument();
+    expect(screen.getByText('Hai lần nhập mật khẩu mới chưa khớp.')).toBeInTheDocument();
+
+    fireEvent.change(newInput, { target: { value: 'valid-new-pw2' } });
+    expect(screen.queryByText('Mật khẩu mới phải có tối thiểu 8 ký tự.')).not.toBeInTheDocument();
+    fireEvent.change(confirmInput, { target: { value: 'valid-new-pw2' } });
+    expect(screen.queryByText('Hai lần nhập mật khẩu mới chưa khớp.')).not.toBeInTheDocument();
+  });
+
+  it('counts minimum password length in Unicode code points rather than UTF-16 code units', async () => {
+    mockedChangePassword.mockResolvedValueOnce(undefined);
+    const onPasswordChanged = vi.fn();
+
+    render(<ChangePasswordPage onPasswordChanged={onPasswordChanged} onLogout={vi.fn()} />);
+
+    const sevenEmoji = '😀'.repeat(7);
+    const eightEmoji = '😀'.repeat(8);
+    expect(sevenEmoji.length).toBe(14);
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu hiện tại'), {
+      target: { value: 'test-only-old-fixture' },
+    });
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới'), {
+      target: { value: sevenEmoji },
+    });
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: sevenEmoji },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    expect(
+      await screen.findByText('Mật khẩu mới phải có tối thiểu 8 ký tự.'),
+    ).toBeInTheDocument();
+    expect(mockedChangePassword).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Mật khẩu mới'), {
+      target: { value: eightEmoji },
+    });
+    fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), {
+      target: { value: eightEmoji },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+
+    await waitFor(() => {
+      expect(mockedChangePassword).toHaveBeenCalledWith({
+        currentPassword: 'test-only-old-fixture',
+        newPassword: eightEmoji,
+      });
+      expect(onPasswordChanged).toHaveBeenCalledTimes(1);
+    });
+  });
 });

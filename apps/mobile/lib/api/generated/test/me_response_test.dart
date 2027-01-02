@@ -7,6 +7,16 @@ void main() {
   // TODO add properties to the entity
 
   group(MeResponse, () {
+    // String avatarUrl
+    test('to test the property `avatarUrl`', () async {
+      // TODO
+    });
+
+    // String email
+    test('to test the property `email`', () async {
+      // TODO
+    });
+
     // String fullName
     test('to test the property `fullName`', () async {
       // TODO
@@ -22,6 +32,16 @@ void main() {
       // TODO
     });
 
+    // String phone
+    test('to test the property `phone`', () async {
+      // TODO
+    });
+
+    // String position
+    test('to test the property `position`', () async {
+      // TODO
+    });
+
     // DateTime registeredAt
     test('to test the property `registeredAt`', () async {
       // TODO
@@ -32,8 +52,28 @@ void main() {
       // TODO
     });
 
+    // String unitCode
+    test('to test the property `unitCode`', () async {
+      // TODO
+    });
+
+    // String unitId
+    test('to test the property `unitId`', () async {
+      // TODO
+    });
+
+    // String unitName
+    test('to test the property `unitName`', () async {
+      // TODO
+    });
+
     // String username
     test('to test the property `username`', () async {
+      // TODO
+    });
+
+    // int yearOfBirth
+    test('to test the property `yearOfBirth`', () async {
       // TODO
     });
 

@@ -152,6 +152,7 @@ public class AuthProbeSupport {
 	public void cleanAuthTables() {
 		jdbcTemplate.update("DELETE FROM notification");
 		jdbcTemplate.update("DELETE FROM device_token");
+		jdbcTemplate.update("UPDATE \"user\" SET avatar_image_id = NULL WHERE avatar_image_id IS NOT NULL");
 		jdbcTemplate.update("DELETE FROM image");
 		jdbcTemplate.update("DELETE FROM session");
 		jdbcTemplate.update("DELETE FROM credential");

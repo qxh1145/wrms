@@ -74,6 +74,36 @@ class ImageProcessorTest {
 			.isEqualTo(ApiErrorCode.VALIDATION_FAILED);
 	}
 
+	@Test
+	void downscalesLargerImagesKeepingAspectRatioAndNeverUpscalesSmallerImages() throws Exception {
+		long maxBytes = 10L * 1024 * 1024;
+		long maxPixels = 25_000_000L;
+
+		byte[] landscape = createJpeg(1000, 600);
+		ImageProcessor.ProcessedImage resizedLandscape = processor.process(landscape, maxBytes, maxPixels, 512);
+		assertThat(resizedLandscape.width()).isEqualTo(512);
+		assertThat(resizedLandscape.height()).isEqualTo(307);
+
+		byte[] portrait = createJpeg(600, 1000);
+		ImageProcessor.ProcessedImage resizedPortrait = processor.process(portrait, maxBytes, maxPixels, 512);
+		assertThat(resizedPortrait.width()).isEqualTo(307);
+		assertThat(resizedPortrait.height()).isEqualTo(512);
+
+		ImageProcessor.ProcessedImage originalLandscape = processor.process(landscape, maxBytes, maxPixels, null);
+		assertThat(originalLandscape.width()).isEqualTo(1000);
+		assertThat(originalLandscape.height()).isEqualTo(600);
+
+		BufferedImage smallImg = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+		ByteArrayOutputStream smallOut = new ByteArrayOutputStream();
+		ImageIO.write(smallImg, "png", smallOut);
+		ImageProcessor.ProcessedImage notUpscaled = processor.process(smallOut.toByteArray(), maxBytes, maxPixels, 512);
+		assertThat(notUpscaled.width()).isEqualTo(200);
+		assertThat(notUpscaled.height()).isEqualTo(100);
+
+		assertThatThrownBy(() -> processor.process(landscape, maxBytes, maxPixels, 0))
+			.isInstanceOf(IllegalArgumentException.class);
+	}
+
 	private static byte[] createJpeg(int width, int height) throws Exception {
 		BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		Graphics2D g = img.createGraphics();
