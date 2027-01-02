@@ -1,5 +1,6 @@
 {$CFRMS_DOMAIN} {
-	encode zstd gzip
+	@notmap not path /map /map/*
+	encode @notmap zstd gzip
 
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -7,6 +8,26 @@
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
+	}
+
+	@map path /map /map/*
+	handle @map {
+		root * /srv
+		header {
+			Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+			Access-Control-Allow-Headers "Range, Origin, Accept, Content-Type"
+			Access-Control-Expose-Headers "Accept-Ranges, Content-Range, Content-Length, Content-Type, ETag"
+			Access-Control-Max-Age "86400"
+			Vary Origin
+			Cache-Control "public, max-age=300"
+		}
+		@zalo header Origin https://h5.zdn.vn
+		header @zalo Access-Control-Allow-Origin "https://h5.zdn.vn"
+		@options method OPTIONS
+		handle @options {
+			respond 204
+		}
+		file_server
 	}
 
 	@api path /api /api/*

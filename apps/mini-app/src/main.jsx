@@ -4,6 +4,7 @@ import { App } from "zmp-ui";
 import "zmp-ui/zaui.css";
 
 import { AboutPanel } from "./about/AboutPanel.jsx";
+import { ReportWizard } from "./location/ReportWizard.jsx";
 import {
   canSubmitDraft,
   imagesNeedingRepick,
@@ -194,6 +195,14 @@ function ShellHome() {
     );
   }
 
+  if (tab === "location") {
+    return (
+      <main style={{ minHeight: "100vh", margin: 0, background: "#FBF8F3" }}>
+        <ReportWizard onExit={() => setTab("home")} />
+      </main>
+    );
+  }
+
   const registrationLabel = sessionState.me
     ? sessionState.me.registeredAt
       ? "Đã đăng ký"
@@ -242,6 +251,9 @@ function ShellHome() {
         </button>
         <button type="button" onClick={() => setTab("about")}>
           Giới thiệu
+        </button>
+        <button type="button" onClick={() => setTab("location")}>
+          Vị trí
         </button>
       </nav>
       {tab === "about" ? (

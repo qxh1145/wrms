@@ -52,11 +52,21 @@ services:
       SERVER_PORT: ${CFRMS_API_PORT:-8080}
       # USER cfrms không ghi được /app; dùng /tmp cho upload local (Story 0.13).
       CFRMS_STORAGE_ROOT_DIR: /tmp/cfrms-uploads
+      CFRMS_MAP_STYLE_URL: ${CFRMS_MAP_STYLE_URL:-http://127.0.0.1:8088/map/style.json}
     ports:
       - "127.0.0.1:${CFRMS_API_PORT:-8080}:${CFRMS_API_PORT:-8080}"
     depends_on:
       postgres:
         condition: service_healthy
+    restart: unless-stopped
+
+  map:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "127.0.0.1:${CFRMS_MAP_PORT:-8088}:80"
+    volumes:
+      - ./Caddyfile.local-map:/etc/caddy/Caddyfile:ro
+      - ${CFRMS_MAP_DATA_DIR:-./map-data}:/srv/map:ro
     restart: unless-stopped
 
   ai:

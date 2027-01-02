@@ -37,6 +37,12 @@ void main() {
       // TODO
     });
 
+    // MapLibre style URL served by the project /map/ host; all roles
+    // String mapStyleUrl
+    test('to test the property `mapStyleUrl`', () async {
+      // TODO
+    });
+
     // int maxPhotosPerReport
     test('to test the property `maxPhotosPerReport`', () async {
       // TODO

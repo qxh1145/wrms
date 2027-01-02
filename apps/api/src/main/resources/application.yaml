@@ -85,6 +85,8 @@ cfrms:
     source-url: ${CFRMS_SOURCE_URL:}
     commit: ${CFRMS_COMMIT:}
     signing-secret: ${CFRMS_SIGNING_SECRET:}
+  maps:
+    map-style-url: ${CFRMS_MAP_STYLE_URL:}
   idempotency:
     ttl: 7d
     cleanup-interval: 1h

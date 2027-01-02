@@ -5,7 +5,9 @@
 
 /** @returns {Record<string, unknown>|undefined} */
 function metaEnv() {
-  return /** @type {any} */ (import.meta).env;
+  // Vite thay thế `import.meta.env` bằng biến VITE_* lúc chạy trên trình duyệt.
+  // @ts-expect-error ImportMeta chưa khai báo env trong jsconfig hiện tại.
+  return import.meta.env;
 }
 
 /**

@@ -24,6 +24,11 @@ __pycache__/
 # Demo AI model weights mounted into container
 deploy/models/
 
+# Generated map tiles (Story 2.3). Script + volume mount; do not commit.
+deploy/map-cache/
+deploy/map-tools/node_modules/
+*.pmtiles
+
 # Java / Maven build outputs
 **/target/
 

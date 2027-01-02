@@ -683,6 +683,11 @@
             "nullable" : true,
             "type" : "array"
           },
+          "mapStyleUrl" : {
+            "description" : "MapLibre style URL served by the project /map/ host; all roles",
+            "nullable" : true,
+            "type" : "string"
+          },
           "maxPhotosPerReport" : {
             "format" : "int32",
             "type" : "integer"

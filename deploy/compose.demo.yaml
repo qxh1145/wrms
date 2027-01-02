@@ -76,6 +76,7 @@ services:
       CFRMS_FCM_PROJECT_ID: ${CFRMS_FCM_PROJECT_ID:-}
       CFRMS_ZALO_GRAPH_BASE_URL: ${CFRMS_ZALO_GRAPH_BASE_URL:-https://graph.zalo.me}
       CFRMS_ZALO_APP_SECRET: ${CFRMS_ZALO_APP_SECRET:?CFRMS_ZALO_APP_SECRET is required}
+      CFRMS_MAP_STYLE_URL: ${CFRMS_MAP_STYLE_URL:-https://${CFRMS_DOMAIN}/map/style.json}
     expose:
       - "8080"
     volumes:
@@ -107,6 +108,7 @@ services:
       CFRMS_DOMAIN: ${CFRMS_DOMAIN:?CFRMS_DOMAIN is required}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${CFRMS_MAP_DATA_DIR:-./map-data}:/srv/map:ro
       - cfrms_demo_caddy_data:/data
       - cfrms_demo_caddy_config:/config
     networks:

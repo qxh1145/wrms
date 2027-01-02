@@ -33,6 +33,8 @@ class ConfigProjectionResponse {
 
      this.holidays,
 
+     this.mapStyleUrl,
+
     required  this.maxPhotosPerReport,
 
     required  this.maxUploadSizeMb,
@@ -121,6 +123,19 @@ class ConfigProjectionResponse {
 
 
   final List<DateTime?>? holidays;
+
+
+
+      /// MapLibre style URL served by the project /map/ host; all roles
+  @JsonKey(
+    
+    name: r'mapStyleUrl',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? mapStyleUrl;
 
 
 
@@ -242,6 +257,7 @@ class ConfigProjectionResponse {
       other.defaultProcessingWorkingDays == defaultProcessingWorkingDays &&
       other.duplicateRadiusMeters == duplicateRadiusMeters &&
       other.holidays == holidays &&
+      other.mapStyleUrl == mapStyleUrl &&
       other.maxPhotosPerReport == maxPhotosPerReport &&
       other.maxUploadSizeMb == maxUploadSizeMb &&
       other.minMobileAppVersion == minMobileAppVersion &&
@@ -260,6 +276,7 @@ class ConfigProjectionResponse {
         (defaultProcessingWorkingDays == null ? 0 : defaultProcessingWorkingDays.hashCode) +
         (duplicateRadiusMeters == null ? 0 : duplicateRadiusMeters.hashCode) +
         (holidays == null ? 0 : holidays.hashCode) +
+        (mapStyleUrl == null ? 0 : mapStyleUrl.hashCode) +
         maxPhotosPerReport.hashCode +
         maxUploadSizeMb.hashCode +
         (minMobileAppVersion == null ? 0 : minMobileAppVersion.hashCode) +

@@ -21,6 +21,11 @@ export interface ConfigProjectionResponse {
   duplicateRadiusMeters?: number | null;
   /** @nullable */
   holidays?: (string | null)[] | null;
+  /**
+     * MapLibre style URL served by the project /map/ host; all roles
+     * @nullable
+     */
+  mapStyleUrl?: string | null;
   maxPhotosPerReport: number;
   maxUploadSizeMb: number;
   /** @nullable */
