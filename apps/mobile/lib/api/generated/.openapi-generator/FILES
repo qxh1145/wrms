@@ -65,6 +65,9 @@ doc/PageResultOfficerAccountEventResponse.md
 doc/ResidentCatalogApi.md
 doc/ResidentCategoriesResponse.md
 doc/ResidentCategoryItem.md
+doc/ResidentConsentApi.md
+doc/ResidentConsentRequest.md
+doc/ResidentConsentResponse.md
 doc/ResidentDomainItem.md
 doc/Role.md
 doc/SettingValueType.md
@@ -89,6 +92,7 @@ lib/src/api/health_api.dart
 lib/src/api/me_api.dart
 lib/src/api/officer_account_events_api.dart
 lib/src/api/resident_catalog_api.dart
+lib/src/api/resident_consent_api.dart
 lib/src/api/uploads_api.dart
 lib/src/auth/api_key_auth.dart
 lib/src/auth/auth.dart
@@ -145,6 +149,8 @@ lib/src/model/page_result_admin_user_response.dart
 lib/src/model/page_result_officer_account_event_response.dart
 lib/src/model/resident_categories_response.dart
 lib/src/model/resident_category_item.dart
+lib/src/model/resident_consent_request.dart
+lib/src/model/resident_consent_response.dart
 lib/src/model/resident_domain_item.dart
 lib/src/model/role.dart
 lib/src/model/setting_value_type.dart
@@ -216,6 +222,9 @@ test/page_result_officer_account_event_response_test.dart
 test/resident_catalog_api_test.dart
 test/resident_categories_response_test.dart
 test/resident_category_item_test.dart
+test/resident_consent_api_test.dart
+test/resident_consent_request_test.dart
+test/resident_consent_response_test.dart
 test/resident_domain_item_test.dart
 test/role_test.dart
 test/setting_value_type_test.dart

@@ -104,6 +104,8 @@ Class | Method | HTTP request | Description
 [*MeApi*](doc/MeApi.md) | [**getMe**](doc/MeApi.md#getme) | **GET** /api/v1/me | Get current account
 [*OfficerAccountEventsApi*](doc/OfficerAccountEventsApi.md) | [**listOfficerAccountEvents**](doc/OfficerAccountEventsApi.md#listofficeraccountevents) | **GET** /api/v1/officer/account-events | List account history events (officer/leader)
 [*ResidentCatalogApi*](doc/ResidentCatalogApi.md) | [**getCategories**](doc/ResidentCatalogApi.md#getcategories) | **GET** /api/v1/resident/categories | List active domains and categories
+[*ResidentConsentApi*](doc/ResidentConsentApi.md) | [**acceptResidentConsent**](doc/ResidentConsentApi.md#acceptresidentconsent) | **POST** /api/v1/resident/consent | Accept the active consent version
+[*ResidentConsentApi*](doc/ResidentConsentApi.md) | [**getResidentConsent**](doc/ResidentConsentApi.md#getresidentconsent) | **GET** /api/v1/resident/consent | Get active consent content and acceptance state
 [*UploadsApi*](doc/UploadsApi.md) | [**upload**](doc/UploadsApi.md#upload) | **POST** /api/v1/uploads | Upload an image
 
 
@@ -158,6 +160,8 @@ Class | Method | HTTP request | Description
  - [PageResultOfficerAccountEventResponse](doc/PageResultOfficerAccountEventResponse.md)
  - [ResidentCategoriesResponse](doc/ResidentCategoriesResponse.md)
  - [ResidentCategoryItem](doc/ResidentCategoryItem.md)
+ - [ResidentConsentRequest](doc/ResidentConsentRequest.md)
+ - [ResidentConsentResponse](doc/ResidentConsentResponse.md)
  - [ResidentDomainItem](doc/ResidentDomainItem.md)
  - [Role](doc/Role.md)
  - [SettingValueType](doc/SettingValueType.md)

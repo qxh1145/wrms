@@ -25,6 +25,7 @@ public final class ApiErrorMessages {
 	public static final String CANNOT_LOCK_SELF = "Không thể tự khóa tài khoản của chính mình.";
 	public static final String GROUP_MERGED = "Nhóm phản ánh đã được gộp vào nhóm khác.";
 	public static final String IDEMPOTENCY_KEY_REUSED = "Khóa chống gửi trùng đã được dùng cho nội dung khác.";
+	public static final String CONSENT_VERSION_OUTDATED = "Nội dung đồng ý đã được cập nhật lên phiên bản mới. Vui lòng xem lại trước khi đồng ý.";
 	public static final String UPLOAD_EXPIRED = "Ảnh tải lên đã hết hạn hoặc không còn tồn tại.";
 	public static final String UNSUPPORTED_MEDIA_TYPE = "Kiểu nội dung không được hỗ trợ.";
 	public static final String PAYLOAD_TOO_LARGE = "Dung lượng yêu cầu vượt quá giới hạn cho phép.";
@@ -61,6 +62,7 @@ public final class ApiErrorMessages {
 			case CANNOT_LOCK_SELF -> CANNOT_LOCK_SELF;
 			case GROUP_MERGED -> GROUP_MERGED;
 			case IDEMPOTENCY_KEY_REUSED -> IDEMPOTENCY_KEY_REUSED;
+			case CONSENT_VERSION_OUTDATED -> CONSENT_VERSION_OUTDATED;
 			case UPLOAD_EXPIRED -> UPLOAD_EXPIRED;
 			case UNSUPPORTED_MEDIA_TYPE -> UNSUPPORTED_MEDIA_TYPE;
 			case PAYLOAD_TOO_LARGE -> PAYLOAD_TOO_LARGE;

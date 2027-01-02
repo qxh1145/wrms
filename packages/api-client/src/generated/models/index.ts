@@ -66,6 +66,8 @@ export * from './pageResultAdminUserResponse';
 export * from './pageResultOfficerAccountEventResponse';
 export * from './residentCategoriesResponse';
 export * from './residentCategoryItem';
+export * from './residentConsentRequest';
+export * from './residentConsentResponse';
 export * from './residentDomainItem';
 export * from './role';
 export * from './settingValueType';

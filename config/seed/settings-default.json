@@ -70,6 +70,11 @@
     "value": "50"
   },
   {
+    "key": "hidden_data_retention_days",
+    "valueType": "INTEGER",
+    "value": "90"
+  },
+  {
     "key": "retention_years",
     "valueType": "INTEGER",
     "value": "5"

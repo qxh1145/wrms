@@ -62,6 +62,7 @@ public class SettingsService {
 		Map.entry(SettingKey.REVEAL_SIGNED_URL_TTL_SECONDS, 600),
 		Map.entry(SettingKey.UNATTACHED_UPLOAD_TTL_HOURS, 720),
 		Map.entry(SettingKey.JOB_BATCH_LIMIT, 1_000),
+		Map.entry(SettingKey.HIDDEN_DATA_RETENTION_DAYS, 3_650),
 		Map.entry(SettingKey.RETENTION_YEARS, 20),
 		Map.entry(SettingKey.LOGIN_RATE_LIMIT_PER_MINUTE, 1_000),
 		Map.entry(SettingKey.MINI_APP_SESSION_TTL_DAYS, 365)

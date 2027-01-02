@@ -491,3 +491,45 @@ test("lệnh cũ chưa có uploadKey → sinh và lưu khóa trước khi upload
   assert.match(stored.images[0].uploadKey, UUID_RE);
   assert.equal(keys[0], stored.images[0].uploadKey);
 });
+
+test("sendCommand trả 409 CONSENT_REQUIRED → awaiting_consent, giữ nguyên Idempotency-Key và uploadId để gửi lại", async () => {
+  const sends = [];
+  const uploads = [];
+  const queue = createCommandQueue({
+    kv: createMemoryKvStore(),
+    async uploadImage() {
+      uploads.push("u1");
+      return "up-consent-1";
+    },
+    async sendCommand(cmd) {
+      sends.push(cmd);
+      return sends.length === 1
+        ? {
+            status: 409,
+            data: { code: "CONSENT_REQUIRED", message: "Cần đồng ý xử lý dữ liệu" },
+          }
+        : { status: 201, data: { id: "r-1" } };
+    },
+  });
+
+  const command = await enqueueOne(queue, { idempotencyKey: "k-consent-1" });
+  const first = await queue.flush(command);
+  assert.equal(first.ok, false);
+  assert.equal(first.reason, "consent_required");
+
+  const kept = await queue.getById(command.id);
+  assert.ok(kept);
+  assert.equal(kept.status, "awaiting_consent");
+  assert.equal(kept.idempotencyKey, "k-consent-1");
+  assert.equal(kept.images[0].uploadId, "up-consent-1");
+  assert.equal(kept.lastError.code, "CONSENT_REQUIRED");
+
+  const second = await queue.flush(kept);
+  assert.equal(second.ok, true);
+  assert.equal(await queue.getById(command.id), null);
+  assert.equal(uploads.length, 1);
+  assert.deepEqual(
+    sends.map((s) => s.idempotencyKey),
+    ["k-consent-1", "k-consent-1"],
+  );
+});

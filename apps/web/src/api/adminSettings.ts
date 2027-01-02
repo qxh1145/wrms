@@ -94,6 +94,11 @@ export const ADMIN_SETTING_META: Record<string, AdminSettingMeta> = {
     description: 'Giới hạn kích thước lô xử lý của các tác vụ nền định kỳ.',
     hint: 'Số nguyên từ 1 đến 1000.',
   },
+  hidden_data_retention_days: {
+    label: 'Thời hạn giữ dữ liệu ẩn trước khi xóa (ngày)',
+    description: 'Số ngày giữ dữ liệu chi tiết của phản ánh bị từ chối và ảnh bị loại trước khi xóa vĩnh viễn.',
+    hint: 'Số nguyên từ 1 đến 3650.',
+  },
   retention_years: {
     label: 'Thời hạn lưu trữ dữ liệu (năm)',
     description: 'Số năm lưu trữ hồ sơ phản ánh trước khi hết hạn lưu trữ.',
